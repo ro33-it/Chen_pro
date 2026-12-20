@@ -1,4 +1,4 @@
--- Chen Pro v1.0.5 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.6 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.5 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.6 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -353,16 +353,19 @@ local localization = qLocalization.new({
 
 		-- Items (4-row panel matching invoker_pro / Umbrella style)
 		chn_item_use_lbl = "Item Usage",
+		chn_gear_item_use = "Item Usage",
 		chn_item_team_lbl = "Team Items",
+		chn_gear_team_items = "Team Items",
 		chn_item_cond_lbl = "Item Conditions",
+		chn_gear_item_cond = "Item Conditions",
 		chn_items_on = "Use items",
 		chn_items_imp = "Important items",
 		chn_items_semi = "Semi-important items",
 		chn_items_other = "Other items",
 		chn_items_add = "Additional items",
 		chn_items_neu = "Neutral items",
-		chn_blink_dist = "Blink distance from target",
-		chn_pike_mode = "Hurricane Pike mode",
+		chn_blink_dist = "Blink distance",
+		chn_pike_mode = "Pike mode",
 		chn_pike_push = "Push away",
 		chn_pike_off = "Disabled",
 		chn_team_greaves = "If allies",
@@ -373,13 +376,13 @@ local localization = qLocalization.new({
 		chn_team_crimson = "If allies",
 		chn_team_fmt = "%d nearby",
 		chn_bkb_enemies = "BKB: min enemies",
-		chn_bkb_hp = "BKB: if HP below",
+		chn_bkb_hp = "BKB HP%",
 		chn_use_in_stun = "Use on stunned",
 		chn_bloodstone_hp = "If HP below",
 		chn_wand_hp = "If HP below",
 		chn_soul_ring_hp = "If HP above",
-		chn_neu_save_hp = "Defensive neutrals HP%",
-		chn_hex_no_overlap = "Don't overlap Hex / stun",
+		chn_neu_save_hp = "Def. neutrals HP%",
+		chn_hex_no_overlap = "No Hex / stun overlap",
 		chn_root_in_hex = "Use Root in Hex",
 		chn_linken_items = "Linken Breaker",
 
@@ -389,7 +392,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.5",
+		chn_upd_status_lbl = "v1.0.6",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -597,7 +600,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.5 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.6 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -659,16 +662,19 @@ local localization = qLocalization.new({
 
 		-- Предметы (4 строки как в invoker_pro / Umbrella)
 		chn_item_use_lbl = "Использование предметов",
+		chn_gear_item_use = "Использование предметов",
 		chn_item_team_lbl = "Командные предметы",
+		chn_gear_team_items = "Командные предметы",
 		chn_item_cond_lbl = "Условия предметов",
+		chn_gear_item_cond = "Условия предметов",
 		chn_items_on = "Использовать предметы",
 		chn_items_imp = "Важные предметы",
 		chn_items_semi = "Полу-важные предметы",
 		chn_items_other = "Другие предметы",
 		chn_items_add = "Дополнительные предметы",
 		chn_items_neu = "Нейтральные предметы",
-		chn_blink_dist = "Расстояние Blink от цели",
-		chn_pike_mode = "Режим Hurricane Pike",
+		chn_blink_dist = "Дистанция Blink",
+		chn_pike_mode = "Режим Pike",
 		chn_pike_push = "Оттолкнуть",
 		chn_pike_off = "Выкл",
 		chn_team_greaves = "Если союзников",
@@ -679,13 +685,13 @@ local localization = qLocalization.new({
 		chn_team_crimson = "Если союзников",
 		chn_team_fmt = "%d рядом",
 		chn_bkb_enemies = "BKB: мин. врагов",
-		chn_bkb_hp = "BKB: если HP меньше",
+		chn_bkb_hp = "HP для BKB",
 		chn_use_in_stun = "Использовать в станы",
 		chn_bloodstone_hp = "Если HP меньше чем",
 		chn_wand_hp = "Если HP меньше чем",
 		chn_soul_ring_hp = "Если HP больше чем",
-		chn_neu_save_hp = "Защитные нейтралки HP%",
-		chn_hex_no_overlap = "Не перекрывать Hex / стан",
+		chn_neu_save_hp = "Сейв нейтралки",
+		chn_hex_no_overlap = "Не стакать Hex / стан",
 		chn_root_in_hex = "Использовать Root в Hex",
 		chn_linken_items = "Сбитие Линки",
 
@@ -695,7 +701,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.5",
+		chn_upd_status_lbl = "v1.0.6",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -749,7 +755,7 @@ local localization = qLocalization.new({
 		chn_int_on = "Авто-сбив (Чен + крипы)",
 		chn_gear_int = "Настройки сбива",
 		chn_int_tp = "Сбивать телепорты",
-		chn_int_chan = "Сбивать каналы (прерываемые спеллы)",
+		chn_int_chan = "Сбивать каналы",
 		chn_int_chan_tip = "Сбивает вражеские поддерживаемые способности (Black Hole, Freezing Field, Death Ward, Fiend's Grip, Shackles и др.).",
 		chn_int_tools = "Инструменты сбива",
 		chn_ks_on = "Авто-киллстил (Penitence + крипы)",
@@ -834,9 +840,9 @@ local localization = qLocalization.new({
 		chn_st_cls = "Классик",
 		chn_st_glow = "Неон",
 		chn_st_cyb = "Кибер",
-		chn_hide_menu = "Скрывать HUD при открытом меню",
+		chn_hide_menu = "Скрывать HUD в меню",
 		chn_ctrl_drag = "Тянуть HUD с Ctrl",
-		chn_edge_dock = "Примагничивание к краю экрана",
+		chn_edge_dock = "Прилипание к краю",
 		chn_toasts = "Уведомления (ЛКМ — камера)",
 		chn_status_hud = "Показывать статус-бар",
 		chn_pnl_on = "Показывать панель юнитов",
@@ -894,8 +900,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.5",
-	DUP_GUARD_MIN_VER = { 1, 0, 5 },
+	VERSION = "v1.0.6",
+	DUP_GUARD_MIN_VER = { 1, 0, 6 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -912,19 +918,28 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Переработана панель «Настройки предметов» в 4 компактные строки с выпадающими окнами: Использование предметов, Командные предметы, Условия предметов, Сбитие Линки",
-			"В «Использование предметов» добавлены 5 развёрнутых категорий (73 проверенных предмета: Важные, Полу-важные, Другие, Дополнительные и Нейтральные 7.42a)",
-			"В «Сбитие Линки» добавлены Penitence + 18 предметов с перетаскиванием приоритета",
-			"В «Приоритет крипов» возвращён развёрнутый список и 3 крипа из v3.0.0 (Ghost, Ancient Frog, Warpine Raider — всего 21)",
+			"Исправлены сырые ключи заголовков окон chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (добавлены в EN/RU и передаются через L())",
+			"Строки «Использование предметов», «Командные предметы» и «Условия предметов» переведены через L() напрямую для гарантированного отображения",
+			"Укорочены длинные русские подписи в настройках предметов, сбива и HUD, чтобы текст не обрезался",
 		},
 		en = {
-			"Rebuilt Item Settings into 4 compact popup rows: Item Usage, Team Items, Item Conditions, Linken Breaker",
-			"Added 5 expanded item categories inside Item Usage (73 verified items: Important, Semi-important, Other, Additional, and 7.42a Neutrals)",
-			"Expanded Linken Breaker to Penitence + 18 targetable items with drag priority",
-			"Restored expanded Creep Priority list and 3 creeps from v3.0.0 (Ghost, Ancient Frog, Warpine Raider — 21 total)",
+			"Fixed raw Gear popup title keys chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (added to EN/RU and passed via L())",
+			"Passed Item Settings row labels directly via L() to guarantee clean display in Umbrella",
+			"Shortened long Russian labels in Items, Interrupt, and HUD groups to prevent truncation",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.6",
+			ru = {
+				"Фикс локализации заголовков Gear-окон и подписей в панели «Настройки предметов»",
+				"Укорочены длинные подписи для защиты от обрезания текста",
+			},
+			en = {
+				"Fixed Gear popup titles and Item Settings row label localization",
+				"Shortened long labels to prevent UI text clipping",
+			},
+		},
 		{
 			ver = "v1.0.5",
 			ru = {
@@ -1500,7 +1515,7 @@ do
 
 	ui.enable = g_core:Switch("chn_enable", true, "\u{f00c}")
 	ui.enable:ToolTip("chn_enable_tip")
-	local g_ext = ui.enable:Gear("chn_gear_extra")
+	local g_ext = ui.enable:Gear(L("chn_gear_extra"))
 	ui.debug = g_ext:Switch("chn_debug", false, "\u{f188}")
 	ui.debug:ToolTip("chn_debug_tip")
 	ui.manual_pause = g_ext:Slider("chn_manual_pause", 0.0, 2.0, 0.4, "%.2f s")
@@ -1521,7 +1536,7 @@ do
 
 	ui.z_show = g_zealot:Switch("chn_z_show", true, "panorama/images/spellicons/chen_martyrdom_png.vtex_c")
 	ui.z_show:ToolTip("chn_z_show_tip")
-	local g_z_lbl = ui.z_show:Gear("chn_gear_z_lbl")
+	local g_z_lbl = ui.z_show:Gear(L("chn_gear_z_lbl"))
 	ui.z_ox = g_z_lbl:Slider("chn_z_ox", -250, 250, 0, "%d")
 	ui.z_oy = g_z_lbl:Slider("chn_z_oy", -150, 300, 92, "%d")
 	ui.z_scale = g_z_lbl:Slider("chn_z_scale", 50, 220, 100, "%d%%")
@@ -1542,8 +1557,8 @@ do
 	end
 	local team_fmt = L("chn_team_fmt")
 	-- 4 compact rows matching invoker_pro / Umbrella style
-	local l_item_use = g_items:Label("chn_item_use_lbl", "\u{f009}")
-	local g_item_use = l_item_use:Gear("chn_gear_item_use")
+	local l_item_use = g_items:Label(L("chn_item_use_lbl"), "\u{f009}")
+	local g_item_use = l_item_use:Gear(L("chn_gear_item_use"))
 	ui.items_imp = g_item_use:MultiSelect("chn_items_imp", build_item_list(K.ITEMS_IMP), true)
 	ui.items_imp:DragAllowed(true)
 	ui.items_semi = g_item_use:MultiSelect("chn_items_semi", build_item_list(K.ITEMS_SEMI), true)
@@ -1559,8 +1574,8 @@ do
 	ui.pike_mode = g_item_use:Combo("chn_pike_mode", { "chn_pike_push", "chn_pike_off" }, 0)
 	ui.pike_mode:Image(K.ITEMS.hurricane_pike.icon)
 
-	local l_item_team = g_items:Label("chn_item_team_lbl", "\u{f4c2}")
-	local g_item_team = l_item_team:Gear("chn_gear_team_items")
+	local l_item_team = g_items:Label(L("chn_item_team_lbl"), "\u{f4c2}")
+	local g_item_team = l_item_team:Gear(L("chn_gear_team_items"))
 	ui.team_greaves_n = g_item_team:Slider("chn_team_greaves", 1, 5, 2, team_fmt)
 	ui.team_greaves_n:Image(K.ITEMS.greaves.icon)
 	ui.team_mek_n = g_item_team:Slider("chn_team_mek", 1, 5, 2, team_fmt)
@@ -1574,8 +1589,8 @@ do
 	ui.team_crimson_n = g_item_team:Slider("chn_team_crimson", 1, 5, 2, team_fmt)
 	ui.team_crimson_n:Image(K.ITEMS.crimson.icon)
 
-	local l_item_cond = g_items:Label("chn_item_cond_lbl", "\u{f1de}")
-	local g_item_cond = l_item_cond:Gear("chn_gear_item_cond")
+	local l_item_cond = g_items:Label(L("chn_item_cond_lbl"), "\u{f1de}")
+	local g_item_cond = l_item_cond:Gear(L("chn_gear_item_cond"))
 	ui.items_on = g_item_cond:Switch("chn_items_on", true, "\u{f290}")
 	ui.bkb_enemies = g_item_cond:Slider("chn_bkb_enemies", 1, 5, 2, "%d")
 	ui.bkb_enemies:Image(K.ITEMS.bkb.icon)
@@ -1606,7 +1621,7 @@ do
 	ui.linken_items:DragAllowed(true)
 
 	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
-	local g_int_cfg = ui.int_on:Gear("chn_gear_int")
+	local g_int_cfg = ui.int_on:Gear(L("chn_gear_int"))
 	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
 	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
 	ui.int_chan:ToolTip("chn_int_chan_tip")
@@ -1638,7 +1653,7 @@ do
 	local g_hog = p_saves:Create("chn_group_hog", Enum.GroupSide.Left)
 
 	ui.hog_on = g_hog:Switch("chn_hog_on", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
-	local g_hog_cfg = ui.hog_on:Gear("chn_gear_hog")
+	local g_hog_cfg = ui.hog_on:Gear(L("chn_gear_hog"))
 	ui.hog_ally_hp = g_hog_cfg:Slider("chn_hog_ally_hp", 10, 60, 28, "%d%%")
 	ui.hog_self_hp = g_hog_cfg:Slider("chn_hog_self_hp", 10, 65, 32, "%d%%")
 	ui.hog_proj = g_hog_cfg:Switch("chn_hog_proj", true, "\u{f0e7}")
@@ -1647,11 +1662,11 @@ do
 	ui.hog_mek_first = g_hog_cfg:Switch("chn_hog_mek_first", true, "panorama/images/items/guardian_greaves_png.vtex_c")
 
 	ui.df_auto = g_hog:Switch("chn_df_auto", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
-	local g_df_cfg = ui.df_auto:Gear("chn_gear_df")
+	local g_df_cfg = ui.df_auto:Gear(L("chn_gear_df"))
 	ui.df_hp = g_df_cfg:Slider("chn_df_hp", 20, 90, 62, "%d%%")
 
 	ui.sup_allies = g_hog:Switch("chn_sup_allies", true, "\u{f004}")
-	local g_sup_cfg = ui.sup_allies:Gear("chn_gear_sup")
+	local g_sup_cfg = ui.sup_allies:Gear(L("chn_gear_sup"))
 	ui.sup_heal_hp = g_sup_cfg:Slider("chn_sup_heal_hp", 25, 90, 60, "%d%%")
 	ui.sup_save_hp = g_sup_cfg:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
 	ui.sup_aoe_min = g_sup_cfg:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
@@ -1670,13 +1685,13 @@ do
 	ui.pers_list:Icon("\u{f0c0}")
 	ui.pers_list:DragAllowed(true)
 	ui.pers_recall = g_pers:Switch("chn_pers_recall", false, "\u{f015}")
-	local g_rec = ui.pers_recall:Gear("chn_gear_recall")
+	local g_rec = ui.pers_recall:Gear(L("chn_gear_recall"))
 	ui.pers_recall_hp = g_rec:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
 
 	-- ONLY Auto-Push, Auto-Stack, Auto-Farm
 	ui.key_push = g_modes:Bind("chn_key_push", Enum.ButtonCode.KEY_NONE, "\u{f447}")
 	ui.key_push:ToolTip("chn_key_push_tip")
-	local g_push = ui.key_push:Gear("chn_gear_push")
+	local g_push = ui.key_push:Gear(L("chn_gear_push"))
 	ui.push_lane = g_push:Combo("chn_push_lane", { "chn_pl_near", "chn_pl_max", "chn_pl_top", "chn_pl_mid", "chn_pl_bot" }, 1)
 	ui.push_rad = g_push:Slider("chn_push_rad", 450, 1600, 950, "%d")
 	ui.push_lasthit = g_push:Switch("chn_push_lasthit", true, "\u{f004}")
@@ -1685,12 +1700,12 @@ do
 	ui.push_flee_hp = g_push:Slider("chn_push_flee_hp", 0, 50, 18, "%d%%")
 
 	ui.stack_on = g_modes:Switch("chn_stack_on", true, "\u{f5fd}")
-	local g_stk = ui.stack_on:Gear("chn_gear_stack")
+	local g_stk = ui.stack_on:Gear(L("chn_gear_stack"))
 	ui.stack_sec = g_stk:Slider("chn_stack_sec", 48, 56, 53, "%d s")
 	ui.stack_key = g_modes:Bind("chn_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
 
 	ui.farm_on = g_modes:Switch("chn_farm_on", true, "\u{f1bb}")
-	local g_frm = ui.farm_on:Gear("chn_gear_farm")
+	local g_frm = ui.farm_on:Gear(L("chn_gear_farm"))
 	ui.farm_hp = g_frm:Slider("chn_farm_hp", 0, 60, 22, "%d%%")
 	ui.farm_spells = g_frm:Switch("chn_farm_spells", true, "\u{f0e7}")
 	ui.farm_key = g_modes:Bind("chn_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
@@ -1705,7 +1720,7 @@ do
 	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
 	ui.status_hud = g_hud:Switch("chn_status_hud", true, "\u{f2bb}")
 	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
-	local g_pnl_cfg = ui.pnl_on:Gear("chn_gear_pnl")
+	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
 
 	-- Tab 5: Additional Settings (mirrors invoker_pro.lua + Creep Controller)
@@ -1721,7 +1736,7 @@ do
 	ui.target_rad:Icon("\u{f1ce}")
 	ui.target_rad:ToolTip("chn_target_rad_tip")
 	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f06e}")
-	local g_t_ind = ui.vis_target:Gear("chn_gear_tgt_ind")
+	local g_t_ind = ui.vis_target:Gear(L("chn_gear_tgt_ind"))
 	ui.tgt_ind_size = g_t_ind:Slider("chn_tgt_ind_size", 12, 44, 22, "%d")
 	ui.tgt_ind_alpha = g_t_ind:Slider("chn_tgt_ind_alpha", 25, 100, 95, "%d%%")
 	ui.tgt_ind_color = g_t_ind:ColorPicker("chn_tgt_ind_color", Color(235, 92, 86, 225), "\u{f53f}")
@@ -1736,22 +1751,22 @@ do
 
 	ui.uc_guard = g_uc:Switch("chn_uc_guard", true, "\u{f245}")
 	ui.uc_guard:ToolTip("chn_uc_guard_tip")
-	local g_uc_cfg = ui.uc_guard:Gear("chn_gear_uc")
+	local g_uc_cfg = ui.uc_guard:Gear(L("chn_gear_uc"))
 	ui.uc_rate = g_uc_cfg:Slider("chn_uc_rate", 2, 30, 12, "%d/s")
 	ui.uc_rate:ToolTip("chn_uc_rate_tip")
 	ui.uc_block_clicks = g_uc:Switch("chn_uc_block_clicks", false, "\u{f05e}")
 	ui.uc_block_clicks:ToolTip("chn_uc_block_clicks_tip")
 	ui.uc_fight = g_uc:Switch("chn_uc_fight", true, "\u{f71c}")
-	local g_fight = ui.uc_fight:Gear("chn_gear_fight")
+	local g_fight = ui.uc_fight:Gear(L("chn_gear_fight"))
 	ui.uc_focus = g_fight:Combo("chn_uc_focus", { "chn_uc_foc_hero", "chn_uc_foc_low", "chn_uc_foc_near" }, 0)
 	ui.uc_fight_rad = g_fight:Slider("chn_uc_fight_rad", 600, 2000, 1100, "%d")
 	ui.uc_mytarget = g_uc:Switch("chn_uc_mytarget", true, "\u{f140}")
 	ui.uc_mytarget:ToolTip("chn_uc_mytarget_tip")
 	ui.uc_follow = g_uc:Switch("chn_uc_follow", true, "\u{f4d7}")
-	local g_follow = ui.uc_follow:Gear("chn_gear_follow")
+	local g_follow = ui.uc_follow:Gear(L("chn_gear_follow"))
 	ui.uc_spread = g_follow:Slider("chn_uc_spread", 120, 700, 260, "%d")
 	ui.uc_spells = g_uc:Switch("chn_uc_spells", true, "\u{f0e7}")
-	local g_sp = ui.uc_spells:Gear("chn_gear_spells")
+	local g_sp = ui.uc_spells:Gear(L("chn_gear_spells"))
 	ui.uc_spells_enemy = g_sp:Switch("chn_uc_spells_enemy", true, "\u{f05b}")
 	ui.uc_spells_ally = g_sp:Switch("chn_uc_spells_ally", true, "\u{f004}")
 	ui.uc_spells_ally_hp = g_sp:Slider("chn_uc_spells_ally_hp", 20, 95, 72, "%d%%")

@@ -1,3 +1,13 @@
+[v1.0.6]
+ru:
+- Исправлены сырые ключи заголовков окон chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (добавлены в EN/RU и передаются через L())
+- Строки «Использование предметов», «Командные предметы» и «Условия предметов» переведены через L() напрямую для гарантированного отображения
+- Укорочены длинные русские подписи в настройках предметов, сбива и HUD, чтобы текст не обрезался
+en:
+- Fixed raw Gear popup title keys chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (added to EN/RU and passed via L())
+- Passed Item Settings row labels directly via L() to guarantee clean display in Umbrella
+- Shortened long Russian labels in Items, Interrupt, and HUD groups to prevent truncation
+
 [v1.0.5]
 ru:
 - Переработана панель «Настройки предметов» в 4 компактные строки с выпадающими окнами: Использование предметов, Командные предметы, Условия предметов, Сбитие Линки
