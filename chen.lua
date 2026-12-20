@@ -1,4 +1,4 @@
--- Chen Pro v1.1.5 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.6 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.5 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.6 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -390,7 +390,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.5",
+		chn_upd_status_lbl = "v1.1.6",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -529,12 +529,15 @@ local localization = qLocalization.new({
 		chn_pnl_frm = "FRM",
 		chn_pnl_empty = "No controlled units",
 		chn_lbl_kill = "KILL",
+		chn_lbl_lock = "LOCK",
 		chn_lbl_stack = "STACK",
 		chn_lbl_farm = "FARM",
 		chn_lbl_save = "HAND OF GOD",
 		chn_toast_hog = "Hand of God",
 		chn_toast_pers = "Persuaded",
 		chn_toast_kill = "Martyrdom KS",
+		chn_toast_zlock = "Chain locked",
+		chn_toast_zcancel = "Chain cancelled",
 		chn_toast_int = "Interrupted",
 		chn_warn_title = "DISABLE BUILT-IN CHEN SCRIPT",
 		chn_warn_sub = "Both scripts are sending conflicting orders.",
@@ -561,7 +564,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.5 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.6 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -662,7 +665,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.5",
+		chn_upd_status_lbl = "v1.1.6",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -801,12 +804,15 @@ local localization = qLocalization.new({
 		chn_pnl_frm = "ФРМ",
 		chn_pnl_empty = "Нет подконтрольных юнитов",
 		chn_lbl_kill = "УБЬЁТ",
+		chn_lbl_lock = "ФИКС",
 		chn_lbl_stack = "СТАК",
 		chn_lbl_farm = "ФАРМ",
 		chn_lbl_save = "HAND OF GOD",
 		chn_toast_hog = "Hand of God",
 		chn_toast_pers = "Приручен",
 		chn_toast_kill = "Martyrdom КС",
+		chn_toast_zlock = "Цепочка зафиксирована",
+		chn_toast_zcancel = "Цепочка отменена",
 		chn_toast_int = "Сбит каст",
 		chn_warn_title = "ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ CHEN!",
 		chn_warn_sub = "Оба скрипта отдают конфликтующие приказы.",
@@ -826,8 +832,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.5",
-	DUP_GUARD_MIN_VER = { 1, 1, 5 },
+	VERSION = "v1.1.6",
+	DUP_GUARD_MIN_VER = { 1, 1, 6 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -844,13 +850,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Возвращена клавиша «Фиксировать / отменить цепочку» в раздел Фанатик / Martyrdom",
+			"Исправлен бинд «Фиксировать / отменить цепочку» (M5 и любые клавиши): добавлен IsPressed() с дебаунсом 0.18с, чтобы быстрые клики не терялись и не отменяли фиксацию",
+			"Добавлен надёжный поиск врага под курсором (Z.target_near_cursor, как в chen_martyr_chain.lua) и корректный Player.GetPlayerID",
+			"Добавлены уведомления «Цепочка зафиксирована / отменена» и жёлтая метка «ФИКС» над зафиксированной целью",
 		},
 		en = {
-			"Restored the Lock / cancel chain key bind in Zealot / Martyrdom",
+			"Fixed Lock / cancel chain key bind (M5 & all keys): uses IsPressed() with 0.18s debounce so quick taps never drop or double-toggle",
+			"Added reliable cursor hero lookup (Z.target_near_cursor matching chen_martyr_chain.lua) and Player.GetPlayerID fallback",
+			"Added Chain locked / cancelled toasts and gold LOCK badge above the armed target",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.6",
+			ru = {
+				"Фикс бинда «Фиксировать / отменить цепочку» (IsPressed, поиск цели, PlayerID, уведомления и метка ФИКС)",
+			},
+			en = {
+				"Fixed Lock / cancel chain key bind (IsPressed, cursor target, PlayerID, toasts, LOCK badge)",
+			},
+		},
 		{
 			ver = "v1.1.5",
 			ru = {
@@ -3207,10 +3226,48 @@ function Z.advance(now)
 	end
 end
 
+function Z.player_id(hero)
+	local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+	if pl and Player and Player.GetPlayerID then
+		local ok, id = pcall(Player.GetPlayerID, pl)
+		if ok and type(id) == "number" then return id end
+	end
+	if hero and Hero and Hero.GetPlayerID then
+		local ok, id = pcall(Hero.GetPlayerID, hero)
+		if ok and type(id) == "number" then return id end
+	end
+	return S.pid or 0
+end
+
+function Z.target_near_cursor(me)
+	local cur = Input and Input.GetWorldCursorPos and Input.GetWorldCursorPos() or nil
+	if cur then
+		local best, bd = nil, 420
+		for _, h in ipairs(Heroes.GetAll() or {}) do
+			if H.attackable(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h) then
+				local d = H.dist2d(Entity.GetAbsOrigin(h), cur)
+				if d < bd then best, bd = h, d end
+			end
+		end
+		if best then return best end
+	end
+	if Input and Input.GetNearestHeroToCursor then
+		local h = Input.GetNearestHeroToCursor(S.team, Enum.TeamType.TEAM_ENEMY)
+		if h and H.attackable(h) and not NPC.IsIllusion(h) then return h end
+	end
+	return nil
+end
+
 function Z.tick(me, now)
 	local z = S.z
-	local down = (not Input.IsInputCaptured()) and ui.z_key and ui.z_key:IsDown() or false
-	local pressed = down and not z.held
+	local cap = Input.IsInputCaptured and Input.IsInputCaptured() or false
+	local down = (not cap) and ui.z_key and ui.z_key:IsDown() or false
+	local edge = (not cap) and ui.z_key and ui.z_key.IsPressed and ui.z_key:IsPressed() or false
+	local pressed = false
+	if (edge or (down and not z.held)) and (now - (z.last_press_t or 0)) >= 0.18 then
+		pressed = true
+		z.last_press_t = now
+	end
 	z.held = down
 
 	-- Optional active Zealot resurrect when no zealot is alive
@@ -3229,7 +3286,10 @@ function Z.tick(me, now)
 		z.armed, z.chain, z.automatic = nil, nil, nil
 	end
 	if pressed and (z.chain or z.armed) then
+		local old = z.armed or (z.chain and z.chain.target)
 		z.chain, z.armed, z.preview = nil, nil, nil
+		local old_un = old and NPC.GetUnitName(old) or ""
+		H.push_toast("info", L("chn_toast_zcancel"), old_un ~= "" and H.pretty_unit_name(old_un) or "", old and Entity.GetAbsOrigin(old) or nil, old_un ~= "" and old_un or nil, "panorama/images/spellicons/chen_martyrdom_png.vtex_c", 2.2, now)
 		return
 	end
 	if z.chain then
@@ -3239,9 +3299,13 @@ function Z.tick(me, now)
 	end
 	if not pressed and (now - (z.scan_at or 0)) < 0.16 then return end
 	z.scan_at = now
-	local pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or S.pid
-	local tgt = z.armed or (Input.GetNearestHeroToCursor and Input.GetNearestHeroToCursor(S.team, Enum.TeamType.TEAM_ENEMY))
-	if pressed and tgt and H.attackable(tgt) then z.armed = tgt end
+	local pid = Z.player_id(me)
+	local tgt = z.armed or Z.target_near_cursor(me)
+	local just_armed = false
+	if pressed and tgt and H.attackable(tgt) then
+		z.armed = tgt
+		just_armed = true
+	end
 	if not z.armed and not pressed and ui.z_autokill and ui.z_autokill:Get() then
 		Z.scan(me, S.team, pid, nil)
 		local lowest = nil
@@ -3260,9 +3324,15 @@ function Z.tick(me, now)
 	if not tgt or not H.attackable(tgt) then z.armed, z.automatic = nil, nil; return end
 	Z.scan(me, S.team, pid, tgt)
 	z.preview = Z.plan(me, tgt, false)
+	if just_armed then
+		local un = NPC.GetUnitName(tgt) or ""
+		local msg = H.pretty_unit_name(un) .. string.format(" (%d/%d)", z.preview.amount or 0, Entity.GetHealth(tgt))
+		H.log("z_key locked -> " .. msg)
+		H.push_toast("info", L("chn_toast_zlock"), msg, Entity.GetAbsOrigin(tgt), un, "panorama/images/spellicons/chen_martyrdom_png.vtex_c", 2.8, now)
+	end
 	if z.automatic and z.preview.amount < Entity.GetHealth(tgt) then z.armed, z.automatic = nil, nil; return end
 	if z.armed and z.preview.amount >= Entity.GetHealth(tgt) and #z.preview.steps > 0 then
-		H.push_toast("kill", L("chn_toast_kill"), (NPC.GetUnitName(tgt) or ""):gsub("^npc_dota_hero_", ""):upper(), Entity.GetAbsOrigin(tgt), NPC.GetUnitName(tgt), "panorama/images/spellicons/chen_martyrdom_png.vtex_c", 3.5, now)
+		H.push_toast("kill", L("chn_toast_kill"), H.pretty_unit_name(NPC.GetUnitName(tgt) or ""), Entity.GetAbsOrigin(tgt), NPC.GetUnitName(tgt), "panorama/images/spellicons/chen_martyrdom_png.vtex_c", 3.5, now)
 		z.chain, z.preview, z.armed = z.preview, nil, nil
 		z.chain.deadline = now + 2.0
 		Z.advance(now)
@@ -4285,14 +4355,17 @@ function H.draw_world(me, scr, now)
 				local anc = Entity.GetAbsOrigin(row.target) + Vector(0, 0, NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(row.target) or 180)
 				local pos, vis = Render.WorldToScreen(anc)
 				if vis then
+					local locked = (z.armed ~= nil and H.same(z.armed, row.target))
 					local lethal = (row.in_range >= Entity.GetHealth(row.target)) and not NPC.HasState(row.target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
-					local lbl = tostring(row.amount) .. (lethal and (" • " .. L("chn_lbl_kill")) or "")
+					local lbl = tostring(row.amount) .. (lethal and (" • " .. L("chn_lbl_kill")) or (locked and (" • " .. L("chn_lbl_lock")) or ""))
 					local w = H.text_size(R.font_b, fsz, lbl).x + 34 * sc
 					local x, y = math.floor(pos.x + dx - w * 0.5), math.floor(pos.y - dy)
 					Render.FilledRect(Vec2(x, y), Vec2(x + w, y + 22 * sc), Color(20, 22, 28, 232), 5 * sc)
-					Render.FilledRect(Vec2(x, y + 19 * sc), Vec2(x + w, y + 22 * sc), lethal and Color(255, 72, 84, 255) or Color(204, 45, 59, 255), 2 * sc)
+					local bar_col = lethal and Color(255, 72, 84, 255) or (locked and Color(255, 195, 70, 255) or Color(204, 45, 59, 255))
+					Render.FilledRect(Vec2(x, y + 19 * sc), Vec2(x + w, y + 22 * sc), bar_col, 2 * sc)
 					if icon then Render.Image(icon, Vec2(x + 2 * sc, y + 1 * sc), Vec2(19 * sc, 19 * sc), Color(255, 255, 255, 255), 4 * sc) end
-					Render.Text(R.font_b, fsz, lbl, Vec2(x + 25 * sc, y + 2 * sc), lethal and Color(255, 132, 142, 255) or Color(245, 245, 248, 255))
+					local txt_col = lethal and Color(255, 132, 142, 255) or (locked and Color(255, 215, 105, 255) or Color(245, 245, 248, 255))
+					Render.Text(R.font_b, fsz, lbl, Vec2(x + 25 * sc, y + 2 * sc), txt_col)
 				end
 			end
 		end

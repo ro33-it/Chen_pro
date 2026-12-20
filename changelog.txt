@@ -1,3 +1,13 @@
+[v1.1.6]
+ru:
+- Исправлен бинд «Фиксировать / отменить цепочку» (M5 и любые клавиши): добавлен IsPressed() с дебаунсом 0.18с, чтобы быстрые клики не терялись и не отменяли фиксацию
+- Добавлен надёжный поиск врага под курсором (Z.target_near_cursor, как в chen_martyr_chain.lua) и корректный Player.GetPlayerID
+- Добавлены уведомления «Цепочка зафиксирована / отменена» и жёлтая метка «ФИКС» над зафиксированной целью
+en:
+- Fixed Lock / cancel chain key bind (M5 & all keys): uses IsPressed() with 0.18s debounce so quick taps never drop or double-toggle
+- Added reliable cursor hero lookup (Z.target_near_cursor matching chen_martyr_chain.lua) and Player.GetPlayerID fallback
+- Added Chain locked / cancelled toasts and gold LOCK badge above the armed target
+
 [v1.1.5]
 ru:
 - Возвращена клавиша «Фиксировать / отменить цепочку» в раздел Фанатик / Martyrdom
