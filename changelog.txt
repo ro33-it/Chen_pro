@@ -1,3 +1,11 @@
+[v1.2.0]
+ru:
+- Крипы теперь сами подбегают к врагу (до 1100 ед.), который делает TP или кастует канал, если успевают добежать, и мгновенно сбивают его (exec_fast)
+- Добавлен приоритет прерывания S.int_chase: пока крип бежит сбивать TP, пуш/фарм/стак/строй не перебивают его приказ
+en:
+- Creeps now automatically sprint up to nearby TPing/channelling enemies (up to 1100u) if reachable in time and immediately cancel them (exec_fast)
+- Added S.int_chase override so push/farm/stack/follow orders never pull a creep away while sprinting to cancel a TP
+
 [v1.1.9]
 ru:
 - В «Инструменты сбива» добавлены спеллы крипов для сбития TP и кастов: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (корни сбивают TP)

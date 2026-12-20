@@ -1,4 +1,4 @@
--- Chen Pro v1.1.9 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.2.0 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.9 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.2.0 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.9",
+		chn_upd_status_lbl = "v1.2.0",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -559,7 +559,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.9 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.2.0 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.9",
+		chn_upd_status_lbl = "v1.2.0",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -822,8 +822,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.9",
-	DUP_GUARD_MIN_VER = { 1, 1, 9 },
+	VERSION = "v1.2.0",
+	DUP_GUARD_MIN_VER = { 1, 2, 0 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,15 +840,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"В «Инструменты сбива» добавлены спеллы крипов для сбития TP и кастов: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (корни сбивают TP)",
-			"Укорочена подпись «Авто-киллстил», чтобы не обрезалась в меню",
+			"Крипы теперь сами подбегают к врагу (до 1100 ед.), который делает TP или кастует канал, если успевают добежать, и мгновенно сбивают его (exec_fast)",
+			"Добавлен приоритет прерывания S.int_chase: пока крип бежит сбивать TP, пуш/фарм/стак/строй не перебивают его приказ",
 		},
 		en = {
-			"Added creep TP/channel interrupt spells to Interrupt tools: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (roots cancel TP)",
-			"Shortened Auto killsteal label to prevent UI clipping",
+			"Creeps now automatically sprint up to nearby TPing/channelling enemies (up to 1100u) if reachable in time and immediately cancel them (exec_fast)",
+			"Added S.int_chase override so push/farm/stack/follow orders never pull a creep away while sprinting to cancel a TP",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.0",
+			ru = {
+				"Крипы подбегают и сбивают TP/каналы рядом (до 1100 ед., с проверкой успевания)",
+			},
+			en = {
+				"Creeps sprint to cancel nearby TPs/channels (up to 1100u with arrival-time check)",
+			},
+		},
 		{
 			ver = "v1.1.9",
 			ru = {
@@ -1423,6 +1432,7 @@ local S = {
 	unit_mode = {}, -- per-unit override: "follow"|"push"|"push_max"|"stack"|"farm"
 	unit_camp = {},
 	stack_st = {},  -- per-unit 3-phase stack FSM: { camp_id, min, phase, aggro_at }
+	int_chase = {}, -- per-unit sprint-to-cancel-TP lock: { target, until_t }
 	force_mode_tick = false,
 	combo_locked = nil,
 	mode = nil,     -- global mode: "push"|"push_max"|"stack"|"farm"|nil
@@ -3593,33 +3603,52 @@ function H.run_wand(me, now)
 end
 
 function H.run_interrupt(me, now)
-	if not ui.int_on:Get() or (now - S.last_int_t) < 0.25 then return false end
+	if not ui.int_on:Get() or (now - S.last_int_t) < 0.12 then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	for _, etr in pairs(S.enemies) do
 		if etr.alive and etr.vis and etr.pos and not etr.invuln then
 			local is_tp = NPC.HasModifier(etr.u, "modifier_teleporting")
 			local is_ch = NPC.IsChannellingAbility(etr.u)
 			if (is_tp and ui.int_tp:Get()) or (is_ch and ui.int_chan:Get()) then
+				-- 1. Hero interrupt items
 				for _, id in ipairs(K.INT_ITEMS) do
 					if ui.items_on:Get() and ui.int_tools:Get(K.ITEMS[id].menu) then
 						local ok, ent = H.can_cast(me, id, false)
 						if ok and ent and H.dist2d(mp, etr.pos) <= H.cast_range(me, ent, K.ITEMS[id]) then
 							if H.cast_hero(me, id, etr.u, etr.pos) then
 								S.last_int_t = now
-								H.push_toast("save", L("chn_toast_int"), (NPC.GetUnitName(etr.u) or ""):gsub("^npc_dota_hero_", ""):upper(), etr.pos, NPC.GetUnitName(etr.u), K.ITEMS[id].icon, 3.0, now)
+								H.push_toast("save", L("chn_toast_int"), H.pretty_unit_name(NPC.GetUnitName(etr.u) or ""), etr.pos, NPC.GetUnitName(etr.u), K.ITEMS[id].icon, 3.0, now)
 								return true
 							end
 						end
 					end
 				end
+
+				-- 2. Compute remaining TP/channel time so creeps only chase reachable interrupts
+				local rem_t = 3.0
+				if is_tp and NPC.GetModifier and Modifier and Modifier.GetDieTime then
+					local mod = NPC.GetModifier(etr.u, "modifier_teleporting")
+					if mod then
+						local ok_d, dt_end = pcall(Modifier.GetDieTime, mod)
+						if ok_d and type(dt_end) == "number" and dt_end > now then
+							rem_t = H.clamp(dt_end - now, 0.35, 5.0)
+						end
+					end
+				end
+
+				-- 3. In-range instant cast (exec_fast = true), track closest reachable sprint candidate
+				local best_chase, best_d = nil, 1101
 				for _, u in ipairs(S.units) do
 					if H.alive_npc(u) and not H.muted(u) then
 						local up = Entity.GetAbsOrigin(u)
+						local uid = H.idx(u)
 						if ui.int_tools:Get("enraged_wildkin_hurricane") and H.try_hurricane_vector(me, u, etr.u, now) then
-							S.last_int_t = now; return true
+							S.last_int_t = now
+							S.int_chase[uid] = nil
+							return true
 						end
-						for _, sp in ipairs(H.unit_spells(u, H.idx(u), now)) do
-							if K.INT_CREEP_SPELLS[sp.name] and sp.name ~= "enraged_wildkin_hurricane" and Ability.IsCastable(sp.ab, NPC.GetMana(u)) then
+						for _, sp in ipairs(H.unit_spells(u, uid, now)) do
+							if K.INT_CREEP_SPELLS[sp.name] and Ability.IsCastable(sp.ab, NPC.GetMana(u)) then
 								local mkey = (sp.name == "mud_golem_hurl_big_boulder") and "mud_golem_hurl_boulder" or sp.name
 								local is_root = (K.DISABLE_KIND[sp.name] == "root")
 								local listed = false
@@ -3628,21 +3657,39 @@ function H.run_interrupt(me, now)
 								end
 								local allowed = (not listed) or (ui.int_tools:Get(mkey) == true)
 								if is_root and not (is_tp and ui.int_tp:Get()) then allowed = false end
-								local cr = (sp.cr and sp.cr > 0) and sp.cr or 350
-								if allowed and H.dist2d(up, etr.pos) <= cr and H.can_order() then
-									S.last_int_t = now
-									if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
-										H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, etr.u, etr.pos, u, sp.ab, false)
-									elseif H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
-										H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, etr.pos, u, sp.ab, false)
-									else
-										H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, up, u, sp.ab, false)
+								if allowed then
+									local cr = (sp.cr and sp.cr > 0) and sp.cr or 350
+									local d = H.dist2d(up, etr.pos)
+									if d <= cr and sp.name ~= "enraged_wildkin_hurricane" and H.can_order() then
+										S.last_int_t = now
+										S.int_chase[uid] = nil
+										if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
+											H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, etr.u, etr.pos, u, sp.ab, true)
+										elseif H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
+											H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, etr.pos, u, sp.ab, true)
+										else
+											H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, up, u, sp.ab, true)
+										end
+										H.push_toast("save", L("chn_toast_int"), H.pretty_unit_name(NPC.GetUnitName(etr.u) or ""), etr.pos, NPC.GetUnitName(etr.u), "panorama/images/spellicons/" .. mkey .. "_png.vtex_c", 3.0, now)
+										return true
+									elseif d > cr and d <= 1100 and d < best_d then
+										local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 320
+										if ((d - cr) / math.max(200, ms)) <= (rem_t + 0.35) then
+											best_chase, best_d = u, d
+										end
 									end
-									return true
 								end
 							end
 						end
 					end
+				end
+
+				-- 4. No hero item / in-range creep -> sprint closest capable creep to cancel!
+				if best_chase then
+					local buid = H.idx(best_chase)
+					S.int_chase[buid] = { target = etr.u, until_t = now + 0.55 }
+					H.order_one(best_chase, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, etr.pos, "intmv" .. H.idx(etr.u), 0.25, nil, true)
+					return true
 				end
 			end
 		end
@@ -4142,17 +4189,24 @@ function H.tick_creeps(me, now)
 	local auto_list = {}
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
-		local um = S.unit_mode[id]
-		if um == "push" then
-			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), force_cmd)
-		elseif um == "push_max" then
-			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1), force_cmd)
-		elseif um == "stack" then
-			H.run_stack_unit(u, used_camps, cur_min, force_cmd)
-		elseif um == "farm" then
-			H.run_farm_unit(me, u, used_camps, now, cur_min)
+		local ic = S.int_chase[id]
+		if ic and now < (ic.until_t or 0) and H.attackable(ic.target)
+			and (NPC.HasModifier(ic.target, "modifier_teleporting") or NPC.IsChannellingAbility(ic.target)) then
+			S.busy[id] = true
 		else
-			auto_list[#auto_list + 1] = u
+			if ic then S.int_chase[id] = nil end
+			local um = S.unit_mode[id]
+			if um == "push" then
+				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), force_cmd)
+			elseif um == "push_max" then
+				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1), force_cmd)
+			elseif um == "stack" then
+				H.run_stack_unit(u, used_camps, cur_min, force_cmd)
+			elseif um == "farm" then
+				H.run_farm_unit(me, u, used_camps, now, cur_min)
+			else
+				auto_list[#auto_list + 1] = u
+			end
 		end
 	end
 	if #auto_list == 0 then return end
@@ -5554,7 +5608,7 @@ end
 
 function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
-	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st = {}, {}, {}, {}
+	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
