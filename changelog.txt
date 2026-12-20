@@ -1,3 +1,15 @@
+[v1.0.1]
+ru:
+- Удалён режим и все настройки побега героя (Escape) как лишние для Chen
+- Исправлена ошибка Lua в is_hard_disabled / can_creep_cast / HUD крипов при смерти или исчезновении призванного юнита (Entity.IsNPC/IsAlive + фильтрация кэша крипов)
+- Устранён спам ордерами атаки/движения крипов (до 440+ повторных приказов из issue_creep_order) и дёргание орб-волка в Hit & Run; векторный Wildwing Hurricane теперь отправляется через executeFast=false и задержку 0.075с
+- Переработана логика пуша линии (крипы атакуют реальную вражескую волну/вышку и двигаются вперёд к вражеской базе/курсору вместо возврата в центр карты 400,400), умнее работают Auto Persuade, Auto Stacker, Divine Favor и пассивные бафы крипов
+en:
+- Removed Hero Escape mode and all Escape settings from UI and runtime loop
+- Fixed Lua runtime error in is_hard_disabled / can_creep_cast / creep HUD when a controlled creep/summon despawns (Entity.IsNPC/IsAlive guards and live cache filtering)
+- Eliminated creep attack/move order flooding (deduplicated issue_creep_order) and smoother Hit & Run spacing; vector Wildwing Hurricane now uses executeFast=false with 0.075s delay
+- Reworked Wave Push targeting (pushes real enemy lane creeps/towers or forward toward enemy core instead of walking back to river 400,400) and refined Auto Persuade, Auto Stacker, Divine Favor, and passive creep buffs
+
 [v1.0.0]
 ru:
 - Релиз Chen Pro v1.0.0 для Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)

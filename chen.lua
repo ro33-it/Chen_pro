@@ -295,7 +295,6 @@ local localization = qLocalization.new({
 		chp_group_auto = "Auto Killsteal & Interrupt",
 		chp_group_visuals = "World Visuals & HUD",
 		chp_group_target = "Target Selection",
-		chp_group_escape = "Escape Settings",
 		chp_group_hitrun = "Hit and Run",
 		chp_group_hud_ind = "Item Indicators",
 
@@ -305,7 +304,7 @@ local localization = qLocalization.new({
 		chp_upd_m_ask = "Ask me",
 		chp_upd_m_auto = "Auto",
 		chp_upd_m_off = "Off",
-		chp_upd_status_lbl = "v1.0.0",
+		chp_upd_status_lbl = "v1.0.1",
 		chp_upd_check = "Check / Update",
 		chp_upd_check_tip = "Check GitHub for a newer version.",
 		chp_upd_changelog = "What's New",
@@ -511,7 +510,7 @@ local localization = qLocalization.new({
 		chp_builtin_warn_sub = "Built-in Chen script is ON and conflicts with Chen Pro.",
 		chp_builtin_warn_path = "Disable: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
 
-		-- Target, Escape, HitRun & HUD
+		-- Target, HitRun & HUD
 		chp_target_style = "Target Lock Style",
 		chp_target_style_tip = "Locked keeps your initial combo target; Free switches dynamically.",
 		chp_target_locked = "Locked",
@@ -529,17 +528,6 @@ local localization = qLocalization.new({
 		chp_target_works_on_tip = "Include Illusions, Clones, or Lone Druid Spirit Bear.",
 		chp_target_unsafe = "Ignore Cursor Radius",
 		chp_target_unsafe_tip = "Pick the nearest valid enemy even outside cursor search radius.",
-
-		chp_escape_key = "Escape Key",
-		chp_escape_key_tip = "Hold to use defensive items, Glimmer, Force Staff, Ghost, and flee with creep peel.",
-		chp_bind_escape = "Escape",
-		chp_escape_dir = "Escape Direction",
-		chp_escape_dir_tip = "Where Escape moves and aims Force Staff / Blink.",
-		chp_dir_fountain = "Toward Fountain",
-		chp_dir_cursor = "Toward Cursor",
-		chp_dir_away = "Away from Enemies",
-		chp_escape_items = "Escape Items & Neutrals",
-		chp_escape_items_tip = "Items and neutrals allowed during Escape (drag to prioritize).",
 
 		chp_hitrun = "Hit and Run",
 		chp_hitrun_tip = "Orb-walk smoothly between Chen ranged attacks.",
@@ -578,7 +566,6 @@ local localization = qLocalization.new({
 		chp_group_auto = "Авто-киллстил и сбив",
 		chp_group_visuals = "Визуалы в мире и HUD",
 		chp_group_target = "Выбор цели",
-		chp_group_escape = "Настройки побега",
 		chp_group_hitrun = "Хит-энд-ран",
 		chp_group_hud_ind = "Индикаторы слотов",
 
@@ -588,7 +575,7 @@ local localization = qLocalization.new({
 		chp_upd_m_ask = "Спросить",
 		chp_upd_m_auto = "Авто",
 		chp_upd_m_off = "Выкл",
-		chp_upd_status_lbl = "v1.0.0",
+		chp_upd_status_lbl = "v1.0.1",
 		chp_upd_check = "Проверить / Обновить",
 		chp_upd_check_tip = "Проверить новую версию на GitHub.",
 		chp_upd_changelog = "Что нового",
@@ -794,7 +781,7 @@ local localization = qLocalization.new({
 		chp_builtin_warn_sub = "Включён основной скрипт на Chen — он конфликтует с Chen Pro.",
 		chp_builtin_warn_path = "Отключи: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
 
-		-- Target, Escape, HitRun & HUD
+		-- Target, HitRun & HUD
 		chp_target_style = "Фиксация цели",
 		chp_target_style_tip = "Фиксированная держит цель до отпускания клавиши; Свободная переключается динамически.",
 		chp_target_locked = "Фиксированная",
@@ -812,17 +799,6 @@ local localization = qLocalization.new({
 		chp_target_works_on_tip = "Включить иллюзии, клонов или медведя Lone Druid.",
 		chp_target_unsafe = "Игнорировать радиус курсора",
 		chp_target_unsafe_tip = "Выбирать ближайшего врага, даже если курсор далеко.",
-
-		chp_escape_key = "Клавиша побега (Escape)",
-		chp_escape_key_tip = "Удерживайте для прожима защитных предметов, Glimmer, Force Staff, Ghost и отхода.",
-		chp_bind_escape = "Побег",
-		chp_escape_dir = "Направление побега",
-		chp_escape_dir_tip = "Куда двигаться и направлять Force Staff / Blink при побеге.",
-		chp_dir_fountain = "На фонтан",
-		chp_dir_cursor = "К курсору",
-		chp_dir_away = "От врагов",
-		chp_escape_items = "Предметы и нейтралки для побега",
-		chp_escape_items_tip = "Предметы и нейтральные артефакты для побега (перетаскивайте для приоритета).",
 
 		chp_hitrun = "Хит-энд-ран",
 		chp_hitrun_tip = "Плавный орб-волк между дальними атаками Chen.",
@@ -860,7 +836,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_chen_png.vtex_c",
 	ORDER_ID = "chp_cast",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.0",
+	VERSION = "v1.0.1",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -1122,11 +1098,6 @@ local K = {
 	},
 	NEUTRAL_OFF_ORDER = { "jidi_pollen_bag", "crippling_crossbow", "brick", "heavy_blade", "demonicon", "riftshadow_prism", "kobold_cup", "fallen_sky" },
 	NEUTRAL_DEF_ORDER = { "minotaur_horn", "psychic_headband", "idol_of_screeauk", "ash_legion_shield", "metamorphic_mandible", "seeds_of_serenity", "polliwog_charm", "mana_draught", "flicker" },
-	ESCAPE_ITEMS_ORDER = {
-		"blink", "flicker", "wind_waker", "eul", "force_staff", "hurricane_pike", "glimmer",
-		"ghost", "lotus", "solar", "pavise", "bearing", "drums", "greaves", "mekansm",
-		"bkb", "minotaur_horn", "idol_of_screeauk", "psychic_headband", "disperser",
-	},
 	LINK_ORDER = {
 		"force_staff", "hurricane_pike", "atos", "eul", "wind_waker", "nullifier",
 		"diffusal", "disperser", "halberd", "orchid", "bloodthorn", "ethereal", "hex",
@@ -1278,9 +1249,6 @@ for _, id in ipairs(K.SUPPORT_ORDER) do
 		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "sup" }
 	end
 end
-for _, nm in ipairs(K.ITEMS.blink.names) do
-	K.HUD_ITEM_MAP[nm] = { id = "blink", def = K.ITEMS.blink, kind = "blink" }
-end
 for _, id in ipairs(K.NEUTRAL_OFF_ORDER) do
 	for _, nm in ipairs(K.ITEMS[id].names) do
 		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "neu_off" }
@@ -1378,7 +1346,7 @@ do
 	ui.persuade_key = g_creeps:Bind("chp_persuade_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.persuasion.icon)
 	ui.persuade_key:ToolTip("chp_persuade_key_tip")
 	ui.persuade_key:Properties(L("chp_bind_persuade"))
-	ui.auto_creep_recall = g_creeps:Switch("chp_auto_creep_recall", true, "\u{f3ed}")
+	ui.auto_creep_recall = g_creeps:Switch("chp_auto_creep_recall", false, "\u{f3ed}")
 	ui.auto_creep_recall:ToolTip("chp_auto_creep_recall_tip")
 	ui.auto_stack = g_creeps:Switch("chp_auto_stack", false, "\u{f017}")
 	ui.auto_stack:ToolTip("chp_auto_stack_tip")
@@ -1516,7 +1484,7 @@ do
 	ui.support_save_allies = g_sup:Switch("chp_support_save_allies", true, "\u{f3ed}")
 	ui.support_save_allies:ToolTip("chp_support_save_allies_tip")
 
-	ui.persuade_mode = g_pers:Combo("chp_persuade_mode", { "chp_pers_off", "chp_pers_prio_only", "chp_pers_fill_upg" }, 2)
+	ui.persuade_mode = g_pers:Combo("chp_persuade_mode", { "chp_pers_off", "chp_pers_prio_only", "chp_pers_fill_upg" }, 1)
 	ui.persuade_mode:Image(K.SPELLS.persuasion.icon)
 	ui.persuade_mode:ToolTip("chp_persuade_mode_tip")
 
@@ -1585,7 +1553,6 @@ do
 	-- 4. Additional Settings
 	local p_extra = tab:Create("Additional Settings")
 	local g_tgt = p_extra:Create("chp_group_target", Enum.GroupSide.Left)
-	local g_esc = p_extra:Create("chp_group_escape", Enum.GroupSide.Left)
 	local g_hr = p_extra:Create("chp_group_hitrun", Enum.GroupSide.Right)
 	local g_hud = p_extra:Create("chp_group_hud_ind", Enum.GroupSide.Right)
 
@@ -1615,23 +1582,6 @@ do
 	ui.target_works_on:ToolTip("chp_target_works_on_tip")
 	ui.target_unsafe = g_tgt:Switch("chp_target_unsafe", false, "\u{f071}")
 	ui.target_unsafe:ToolTip("chp_target_unsafe_tip")
-
-	ui.escape_key = g_esc:Bind("chp_escape_key", Enum.ButtonCode.KEY_NONE, "\u{f70c}")
-	ui.escape_key:ToolTip("chp_escape_key_tip")
-	ui.escape_key:Properties(L("chp_bind_escape"))
-	ui.escape_dir = g_esc:Combo("chp_escape_dir", { "chp_dir_fountain", "chp_dir_cursor", "chp_dir_away" }, 0)
-	ui.escape_dir:Icon("\u{f124}")
-	ui.escape_dir:ToolTip("chp_escape_dir_tip")
-
-	local esc_list = {}
-	for _, id in ipairs(K.ESCAPE_ITEMS_ORDER) do
-		local d = K.ITEMS[id]
-		esc_list[#esc_list + 1] = { d.menu, d.icon, true }
-	end
-	ui.escape_items = g_esc:MultiSelect("chp_escape_items", esc_list, false)
-	ui.escape_items:Icon("\u{f3ed}")
-	ui.escape_items:ToolTip("chp_escape_items_tip")
-	ui.escape_items:DragAllowed(true)
 
 	ui.hitrun = g_hr:Switch("chp_hitrun", true, "\u{f70c}")
 	ui.hitrun:ToolTip("chp_hitrun_tip")
@@ -1759,10 +1709,6 @@ do
 		ui.target_works_on:Disabled(not on)
 		ui.target_unsafe:Disabled(not on)
 
-		ui.escape_key:Disabled(not on)
-		ui.escape_dir:Disabled(not on)
-		ui.escape_items:Disabled(not on)
-
 		ui.hitrun:Disabled(not on)
 		ui.attack_in_combo:Disabled(not on)
 		ui.move_style:Disabled(not on)
@@ -1805,7 +1751,6 @@ local state = {
 	locked_target = nil,
 	preview_target = nil,
 	was_in_combo = false,
-	was_in_escape = false,
 	last_game_time = nil,
 	cached_extra_units = {},
 	cached_extra_at = 0,
@@ -1831,6 +1776,7 @@ local state = {
 	my_creeps = {},
 	my_creeps_at = -1,
 	creep_order_cd = {},
+	creep_last_order = {},
 	creep_spell_cd = {},
 	pending_vec_hurricanes = {},
 	target_cc_flight = {},
@@ -1847,7 +1793,6 @@ local state = {
 	stack_pull_pos = nil,
 	stack_aggro_sent_min = -1,
 	stack_pull_sent_min = -1,
-	escape_invis_at = 0,
 	killable_cache = {},
 	killable_cache_at = 0,
 	fountain_cache = nil,
@@ -2184,7 +2129,7 @@ function H.is_rooted_or_leashed(unit)
 end
 
 function H.is_hard_disabled(unit, allow_out_of_game)
-	if not unit then return true end
+	if not unit or not Entity.IsNPC(unit) or not Entity.IsAlive(unit) then return true end
 	local ms = Enum.ModifierState
 	if NPC.IsStunned(unit)
 		or NPC.HasState(unit, ms.MODIFIER_STATE_HEXED)
@@ -2215,10 +2160,8 @@ function H.has_any_mod(unit, set)
 end
 
 function H.is_stealth_protected(me, now)
-	if not me then return false end
-	local inv_st = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
-	local recent_esc_inv = ((now - (state.escape_invis_at or 0)) <= 0.55)
-	if not inv_st and not recent_esc_inv then return false end
+	if not me or not Entity.IsNPC(me) then return false end
+	if not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then return false end
 	return (not NPC.HasModifier(me, "modifier_item_dustofappearance"))
 		and (not NPC.HasModifier(me, "modifier_truesight"))
 		and (not NPC.HasModifier(me, "modifier_gem_active"))
@@ -2411,9 +2354,7 @@ end
 function H.is_hud_item_enabled(id, kind)
 	local def = K.ITEMS[id]
 	if not def then return false end
-	if kind == "blink" or id == "blink" then
-		return ui.items_enable:Get() and ui.escape_items:Get(def.menu)
-	elseif kind == "neu_off" then
+	if kind == "neu_off" then
 		return ui.neutrals_enable:Get() and ui.neutral_off:Get(def.menu)
 	elseif kind == "neu_def" then
 		return ui.neutrals_enable:Get() and ui.neutral_def:Get(def.menu)
@@ -2428,10 +2369,7 @@ end
 function H.toggle_hud_item(id, kind)
 	local def = K.ITEMS[id]
 	if not def then return end
-	if kind == "blink" or id == "blink" then
-		if not ui.items_enable:Get() then ui.items_enable:Set(true) end
-		ui.escape_items:Set(def.menu, not ui.escape_items:Get(def.menu))
-	elseif kind == "neu_off" then
+	if kind == "neu_off" then
 		if not ui.neutrals_enable:Get() then
 			ui.neutrals_enable:Set(true)
 			ui.neutral_off:Set(def.menu, true)
@@ -3048,14 +2986,46 @@ end
 -- Chen Persuaded Creep Registry & Unit Order Helpers
 -- ============================================================================
 function H.issue_creep_order(pl, creep, order_type, target_ent, pos, ab)
-	if not pl or not creep or not Entity.IsAlive(creep) then return false end
+	if not pl or not creep or not Entity.IsNPC(creep) or not Entity.IsAlive(creep) then return false end
 	local now = H.now()
 	if (state.creep_order_cd[creep] or 0) > now then return false end
+
+	local is_move_or_atk = (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET)
+		or (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE)
+		or (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION)
+	local prev = state.creep_last_order[creep]
+	if is_move_or_atk and prev and prev.ord == order_type then
+		local age = now - (prev.at or 0)
+		if order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET and target_ent and prev.target and H.same_entity(prev.target, target_ent) then
+			if age < 0.65 and (NPC.IsAttacking(creep) or NPC.IsRunning(creep) or age < 0.30) then
+				return false
+			end
+		elseif (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE or order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION) and pos and prev.pos then
+			if age < 0.70 and H.dist2d(pos, prev.pos) <= 135 and (NPC.IsRunning(creep) or NPC.IsAttacking(creep) or age < 0.35) then
+				return false
+			end
+			if order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE and NPC.IsAttacking(creep) and age < 1.10 then
+				return false
+			end
+		end
+	end
+
 	local issuer = Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY
 		or Enum.PlayerOrderIssuer.PLAYER_ORDER_ISSUER_PASSED_UNIT_ONLY
 	local vec = pos or Vector(0, 0, 0)
-	Player.PrepareUnitOrders(pl, order_type, target_ent, vec, ab, issuer, creep, false, false, false, true, K.ORDER_ID, false)
+	local fast = not (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION)
+	Player.PrepareUnitOrders(pl, order_type, target_ent, vec, ab, issuer, creep, false, false, false, fast, K.ORDER_ID, false)
 	state.creep_order_cd[creep] = now + 0.14
+	if is_move_or_atk then
+		state.creep_last_order[creep] = {
+			ord = order_type,
+			target = target_ent,
+			pos = pos and H.copy_vec(pos) or nil,
+			at = now,
+		}
+	elseif order_type ~= Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE and order_type ~= Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO then
+		state.creep_last_order[creep] = nil
+	end
 	return true
 end
 
@@ -3102,6 +3072,20 @@ end
 
 function H.get_my_creeps(me, now)
 	if state.my_creeps_at >= 0 and now >= state.my_creeps_at and (now - state.my_creeps_at) < 0.12 then
+		local filtered = {}
+		local dirty = false
+		for i = 1, #state.my_creeps do
+			local c = state.my_creeps[i]
+			if c and c.u and Entity.IsNPC(c.u) and Entity.IsAlive(c.u) and not Entity.IsDormant(c.u) then
+				c.pos = Entity.GetAbsOrigin(c.u)
+				c.hp_pct = H.hp_pct(c.u)
+				c.mana = NPC.GetMana(c.u) or 0
+				filtered[#filtered + 1] = c
+			else
+				dirty = true
+			end
+		end
+		if dirty then state.my_creeps = filtered end
 		return state.my_creeps
 	end
 	state.my_creeps_at = now
@@ -3156,7 +3140,7 @@ function H.get_my_creeps(me, now)
 end
 
 function H.can_creep_cast(c, sp, now)
-	if not c or not sp or not sp.ab then return false end
+	if not c or not c.u or not Entity.IsNPC(c.u) or not Entity.IsAlive(c.u) or not sp or not sp.ab or not Entity.IsAbility(sp.ab) then return false end
 	if H.is_hard_disabled(c.u, false) or NPC.IsSilenced(c.u) then return false end
 	if (state.creep_spell_cd[sp.ab] or 0) > now then return false end
 	if Ability.IsInAbilityPhase and Ability.IsInAbilityPhase(sp.ab) then return false end
@@ -3169,10 +3153,10 @@ function H.tick_pending_vec_hurricanes(now)
 	local pl = Players.GetLocal()
 	if not pl then return end
 	for creep, pv in pairs(state.pending_vec_hurricanes) do
-		if (not pv) or now >= pv.expire_at or not creep or not Entity.IsAlive(creep) then
+		if (not pv) or now >= pv.expire_at or not creep or not Entity.IsNPC(creep) or not Entity.IsAlive(creep) then
 			state.pending_vec_hurricanes[creep] = nil
 		elseif now >= pv.send_at then
-			if pv.target and Entity.IsEntity(pv.target) and Entity.IsAlive(pv.target) then
+			if pv.target and Entity.IsNPC(pv.target) and Entity.IsAlive(pv.target) then
 				Player.PrepareUnitOrders(
 					pl,
 					Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET,
@@ -3181,7 +3165,7 @@ function H.tick_pending_vec_hurricanes(now)
 					pv.ab,
 					Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
 					creep,
-					false, false, false, true, K.ORDER_ID, false
+					false, false, false, false, K.ORDER_ID, false
 				)
 				state.creep_spell_cd[pv.ab] = now + 0.45
 			end
@@ -3347,8 +3331,10 @@ function H.run_divine_favor(me, now, in_combo)
 			if atr.alive and not atr.dormant and atr.pos and not atr.invuln and not atr.has_df
 				and not NPC.HasState(ally, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
 				and H.dist2d(mp, atr.pos) <= cr then
-				local n_en = H.count_enemies_near_pos(atr.pos, 900, now)
-				local want = (atr.hp_pct <= thr) or (in_combo and n_en > 0 and atr.hp_pct <= 92)
+				local n_en = H.count_enemies_near_pos(atr.pos, 950, now)
+				local in_danger = (n_en > 0) or ((atr.dot_dps or 0) > 0) or (H.get_ally_incoming_damage(ally, now, 0.8) > 0)
+				local want = (in_combo and n_en > 0 and atr.hp_pct <= 92)
+					or (ui.df_auto_ally:Get() and ((in_danger and atr.hp_pct <= thr) or (atr.hp_pct <= math.min(thr, 38))))
 				if want and atr.hp_pct < best_score then
 					best_score = atr.hp_pct
 					best_a = ally
@@ -3365,13 +3351,14 @@ function H.run_divine_favor(me, now, in_combo)
 		end
 	end
 
-	-- 2. Buff top combat/pushing creep when pushing or in combo
+	-- 2. Buff top combat/pushing creep when pushing or in combo near enemies/buildings
 	if ui.df_creep_boost:Get() and (in_combo or ui.wave_push_key:IsDown()) then
 		local creeps = H.get_my_creeps(me, now)
 		for i = 1, #creeps do
 			local c = creeps[i]
 			if c.pos and H.dist2d(mp, c.pos) <= cr and not NPC.HasModifier(c.u, "modifier_chen_divine_favor")
-				and not NPC.HasState(c.u, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE) then
+				and not NPC.HasState(c.u, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+				and (in_combo or NPC.IsAttacking(c.u) or H.count_enemies_near_pos(c.pos, 950, now) > 0) then
 				local sent, sent_ent = H.cast_order(me, "divine_favor", c.u, c.pos, true)
 				if sent then
 					H.begin_pending_cast(me, "divine_favor", sent_ent, c.u, c.pos, now)
@@ -3636,22 +3623,23 @@ function H.run_creep_passive_abuses(me, now, in_combo)
 				local sp = c.spells[j]
 				local def = sp.def
 				if H.can_creep_cast(c, sp, now) then
-					-- 1. Harpy Scout Flying Vision Toggle
+					-- 1. Harpy Scout Flying Vision Toggle (only when moving or near danger)
 					if sp.name == "harpy_scout_take_off" and ui.creep_harpy_vision:Get() then
 						local is_on = Ability.GetToggleState and Ability.GetToggleState(sp.ab)
 						local mana_pct = (NPC.GetMaxMana(c.u) or 1) > 0 and ((c.mana / math.max(1, NPC.GetMaxMana(c.u))) * 100) or 100
-						if (not is_on) and mana_pct >= 40 then
+						local want_fly = (NPC.IsRunning(c.u) == true) or H.count_enemies_near_pos(c.pos, 1450, now) > 0 or in_combo
+						if (not is_on) and want_fly and mana_pct >= 45 then
 							H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE, nil, nil, sp.ab)
-							state.creep_spell_cd[sp.ab] = now + 1.0
-							return true
+							state.creep_spell_cd[sp.ab] = now + 1.2
+							break
 						end
 
 					-- 2. Prowler Shaman Auto-Cast Freeze
 					elseif sp.name == "spawnlord_master_freeze" then
 						if Ability.GetAutoCastState and not Ability.GetAutoCastState(sp.ab) then
 							H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO, nil, nil, sp.ab)
-							state.creep_spell_cd[sp.ab] = now + 1.0
-							return true
+							state.creep_spell_cd[sp.ab] = now + 1.2
+							break
 						end
 
 					-- 3. Friendly Buffs, Heals & Water Bubbles
@@ -3663,7 +3651,8 @@ function H.run_creep_passive_abuses(me, now, in_combo)
 								and not NPC.HasState(ally, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
 								and H.dist2d(c.pos, atr.pos) <= cr then
 								if def.role == "buff" then
-									if (not def.mod or not NPC.HasModifier(ally, def.mod)) then
+									if (not def.mod or not NPC.HasModifier(ally, def.mod))
+										and (in_combo or H.count_enemies_near_pos(atr.pos, 1100, now) > 0 or NPC.IsAttacking(ally)) then
 										local sc = H.same_entity(ally, me) and 50 or atr.hp_pct
 										if sp.name == "big_thunder_lizard_frenzy" and not H.same_entity(ally, me) then
 											sc = sc - 40
@@ -3689,8 +3678,8 @@ function H.run_creep_passive_abuses(me, now, in_combo)
 						end
 						if best_ally then
 							if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, best_ally, Entity.GetAbsOrigin(best_ally), sp.ab) then
-								state.creep_spell_cd[sp.ab] = now + 0.50
-								return true
+								state.creep_spell_cd[sp.ab] = now + 0.55
+								break
 							end
 						end
 
@@ -3701,8 +3690,8 @@ function H.run_creep_passive_abuses(me, now, in_combo)
 							if atr.alive and not atr.dormant and atr.pos and (atr.silenced or atr.rooted or atr.has_purge_debuff)
 								and H.dist2d(c.pos, atr.pos) <= cr then
 								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, ally, atr.pos, sp.ab) then
-									state.creep_spell_cd[sp.ab] = now + 0.45
-									return true
+									state.creep_spell_cd[sp.ab] = now + 0.50
+									break
 								end
 							end
 						end
@@ -3733,17 +3722,17 @@ function H.run_creep_passive_abuses(me, now, in_combo)
 									sp.ab,
 									Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
 									c.u,
-									false, false, false, true, K.ORDER_ID, false
+									false, false, false, false, K.ORDER_ID, false
 								)
 								state.pending_vec_hurricanes[c.u] = {
 									ab = sp.ab,
 									target = h,
 									pos = H.copy_vec(tr.pos),
-									send_at = now + 0.06,
+									send_at = now + 0.075,
 									expire_at = now + 0.45,
 								}
-								state.creep_spell_cd[sp.ab] = now + 0.50
-								return true
+								state.creep_spell_cd[sp.ab] = now + 0.55
+								break
 							end
 						end
 					end
@@ -3767,8 +3756,8 @@ function H.run_creep_rescue(me, now)
 	local far_endangered = false
 	for i = 1, #creeps do
 		local c = creeps[i]
-		if c.pos and c.hp_pct <= thr and H.count_enemies_near_pos(c.pos, 850, now) > 0 then
-			if H.dist2d(mp, c.pos) > 950 and c.is_persuaded then
+		if c.pos and c.u ~= state.stack_creep and c.hp_pct <= thr and H.count_enemies_near_pos(c.pos, 850, now) > 0 then
+			if H.dist2d(mp, c.pos) > 1050 and c.is_persuaded then
 				far_endangered = true
 			end
 			local retreat_pt = H.extend2d(c.pos, fnt, 700)
@@ -3776,8 +3765,8 @@ function H.run_creep_rescue(me, now)
 		end
 	end
 
-	-- Self-cast Holy Persuasion to teleport far endangered creeps to Chen
-	if far_endangered and not H.is_hog_channelling(me) then
+	-- Self-cast Holy Persuasion to teleport far endangered creeps to Chen (only when Chen is safe)
+	if far_endangered and not H.is_hog_channelling(me) and H.count_enemies_near_pos(mp, 800, now) == 0 then
 		local ok_p, p_ent = H.can_cast_action(me, "persuasion", false)
 		if ok_p and p_ent then
 			if H.cast_order(me, "persuasion", me, mp, true) then
@@ -3921,13 +3910,13 @@ function H.run_creep_combo_ai(me, target, tr, now, harass_only)
 										sp.ab,
 										Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
 										c.u,
-										false, false, false, true, K.ORDER_ID, false
+										false, false, false, false, K.ORDER_ID, false
 									)
 									state.pending_vec_hurricanes[c.u] = {
 										ab = sp.ab,
 										target = target,
 										pos = H.copy_vec(tp),
-										send_at = now + 0.06,
+										send_at = now + 0.075,
 										expire_at = now + 0.45,
 									}
 									state.creep_spell_cd[sp.ab] = now + 0.55
@@ -3965,18 +3954,25 @@ end
 function H.run_auto_persuade(me, now, force_manual)
 	local mode = ui.persuade_mode:Get() -- 0=Off, 1=Best Priority Only, 2=Fill Any + Upgrade
 	if (not force_manual) and (not ui.auto_persuade:Get() or mode == 0) then return false end
-	if (now - (state.last_persuade_at or 0)) < 0.45 then return false end
+	if (now - (state.last_persuade_at or 0)) < 0.85 then return false end
 
 	local ok_p, p_ent = H.can_cast_action(me, "persuasion", false)
 	if not ok_p or not p_ent then return false end
 
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+	if not force_manual then
+		local near_en = H.count_enemies_near_pos(mp, 900, now)
+		if near_en > 0 then return false end
+		local my_mana = NPC.GetMana(me) or 0
+		if H.count_enemies_near_pos(mp, 1600, now) > 0 and my_mana < 220 then return false end
+	end
+
 	local max_units, level_req, max_ancients = H.get_persuasion_limits(me)
 	if max_units <= 0 then return false end
 
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return false end
 	local cr = H.spell_cast_range(me, p_ent, K.SPELLS.persuasion, "persuasion")
-	local search_r = force_manual and (cr + 350) or (cr + 60)
+	local search_r = force_manual and (cr + 350) or cr
 
 	local creeps = H.get_my_creeps(me, now)
 	local pers_count, anc_count = 0, 0
@@ -3994,31 +3990,36 @@ function H.run_auto_persuade(me, now, force_manual)
 	local best_u, best_score = nil, math.huge
 
 	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if u and Entity.IsEntity(u) and Entity.IsAlive(u) and not Entity.IsDormant(u)
+		if u and Entity.IsNPC(u) and Entity.IsAlive(u) and not Entity.IsDormant(u)
 			and Entity.GetTeamNum(u) ~= my_team
 			and (NPC.IsNeutral and NPC.IsNeutral(u))
 			and not (NPC.IsRoshan and NPC.IsRoshan(u))
 			and not (NPC.IsAncient and NPC.IsAncient(u) and max_ancients <= 0)
+			and not NPC.HasModifier(u, "modifier_chen_holy_persuasion")
+			and not NPC.HasModifier(u, "modifier_dominated")
+			and (state.persuade_cd_until[u] or 0) <= now
 			and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
 			local un = NPC.GetUnitName(u) or ""
-			local is_anc = H.is_ancient_unit(u, un)
-			local ulvl = H.get_unit_level(u, un)
-			local up = Entity.GetAbsOrigin(u)
-			if up and ulvl <= level_req and ((not is_anc) or anc_count < max_ancients) then
-				local d = H.dist2d(mp, up)
-				if d <= search_r then
-					local rank, in_enabled = H.get_creep_priority_rank(un)
-					local allow = false
-					if pers_count < max_units then
-						allow = force_manual or (mode == 2) or in_enabled
-					elseif (mode == 2 or force_manual) and in_enabled and rank < worst_rank then
-						allow = true
-					end
-					if allow then
-						local sc = rank * 1000 + (cursor and H.dist2d(cursor, up) or d)
-						if sc < best_score then
-							best_score = sc
-							best_u = u
+			if not un:find("miniboss", 1, true) then
+				local is_anc = H.is_ancient_unit(u, un)
+				local ulvl = H.get_unit_level(u, un)
+				local up = Entity.GetAbsOrigin(u)
+				if up and ulvl <= level_req and ((not is_anc) or anc_count < max_ancients) then
+					local d = H.dist2d(mp, up)
+					if d <= search_r then
+						local rank, in_enabled = H.get_creep_priority_rank(un)
+						local allow = false
+						if pers_count < max_units then
+							allow = force_manual or (mode == 2) or in_enabled
+						elseif (mode == 2 or force_manual) and in_enabled and rank < worst_rank then
+							allow = true
+						end
+						if allow then
+							local sc = rank * 1000 + (cursor and H.dist2d(cursor, up) or d)
+							if sc < best_score then
+								best_score = sc
+								best_u = u
+							end
 						end
 					end
 				end
@@ -4030,6 +4031,7 @@ function H.run_auto_persuade(me, now, force_manual)
 		local bp = Entity.GetAbsOrigin(best_u)
 		local sent, sent_ent = H.cast_order(me, "persuasion", best_u, bp, true)
 		if sent then
+			state.persuade_cd_until[best_u] = now + 2.0
 			H.mark_auto_order_tick()
 			H.begin_pending_cast(me, "persuasion", sent_ent, best_u, bp, now)
 			H.dbg("Auto Persuade: " .. tostring(NPC.GetUnitName(best_u)))
@@ -4088,12 +4090,37 @@ function H.run_auto_stacker(me, now, force_key)
 		return false
 	end
 
-	-- Pick lowest-priority / non-critical persuaded creep to stack
-	local stack_c = creeps[#creeps]
-	state.stack_creep = stack_c.u
-	if not stack_c.pos then return false end
+	local dota_t = H.dota_time()
+	if dota_t < 58 then
+		state.stack_plan = nil
+		state.stack_creep = nil
+		return false
+	end
 
-	-- Find nearest camp within 2600u of creep (or Chen)
+	local cur_min = math.floor(dota_t / 60)
+	local sec = dota_t % 60
+	if (not force_key) and sec < 40.0 then
+		state.stack_plan = nil
+		state.stack_creep = nil
+		return false
+	end
+
+	-- Pick lowest-priority non-ancient persuaded creep to stack
+	local stack_c = creeps[#creeps]
+	for idx = #creeps, 1, -1 do
+		if not creeps[idx].ancient then
+			stack_c = creeps[idx]
+			break
+		end
+	end
+	if not stack_c or not stack_c.pos then
+		state.stack_plan = nil
+		state.stack_creep = nil
+		return false
+	end
+	state.stack_creep = stack_c.u
+
+	-- Find nearest camp within 2800u of creep
 	local best_camp, best_d = nil, math.huge
 	for i = 1, #camps do
 		local c = camps[i]
@@ -4111,9 +4138,6 @@ function H.run_auto_stacker(me, now, force_key)
 	local fnt = H.get_fountain_pos(me)
 	local wait_pt = H.find_traversable_near(stack_c.pos, H.extend2d(best_camp.pos, fnt, 520), 650)
 	local pull_pt = H.find_traversable_near(best_camp.pos, H.extend2d(best_camp.pos, fnt, 1250), 1400)
-	local dota_t = H.dota_time()
-	local cur_min = math.floor(dota_t / 60)
-	local sec = dota_t % 60
 	local pull_sec = ui.stack_sec:Get() or 53.2
 
 	state.stack_camp_pos = best_camp.pos
@@ -4162,7 +4186,7 @@ function H.run_auto_stacker(me, now, force_key)
 end
 
 -- ============================================================================
--- Offensive Items, Linken Breaker, Hit & Run, Combo, Harass, Push, Escape
+-- Offensive Items, Linken Breaker, Hit & Run, Combo, Harass, Push
 -- ============================================================================
 function H.shield_blocks_action(me, id, ent, def, target, tr, now)
 	if not target or not tr or not def then return false end
@@ -4356,7 +4380,7 @@ function H.try_attack_or_move(me, target, tr, now)
 					state.last_atk_target = target
 					return
 				end
-				if (not ready) and (not atk_pending) and since_launch >= 0.03 and (now - state.last_move_at) >= 0.10 then
+				if (not ready) and (not atk_pending) and (not attacking_now) and since_launch >= 0.05 and (now - state.last_move_at) >= 0.20 then
 					local dst = (ms == 1 and Input.GetWorldCursorPos()) or H.predict_enemy_pos(target, 0.15, now) or tp
 					if ms ~= 2 and dst then
 						local keep_pct = ui.keep_distance:Get() or 65
@@ -4364,8 +4388,11 @@ function H.try_attack_or_move(me, target, tr, now)
 						if ms == 0 and d <= stop_r then
 							dst = H.extend2d(tp, mp, stop_r)
 						end
-						NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
-						state.last_move_at = now
+						if (not state.last_move_pos) or H.dist2d(dst, state.last_move_pos) > 40 or (now - state.last_move_at) >= 0.55 then
+							NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+							state.last_move_at = now
+							state.last_move_pos = H.copy_vec(dst)
+						end
 					end
 					return
 				end
@@ -4507,36 +4534,94 @@ function H.run_wave_push(me, now)
 	local mp = Entity.GetAbsOrigin(me)
 	if not pl or not mp then return true end
 
+	local cp = Input.GetWorldCursorPos()
+	local focus_pos = cp or mp
 	local creeps = H.get_my_creeps(me, now)
 	if #creeps > 0 then
 		local my_team = Entity.GetTeamNum(me)
 		local goals = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.LANE_GOALS_RADIANT or K.LANE_GOALS_DIRE
-		local goal = goals.mid
-		local best_d = math.huge
-		for _, k in ipairs({ "top", "mid", "bot", "core" }) do
-			local d = H.dist2d(mp, goals[k])
-			if d < best_d then best_d = d; goal = goals[k] end
+		local enemy_core = goals.core
+
+		local best_hp_pos, best_hd = nil, math.huge
+		local hostile_creeps = {}
+		for _, u in ipairs(NPCs.GetAll() or {}) do
+			if u and Entity.IsNPC(u) and Entity.IsAlive(u) and not Entity.IsDormant(u)
+				and Entity.GetTeamNum(u) ~= my_team
+				and not (NPC.IsNeutral and NPC.IsNeutral(u))
+				and not (NPC.IsCourier and NPC.IsCourier(u))
+				and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+				local up = Entity.GetAbsOrigin(u)
+				if up then
+					local d_foc = H.dist2d(focus_pos, up)
+					local d_hero = H.dist2d(mp, up)
+					if d_foc <= 1900 or d_hero <= 1900 then
+						hostile_creeps[#hostile_creeps + 1] = { u = u, pos = up }
+						local score = math.min(d_foc, d_hero)
+						if NPC.IsStructure(u) then score = score + 180 end
+						if score < best_hd then
+							best_hd = score
+							best_hp_pos = up
+						end
+					end
+				end
+			end
 		end
 
-		-- Cast Raise Dead / Fireball / Shockwave on enemy wave/tower & attack-move
+		local goal = best_hp_pos
+		if not goal then
+			if cp and H.dist2d(mp, cp) >= 250 then
+				goal = H.extend2d(cp, enemy_core, 950)
+			else
+				goal = H.extend2d(mp, enemy_core, 1200)
+			end
+			goal = Vector(H.clamp(goal.x, -6600, 6600), H.clamp(goal.y, -6200, 6200), H.ground_z(goal.x, goal.y, mp.z or 256))
+		end
+
+		-- Cast Raise Dead / Frenzy / Frost Armor / AoE Waveclear on wave & attack-move
 		for i = 1, #creeps do
 			local c = creeps[i]
 			if c.pos and c.u ~= state.stack_creep then
 				local cast_done = false
 				for j = 1, #c.spells do
 					local sp = c.spells[j]
-					if sp.name == "dark_troll_warlord_raise_dead" and H.can_creep_cast(c, sp, now) then
+					if sp.name == "dark_troll_warlord_raise_dead" and #hostile_creeps >= 1 and H.can_creep_cast(c, sp, now) then
 						if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab) then
-							state.creep_spell_cd[sp.ab] = now + 0.50
+							state.creep_spell_cd[sp.ab] = now + 0.55
 							cast_done = true
 							break
 						end
-					elseif (sp.name == "big_thunder_lizard_frenzy" or sp.name == "ogre_magi_frost_armor") and H.can_creep_cast(c, sp, now) then
+					elseif (sp.name == "big_thunder_lizard_frenzy" or sp.name == "ogre_magi_frost_armor") and #hostile_creeps >= 1 and H.can_creep_cast(c, sp, now) then
 						if not NPC.HasModifier(c.u, sp.def.mod or "") then
 							if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, c.u, c.pos, sp.ab) then
-								state.creep_spell_cd[sp.ab] = now + 0.50
+								state.creep_spell_cd[sp.ab] = now + 0.55
 								cast_done = true
 								break
+							end
+						end
+					elseif (sp.name == "satyr_hellcaller_shockwave" or sp.name == "harpy_storm_chain_lightning"
+						or sp.name == "black_dragon_fireball" or sp.name == "polar_furbolg_ursa_warrior_thunder_clap"
+						or sp.name == "big_thunder_lizard_slam") and #hostile_creeps >= 2 and H.can_creep_cast(c, sp, now) then
+						local cr = (Ability.GetCastRange(sp.ab) or sp.def.range or sp.def.radius or 500)
+						local n_close, aoe_target = 0, nil
+						for hk = 1, #hostile_creeps do
+							if H.dist2d(c.pos, hostile_creeps[hk].pos) <= cr then
+								n_close = n_close + 1
+								if not aoe_target then aoe_target = hostile_creeps[hk] end
+							end
+						end
+						if n_close >= 2 and aoe_target then
+							if sp.def.target == "none" then
+								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab) then
+									state.creep_spell_cd[sp.ab] = now + 0.55; cast_done = true; break
+								end
+							elseif sp.def.target == "point" then
+								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, aoe_target.pos, sp.ab) then
+									state.creep_spell_cd[sp.ab] = now + 0.55; cast_done = true; break
+								end
+							elseif sp.def.target == "enemy" then
+								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, aoe_target.u, aoe_target.pos, sp.ab) then
+									state.creep_spell_cd[sp.ab] = now + 0.55; cast_done = true; break
+								end
 							end
 						end
 					end
@@ -4548,8 +4633,8 @@ function H.run_wave_push(me, now)
 		end
 	end
 
-	-- Buff push with Drums / Bearing / Divine Favor
-	if ui.items_enable:Get() then
+	-- Buff push with Drums / Bearing only when enemy near
+	if ui.items_enable:Get() and H.count_enemies_near_pos(mp, 1400, now) > 0 then
 		for _, id in ipairs({ "bearing", "drums" }) do
 			if H.is_hud_item_enabled(id, "sup") then
 				local ok, ent = H.can_cast_action(me, id, false)
@@ -4560,123 +4645,12 @@ function H.run_wave_push(me, now)
 			end
 		end
 	end
-	if (now - state.last_move_at) >= 0.14 and H.queue_len() < 2 and not H.is_hog_channelling(me) then
-		local cp = Input.GetWorldCursorPos()
-		if cp then
+	if (now - state.last_move_at) >= 0.22 and H.queue_len() < 2 and not H.is_hog_channelling(me) and cp then
+		if H.dist2d(mp, cp) > 95 and ((not state.last_move_pos) or H.dist2d(cp, state.last_move_pos) > 45 or (now - state.last_move_at) >= 0.55) then
 			NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
+			state.last_move_pos = H.copy_vec(cp)
 		end
-	end
-	return true
-end
-
-function H.get_escape_pos(me, mp)
-	local dir_mode = ui.escape_dir:Get() -- 0=Fountain, 1=Cursor, 2=Away from Enemies
-	if dir_mode == 1 then
-		local cp = Input.GetWorldCursorPos()
-		if cp and H.dist2d(mp, cp) > 60 then return cp end
-	elseif dir_mode == 2 then
-		local sx, sy, cnt = 0, 0, 0
-		for _, tr in pairs(state.enemies) do
-			if tr.alive and not tr.dormant and tr.pos then
-				local d = H.dist2d(mp, tr.pos)
-				if d <= 1300 then
-					local w = 1300 - d
-					local dx, dy = H.norm2d(mp.x - tr.pos.x, mp.y - tr.pos.y)
-					sx = sx + dx * w
-					sy = sy + dy * w
-					cnt = cnt + 1
-				end
-			end
-		end
-		if cnt > 0 then
-			local nx, ny, nl = H.norm2d(sx, sy)
-			if nl > 0.01 then
-				return Vector(mp.x + nx * 1100, mp.y + ny * 1100, H.ground_z(mp.x + nx * 1100, mp.y + ny * 1100, mp.z))
-			end
-		end
-	end
-	return H.get_fountain_pos(me)
-end
-
-function H.run_escape(me, now)
-	if H.tick_pending_cast(me, now) then return true end
-	if H.is_hog_channelling(me) and ui.protect_scepter_ult:Get() then return true end
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return true end
-	local esc_pos = H.get_escape_pos(me, mp)
-	local fwd = H.get_forward(me) or Vector(1, 0, 0)
-	local hp_pct = H.hp_pct(me)
-	local invis = H.is_stealth_protected(me, now)
-	local n_en, closest_d = H.count_enemies_near_pos(mp, 1100, now)
-	local near_danger = n_en > 0
-	local closest_enemy = nil
-	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and tr.pos and H.dist2d(mp, tr.pos) <= (closest_d + 10) then
-			closest_enemy = h
-			break
-		end
-	end
-
-	-- Blink toward safety first if enabled & not rooted
-	if ui.escape_items:Get(K.ITEMS.blink.menu) and not H.is_rooted_or_leashed(me) and not invis then
-		local ok_b, b_ent = H.can_cast_action(me, "blink", false)
-		if ok_b and b_ent then
-			local br = H.spell_cast_range(me, b_ent, K.ITEMS.blink, "blink")
-			local aim = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, math.min(br - 20, H.dist2d(mp, esc_pos)), fwd), br - 15)
-			if aim and H.cast_order(me, "blink", nil, aim, true) then
-				H.begin_pending_cast(me, "blink", b_ent, nil, aim, now)
-				return true
-			end
-		end
-	end
-
-	for _, menu_name in ipairs(ui.escape_items:ListEnabled() or {}) do
-		local id = H.find_item_by_menu(menu_name)
-		if id and id ~= "blink" then
-			local is_invis = (id == "glimmer")
-			if (not is_invis or (near_danger and not invis)) and not invis then
-				local ok, ent = H.can_cast_action(me, id, false)
-				if ok and ent then
-					local need, tgt, pos = false, nil, mp
-					if id == "force_staff" or id == "hurricane_pike" then
-						local dx, dy = H.norm2d(esc_pos.x - mp.x, esc_pos.y - mp.y)
-						if (fwd.x * dx + fwd.y * dy) >= 0.25 then
-							need, tgt = true, me
-						end
-					elseif id == "wind_waker" or id == "eul" then
-						need = near_danger and (closest_d <= 650 or hp_pct <= 60)
-						tgt = me
-					elseif id == "psychic_headband" and closest_enemy and closest_d <= 630 then
-						local ctr = state.enemies[closest_enemy]
-						if ctr and not ctr.immune and not ctr.invuln and not ctr.lotus and not ctr.linken then
-							need, tgt, pos = true, closest_enemy, ctr.pos
-						end
-					elseif id == "ghost" or id == "glimmer" or id == "lotus" or id == "solar" or id == "pavise"
-						or id == "bearing" or id == "drums" or id == "greaves" or id == "mekansm"
-						or id == "bkb" or id == "minotaur_horn" or id == "idol_of_screeauk" or id == "disperser" or id == "flicker" then
-						need = near_danger or hp_pct <= 75 or NPC.IsSilenced(me) or H.is_rooted_or_leashed(me)
-						tgt = (K.ITEMS[id].target == "ally" or K.ITEMS[id].target == "self") and me or nil
-					end
-					if need then
-						local sent, sent_ent = H.cast_order(me, id, tgt, pos, true)
-						if sent then
-							if is_invis then state.escape_invis_at = now end
-							H.begin_pending_cast(me, id, sent_ent, tgt, pos, now)
-							return true
-						end
-					end
-				end
-			end
-		end
-	end
-
-	-- Also peel pursuers with Wildwing Hurricane / Satyr Purge / Centaur Stomp
-	H.run_creep_passive_abuses(me, now, false)
-
-	if (now - state.last_move_at) >= 0.08 and H.queue_len() < 3 then
-		NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
-		state.last_move_at = now
 	end
 	return true
 end
@@ -4759,11 +4733,11 @@ function H.run_auto_interrupt(me, now)
 												sp.ab,
 												Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
 												c.u,
-												false, false, false, true, K.ORDER_ID, false
+												false, false, false, false, K.ORDER_ID, false
 											)
 											state.pending_vec_hurricanes[c.u] = {
 												ab = sp.ab, target = h, pos = H.copy_vec(tr.pos),
-												send_at = now + 0.06, expire_at = now + 0.45,
+												send_at = now + 0.075, expire_at = now + 0.45,
 											}
 											state.creep_spell_cd[sp.ab] = now + 0.50
 											return true
@@ -5310,39 +5284,41 @@ function R.draw_creep_hud(me, scr, now)
 
 	for i = 1, max_rows do
 		local c = creeps[i]
-		local hp_col = c.hp_pct > 55 and Color(96, 224, 148, 235) or (c.hp_pct > 28 and Color(255, 198, 72, 235) or Color(255, 86, 98, 245))
-		local lbl = c.label
-		if #lbl > 15 then lbl = lbl:sub(1, 14) .. "." end
-		Render.Text(R.font_n, 11, lbl, Vec2(px + pad, y + 1), th.text)
+		if c and c.u and Entity.IsNPC(c.u) and Entity.IsAlive(c.u) then
+			local hp_col = c.hp_pct > 55 and Color(96, 224, 148, 235) or (c.hp_pct > 28 and Color(255, 198, 72, 235) or Color(255, 86, 98, 245))
+			local lbl = c.label
+			if #lbl > 15 then lbl = lbl:sub(1, 14) .. "." end
+			Render.Text(R.font_n, 11, lbl, Vec2(px + pad, y + 1), th.text)
 
-		local tag_txt = nil
-		local tag_col = th.subtext
-		for si = 1, #c.spells do
-			local sp = c.spells[si]
-			if sp.def.tag then
-				if H.can_creep_cast(c, sp, now) then
-					tag_txt = sp.def.tag .. " " .. L("chp_hud_ready")
-					tag_col = ac
-				else
-					local cd = Ability.GetCooldown(sp.ab) or 0
-					if cd > 0.1 then
-						tag_txt = string.format("%s %.0fs", sp.def.tag, cd)
+			local tag_txt = nil
+			local tag_col = th.subtext
+			for si = 1, #c.spells do
+				local sp = c.spells[si]
+				if sp.def.tag then
+					if H.can_creep_cast(c, sp, now) then
+						tag_txt = sp.def.tag .. " " .. L("chp_hud_ready")
+						tag_col = ac
+					else
+						local cd = Ability.GetCooldown(sp.ab) or 0
+						if cd > 0.1 then
+							tag_txt = string.format("%s %.0fs", sp.def.tag, cd)
+						end
 					end
+					break
 				end
-				break
 			end
-		end
-		if tag_txt then
-			local tsz = R.text_size(R.font_n, 10, tag_txt)
-			Render.Text(R.font_n, 10, tag_txt, Vec2(px + w - pad - tsz.x, y + 1), tag_col)
-		end
+			if tag_txt then
+				local tsz = R.text_size(R.font_n, 10, tag_txt)
+				Render.Text(R.font_n, 10, tag_txt, Vec2(px + w - pad - tsz.x, y + 1), tag_col)
+			end
 
-		local bar_y = y + 15
-		local bar_w = w - pad * 2
-		Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + bar_w, bar_y + 3), Color(255, 255, 255, 22), 2, Enum.DrawFlags.RoundCornersAll)
-		local fill_w = math.max(2, math.floor(bar_w * H.clamp(c.hp_pct / 100.0, 0, 1)))
-		Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + fill_w, bar_y + 3), hp_col, 2, Enum.DrawFlags.RoundCornersAll)
-		y = y + row_h
+			local bar_y = y + 15
+			local bar_w = w - pad * 2
+			Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + bar_w, bar_y + 3), Color(255, 255, 255, 22), 2, Enum.DrawFlags.RoundCornersAll)
+			local fill_w = math.max(2, math.floor(bar_w * H.clamp(c.hp_pct / 100.0, 0, 1)))
+			Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + fill_w, bar_y + 3), hp_col, 2, Enum.DrawFlags.RoundCornersAll)
+			y = y + row_h
+		end
 	end
 end
 
@@ -5451,7 +5427,6 @@ function H.reset_state()
 	state.locked_target = nil
 	state.preview_target = nil
 	state.was_in_combo = false
-	state.was_in_escape = false
 	state.last_game_time = nil
 	state.cached_extra_units = {}
 	state.cached_extra_at = 0
@@ -5476,6 +5451,7 @@ function H.reset_state()
 	state.my_creeps = {}
 	state.my_creeps_at = -1
 	state.creep_order_cd = {}
+	state.creep_last_order = {}
 	state.creep_spell_cd = {}
 	state.pending_vec_hurricanes = {}
 	state.target_cc_flight = {}
@@ -5492,7 +5468,6 @@ function H.reset_state()
 	state.stack_pull_pos = nil
 	state.stack_aggro_sent_min = -1
 	state.stack_pull_sent_min = -1
-	state.escape_invis_at = 0
 	state.killable_cache = {}
 	state.killable_cache_at = 0
 	state.fountain_cache = nil
@@ -6798,7 +6773,6 @@ function script.OnUpdate()
 		state.locked_target = nil
 		state.preview_target = nil
 		state.was_in_combo = false
-		state.was_in_escape = false
 		return
 	end
 
@@ -6824,7 +6798,6 @@ function script.OnUpdate()
 	local combo_down = (not input_blocked) and ui.combo_key:IsDown()
 	local harass_down = (not input_blocked) and ui.harass_key:IsDown()
 	local push_down = (not input_blocked) and ui.wave_push_key:IsDown()
-	local escape_down = (not input_blocked) and ui.escape_key:IsDown()
 	local persuade_down = (not input_blocked) and ui.persuade_key:IsDown()
 	local stack_down = (not input_blocked) and ui.stack_key:IsDown()
 
@@ -6834,24 +6807,9 @@ function script.OnUpdate()
 		state.was_in_combo = true
 	elseif (not combo_down) and state.was_in_combo then
 		state.was_in_combo = false
-		if not escape_down then state.pending_cast = nil end
+		state.pending_cast = nil
 		state.pending_linken = nil
 		state.locked_target = nil
-	end
-
-	if escape_down and not state.was_in_escape then
-		state.pending_linken = nil
-		state.pending_cast = nil
-		state.was_in_escape = true
-	elseif (not escape_down) and state.was_in_escape then
-		state.was_in_escape = false
-	end
-
-	-- 1. Escape Mode
-	if escape_down then
-		H.run_auto_wand_faerie(me, now)
-		H.run_escape(me, now)
-		return
 	end
 
 	H.run_auto_wand_faerie(me, now)
@@ -6895,7 +6853,7 @@ function script.OnUpdate()
 		if H.run_divine_favor(me, now, false) then return end
 		if H.run_creep_rescue(me, now) then return end
 		if H.run_auto_persuade(me, now, false) then return end
-		if H.run_creep_passive_abuses(me, now, false) then return end
+		H.run_creep_passive_abuses(me, now, false)
 		H.run_auto_stacker(me, now, stack_down)
 	end
 end
