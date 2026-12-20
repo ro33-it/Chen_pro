@@ -1,3 +1,11 @@
+[v1.1.9]
+ru:
+- В «Инструменты сбива» добавлены спеллы крипов для сбития TP и кастов: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (корни сбивают TP)
+- Укорочена подпись «Авто-киллстил», чтобы не обрезалась в меню
+en:
+- Added creep TP/channel interrupt spells to Interrupt tools: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (roots cancel TP)
+- Shortened Auto killsteal label to prevent UI clipping
+
 [v1.1.8]
 ru:
 - Поднята метка урона Martyrdom (+42 пкс выше), чтобы не накладывалась на иконки статусов и текст над врагом (действует сразу без сброса ползунка)

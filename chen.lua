@@ -1,4 +1,4 @@
--- Chen Pro v1.1.8 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.9 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.8 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.9 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.8",
+		chn_upd_status_lbl = "v1.1.9",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -445,7 +445,7 @@ local localization = qLocalization.new({
 		chn_int_chan = "Interrupt channeled spells",
 		chn_int_chan_tip = "Cancels enemy channeled abilities (Black Hole, Freezing Field, Death Ward, Fiend's Grip, Shackles, etc.).",
 		chn_int_tools = "Interrupt tools",
-		chn_ks_on = "Auto killsteal (Penitence + creeps)",
+		chn_ks_on = "Auto killsteal",
 		chn_ks_tools = "Killsteal tools",
 
 		-- Unit Control (compact outside, detailed inside Gears)
@@ -559,7 +559,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.8 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.9 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.8",
+		chn_upd_status_lbl = "v1.1.9",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -715,7 +715,7 @@ local localization = qLocalization.new({
 		chn_int_chan = "Сбивать каналы",
 		chn_int_chan_tip = "Сбивает вражеские поддерживаемые способности (Black Hole, Freezing Field, Death Ward, Fiend's Grip, Shackles и др.).",
 		chn_int_tools = "Инструменты сбива",
-		chn_ks_on = "Авто-киллстил (Penitence + крипы)",
+		chn_ks_on = "Авто-киллстил",
 		chn_ks_tools = "Инструменты добивания",
 
 		-- Unit Control (аккуратное меню, детали внутри шестерёнок)
@@ -822,8 +822,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.8",
-	DUP_GUARD_MIN_VER = { 1, 1, 8 },
+	VERSION = "v1.1.9",
+	DUP_GUARD_MIN_VER = { 1, 1, 9 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,13 +840,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Поднята метка урона Martyrdom (+42 пкс выше), чтобы не накладывалась на иконки статусов и текст над врагом (действует сразу без сброса ползунка)",
+			"В «Инструменты сбива» добавлены спеллы крипов для сбития TP и кастов: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (корни сбивают TP)",
+			"Укорочена подпись «Авто-киллстил», чтобы не обрезалась в меню",
 		},
 		en = {
-			"Raised Martyrdom damage label (+42px clearance) so it no longer overlaps status icons and overhead text (applies immediately without resetting slider)",
+			"Added creep TP/channel interrupt spells to Interrupt tools: Centaur War Stomp, Mud Golem Hurl Boulder, Ogre Smash, Wildwing Hurricane/Tornado, Prowler Stomp/Freeze, Dark Troll Ensnare (roots cancel TP)",
+			"Shortened Auto killsteal label to prevent UI clipping",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.9",
+			ru = {
+				"Добавлены спеллы крипов в «Инструменты сбива» + фикс обрезки «Авто-киллстил»",
+			},
+			en = {
+				"Added creep interrupt spells to Interrupt tools + shortened Auto killsteal label",
+			},
+		},
 		{
 			ver = "v1.1.8",
 			ru = {
@@ -1237,12 +1248,24 @@ local K = {
 		ogre_seal_flop = "stun",
 		frogmen_arm_of_the_deep = "stun",
 	},
+	INT_CREEP_LIST = {
+		{ name = "centaur_khan_war_stomp", icon = "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c" },
+		{ name = "mud_golem_hurl_boulder", icon = "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c" },
+		{ name = "ogre_bruiser_ogre_smash", icon = "panorama/images/spellicons/ogre_bruiser_ogre_smash_png.vtex_c" },
+		{ name = "enraged_wildkin_hurricane", icon = "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c" },
+		{ name = "enraged_wildkin_tornado", icon = "panorama/images/spellicons/enraged_wildkin_tornado_png.vtex_c" },
+		{ name = "spawnlord_master_stomp", icon = "panorama/images/spellicons/spawnlord_master_stomp_png.vtex_c" },
+		{ name = "dark_troll_warlord_ensnare", icon = "panorama/images/spellicons/dark_troll_warlord_ensnare_png.vtex_c", tp_only = true },
+		{ name = "spawnlord_master_freeze", icon = "panorama/images/spellicons/spawnlord_master_freeze_png.vtex_c", tp_only = true },
+	},
 	INT_CREEP_SPELLS = {
 		centaur_khan_war_stomp = true,
 		mud_golem_hurl_boulder = true,
 		mud_golem_hurl_big_boulder = true,
 		ogre_bruiser_ogre_smash = true,
 		spawnlord_master_stomp = true,
+		spawnlord_master_freeze = true,
+		dark_troll_warlord_ensnare = true,
 		enraged_wildkin_tornado = true,
 		enraged_wildkin_hurricane = true,
 		ogre_seal_flop = true,
@@ -1651,8 +1674,13 @@ do
 	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
 	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
 	ui.int_chan:ToolTip("chn_int_chan_tip")
-	ui.int_tools = g_auto:MultiSelect("chn_int_tools", build_item_list(K.INT_ITEMS), false)
+	local int_list = build_item_list(K.INT_ITEMS)
+	for _, cs in ipairs(K.INT_CREEP_LIST) do
+		int_list[#int_list + 1] = { cs.name, cs.icon, true }
+	end
+	ui.int_tools = g_auto:MultiSelect("chn_int_tools", int_list, false)
 	ui.int_tools:Icon("\u{f05e}")
+	ui.int_tools:DragAllowed(true)
 	ui.ks_on = g_auto:Switch("chn_ks_on", true, "\u{f54c}")
 	ui.ks_tools = g_auto:MultiSelect("chn_ks_tools", {
 		{ K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true },
@@ -3587,11 +3615,21 @@ function H.run_interrupt(me, now)
 				for _, u in ipairs(S.units) do
 					if H.alive_npc(u) and not H.muted(u) then
 						local up = Entity.GetAbsOrigin(u)
-						if H.try_hurricane_vector(me, u, etr.u, now) then S.last_int_t = now; return true end
+						if ui.int_tools:Get("enraged_wildkin_hurricane") and H.try_hurricane_vector(me, u, etr.u, now) then
+							S.last_int_t = now; return true
+						end
 						for _, sp in ipairs(H.unit_spells(u, H.idx(u), now)) do
 							if K.INT_CREEP_SPELLS[sp.name] and sp.name ~= "enraged_wildkin_hurricane" and Ability.IsCastable(sp.ab, NPC.GetMana(u)) then
+								local mkey = (sp.name == "mud_golem_hurl_big_boulder") and "mud_golem_hurl_boulder" or sp.name
+								local is_root = (K.DISABLE_KIND[sp.name] == "root")
+								local listed = false
+								for _, cs in ipairs(K.INT_CREEP_LIST) do
+									if cs.name == mkey then listed = true; break end
+								end
+								local allowed = (not listed) or (ui.int_tools:Get(mkey) == true)
+								if is_root and not (is_tp and ui.int_tp:Get()) then allowed = false end
 								local cr = (sp.cr and sp.cr > 0) and sp.cr or 350
-								if H.dist2d(up, etr.pos) <= cr and H.can_order() then
+								if allowed and H.dist2d(up, etr.pos) <= cr and H.can_order() then
 									S.last_int_t = now
 									if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
 										H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, etr.u, etr.pos, u, sp.ab, false)
