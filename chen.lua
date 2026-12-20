@@ -1,827 +1,479 @@
--- Chen Pro v1.0.0 for Umbrella API v2.0
--- Menu path: Heroes -> Hero List -> Chen Pro
--- Global Hand of God Save Predictor, Chain-CC Neutral Creep Micro (Zero Overlap),
--- Auto Persuade & Creep Rescue/Recall, Auto Jungle Camp Stacker, Harpy/Satyr/Ghost Harass,
--- Wave Push / Bodyblock, Full Support & Control Items, World Visuals & GitHub Auto-Updater
+-- Chen Pro v2.0.0 (Complete Rewrite for Dota 2 Patch 7.42a / Umbrella v2.0)
+-- Menu: Heroes -> Hero List -> Chen Pro
+-- Repo: https://github.com/ro33-it/Chen_pro
 
-local qLocalization = (function()
-	local lib = {}
+local script = {}
 
-	local state = {
-		lang = (Menu and type(Menu.Find) == "function") and Menu.Find("SettingsHidden", "", "", "", "Main", "Language") or nil,
-		instances = {},
-	}
+-- ============================================================================
+-- Localization (EN / RU auto-detected from Umbrella language setting)
+-- ============================================================================
+local localization = {
+	lang_widget = (Menu and type(Menu.Find) == "function")
+		and Menu.Find("SettingsHidden", "", "", "", "Main", "Language") or nil,
+	en = {},
+	ru = {},
+}
 
-	local setters = {
-		ToolTip = "tooltip",
-	}
-
-	local helpers = {}
-
-	function helpers.resolve(root, path)
-		for key in path:gmatch("[^.]+") do
-			if type(root) ~= "table" then
-				return nil
+function localization.Code()
+	local w = localization.lang_widget
+	if w and type(w.Get) == "function" then
+		local ok, v = pcall(w.Get, w)
+		if ok then
+			if v == 1 or tostring(v):lower():find("ru", 1, true) then
+				return "ru"
 			end
-			root = root[key]
 		end
-		return root
 	end
+	return "en"
+end
 
-	function helpers.is_object(value)
-		return type(value) == "table" or type(value) == "userdata"
-	end
+function localization.Get(key)
+	local tbl = localization[localization.Code()] or localization.en
+	return tbl[key] or localization.en[key] or key
+end
 
-	function helpers.has_method(object, name)
-		return helpers.is_object(object) and type(object[name]) == "function"
-	end
+function localization.SetTables(t)
+	localization.en = t.en or {}
+	localization.ru = t.ru or {}
+end
 
-	function helpers.is_menu_object(value)
-		return helpers.has_method(value, "Name") and helpers.has_method(value, "Type")
-	end
-
-	function helpers.is_list(value)
-		if type(value) ~= "table" or #value == 0 then
-			return false
-		end
-		for i = 1, #value do
-			if type(value[i]) ~= "string" then
-				return false
-			end
-		end
-		return true
-	end
-
-	function helpers.is_indexed_list(object)
-		return helpers.has_method(object, "List") and not helpers.has_method(object, "ListEnabled")
-	end
-
-	function lib.new(translations)
-		local languages = {}
-		if state.lang and type(state.lang.List) == "function" then
-			for i, name in ipairs(state.lang:List() or {}) do
-				local code = name:match("%a+")
-				if code and translations[code] then
-					languages[i - 1] = code
-				end
-			end
-		end
-
-		local localization = {
-			translations = translations,
-			languages = languages,
-			objects = {},
-		}
-
-		local methods = {}
-
-		function methods.get_language(language_index)
-			if language_index == nil and state.lang and type(state.lang.Get) == "function" then
-				language_index = state.lang:Get()
-			end
-			if language_index ~= nil and localization.languages[language_index] then
-				return localization.languages[language_index]
-			end
-			if Steam and type(Steam.GetGameLanguage) == "function" then
-				local gl = Steam.GetGameLanguage()
-				if type(gl) == "string" and gl:lower():find("rus", 1, true) and translations.ru then
-					return "ru"
-				end
-			end
-			return "en"
-		end
-
-		function methods.localize(path, language_index)
-			if type(path) ~= "string" then
-				return path
-			end
-			local language = methods.get_language(language_index)
-			return helpers.resolve(localization.translations[language], path)
-				or helpers.resolve(localization.translations.en, path)
-				or path
-		end
-
-		function methods.has(path)
-			if type(path) ~= "string" then
-				return false
-			end
-			return helpers.resolve(localization.translations.en, path) ~= nil
-				or helpers.resolve(localization.translations[methods.get_language()], path) ~= nil
-		end
-
-		function methods.localize_items(items, language_index)
-			local result, localized = {}, false
-			for i = 1, #items do
-				local value = items[i]
-				if methods.has(value) then
-					result[i] = methods.localize(value, language_index)
-					localized = true
-				else
-					result[i] = value
-				end
-			end
-			return result, localized
-		end
-
-		function methods.apply(object, kind, path, language_index)
-			if kind == "label" then
-				object:ForceLocalization(methods.localize(path, language_index))
-			elseif kind == "tooltip" then
-				object:ToolTip(methods.localize(path, language_index))
-			elseif kind == "items" then
-				local value = object:Get()
-				object:Update((methods.localize_items(path, language_index)))
-				object:Set(value)
-			end
-		end
-
-		function methods.track(object, kind, path, apply_now)
-			local record = localization.objects[object]
-			if record == nil then
-				record = {}
-				localization.objects[object] = record
-			end
-			record[kind] = path
-			if apply_now then
-				methods.apply(object, kind, path)
-			end
-		end
-
-		function methods.register(object, path)
-			if not methods.has(path) or not helpers.has_method(object, "ForceLocalization") then
-				return
-			end
-			methods.track(object, "label", path, true)
-		end
-
-		function methods.update(language_index)
-			for object, record in pairs(localization.objects) do
-				for kind, path in pairs(record) do
-					methods.apply(object, kind, path, language_index)
-				end
-			end
-		end
-
-		function methods.wrap(target, bind_self)
-			if not helpers.is_object(target) then
-				return target
-			end
-
-			local proxy
-			proxy = setmetatable({}, {
-				__index = function(_, key)
-					local member = target[key]
-					if type(member) ~= "function" then
-						return member
+function localization.WrapLibrary(menuLib)
+	local L = localization.Get
+	local function wrap_group(g)
+		if not g then return nil end
+		local obj = {}
+		local mt = { __index = g }
+		setmetatable(obj, mt)
+		for _, m in ipairs({ "Switch", "Bind", "Slider", "Combo", "MultiSelect", "Button", "Label", "ColorPicker" }) do
+			if type(g[m]) == "function" then
+				obj[m] = function(_, key, ...)
+					local args = { ... }
+					if m == "Combo" and type(args[1]) == "table" then
+						local translated = {}
+						for i, item in ipairs(args[1]) do translated[i] = L(item) end
+						args[1] = translated
 					end
-
-					return function(...)
-						local args = table.pack(...)
-
-						if bind_self and args[1] == proxy then
-							table.remove(args, 1)
-							args.n = args.n - 1
-						end
-
-						if key == "Switch" and args.n < 2 then
-							args[2] = false
-							args.n = 2
-						end
-
-						local name_path, item_paths
-
-						if setters[key] then
-							if methods.has(args[1]) then
-								methods.track(target, setters[key], args[1], false)
-								args[1] = methods.localize(args[1])
-							end
-						else
-							local name_index = bind_self and 1 or args.n
-							if methods.has(args[name_index]) then
-								name_path = args[name_index]
-							end
-
-							local items_index
-							if key == "Combo" then
-								items_index = 2
-							elseif key == "Update" and helpers.is_indexed_list(target) then
-								items_index = 1
-							end
-
-							if items_index ~= nil and helpers.is_list(args[items_index]) then
-								local items, localized = methods.localize_items(args[items_index])
-								if localized then
-									item_paths = args[items_index]
-									args[items_index] = items
-								end
-							end
-						end
-
-						local results
-						if bind_self then
-							results = table.pack(member(target, table.unpack(args, 1, args.n)))
-						else
-							results = table.pack(member(table.unpack(args, 1, args.n)))
-						end
-
-						for i = 1, results.n do
-							local result = results[i]
-							if helpers.is_menu_object(result) then
-								if name_path then
-									methods.register(result, name_path)
-								end
-								if item_paths then
-									methods.track(result, "items", item_paths, false)
-									item_paths = nil
-								end
-								results[i] = methods.wrap(result, true)
-							end
-						end
-
-						if item_paths then
-							methods.track(target, "items", item_paths, false)
-						end
-
-						return table.unpack(results, 1, results.n)
+					local w = g[m](g, L(key), table.unpack(args))
+					if w and type(w.ToolTip) == "function" then
+						local orig_tip = w.ToolTip
+						w.ToolTip = function(self, tip_key) return orig_tip(self, L(tip_key)) end
 					end
-				end,
-
-				__newindex = function(_, key, value)
-					target[key] = value
-				end,
-			})
-
-			return proxy
-		end
-
-		state.instances[methods] = true
-
-		return {
-			GetLanguage = methods.get_language,
-			Get = methods.localize,
-			Localize = methods.localize,
-			Update = methods.update,
-			Register = methods.register,
-			Wrap = methods.wrap,
-			WrapLibrary = function(library)
-				return methods.wrap(library, false)
-			end,
-		}
-	end
-
-	if state.lang and type(state.lang.SetCallback) == "function" then
-		state.lang:SetCallback(function(this)
-			local language_index = this:Get()
-			for methods in pairs(state.instances) do
-				methods.update(language_index)
+					if w and type(w.Gear) == "function" then
+						local orig_gear = w.Gear
+						w.Gear = function(self, g_key) return wrap_group(orig_gear(self, L(g_key))) end
+					end
+					return w
+				end
 			end
-		end, true)
+		end
+		return obj
 	end
 
-	return lib
-end)()
+	return {
+		Create = function(...)
+			local tab = menuLib.Create(...)
+			if not tab then return nil end
+			local t_wrap = setmetatable({}, { __index = tab })
+			t_wrap.Create = function(_, page_name)
+				local page = tab:Create(L(page_name))
+				if not page then return nil end
+				local p_wrap = setmetatable({}, { __index = page })
+				p_wrap.Create = function(_, grp_key, side)
+					return wrap_group(page:Create(L(grp_key), side))
+				end
+				return p_wrap
+			end
+			return t_wrap
+		end,
+	}
+end
 
-local localization = qLocalization.new({
+localization.SetTables({
 	en = {
-		-- Groups
-		chp_group_combo = "Core & Keybinds",
-		chp_group_creeps = "Creep Micro & Abuses",
-		chp_group_items = "Items & Aura Priority",
-		chp_group_neutrals = "Neutral Items",
-		chp_group_update = "Auto Update",
-		chp_group_hog = "Hand of God Predictor",
-		chp_group_support = "Divine Favor & Ally Saves",
-		chp_group_persuasion = "Holy Persuasion & Stacking",
-		chp_group_auto = "Auto Killsteal & Interrupt",
-		chp_group_visuals = "World Visuals & HUD",
-		chp_group_target = "Target Selection",
-		chp_group_hitrun = "Hit and Run",
-		chp_group_hud_ind = "Item Indicators",
+		-- Pages & Groups
+		cp_page_main = "Main Settings",
+		cp_page_saves = "Saves & Auto",
+		cp_page_extra = "Additional Settings",
+		cp_grp_core = "Core & Combat",
+		cp_grp_items = "Items",
+		cp_grp_upd = "Auto Update",
+		cp_grp_hog = "Hand of God & Saves",
+		cp_grp_auto = "Interrupt & Killsteal",
+		cp_grp_units = "Unit Control",
+		cp_grp_panel = "Unit Panel & Visuals",
 
-		-- Auto Update
-		chp_upd_mode = "Mode",
-		chp_upd_mode_tip = "Ask: shows update card. Auto: installs silently in main menu. Off: manual check only.",
-		chp_upd_m_ask = "Ask me",
-		chp_upd_m_auto = "Auto",
-		chp_upd_m_off = "Off",
-		chp_upd_status_lbl = "v1.0.1",
-		chp_upd_check = "Check / Update",
-		chp_upd_check_tip = "Check GitHub for a newer version.",
-		chp_upd_changelog = "What's New",
-		chp_upd_changelog_tip = "Show changelog for the current or new version.",
-		chp_upd_reload = "Reload Scripts",
-		chp_upd_reload_tip = "Reload scripts to apply the downloaded update.",
-		chp_upd_st_idle = "%s (latest)",
-		chp_upd_st_checking = "%s (checking...)",
-		chp_upd_st_downloading = "Downloading %s...",
-		chp_upd_st_avail = "Available: %s",
-		chp_upd_st_ready = "Installed %s (reload)",
-		chp_upd_st_err = "%s (no response)",
-		chp_upd_st_nowrite = "%s (write error)",
-		chp_upd_st_off = "%s (auto off)",
-		chp_upd_st_dup = "%s (duplicates: %d)",
-		chp_upd_card_title = "Chen Pro",
-		chp_upd_card_sub_avail = "Update available",
-		chp_upd_card_sub_done = "Updated",
-		chp_upd_card_sub_cur = "What's new",
-		chp_upd_card_dl = "Downloading update...",
-		chp_upd_card_ready = "Update installed. Reload scripts to apply.",
-		chp_upd_card_fallback = "Stability fixes and improvements.",
-		chp_upd_btn_update = "Update",
-		chp_upd_btn_later = "Later",
-		chp_upd_btn_skip = "Skip",
-		chp_upd_btn_reload = "Reload now",
-		chp_upd_btn_ok = "Got it",
-		chp_upd_toast_ready = "[Chen Pro] Updated to %s! Reloading...",
-		chp_upd_toast_avail = "[Chen Pro] New version %s is available",
-		chp_upd_toast_latest = "[Chen Pro] Already on the latest version (%s)",
-		chp_upd_toast_dedup = "[Chen Pro] Removed %d duplicate file(s), kept chen.lua.",
-		chp_upd_toast_dedup_lock = "[Chen Pro] Found %d duplicate script file(s). Delete extra chen*.lua manually.",
-
-		-- Main / Combo
-		chp_enable = "Enable",
-		chp_enable_tip = "Master switch for Chen Pro.",
-		chp_gear_core = "Timing & Safety",
-		chp_debug = "Debug Log",
-		chp_debug_tip = "Write diagnostic logs for hero, creeps, and saves.",
-		chp_manual_pause = "Manual Cast Auto-Pause",
-		chp_manual_pause_tip = "Pause passive automations briefly after a manual ability cast.",
-		chp_fog_combo_time = "Fog Target Memory",
-		chp_fog_combo_time_tip = "Keep tracking a combo target that recently entered Fog of War.",
-		chp_protect_scepter_ult = "Protect Scepter Hand of God",
-		chp_protect_scepter_ult_tip = "Prevent movement and attacks from cancelling Scepter Hand of God channel.",
-		chp_shield_smart = "Smart Shield / Lotus / BKB",
-		chp_shield_smart_tip = "Skip targeted spells/items into active Lotus Orb, Mirror Shield, Counterspell, or Debuff Immunity.",
-		chp_umbrella_synergy = "Humanizer Queue Synergy",
-		chp_umbrella_synergy_tip = "Throttle order queue depth so hero and creep micro stay smooth.",
-
-		chp_combo_key = "Combo Key",
-		chp_combo_key_tip = "Hold for full Chen & creep teamfight combo: Penitence, items, chain-CC creeps, and right-click focus.",
-		chp_bind_combo = "Full Combo",
-		chp_gear_combo = "Combo Behavior",
-		chp_combo_penitence_first = "Penitence Priority",
-		chp_combo_penitence_first_tip = "Lead combo with Penitence for pure damage, slow, and bonus attack speed.",
-		chp_combo_divine_favor_self = "Divine Favor Self / Focus Ally",
-		chp_combo_divine_favor_self_tip = "Cast Divine Favor on yourself or lowest-HP nearby ally during combo.",
-		chp_combo_zealot = "Summon Zealot in Combo",
-		chp_combo_zealot_tip = "Cast innate Zealot summon when engaging.",
-		chp_combo_creep_focus = "Focus Creeps on Target",
-		chp_combo_creep_focus_tip = "Direct all combat creeps to attack and cast spells on the combo target.",
-		chp_combo_bodyblock = "Creep Bodyblock Enemy",
-		chp_combo_bodyblock_tip = "Move melee/aura creeps ahead of a fleeing target to bodyblock their path.",
-		chp_harass_key = "Harass / Orb Key",
-		chp_harass_key_tip = "Hold to harass with Penitence, right-clicks, Harpy Lightning, Satyr Shockwave/Purge, and Ghost slow.",
-		chp_bind_harass = "Harass",
-		chp_wave_push_key = "Wave Push Key",
-		chp_wave_push_key_tip = "Hold to push the nearest lane with persuaded creeps, summons, and aura buffs.",
-		chp_bind_push = "Wave Push",
-		chp_combo_abilities = "Combo Abilities",
-		chp_combo_abilities_tip = "Select Chen hero abilities allowed in Combo.",
-
-		-- Creep Micro & Abuses
-		chp_creep_chain_cc = "Chain Creep Disables (No Overlap)",
-		chp_creep_chain_cc_tip = "Stagger Centaur Stomp, Dark Troll Ensnare, Mud Boulder, Frog Stun, and Ogre Smash without overlapping.",
-		chp_creep_chain_gap = "Chain CC Window",
-		chp_creep_chain_gap_tip = "Cast next creep disable when remaining stun/root drops below this time.",
-		chp_creep_auto_buffs = "Auto Creep Buffs & Heals",
-		chp_creep_auto_buffs_tip = "Auto-cast Ogre Frost Armor, Thunderhide Frenzy, Troll Priest Heal, and Frog Water Bubble.",
-		chp_creep_harpy_vision = "Harpy Flying Vision & Harass",
-		chp_creep_harpy_vision_tip = "Keep Harpy Scout Take Off active for flying vision and harass with Harpy Chain Lightning.",
-		chp_creep_satyr_purge = "Smart Satyr Purge (Enemy & Ally)",
-		chp_creep_satyr_purge_tip = "Purge enemy buffs/illusions or dispel silences and roots from allies.",
-		chp_creep_wildwing_hurricane = "Wildwing Hurricane Peel / Catch",
-		chp_creep_wildwing_hurricane_tip = "Use Wildwing Hurricane to push fleeing enemies back or peel enemies off injured allies.",
-		chp_auto_persuade = "Auto Persuade Creeps",
-		chp_auto_persuade_tip = "Automatically persuade high-priority nearby neutral creeps when slots are open or upgradeable.",
-		chp_persuade_key = "Manual Persuade Best Key",
-		chp_persuade_key_tip = "Press/hold to immediately persuade the highest-priority neutral creep near cursor or hero.",
-		chp_bind_persuade = "Persuade Best",
-		chp_auto_creep_recall = "Auto Creep Rescue & Recall",
-		chp_auto_creep_recall_tip = "Retreat critically injured creeps and optionally recall far endangered creeps with Holy Persuasion.",
-		chp_auto_stack = "Auto Jungle Camp Stacker",
-		chp_auto_stack_tip = "Assign an idle creep to pull and stack the nearest neutral camp at the configured minute mark.",
-		chp_stack_key = "Stack Camp Key",
-		chp_stack_key_tip = "Hold or toggle via menu to command the stack creep to stack nearby camps.",
-		chp_bind_stack = "Stack Camp",
+		-- Core
+		cp_enable = "Enable Chen Pro",
+		cp_enable_tip = "Master switch for Chen Pro v2.0.0 (Patch 7.42a).",
+		cp_gear_core = "General Settings",
+		cp_debug = "Debug Logs",
+		cp_debug_tip = "Print action diagnostics to console.",
+		cp_manual_pause = "Manual Cast Pause",
+		cp_manual_pause_tip = "Pause passive auto-casts briefly after your manual spell cast.",
+		cp_protect_scepter = "Protect Scepter Ult Channel",
+		cp_protect_scepter_tip = "Block accidental move/attack clicks during Hand of God 6s channel.",
+		cp_combo_key = "Combo Key",
+		cp_combo_key_tip = "Hold: Penitence, Divine Favor, items, hit & run, creep chain-CC & focus.",
+		cp_harass_key = "Harass Key",
+		cp_harass_key_tip = "Hold: Penitence + ranged poke with Harpy/Satyr harass.",
+		cp_penitence_first = "Penitence First",
+		cp_penitence_first_tip = "Cast Penitence immediately when entering combo.",
+		cp_df_combo = "Divine Favor in Combo",
+		cp_df_combo_tip = "Buff Chen/ally or focused creep in combo.",
+		cp_zealot_res = "Auto Resurrect Zealot (7.42a)",
+		cp_zealot_res_tip = "Automatically resurrect Anointed Zealot when off cooldown and safe.",
+		cp_martyrdom = "Smart Martyrdom (7.42a)",
+		cp_martyrdom_tip = "Allow Anointed Zealot Martyrdom for emergency save or lethal finish.",
+		cp_hitrun = "Hit & Run",
+		cp_hitrun_tip = "Smooth orb-walking between Chen auto-attacks.",
+		cp_keep_dist = "Keep Distance %",
+		cp_keep_dist_tip = "Preferred attack spacing percentage in combo.",
+		cp_target_rad = "Target Search Radius",
+		cp_target_rad_tip = "Max cursor distance to pick a combo target.",
+		cp_move_mode = "Combo Movement",
+		cp_move_mode_tip = "Where Chen moves between attacks in combo.",
+		cp_move_target = "To Target",
+		cp_move_cursor = "To Cursor",
+		cp_move_none = "Stand Still",
 
 		-- Items
-		chp_items_enable = "Use Items",
-		chp_items_enable_tip = "Master switch for offensive, support/aura, and Linken-breaker items.",
-		chp_gear_items = "Item Conditions",
-		chp_support_heal_hp = "Mekansm / Greaves Ally HP %",
-		chp_support_heal_hp_tip = "Trigger Mekansm or Guardian Greaves when an ally within 1200u drops below this HP %.",
-		chp_pipe_crimson_enemies = "Pipe / Crimson Min Enemies",
-		chp_pipe_crimson_enemies_tip = "Minimum nearby enemies before triggering Pipe of Insight or Crimson Guard.",
-		chp_solar_pavise_hp = "Solar / Pavise / Glimmer HP %",
-		chp_solar_pavise_hp_tip = "Use defensive target items on an endangered ally below this HP %.",
-		chp_self_items_outside = "Support & Saves Outside Combo",
-		chp_self_items_outside_tip = "Allow support saves (Greaves, Mek, Glimmer, Lotus, Solar, Force) outside Combo.",
-		chp_auto_wand_faerie = "Auto Magic Wand / Stick / Faerie",
-		chp_auto_wand_faerie_tip = "Automatically use Magic Wand, Magic Stick, Holy Locket, or Faerie Fire on low HP.",
-		chp_wand_hp_pct = "Wand / Locket HP %",
-		chp_hex_no_overlap = "Avoid Disables Overlap",
-		chp_hex_no_overlap_tip = "Do not stack Hex, Atos, or Gleipnir while the target is already disabled.",
-		chp_refresher_min_cd = "Refresher Min Cooldowns",
-		chp_refresher_min_cd_tip = "Minimum key spells/items on cooldown before using Refresher Orb.",
-		chp_off_items = "Offensive & Control Items",
-		chp_off_items_tip = "Drag to reorder priority. Uncheck to disable.",
-		chp_support_items = "Support, Aura & Save Items",
-		chp_support_items_tip = "Drag to reorder priority for heals, auras, and ally saves.",
-		chp_linkens = "Linken's Breakers",
-		chp_linkens_tip = "Priority order for breaking Linken's Sphere.",
-		chp_neutrals_enable = "Use Neutral Items",
-		chp_neutrals_enable_tip = "Enable offensive and defensive neutral items.",
-		chp_gear_neutrals = "Neutral Thresholds",
-		chp_neutral_save_hp = "Neutral Save HP %",
-		chp_neutral_off = "Offensive Neutrals",
-		chp_neutral_def = "Defensive Neutrals",
+		cp_items_on = "Use Items",
+		cp_items_on_tip = "Enable offensive, support, and neutral items.",
+		cp_off_items = "Offensive & Control Items",
+		cp_off_items_tip = "Drag to set priority order.",
+		cp_sup_items = "Save & Aura Items",
+		cp_sup_items_tip = "Mek/Greaves, Pipe, Crimson, Solar, Pavise, Glimmer, Lotus, Force Staff.",
+		cp_linken_items = "Linken Breakers",
+		cp_linken_items_tip = "Items used to pop Linken's Sphere before Penitence/Hex.",
+		cp_neu_off = "Offensive Neutrals",
+		cp_neu_def = "Defensive Neutrals",
+		cp_wand_auto = "Auto Wand / Stick / Faerie",
+		cp_wand_hp = "Wand HP%",
 
-		-- Abuses & Saves Tab
-		chp_hog_enable = "Global Hand of God Save Predictor",
-		chp_hog_enable_tip = "Automatically cast Hand of God globally when an ally or Chen faces lethal damage.",
-		chp_hog_hp_pct = "Ally Emergency HP %",
-		chp_hog_hp_pct_tip = "Cast Hand of God when a threatened allied hero drops below this HP %.",
-		chp_hog_self_hp_pct = "Self Emergency HP %",
-		chp_hog_self_hp_pct_tip = "Cast Hand of God when Chen is in danger below this HP %.",
-		chp_hog_proj_predict = "Predict Lethal Projectiles",
-		chp_hog_proj_predict_tip = "Calculate incoming enemy spell and attack projectiles globally to save allies before impact.",
-		chp_hog_min_allies = "Teamfight Multi-Heal Allies",
-		chp_hog_min_allies_tip = "Cast Hand of God when at least this many allied heroes are injured below 55% in combat.",
-		chp_hog_purge_debuffs = "Cleanse Stuns/Silences (Lvl 25 Talent)",
-		chp_hog_purge_debuffs_tip = "With the Hand of God strong dispel talent, cleanse hard disables from endangered allies.",
-		chp_hog_save_creeps = "Include High-Tier Creeps in Save",
-		chp_hog_save_creeps_tip = "Also consider endangered Ancient/Scepter creeps for emergency Hand of God.",
+		-- Updater
+		cp_upd_mode = "Mode",
+		cp_upd_mode_tip = "Ask shows card; Auto installs in menu; Off manual only.",
+		cp_upd_ask = "Ask me",
+		cp_upd_auto = "Auto",
+		cp_upd_off = "Off",
+		cp_upd_status = "v2.0.0",
+		cp_upd_check = "Check / Update",
+		cp_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for updates.",
+		cp_upd_notes = "What's New",
+		cp_upd_notes_tip = "Show changelog card.",
+		cp_upd_reload = "Reload Scripts",
+		cp_upd_reload_tip = "Reload Umbrella scripts to apply update.",
+		cp_upd_st_idle = "%s (latest)",
+		cp_upd_st_chk = "Checking...",
+		cp_upd_st_dl = "Downloading %s...",
+		cp_upd_st_ok = "Updated to %s (reload)",
+		cp_upd_st_avail = "Available: %s",
+		cp_upd_st_err = "Update error",
+		cp_upd_card_title = "Chen Pro Update",
+		cp_upd_btn_inst = "Install",
+		cp_upd_btn_later = "Later",
+		cp_upd_btn_close = "Close",
+		cp_upd_btn_reload = "Reload",
 
-		chp_df_auto_ally = "Auto Divine Favor on Allies",
-		chp_df_auto_ally_tip = "Automatically cast Divine Favor on injured or attacked allied heroes.",
-		chp_df_hp_pct = "Divine Favor Ally HP %",
-		chp_df_creep_boost = "Buff Creeps with Divine Favor",
-		chp_df_creep_boost_tip = "Cast Divine Favor on key pushing/siege creeps when allies are healthy.",
-		chp_support_save_allies = "Auto Save Allies with Items",
-		chp_support_save_allies_tip = "Automatically use Glimmer Cape, Lotus Orb, Solar Crest, Pavise, Force Staff, and Mekansm/Greaves on allies in danger.",
+		-- Saves & Auto
+		cp_hog_on = "Hand of God Auto Save",
+		cp_hog_on_tip = "Global HP + lethal projectile impact predictor.",
+		cp_hog_ally_hp = "Ally Save HP%",
+		cp_hog_self_hp = "Self Save HP%",
+		cp_hog_proj = "Predict Lethal Projectiles",
+		cp_hog_proj_tip = "Include incoming attacks, spell projectiles and DoTs.",
+		cp_hog_min_allies = "Team Heal Min Allies",
+		cp_hog_purge = "Purge Talent Save",
+		cp_hog_purge_tip = "Save stunned/silenced endangered ally if Lvl 25 purge talent is taken.",
+		cp_hog_mek_first = "Prefer Mek/Greaves Nearby",
+		cp_hog_mek_first_tip = "Use local Mek/Greaves before burning global ult when non-lethal.",
+		cp_df_auto = "Auto Divine Favor",
+		cp_df_auto_tip = "Cast only on allies in real danger (enemy/proj/DoT) or critically low HP.",
+		cp_df_hp = "Divine Favor HP%",
+		cp_sup_allies = "Save Allies with Items",
+		cp_sup_heal_hp = "Heal/Aura HP%",
+		cp_sup_save_hp = "Shield/Glimmer HP%",
+		cp_sup_aoe_min = "Pipe/Crimson Min Enemies",
 
-		chp_persuade_mode = "Auto Persuade Mode",
-		chp_persuade_mode_tip = "Best Priority Only: fills empty slots with top creeps. Fill Any + Upgrade: fills any slot and replaces weak creeps.",
-		chp_pers_off = "Off",
-		chp_pers_prio_only = "Best Priority Only",
-		chp_pers_fill_upg = "Fill Any + Upgrade",
-		chp_persuade_prio = "Neutral Creep Priority",
-		chp_persuade_prio_tip = "Drag to set persuasion and upgrade priority.",
-		chp_persuade_recall_hp = "Creep Rescue HP %",
-		chp_persuade_recall_hp_tip = "Retreat or recall persuaded creeps when their HP drops below this %.",
-		chp_stack_sec = "Jungle Stack Pull Second",
-		chp_stack_sec_tip = "Game-clock second within each minute when the stack creep attacks the camp.",
+		cp_int_on = "Auto Interrupt (Chen + Units)",
+		cp_int_on_tip = "Stop TP & channeling spells using Hex/Eul or creep stuns/roots/hurricane.",
+		cp_int_tp = "Interrupt Teleports",
+		cp_int_chan = "Interrupt Channel Spells",
+		cp_int_tools = "Interrupt Tools",
+		cp_ks_on = "Auto Killsteal (Chen + Units)",
+		cp_ks_on_tip = "Finish low-HP heroes with Penitence (7.42a pure dmg), items, or creep nukes.",
+		cp_ks_tools = "Killsteal Tools",
 
-		chp_auto_ks = "Auto Killsteal",
-		chp_auto_ks_tip = "Finish low-HP enemy heroes with Penitence, creep nukes, or enabled items.",
-		chp_ks_tools = "Killsteal Tools",
-		chp_auto_interrupt = "Auto Interrupt",
-		chp_auto_interrupt_tip = "Interrupt enemy TP scrolls and channeled abilities using creep CC or items.",
-		chp_interrupt_tp = "Interrupt TP Scrolls",
-		chp_interrupt_channels = "Interrupt Abilities",
-		chp_interrupt_tools = "Interrupt Tools",
+		-- Unit Control (Additional Settings)
+		cp_uc_types = "Controlled Unit Types",
+		cp_uc_types_tip = "Which units the script manages in Combo, Push, Stack & Farm.",
+		cp_uc_chain_cc = "Creep Chain-CC (Zero Overlap)",
+		cp_uc_chain_cc_tip = "Synchronize creep stuns/roots using cast point, travel time and remaining CC.",
+		cp_uc_chain_gap = "Chain-CC Gap",
+		cp_uc_buffs = "Auto Creep Buffs / Heals / Purge",
+		cp_uc_buffs_tip = "Ogre Armor, Thunderhide Frenzy, Priest Heal, Frog Bubble, Satyr Purge.",
+		cp_uc_harpy = "Smart Harpy Flying Vision",
+		cp_uc_harpy_tip = "Enable Harpy Take Off only when moving or scouting near enemies.",
+		cp_uc_hurricane = "Wildwing Hurricane Peel/Pull",
+		cp_uc_bodyblock = "Melee Creep Bodyblock",
+		cp_uc_push_toggle = "Auto-Push Toggle (1 Press)",
+		cp_uc_push_toggle_tip = "Press once to send ALL units pushing the lane; press again to stop.",
+		cp_uc_push_mode = "Auto-Push Lane Choice",
+		cp_uc_push_near = "Nearest Lane",
+		cp_uc_push_max = "Most Pushed / Weakest Tower",
+		cp_uc_push_flee_hp = "Retreat Creep HP% on Push",
+		cp_uc_stack_on = "Auto-Stack Jungle",
+		cp_uc_stack_on_tip = "Automatically assign a free unit to stack nearby neutral camps.",
+		cp_uc_stack_key = "Force Stack Key (Toggle)",
+		cp_uc_stack_sec = "Default Pull Second",
+		cp_uc_farm_on = "Auto-Farm Jungle",
+		cp_uc_farm_on_tip = "Send free units to clear jungle camps across the map.",
+		cp_uc_farm_key = "Force Farm Key (Toggle)",
+		cp_uc_farm_hp = "Farm Retreat HP%",
+		cp_uc_farm_spells = "Use Spells When Farming",
+		cp_uc_pers_auto = "Auto Persuasion",
+		cp_uc_pers_auto_tip = "Convert priority neutrals in cast range when safe and mana allows.",
+		cp_uc_pers_key = "Manual Persuade Key",
+		cp_uc_pers_mode = "Persuade Mode",
+		cp_uc_pers_off = "Off",
+		cp_uc_pers_prio = "Best Priority Only",
+		cp_uc_pers_fill = "Fill Any & Upgrade",
+		cp_uc_pers_list = "Persuasion Priority (Drag)",
+		cp_uc_recall = "Auto Recall Low-HP Creeps",
+		cp_uc_recall_tip = "Self-cast Holy Persuasion (7.42a delayed TP) when safe.",
+		cp_uc_recall_hp = "Recall HP%",
+		cp_uc_idle_follow = "Idle Units Follow Chen",
 
-		-- Visuals
-		chp_vis_enable = "Enable World Visuals",
-		chp_vis_enable_tip = "Master switch for world rings, Creep HUD, and alerts.",
-		chp_vis_penitence_range = "Penitence & Persuasion Rings",
-		chp_vis_penitence_range_tip = "Show Penitence and Holy Persuasion range rings while active.",
-		chp_vis_creep_hud = "Compact Creep Status HUD",
-		chp_vis_creep_hud_tip = "Compact panel near hero showing persuaded creeps, HP bars, spell readiness, and mode.",
-		chp_vis_hog_alert = "Hand of God Save Alert",
-		chp_vis_hog_alert_tip = "Show a banner alert when an ally is in lethal danger or saved by Hand of God.",
-		chp_vis_stack_info = "Jungle Stack Indicator",
-		chp_vis_stack_info_tip = "Draw stack target camp line and countdown timer.",
-		chp_vis_killable = "Killable Badge",
-		chp_vis_killable_tip = "Show KILLABLE badge above enemies lethal to your burst.",
-		chp_hud_killable = "KILLABLE",
-		chp_hud_mode_combo = "COMBO",
-		chp_hud_mode_harass = "HARASS",
-		chp_hud_mode_push = "PUSH",
-		chp_hud_mode_stack = "STACK",
-		chp_hud_mode_scepter = "SCEPTER ULT",
-		chp_hud_creeps = "CREEPS",
-		chp_hud_ready = "RDY",
-		chp_hud_stack_lbl = "STACK",
-		chp_hud_save_lbl = "SAVE!",
-		chp_badge_on = "ON",
-		chp_badge_off = "OFF",
-		chp_builtin_warn_title = "DISABLE BUILT-IN SCRIPT!",
-		chp_builtin_warn_sub = "Built-in Chen script is ON and conflicts with Chen Pro.",
-		chp_builtin_warn_path = "Disable: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
+		-- Unit Panel & Visuals
+		cp_panel_on = "Show Unit Control Panel",
+		cp_panel_on_tip = "Interactive on-screen panel to assign Follow / Push / Stack / Farm per unit.",
+		cp_panel_lock = "Lock Panel Position",
+		cp_panel_compact = "Compact Unit Rows",
+		cp_vis_on = "Show World Visuals",
+		cp_vis_camps = "Show Stack / Farm Lines",
+		cp_vis_ranges = "Show Cast Ranges on Hold",
+		cp_vis_killable = "Show Killable Badge",
+		cp_vis_target = "Target Circle & Line",
+		cp_vis_hog = "Hand of God Alert Pill",
+		cp_inv_badges = "Inventory ON/OFF Badges",
+		cp_badge_on = "ON",
+		cp_badge_off = "OFF",
 
-		-- Target, HitRun & HUD
-		chp_target_style = "Target Lock Style",
-		chp_target_style_tip = "Locked keeps your initial combo target; Free switches dynamically.",
-		chp_target_locked = "Locked",
-		chp_target_free = "Free",
-		chp_target_radius = "Search Radius",
-		chp_target_radius_tip = "Maximum cursor search radius for target selection.",
-		chp_target_indicator = "Target Circle",
-		chp_gear_target_ind = "Circle Style",
-		chp_target_ind_size = "Size",
-		chp_target_ind_alpha = "Opacity",
-		chp_target_ind_color = "Color",
-		chp_target_tracer = "Target Line",
-		chp_target_tracer_tip = "Draw a line from Chen to the current target.",
-		chp_target_works_on = "Valid Targets",
-		chp_target_works_on_tip = "Include Illusions, Clones, or Lone Druid Spirit Bear.",
-		chp_target_unsafe = "Ignore Cursor Radius",
-		chp_target_unsafe_tip = "Pick the nearest valid enemy even outside cursor search radius.",
+		-- Panel Strings
+		cp_pnl_title = "UNIT CONTROL",
+		cp_pnl_all = "ALL:",
+		cp_pnl_follow = "FOL",
+		cp_pnl_push_n = "PSH",
+		cp_pnl_push_m = "MAX",
+		cp_pnl_stack = "STK",
+		cp_pnl_farm = "FRM",
+		cp_pnl_empty = "No controlled units",
+		cp_pnl_push_active = "PUSHING",
+		cp_pnl_farm_active = "FARMING",
+		cp_pnl_stack_active = "STACKING",
 
-		chp_hitrun = "Hit and Run",
-		chp_hitrun_tip = "Orb-walk smoothly between Chen ranged attacks.",
-		chp_attack_in_combo = "Attack in Combo",
-		chp_attack_in_combo_tip = "Issue ranged auto-attacks between casts.",
-		chp_move_style = "Movement Style",
-		chp_move_style_tip = "How Combo moves when not casting.",
-		chp_move_enemy = "To Target",
-		chp_move_cursor = "To Cursor",
-		chp_move_none = "Stand Still",
-		chp_no_target_mode = "No Target Action",
-		chp_no_target_mode_tip = "Action when Combo is held without a target.",
-		chp_no_target_move = "Move to Cursor",
-		chp_no_target_idle = "Stand Still",
-		chp_keep_distance = "Keep Distance %",
-		chp_keep_distance_tip = "Preferred attack spacing % of Chen's attack range.",
-
-		chp_inv_item_badges = "Inventory On/Off Badges",
-		chp_inv_item_badges_tip = "Show clickable ON/OFF badges directly on inventory slots.",
-		chp_inv_hotkey_toggle = "Alt + Click Whole Slot",
-		chp_inv_hotkey_toggle_tip = "Toggle item by Alt+Clicking anywhere on its slot.",
-		chp_inv_ctrl_toggle = "Ctrl + Click Whole Slot",
-		chp_inv_ctrl_toggle_tip = "Require Ctrl+Click on slot instead of clicking the badge.",
+		-- HUD / Warning
+		cp_hud_killable = "KILLABLE",
+		cp_hud_save = "HAND OF GOD",
+		cp_hud_stack = "STACK",
+		cp_hud_farm = "FARM",
+		cp_hud_ready = "RDY",
+		cp_warn_title = "DISABLE BUILT-IN CHEN SCRIPT",
+		cp_warn_sub = "Conflict detected! Both scripts are sending orders at the same time.",
+		cp_warn_path = "Turn off: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
 	},
-
 	ru = {
-		-- Groups
-		chp_group_combo = "Основные и клавиши",
-		chp_group_creeps = "Микро крипов и абузы",
-		chp_group_items = "Предметы и ауры",
-		chp_group_neutrals = "Нейтральные предметы",
-		chp_group_update = "Автообновление",
-		chp_group_hog = "Предиктор Hand of God",
-		chp_group_support = "Divine Favor и сейвы",
-		chp_group_persuasion = "Приручение и стаки",
-		chp_group_auto = "Авто-киллстил и сбив",
-		chp_group_visuals = "Визуалы в мире и HUD",
-		chp_group_target = "Выбор цели",
-		chp_group_hitrun = "Хит-энд-ран",
-		chp_group_hud_ind = "Индикаторы слотов",
+		-- Pages & Groups
+		cp_page_main = "Основные настройки",
+		cp_page_saves = "Сейвы и Авто",
+		cp_page_extra = "Дополнительные настройки",
+		cp_grp_core = "Ядро и Комбо",
+		cp_grp_items = "Предметы",
+		cp_grp_upd = "Автообновление",
+		cp_grp_hog = "Hand of God и Сейвы",
+		cp_grp_auto = "Сбив и Киллстил",
+		cp_grp_units = "Контроль юнитов",
+		cp_grp_panel = "Панель юнитов и Визуалы",
 
-		-- Auto Update
-		chp_upd_mode = "Режим",
-		chp_upd_mode_tip = "Спросить: показывает карточку обновления. Авто: ставит тихо в главном меню. Выкл: только ручная проверка.",
-		chp_upd_m_ask = "Спросить",
-		chp_upd_m_auto = "Авто",
-		chp_upd_m_off = "Выкл",
-		chp_upd_status_lbl = "v1.0.1",
-		chp_upd_check = "Проверить / Обновить",
-		chp_upd_check_tip = "Проверить новую версию на GitHub.",
-		chp_upd_changelog = "Что нового",
-		chp_upd_changelog_tip = "Показать список изменений версии.",
-		chp_upd_reload = "Перезагрузить скрипты",
-		chp_upd_reload_tip = "Перезагрузить скрипты для применения обновления.",
-		chp_upd_st_idle = "%s (актуальная)",
-		chp_upd_st_checking = "%s (проверка...)",
-		chp_upd_st_downloading = "Скачивание %s...",
-		chp_upd_st_avail = "Доступна: %s",
-		chp_upd_st_ready = "Установлено %s (перезагрузка)",
-		chp_upd_st_err = "%s (нет ответа)",
-		chp_upd_st_nowrite = "%s (ошибка записи)",
-		chp_upd_st_off = "%s (авто выкл)",
-		chp_upd_st_dup = "%s (дубликаты: %d)",
-		chp_upd_card_title = "Chen Pro",
-		chp_upd_card_sub_avail = "Доступно обновление",
-		chp_upd_card_sub_done = "Обновлено",
-		chp_upd_card_sub_cur = "Что нового",
-		chp_upd_card_dl = "Скачивание обновления...",
-		chp_upd_card_ready = "Обновление установлено. Перезагрузите скрипты.",
-		chp_upd_card_fallback = "Исправления стабильности и улучшения.",
-		chp_upd_btn_update = "Обновить",
-		chp_upd_btn_later = "Позже",
-		chp_upd_btn_skip = "Пропустить",
-		chp_upd_btn_reload = "Перезагрузить",
-		chp_upd_btn_ok = "Понятно",
-		chp_upd_toast_ready = "[Chen Pro] Обновлён до %s! Перезагрузка...",
-		chp_upd_toast_avail = "[Chen Pro] Доступна новая версия %s",
-		chp_upd_toast_latest = "[Chen Pro] У вас уже последняя версия (%s)",
-		chp_upd_toast_dedup = "[Chen Pro] Удалено дубликатов: %d, оставлен chen.lua.",
-		chp_upd_toast_dedup_lock = "[Chen Pro] Найдено дубликатов: %d. Удалите лишние chen*.lua вручную.",
-
-		-- Main / Combo
-		chp_enable = "Включено",
-		chp_enable_tip = "Главный переключатель Chen Pro.",
-		chp_gear_core = "Тайминги и защита",
-		chp_debug = "Debug Log",
-		chp_debug_tip = "Записывать подробные логи работы героя, крипов и сейвов.",
-		chp_manual_pause = "Пауза после ручного каста",
-		chp_manual_pause_tip = "Кратковременная пауза пассивных функций после вашего ручного нажатия скилла.",
-		chp_fog_combo_time = "Память цели в тумане",
-		chp_fog_combo_time_tip = "Вести цель комбо, недавно зашедшую в туман войны.",
-		chp_protect_scepter_ult = "Защита ульта с Аганимом",
-		chp_protect_scepter_ult_tip = "Не даёт движению и атакам случайно сбить 6-секундный канал Hand of God с Аганимом.",
-		chp_shield_smart = "Умный обход Lotus / BKB",
-		chp_shield_smart_tip = "Не тратить направленные скиллы и предметы в Lotus Orb, Mirror Shield, Counterspell и BKB.",
-		chp_umbrella_synergy = "Синергия очереди приказов",
-		chp_umbrella_synergy_tip = "Регулирует частоту приказов, чтобы микро героя и крипов шло плавно.",
-
-		chp_combo_key = "Клавиша комбо",
-		chp_combo_key_tip = "Удерживайте для полного тимфайт-комбо: Penitence, предметы, чейн-контроль крипами и фокус атаками.",
-		chp_bind_combo = "Полное комбо",
-		chp_gear_combo = "Логика комбо",
-		chp_combo_penitence_first = "Приоритет Penitence",
-		chp_combo_penitence_first_tip = "Начинать комбо с Penitence для чистого урона, замедления и скорости атаки.",
-		chp_combo_divine_favor_self = "Divine Favor в бою",
-		chp_combo_divine_favor_self_tip = "Накладывать Divine Favor на себя или союзника под фокусом в комбо.",
-		chp_combo_zealot = "Призывать Zealot в комбо",
-		chp_combo_zealot_tip = "Призывать врождённого Zealot при начале боя.",
-		chp_combo_creep_focus = "Фокус крипов на цель",
-		chp_combo_creep_focus_tip = "Направлять всех боевых крипов атаковать и кастовать скиллы в цель комбо.",
-		chp_combo_bodyblock = "Бодиблок крипами",
-		chp_combo_bodyblock_tip = "Выводить свободных крипов вперёд убегающей цели, чтобы перекрывать ей путь.",
-		chp_harass_key = "Клавиша харасса",
-		chp_harass_key_tip = "Удерживайте для харасса: Penitence, орб-волк, молнии Гарпии, шоквейв/пурж Сатира и замедление Госта.",
-		chp_bind_harass = "Харасс",
-		chp_wave_push_key = "Клавиша пуша линии",
-		chp_wave_push_key_tip = "Удерживайте для пуша ближайшей линии прирученными крипами с бафами и скиллами.",
-		chp_bind_push = "Пуш линии",
-		chp_combo_abilities = "Способности в комбо",
-		chp_combo_abilities_tip = "Выберите способности Chen, разрешённые в комбо.",
-
-		-- Creep Micro & Abuses
-		chp_creep_chain_cc = "Чейн-контроль крипами (без наложения)",
-		chp_creep_chain_cc_tip = "Поочерёдно даёт стан Кентавра, сетку Тролля, камень Голема, стан Лягушки и Огра без перекрытия.",
-		chp_creep_chain_gap = "Окно перехвата контроля",
-		chp_creep_chain_gap_tip = "Давать следующий контроль крипа, когда остаток текущего стана/рута ниже порога.",
-		chp_creep_auto_buffs = "Авто-бафы и хил крипов",
-		chp_creep_auto_buffs_tip = "Автоматически вешает броню Огра, Frenzy Ящера, хил Жреца и пузырь Лягушки-мага.",
-		chp_creep_harpy_vision = "Вижн и харасс Гарпиями",
-		chp_creep_harpy_vision_tip = "Держать взлёт Гарпии-разведчика включённым и бить молнией Гарпии по врагам.",
-		chp_creep_satyr_purge = "Умный пурж Сатира (враги и союзники)",
-		chp_creep_satyr_purge_tip = "Снимает бафы/замедляет врагов, убивает иллюзии или диспелит союзников.",
-		chp_creep_wildwing_hurricane = "Ураган Совуха (сейв / закид)",
-		chp_creep_wildwing_hurricane_tip = "Толкает убегающего врага назад к команде или отталкивает угрозу от раненого союзника.",
-		chp_auto_persuade = "Авто-приручение крипов",
-		chp_auto_persuade_tip = "Автоматически приручает лучших нейтралов рядом при свободных слотах или замене слабых.",
-		chp_persuade_key = "Клавиша приручения лучшего",
-		chp_persuade_key_tip = "Нажмите для немедленного приручения лучшего нейтрального крипа у курсора или героя.",
-		chp_bind_persuade = "Приручить лучшего",
-		chp_auto_creep_recall = "Авто-сейв и отзыв крипов",
-		chp_auto_creep_recall_tip = "Отводит лоу-HP крипов к фонтану и при необходимости отзывает их к Chen через Holy Persuasion.",
-		chp_auto_stack = "Авто-стак лесных лагерей",
-		chp_auto_stack_tip = "Отправляет свободного крипа стакать ближайший лесной лагерь на нужной секунде.",
-		chp_stack_key = "Клавиша стака лагеря",
-		chp_stack_key_tip = "Удерживайте для принудительного стака ближайшего лагеря свободным крипом.",
-		chp_bind_stack = "Стак лагеря",
+		-- Core
+		cp_enable = "Включить Chen Pro",
+		cp_enable_tip = "Главный переключатель Chen Pro v2.0.0 (патч 7.42a).",
+		cp_gear_core = "Общие параметры",
+		cp_debug = "Логи отладки",
+		cp_debug_tip = "Выводить диагностику действий в консоль.",
+		cp_manual_pause = "Пауза после ручного каста",
+		cp_manual_pause_tip = "Краткая пауза пассивных автокастов после вашего ручного каста.",
+		cp_protect_scepter = "Защита канала Аганима",
+		cp_protect_scepter_tip = "Блокирует случайные клики движения/атаки во время 6с канала Hand of God.",
+		cp_combo_key = "Клавиша комбо",
+		cp_combo_key_tip = "Удержание: Penitence, Divine Favor, предметы, хит-энд-ран, чейн-CC и фокус юнитов.",
+		cp_harass_key = "Клавиша харасса",
+		cp_harass_key_tip = "Удержание: Penitence и тычки с харассом Гарпии/Сатира.",
+		cp_penitence_first = "Penitence первым",
+		cp_penitence_first_tip = "Давать Penitence сразу при входе в комбо.",
+		cp_df_combo = "Divine Favor в комбо",
+		cp_df_combo_tip = "Бафать Chen/союзника или крипа во время комбо.",
+		cp_zealot_res = "Авто-воскрешение Zealot (7.42a)",
+		cp_zealot_res_tip = "Автоматически воскрешает Anointed Zealot по откату в безопасности.",
+		cp_martyrdom = "Умный Martyrdom (7.42a)",
+		cp_martyrdom_tip = "Использовать жертву Anointed Zealot для сейва или добивания.",
+		cp_hitrun = "Хит-энд-ран",
+		cp_hitrun_tip = "Плавный орб-волк между атаками Chen.",
+		cp_keep_dist = "Дистанция %",
+		cp_keep_dist_tip = "Предпочитаемая дистанция атаки в процентах от дальности Chen.",
+		cp_target_rad = "Радиус поиска цели",
+		cp_target_rad_tip = "Максимальная дистанция от курсора для захвата цели.",
+		cp_move_mode = "Движение в комбо",
+		cp_move_mode_tip = "Куда двигаться между атаками в комбо.",
+		cp_move_target = "К цели",
+		cp_move_cursor = "К курсору",
+		cp_move_none = "Стоять",
 
 		-- Items
-		chp_items_enable = "Использовать предметы",
-		chp_items_enable_tip = "Главный переключатель атакующих, саппортских предметов и сбива Linken's.",
-		chp_gear_items = "Условия предметов",
-		chp_support_heal_hp = "HP % союзников для Mek / Greaves",
-		chp_support_heal_hp_tip = "Прожимать Mekansm или Guardian Greaves, если союзник в радиусе 1200 упал ниже этого % HP.",
-		chp_pipe_crimson_enemies = "Мин. врагов для Pipe / Crimson",
-		chp_pipe_crimson_enemies_tip = "Минимум врагов рядом для активации Pipe of Insight или Crimson Guard.",
-		chp_solar_pavise_hp = "HP % для Solar / Pavise / Glimmer",
-		chp_solar_pavise_hp_tip = "Кидать защитные предметы на союзника в опасности ниже этого % HP.",
-		chp_self_items_outside = "Саппорт-сейвы вне комбо",
-		chp_self_items_outside_tip = "Разрешить авто-сейв союзников (Greaves, Mek, Glimmer, Lotus, Solar, Force) вне клавиши комбо.",
-		chp_auto_wand_faerie = "Авто Magic Wand / Stick / Faerie",
-		chp_auto_wand_faerie_tip = "Автоматически прожимать стики, Holy Locket или Faerie Fire при низком HP.",
-		chp_wand_hp_pct = "Порог HP для стиков",
-		chp_hex_no_overlap = "Без наложения контроля",
-		chp_hex_no_overlap_tip = "Не накладывать Hex, Atos или Gleipnir, пока цель уже в контроле.",
-		chp_refresher_min_cd = "Мин. КД для Refresher",
-		chp_refresher_min_cd_tip = "Сколько ключевых скиллов и предметов должно быть в КД перед Refresher Orb.",
-		chp_off_items = "Атакующие и контроль-предметы",
-		chp_off_items_tip = "Перетаскивайте для смены приоритета. Снимите галочку для отключения.",
-		chp_support_items = "Саппортские, ауры и сейв-предметы",
-		chp_support_items_tip = "Перетаскивайте для смены приоритета хила, аур и сейва союзников.",
-		chp_linkens = "Сбив Linken's Sphere",
-		chp_linkens_tip = "Приоритет предметов для снятия Linken's Sphere.",
-		chp_neutrals_enable = "Использовать нейтралки",
-		chp_neutrals_enable_tip = "Включить атакующие и защитные нейтральные предметы.",
-		chp_gear_neutrals = "Пороги нейтралок",
-		chp_neutral_save_hp = "HP % для сейв-нейтралок",
-		chp_neutral_off = "Атакующие нейтралки",
-		chp_neutral_def = "Защитные нейтралки",
+		cp_items_on = "Использовать предметы",
+		cp_items_on_tip = "Включить атакующие, сейв и нейтральные предметы.",
+		cp_off_items = "Атакующие и контроль",
+		cp_off_items_tip = "Перетаскивайте для задания приоритета.",
+		cp_sup_items = "Сейв и ауры",
+		cp_sup_items_tip = "Mek/Greaves, Pipe, Crimson, Solar, Pavise, Glimmer, Lotus, Force Staff.",
+		cp_linken_items = "Сбив Linken",
+		cp_linken_items_tip = "Предметы для снятия Linken's Sphere перед Penitence/Hex.",
+		cp_neu_off = "Атакующие нейтралки",
+		cp_neu_def = "Защитные нейтралки",
+		cp_wand_auto = "Авто Wand / Stick / Faerie",
+		cp_wand_hp = "HP% для Wand",
 
-		-- Abuses & Saves Tab
-		chp_hog_enable = "Глобальный предиктор Hand of God",
-		chp_hog_enable_tip = "Автоматически прожимает Hand of God по всей карте, когда союзнику или Chen грозит смерть.",
-		chp_hog_hp_pct = "Экстренный порог HP % союзника",
-		chp_hog_hp_pct_tip = "Прожимать Hand of God, если союзный герой в опасности упал ниже этого % HP.",
-		chp_hog_self_hp_pct = "Экстренный порог HP % Chen",
-		chp_hog_self_hp_pct_tip = "Прожимать Hand of God, если сам Chen в опасности упал ниже этого % HP.",
-		chp_hog_proj_predict = "Предикт летальных снарядов",
-		chp_hog_proj_predict_tip = "Просчитывает летящие в союзников тычки и скиллы по всей карте для ульта до попадания.",
-		chp_hog_min_allies = "Мин. союзников для тимфайт-хила",
-		chp_hog_min_allies_tip = "Нажимать ульт, если столько союзников в бою просели ниже 55% HP.",
-		chp_hog_purge_debuffs = "Снимать стан/сайленс (талант 25)",
-		chp_hog_purge_debuffs_tip = "При взятом таланте на сильное развеивание спасать союзников из стана или сайленса.",
-		chp_hog_save_creeps = "Учитывать древних крипов в сейве",
-		chp_hog_save_creeps_tip = "Спасать ультом ценных древних крипов при угрозе их смерти.",
+		-- Updater
+		cp_upd_mode = "Режим",
+		cp_upd_mode_tip = "Спросить: карточка; Авто: тихо в меню; Выкл: вручную.",
+		cp_upd_ask = "Спросить",
+		cp_upd_auto = "Авто",
+		cp_upd_off = "Выкл",
+		cp_upd_status = "v2.0.0",
+		cp_upd_check = "Проверить / Обновить",
+		cp_upd_check_tip = "Проверить обновления на GitHub (ro33-it/Chen_pro).",
+		cp_upd_notes = "Что нового",
+		cp_upd_notes_tip = "Показать список изменений.",
+		cp_upd_reload = "Перезагрузить скрипты",
+		cp_upd_reload_tip = "Перезагрузить скрипты Umbrella.",
+		cp_upd_st_idle = "%s (актуальна)",
+		cp_upd_st_chk = "Проверка...",
+		cp_upd_st_dl = "Загрузка %s...",
+		cp_upd_st_ok = "Обновлено до %s (reload)",
+		cp_upd_st_avail = "Доступна: %s",
+		cp_upd_st_err = "Ошибка обновления",
+		cp_upd_card_title = "Обновление Chen Pro",
+		cp_upd_btn_inst = "Установить",
+		cp_upd_btn_later = "Позже",
+		cp_upd_btn_close = "Закрыть",
+		cp_upd_btn_reload = "Перезагрузить",
 
-		chp_df_auto_ally = "Авто Divine Favor на союзников",
-		chp_df_auto_ally_tip = "Автоматически вешать Divine Favor на раненых или атакуемых союзников.",
-		chp_df_hp_pct = "HP % союзника для Divine Favor",
-		chp_df_creep_boost = "Бафать крипов Divine Favor",
-		chp_df_creep_boost_tip = "Вешать Divine Favor на пушащих крипов, если союзники здоровы.",
-		chp_support_save_allies = "Авто-сейв союзников предметами",
-		chp_support_save_allies_tip = "Автоматически спасать союзников через Glimmer, Lotus, Solar, Pavise, Force Staff и Mek/Greaves.",
+		-- Saves & Auto
+		cp_hog_on = "Авто-сейв Hand of God",
+		cp_hog_on_tip = "Глобальный предиктор HP + летальных снарядов.",
+		cp_hog_ally_hp = "HP% союзника для ульты",
+		cp_hog_self_hp = "Свой HP% для ульты",
+		cp_hog_proj = "Учёт летальных снарядов",
+		cp_hog_proj_tip = "Учитывать летящие тычки, спеллы и периодический урон.",
+		cp_hog_min_allies = "Мин. союзников для тимхила",
+		cp_hog_purge = "Сейв талантом на развеивание",
+		cp_hog_purge_tip = "Снимать стан/сайленс с союзника при таланте 25 ур.",
+		cp_hog_mek_first = "Сначала Mek/Greaves рядом",
+		cp_hog_mek_first_tip = "Если угроза не летальная и союзник рядом — жать Mek/Greaves до ульты.",
+		cp_df_auto = "Авто Divine Favor",
+		cp_df_auto_tip = "Только при реальной опасности (враг/снаряд/DoT) или критическом HP.",
+		cp_df_hp = "HP% для Divine Favor",
+		cp_sup_allies = "Сейвить союзников предметами",
+		cp_sup_heal_hp = "HP% хилов/аур",
+		cp_sup_save_hp = "HP% щитов/Glimmer",
+		cp_sup_aoe_min = "Мин. врагов для Pipe/Crimson",
 
-		chp_persuade_mode = "Режим авто-приручения",
-		chp_persuade_mode_tip = "Только топ: берёт лучших по списку. Любой + апгрейд: заполняет слоты и заменяет слабых крипов.",
-		chp_pers_off = "Выкл",
-		chp_pers_prio_only = "Только приоритетные",
-		chp_pers_fill_upg = "Любой + апгрейд",
-		chp_persuade_prio = "Приоритет нейтральных крипов",
-		chp_persuade_prio_tip = "Перетаскивайте для настройки приоритета приручения и замены.",
-		chp_persuade_recall_hp = "HP % для спасения крипа",
-		chp_persuade_recall_hp_tip = "Отводить или отзывать крипа, если его здоровье упало ниже этого %.",
-		chp_stack_sec = "Секунда отвода для стака",
-		chp_stack_sec_tip = "Секунда игровой минуты, на которой крип агрит нейтральный лагерь.",
+		cp_int_on = "Авто-сбив (Chen + Юниты)",
+		cp_int_on_tip = "Сбивать TP и касты через Hex/Eul или станы/корни/Hurricane крипов.",
+		cp_int_tp = "Сбивать телепорты",
+		cp_int_chan = "Сбивать ченелинг-спеллы",
+		cp_int_tools = "Инструменты сбива",
+		cp_ks_on = "Авто-киллстил (Chen + Юниты)",
+		cp_ks_on_tip = "Добивать врагов через Penitence (чистый урон 7.42a), предметы и нюки крипов.",
+		cp_ks_tools = "Инструменты киллстила",
 
-		chp_auto_ks = "Авто-киллстил",
-		chp_auto_ks_tip = "Добивает врагов с низким HP через Penitence, скиллы крипов и выбранные предметы.",
-		chp_ks_tools = "Инструменты добивания",
-		chp_auto_interrupt = "Авто-сбив кастов и TP",
-		chp_auto_interrupt_tip = "Сбивает телепорты и ченнелинг-способности врагов контролем крипов и предметами.",
-		chp_interrupt_tp = "Сбивать TP",
-		chp_interrupt_channels = "Сбивать способности",
-		chp_interrupt_tools = "Инструменты сбива",
+		-- Unit Control (Additional Settings)
+		cp_uc_types = "Типы юнитов",
+		cp_uc_types_tip = "Какие юниты участвуют в комбо, пуше, стаке и фарме.",
+		cp_uc_chain_cc = "Чейн-контроль крипов (без наложения)",
+		cp_uc_chain_cc_tip = "Синхронизирует станы и корни с учётом анимации и полёта снаряда.",
+		cp_uc_chain_gap = "Зазор чейн-CC",
+		cp_uc_buffs = "Авто-бафы / хил / диспел крипов",
+		cp_uc_buffs_tip = "Броня Огра, Frenzy Ящера, хил Жреца, пузырь Лягушки, Purge Сатира.",
+		cp_uc_harpy = "Умный взлёт Гарпии",
+		cp_uc_harpy_tip = "Включать обзор Гарпии только при движении или рядом с врагами.",
+		cp_uc_hurricane = "Wildwing Hurricane (оттолкнуть/подтянуть)",
+		cp_uc_bodyblock = "Бодиблок ближними крипами",
+		cp_uc_push_toggle = "Автопуш всех юнитов (1 нажатие)",
+		cp_uc_push_toggle_tip = "Одно нажатие — все юниты пушат линию; повторное — остановка.",
+		cp_uc_push_mode = "Выбор линии для автопуша",
+		cp_uc_push_near = "Ближайшая линия",
+		cp_uc_push_max = "Самая пропушенная / слабая вышка",
+		cp_uc_push_flee_hp = "HP% отхода крипа при пуше",
+		cp_uc_stack_on = "Авто-стак леса",
+		cp_uc_stack_on_tip = "Назначает свободного крипа стакать ближайший лагерь.",
+		cp_uc_stack_key = "Клавиша стака (вкл/выкл)",
+		cp_uc_stack_sec = "Секунда отвода по умолчанию",
+		cp_uc_farm_on = "Авто-фарм леса",
+		cp_uc_farm_on_tip = "Отправляет свободных юнитов чистить лесные лагеря.",
+		cp_uc_farm_key = "Клавиша фарма (вкл/выкл)",
+		cp_uc_farm_hp = "HP% отхода с фарма",
+		cp_uc_farm_spells = "Юзать спеллы на фарме",
+		cp_uc_pers_auto = "Авто-приручение",
+		cp_uc_pers_auto_tip = "Конвертирует приоритетного нейтрала в радиусе каста, когда безопасно.",
+		cp_uc_pers_key = "Клавиша приручения",
+		cp_uc_pers_mode = "Режим приручения",
+		cp_uc_pers_off = "Выкл",
+		cp_uc_pers_prio = "Только приоритетные",
+		cp_uc_pers_fill = "Заполнять и улучшать",
+		cp_uc_pers_list = "Приоритет крипов (перетаскивайте)",
+		cp_uc_recall = "Авто-отзыв лоу-HP крипов",
+		cp_uc_recall_tip = "Таргет Holy Persuasion на себя (телепорт 7.42a) только когда безопасно.",
+		cp_uc_recall_hp = "HP% для отзыва",
+		cp_uc_idle_follow = "Свободные юниты идут за Chen",
 
-		-- Visuals
-		chp_vis_enable = "Включить визуалы",
-		chp_vis_enable_tip = "Главный переключатель радиусов, HUD крипов и оповещений.",
-		chp_vis_penitence_range = "Радиусы Penitence и Persuasion",
-		chp_vis_penitence_range_tip = "Показывать радиус Penitence и приручения.",
-		chp_vis_creep_hud = "Компактный HUD крипов",
-		chp_vis_creep_hud_tip = "Компактная плашка у героя со списком крипов, HP, КД скиллов и активным режимом.",
-		chp_vis_hog_alert = "Оповещение сейва Hand of God",
-		chp_vis_hog_alert_tip = "Показывать баннер при угрозе союзнику и срабатывании глобального сейва.",
-		chp_vis_stack_info = "Индикатор стака леса",
-		chp_vis_stack_info_tip = "Рисовать линию к стакаемому лагерю и таймер отвода.",
-		chp_vis_killable = "Индикатор «УБИВАЮ»",
-		chp_vis_killable_tip = "Показывать бейдж над врагами, которых хватает урона добить.",
-		chp_hud_killable = "УБИВАЮ",
-		chp_hud_mode_combo = "КОМБО",
-		chp_hud_mode_harass = "ХАРАСС",
-		chp_hud_mode_push = "ПУШ",
-		chp_hud_mode_stack = "СТАК",
-		chp_hud_mode_scepter = "АГАНИМ УЛЬТ",
-		chp_hud_creeps = "КРИПЫ",
-		chp_hud_ready = "ГОТ",
-		chp_hud_stack_lbl = "СТАК",
-		chp_hud_save_lbl = "СЕЙВ!",
-		chp_badge_on = "ВКЛ",
-		chp_badge_off = "ВЫКЛ",
-		chp_builtin_warn_title = "ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!",
-		chp_builtin_warn_sub = "Включён основной скрипт на Chen — он конфликтует с Chen Pro.",
-		chp_builtin_warn_path = "Отключи: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
+		-- Unit Panel & Visuals
+		cp_panel_on = "Панель управления юнитами",
+		cp_panel_on_tip = "Интерактивная панель: назначайте Следовать / Пуш / Стак / Фарм каждому юниту.",
+		cp_panel_lock = "Закрепить позицию панели",
+		cp_panel_compact = "Компактные строки",
+		cp_vis_on = "Визуалы в мире",
+		cp_vis_camps = "Линии стаков и фарма",
+		cp_vis_ranges = "Радиусы каста при удержании",
+		cp_vis_killable = "Метка добивания",
+		cp_vis_target = "Кольцо и линия к цели",
+		cp_vis_hog = "Плашка Hand of God",
+		cp_inv_badges = "Бейджи ВКЛ/ВЫКЛ на слотах",
+		cp_badge_on = "ВКЛ",
+		cp_badge_off = "ВЫКЛ",
 
-		-- Target, HitRun & HUD
-		chp_target_style = "Фиксация цели",
-		chp_target_style_tip = "Фиксированная держит цель до отпускания клавиши; Свободная переключается динамически.",
-		chp_target_locked = "Фиксированная",
-		chp_target_free = "Свободная",
-		chp_target_radius = "Радиус поиска у курсора",
-		chp_target_radius_tip = "Максимальный радиус от курсора при выборе цели.",
-		chp_target_indicator = "Кольцо под целью",
-		chp_gear_target_ind = "Вид кольца",
-		chp_target_ind_size = "Размер",
-		chp_target_ind_alpha = "Прозрачность",
-		chp_target_ind_color = "Цвет",
-		chp_target_tracer = "Линия к цели",
-		chp_target_tracer_tip = "Рисовать линию от Chen к текущей цели.",
-		chp_target_works_on = "Допустимые цели",
-		chp_target_works_on_tip = "Включить иллюзии, клонов или медведя Lone Druid.",
-		chp_target_unsafe = "Игнорировать радиус курсора",
-		chp_target_unsafe_tip = "Выбирать ближайшего врага, даже если курсор далеко.",
+		-- Panel Strings
+		cp_pnl_title = "УПРАВЛЕНИЕ ЮНИТАМИ",
+		cp_pnl_all = "ВСЕ:",
+		cp_pnl_follow = "ЗА",
+		cp_pnl_push_n = "ПУШ",
+		cp_pnl_push_m = "МАКС",
+		cp_pnl_stack = "СТК",
+		cp_pnl_farm = "ФРМ",
+		cp_pnl_empty = "Нет подконтрольных юнитов",
+		cp_pnl_push_active = "ПУШ",
+		cp_pnl_farm_active = "ФАРМ",
+		cp_pnl_stack_active = "СТАК",
 
-		chp_hitrun = "Хит-энд-ран",
-		chp_hitrun_tip = "Плавный орб-волк между дальними атаками Chen.",
-		chp_attack_in_combo = "Бить с руки в комбо",
-		chp_attack_in_combo_tip = "Наносить автоатаки в окнах между кастами.",
-		chp_move_style = "Стиль движения",
-		chp_move_style_tip = "Куда двигаться в комбо между атаками.",
-		chp_move_enemy = "К цели",
-		chp_move_cursor = "К курсору",
-		chp_move_none = "Стоять на месте",
-		chp_no_target_mode = "Без цели в комбо",
-		chp_no_target_mode_tip = "Действие, если рядом нет целей при удержании комбо.",
-		chp_no_target_move = "Идти к курсору",
-		chp_no_target_idle = "Стоять на месте",
-		chp_keep_distance = "Дистанция атаки %",
-		chp_keep_distance_tip = "Желаемая дистанция атаки в процентах от дальности атаки Chen.",
-
-		chp_inv_item_badges = "Кнопки Вкл/Выкл на слотах",
-		chp_inv_item_badges_tip = "Показывать кликабельные бейджи прямо на слотах инвентаря.",
-		chp_inv_hotkey_toggle = "Alt + клик по слоту",
-		chp_inv_hotkey_toggle_tip = "Переключать предмет по Alt+клику в любую часть слота.",
-		chp_inv_ctrl_toggle = "Ctrl + клик по слоту",
-		chp_inv_ctrl_toggle_tip = "Требовать Ctrl+клик по слоту вместо клика по угловому бейджу.",
+		-- HUD / Warning
+		cp_hud_killable = "ДОБИТЬ",
+		cp_hud_save = "HAND OF GOD",
+		cp_hud_stack = "СТАК",
+		cp_hud_farm = "ФАРМ",
+		cp_hud_ready = "ГОТ",
+		cp_warn_title = "ВЫКЛЮЧИ ВСТРОЕННЫЙ СКРИПТ CHEN",
+		cp_warn_sub = "Конфликт! Оба скрипта одновременно отдают приказы.",
+		cp_warn_path = "Отключи: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
 	},
 })
 
@@ -829,14 +481,14 @@ local UI = localization.WrapLibrary(Menu)
 local L = localization.Get
 
 -- ============================================================================
--- Constants & Verified Chen KVs, Neutral Creeps + Item Catalog
+-- Constants (Dota 2 Patch 7.42a Verified Data)
 -- ============================================================================
 local K = {
+	VERSION = "v2.0.0",
+	DB_KEY = "chen_pro",
+	ORDER_ID = "chp2_ord",
 	HERO_NAME = "npc_dota_hero_chen",
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_chen_png.vtex_c",
-	ORDER_ID = "chp_cast",
-	DB_KEY = "chen_pro",
-	VERSION = "v1.0.1",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -844,424 +496,273 @@ local K = {
 		{ name = "jsDelivr Fastly", base = "https://fastly.jsdelivr.net/gh/ro33-it/Chen_pro@", bust = false },
 		{ name = "jsDelivr CDN", base = "https://cdn.jsdelivr.net/gh/ro33-it/Chen_pro@", bust = false },
 	},
-	UPD_FILE = "chen.lua",
-	DUP_GUARD_MIN_VER = { 1, 0, 0 },
-	UPD_MIN_BYTES = 35000,
-	UPD_CHECK_SEC = 300,
-	CHANGELOG = {
-		ru = {
-			"Релиз Chen Pro v1.0.0 для Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)",
-			"Глобальный предиктор спасения Hand of God: расчёт летальных снарядов, пороги HP союзников и Chen, защита от Ice Blast, учёт таланта на развеивание и защита 6с канала Аганима",
-			"Чейн-контроль прирученных крипов без наложения (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy вижн/харасс, бафы Огра/Ящера/Жреца и бодиблок",
-			"Авто-приручение приоритетных крипов (учёт уровня Persuasion, Shard и лимита древних с Аганимом), авто-сейв/отзыв раненых крипов, авто-стак лесных лагерей и пуш линии",
-			"Полная синергия саппорт/контроль предметов (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), компактный HUD крипов и автообновление (ro33-it/Chen_pro)",
-		},
-		en = {
-			"Initial release of Chen Pro v1.0.0 for Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)",
-			"Global Hand of God save predictor: lethal projectile impact math, ally & self HP thresholds, Ice Blast guard, Lvl 25 purge talent awareness, and 6s Scepter channel protection",
-			"Zero-overlap neutral creep chain-CC (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy flying vision/harass, auto buffs/heals, and creep bodyblock",
-			"Auto Persuade priority engine (Persuasion level cap, Shard upgrade, Scepter ancient limits), auto creep rescue/recall, auto jungle camp stacker, and lane wave push",
-			"Full support & offensive item synergy (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), compact Creep Status HUD, and GitHub auto-updater (ro33-it/Chen_pro)",
-		},
-	},
-	CHANGELOG_HISTORY = {
-		{
-			ver = "v1.0.0",
-			ru = {
-				"Релиз Chen Pro v1.0.0 для Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)",
-				"Глобальный предиктор спасения Hand of God: расчёт летальных снарядов, пороги HP союзников и Chen, защита от Ice Blast, учёт таланта на развеивание и защита 6с канала Аганима",
-				"Чейн-контроль прирученных крипов без наложения (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy вижн/харасс, бафы Огра/Ящера/Жреца и бодиблок",
-				"Авто-приручение приоритетных крипов (учёт уровня Persuasion, Shard и лимита древних с Аганимом), авто-сейв/отзыв раненых крипов, авто-стак лесных лагерей и пуш линии",
-				"Полная синергия саппорт/контроль предметов (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), компактный HUD крипов и автообновление (ro33-it/Chen_pro)",
-			},
-			en = {
-				"Initial release of Chen Pro v1.0.0 for Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)",
-				"Global Hand of God save predictor: lethal projectile impact math, ally & self HP thresholds, Ice Blast guard, Lvl 25 purge talent awareness, and 6s Scepter channel protection",
-				"Zero-overlap neutral creep chain-CC (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy flying vision/harass, auto buffs/heals, and creep bodyblock",
-				"Auto Persuade priority engine (Persuasion level cap, Shard upgrade, Scepter ancient limits), auto creep rescue/recall, auto jungle camp stacker, and lane wave push",
-				"Full support & offensive item synergy (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), compact Creep Status HUD, and GitHub auto-updater (ro33-it/Chen_pro)",
-			},
-		},
-	},
 
-	SPELLS = {
-		penitence = {
-			ability = "chen_penitence",
-			menu = "Penitence",
-			target = "enemy",
-			range = 800,
-			speed = 1400,
-			delay = 0.30,
-			icon = "panorama/images/spellicons/chen_penitence_png.vtex_c",
-		},
-		persuasion = {
-			ability = "chen_holy_persuasion",
-			menu = "Holy Persuasion",
-			target = "unit",
-			range = 600,
-			delay = 0.30,
-			icon = "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c",
-		},
-		divine_favor = {
-			ability = "chen_divine_favor",
-			menu = "Divine Favor",
-			target = "ally",
-			range = 1200,
-			delay = 0.20,
-			icon = "panorama/images/spellicons/chen_divine_favor_png.vtex_c",
-		},
-		zealot = {
-			ability = "chen_zealot",
-			menu = "Zealot",
-			target = "none",
-			range = 0,
-			delay = 0.30,
-			icon = "panorama/images/spellicons/chen_zealot_png.vtex_c",
-		},
-		hand_of_god = {
-			ability = "chen_hand_of_god",
-			menu = "Hand of God",
-			target = "none",
-			range = 0,
-			delay = 0.30,
-			icon = "panorama/images/spellicons/chen_hand_of_god_png.vtex_c",
-		},
-		martyrdom = {
-			ability = "chen_martyrdom",
-			menu = "Martyrdom",
-			target = "unit",
-			range = 500,
-			delay = 0.30,
-			icon = "panorama/images/spellicons/chen_martyrdom_png.vtex_c",
-		},
-	},
+	-- Patch 7.42a Penitence pure damage by level
+	PENITENCE_DMG = { 60, 120, 180, 240 },
 
-	-- Verified neutral creep active/passive ability definitions
-	CREEP_SPELLS = {
-		centaur_khan_war_stomp = { target = "none", role = "cc", cc_dur = 1.6, radius = 250, cp = 0.40, cd = 12, mana = 50, tag = "STOMP" },
-		dark_troll_warlord_ensnare = { target = "enemy", role = "cc", cc_dur = 1.75, range = 550, speed = 1500, cp = 0.30, cd = 15, mana = 75, tag = "ROOT" },
-		dark_troll_warlord_raise_dead = { target = "none", role = "summon", range = 0, cp = 0.30, cd = 20, mana = 50, tag = "SKELE" },
-		mud_golem_hurl_big_boulder = { target = "point", role = "cc", cc_dur = 2.0, range = 800, radius = 175, speed = 900, cp = 1.00, cd = 15, mana = 0, tag = "BOULD" },
-		mud_golem_hurl_boulder = { target = "enemy", role = "cc", cc_dur = 0.5, range = 800, speed = 800, cp = 0.30, cd = 30, mana = 0, tag = "ROCK" },
-		ogre_bruiser_ogre_smash = { target = "point", role = "cc", cc_dur = 2.4, range = 215, radius = 215, cp = 1.40, cd = 12, mana = 0, tag = "SMASH" },
-		frogmen_congregation_of_the_deep = { target = "none", role = "cc", cc_dur = 1.4, radius = 290, cp = 0.30, cd = 20, mana = 70, tag = "FSTUN" },
-		frogmen_tendrils_of_the_deep = { target = "point", role = "cc", cc_dur = 1.2, range = 300, radius = 220, cp = 0.30, cd = 18, mana = 50, tag = "TENDR" },
-		frogmen_arm_of_the_deep = { target = "point", role = "cc", cc_dur = 0.8, range = 275, radius = 180, cp = 0.30, cd = 16, mana = 40, tag = "FARM" },
-		enraged_wildkin_hurricane = { target = "vector_unit", role = "displace", range = 500, cp = 0.0, cd = 28, mana = 100, tag = "HURR" },
-		enraged_wildkin_tornado = { target = "point", role = "zone", range = 500, cp = 0.40, cd = 36, mana = 100, tag = "TORN" },
-		kobold_disarm = { target = "point", role = "disarm", range = 500, radius = 200, cp = 1.00, cd = 9, mana = 0, tag = "DISRM" },
-		polar_furbolg_ursa_warrior_thunder_clap = { target = "none", role = "nuke", radius = 290, cp = 0.40, cd = 12, mana = 50, tag = "CLAP" },
-		satyr_hellcaller_shockwave = { target = "point", role = "nuke", range = 700, speed = 900, cp = 0.50, cd = 8, mana = 100, dmg = 160, tag = "WAVE" },
-		satyr_soulstealer_mana_burn = { target = "enemy", role = "nuke", range = 600, cp = 0.30, cd = 18, mana = 50, tag = "MBURN" },
-		satyr_trickster_purge = { target = "both", role = "purge", range = 450, cp = 0.20, cd = 8, mana = 115, tag = "PURGE" },
-		harpy_storm_chain_lightning = { target = "enemy", role = "nuke", range = 900, cp = 0.30, cd = 4, mana = 60, dmg = 170, tag = "LIGHT" },
-		harpy_scout_take_off = { target = "toggle", role = "vision", range = 0, cp = 0.0, cd = 10, mana = 20, tag = "FLY" },
-		ogre_magi_frost_armor = { target = "ally", role = "buff", mod = "modifier_ogre_magi_frost_armor", range = 800, cp = 0.56, cd = 5, mana = 40, tag = "ARMOR" },
-		forest_troll_high_priest_heal = { target = "ally", role = "heal", range = 380, cp = 0.50, cd = 8, mana = 60, tag = "HEAL" },
-		frogmen_water_bubble_large = { target = "ally", role = "shield", range = 550, cp = 0.30, cd = 16, mana = 110, tag = "BUBBL" },
-		frogmen_water_bubble_medium = { target = "ally", role = "shield", range = 550, cp = 0.30, cd = 16, mana = 100, tag = "BUBBL" },
-		frogmen_water_bubble_small = { target = "ally", role = "shield", range = 550, cp = 0.30, cd = 16, mana = 90, tag = "BUBBL" },
-		giant_wolf_intimidate = { target = "none", role = "debuff", radius = 350, cp = 0.20, cd = 16, mana = 50, tag = "INTIM" },
-		warpine_raider_seed_shot = { target = "enemy", role = "nuke", range = 575, cp = 0.20, cd = 15, mana = 100, dmg = 150, tag = "SEED" },
-		fel_beast_haunt = { target = "enemy", role = "nuke", range = 600, cp = 0.30, cd = 13, mana = 75, tag = "HAUNT" },
-		eimermole_miners_slam = { target = "point", role = "nuke", range = 280, radius = 300, cp = 1.00, cd = 12, mana = 50, tag = "SLAM" },
-		radigull_eggstremism = { target = "point", role = "nuke", range = 400, cp = 0.40, cd = 15, mana = 75, tag = "EGG" },
-		spawnlord_master_stomp = { target = "none", role = "nuke", radius = 290, cp = 0.40, cd = 12, mana = 100, tag = "PSTMP" },
-		spawnlord_master_freeze = { target = "autocast", role = "cc_atk", range = 150, cp = 0.0, cd = 15, mana = 0, pierce = true, tag = "FREZE" },
-		big_thunder_lizard_frenzy = { target = "ally", role = "buff", mod = "modifier_big_thunder_lizard_frenzy", range = 900, cp = 0.0, cd = 8, mana = 75, tag = "FRNZ" },
-		big_thunder_lizard_slam = { target = "none", role = "nuke", radius = 520, cp = 0.30, cd = 15, mana = 50, tag = "TSLAM" },
-		black_dragon_fireball = { target = "point", role = "nuke", range = 1000, radius = 150, cp = 0.30, cd = 15, mana = 200, tag = "FIRE" },
-		ice_shaman_incendiary_bomb = { target = "enemy", role = "nuke", range = 700, cp = 0.35, cd = 30, mana = 90, tag = "BOMB" },
-		ogre_seal_flop = { target = "none", role = "nuke", radius = 280, cp = 0.30, cd = 25, mana = 25, tag = "FLOP" },
-	},
-
-	-- Verified neutral units for Persuasion Priority & HUD labels
-	PERSUADE_CATALOG = {
-		{ id = "centaur", menu = "Centaur Conqueror", unit = "npc_dota_neutral_centaur_khan", lvl = 5, ancient = false, icon = "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c", def_on = true },
-		{ id = "dark_troll", menu = "Dark Troll Summoner", unit = "npc_dota_neutral_dark_troll_warlord", lvl = 6, ancient = false, icon = "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c", def_on = true },
-		{ id = "dark_troll_ensnare", menu = "Dark Troll (Ensnare)", unit = "npc_dota_neutral_dark_troll", lvl = 3, ancient = false, icon = "panorama/images/spellicons/dark_troll_warlord_ensnare_png.vtex_c", def_on = true },
-		{ id = "hellbear", menu = "Hellbear Smasher", unit = "npc_dota_neutral_polar_furbolg_ursa_warrior", lvl = 5, ancient = false, icon = "panorama/images/spellicons/polar_furbolg_ursa_warrior_thunder_clap_png.vtex_c", def_on = true },
-		{ id = "satyr_tormenter", menu = "Satyr Tormenter", unit = "npc_dota_neutral_satyr_hellcaller", lvl = 6, ancient = false, icon = "panorama/images/spellicons/satyr_hellcaller_shockwave_png.vtex_c", def_on = true },
-		{ id = "wildwing", menu = "Wildwing Ripper", unit = "npc_dota_neutral_enraged_wildkin", lvl = 5, ancient = false, icon = "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c", def_on = true },
-		{ id = "mud_golem", menu = "Mud Golem", unit = "npc_dota_neutral_mud_golem", lvl = 4, ancient = false, icon = "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c", def_on = true },
-		{ id = "satyr_banisher", menu = "Satyr Banisher", unit = "npc_dota_neutral_satyr_trickster", lvl = 2, ancient = false, icon = "panorama/images/spellicons/satyr_trickster_purge_png.vtex_c", def_on = true },
-		{ id = "harpy_storm", menu = "Harpy Stormcrafter", unit = "npc_dota_neutral_harpy_storm", lvl = 3, ancient = false, icon = "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c", def_on = true },
-		{ id = "ogre_frostmage", menu = "Ogre Frostmage", unit = "npc_dota_neutral_ogre_magi", lvl = 3, ancient = false, icon = "panorama/images/spellicons/ogre_magi_frost_armor_png.vtex_c", def_on = true },
-		{ id = "alpha_wolf", menu = "Alpha Wolf", unit = "npc_dota_neutral_alpha_wolf", lvl = 5, ancient = false, icon = "panorama/images/spellicons/alpha_wolf_command_aura_png.vtex_c", def_on = true },
-		{ id = "ghost", menu = "Ghost", unit = "npc_dota_neutral_ghost", lvl = 3, ancient = false, icon = "panorama/images/spellicons/ghost_frost_attack_png.vtex_c", def_on = true },
-		{ id = "troll_priest", menu = "Hill Troll Priest", unit = "npc_dota_neutral_forest_troll_high_priest", lvl = 2, ancient = false, icon = "panorama/images/spellicons/forest_troll_high_priest_heal_png.vtex_c", def_on = true },
-		{ id = "kobold_foreman", menu = "Kobold Foreman", unit = "npc_dota_neutral_kobold_taskmaster", lvl = 2, ancient = false, icon = "panorama/images/spellicons/kobold_taskmaster_speed_aura_png.vtex_c", def_on = true },
-		{ id = "satyr_mindstealer", menu = "Satyr Mindstealer", unit = "npc_dota_neutral_satyr_soulstealer", lvl = 4, ancient = false, icon = "panorama/images/spellicons/satyr_soulstealer_mana_burn_png.vtex_c", def_on = false },
-		{ id = "warpine", menu = "Warpine Raider", unit = "npc_dota_neutral_warpine_raider", lvl = 5, ancient = false, icon = "panorama/images/spellicons/warpine_raider_seed_shot_png.vtex_c", def_on = true },
-		{ id = "prowler_shaman", menu = "Ancient Prowler Shaman", unit = "npc_dota_neutral_prowler_shaman", lvl = 6, ancient = true, icon = "panorama/images/spellicons/spawnlord_master_stomp_png.vtex_c", def_on = true },
-		{ id = "thunderhide", menu = "Ancient Thunderhide", unit = "npc_dota_neutral_big_thunder_lizard", lvl = 6, ancient = true, icon = "panorama/images/spellicons/big_thunder_lizard_frenzy_png.vtex_c", def_on = true },
-		{ id = "black_dragon", menu = "Ancient Black Dragon", unit = "npc_dota_neutral_black_dragon", lvl = 6, ancient = true, icon = "panorama/images/spellicons/black_dragon_fireball_png.vtex_c", def_on = true },
-		{ id = "granite_golem", menu = "Ancient Granite Golem", unit = "npc_dota_neutral_granite_golem", lvl = 6, ancient = true, icon = "panorama/images/spellicons/granite_golem_hp_aura_png.vtex_c", def_on = true },
-		{ id = "ancient_frog", menu = "Ancient Frog", unit = "npc_dota_neutral_ancient_frog", lvl = 5, ancient = false, icon = "panorama/images/spellicons/frogmen_congregation_of_the_deep_png.vtex_c", def_on = true },
-	},
-
-	EXTRA_CREEP_INFO = {
-		npc_dota_neutral_mud_golem_split = { short = "Shard Golem", lvl = 2, ancient = false },
-		npc_dota_neutral_ogre_mauler = { short = "Ogre Bruiser", lvl = 2, ancient = false },
-		npc_dota_neutral_harpy_scout = { short = "Harpy Scout", lvl = 2, ancient = false },
-		npc_dota_neutral_kobold_tunneler = { short = "Kobold", lvl = 1, ancient = false },
-		npc_dota_neutral_giant_wolf = { short = "Giant Wolf", lvl = 3, ancient = false },
-		npc_dota_neutral_polar_furbolg_champion = { short = "Hellbear", lvl = 4, ancient = false },
-		npc_dota_neutral_odobenus_frostmage = { short = "Frostmage", lvl = 5, ancient = false },
-		npc_dota_neutral_fel_beast = { short = "Fel Beast", lvl = 2, ancient = false },
-		npc_dota_neutral_wildkin = { short = "Wildwing", lvl = 1, ancient = false },
-		npc_dota_neutral_grown_frog = { short = "Grown Frog", lvl = 4, ancient = false },
-		npc_dota_neutral_froglet = { short = "Froglet", lvl = 4, ancient = false },
-		npc_dota_neutral_ancient_frog_mage = { short = "Frog Mage", lvl = 5, ancient = false },
-		npc_dota_neutral_grown_frog_mage = { short = "Frog Mage", lvl = 4, ancient = false },
-		npc_dota_neutral_froglet_mage = { short = "Frog Mage", lvl = 4, ancient = false },
-		npc_dota_neutral_prowler_acolyte = { short = "Prowler", lvl = 3, ancient = true },
-		npc_dota_neutral_small_thunder_lizard = { short = "Thunder", lvl = 5, ancient = true },
-		npc_dota_neutral_black_drake = { short = "Drake", lvl = 3, ancient = true },
-		npc_dota_neutral_frostbitten_golem = { short = "Frost Golem", lvl = 5, ancient = true },
-		npc_dota_neutral_rock_golem = { short = "Rock Golem", lvl = 5, ancient = true },
-		npc_dota_neutral_ice_shaman = { short = "Ice Shaman", lvl = 6, ancient = true },
-		npc_dota_neutral_ogre_seal = { short = "Ogre Seal", lvl = 6, ancient = true },
-		npc_dota_chen_zealot = { short = "Zealot", lvl = 1, ancient = false },
-		npc_dota_dark_troll_warlord_skeleton_warrior = { short = "Skeleton", lvl = 1, ancient = false },
-	},
-
-	-- Verified Item Catalog (items.json & neutral_items.json)
-	ITEMS = {
-		-- Offensive & Control
-		hex = { menu = "Hex", names = { "item_sheepstick" }, target = "enemy", range = 800, delay = 0.02, icon = "panorama/images/items/sheepstick_png.vtex_c" },
-		gleipnir = { menu = "Gleipnir", names = { "item_gungir" }, target = "point", range = 1100, aoe_edge = 240, delay = 0.20, icon = "panorama/images/items/gungir_png.vtex_c" },
-		atos = { menu = "Rod of Atos", names = { "item_rod_of_atos" }, target = "enemy", range = 1100, delay = 0.20, icon = "panorama/images/items/rod_of_atos_png.vtex_c" },
-		bloodthorn = { menu = "Bloodthorn", names = { "item_bloodthorn" }, target = "enemy", range = 900, delay = 0.02, icon = "panorama/images/items/bloodthorn_png.vtex_c" },
-		orchid = { menu = "Orchid", names = { "item_orchid" }, target = "enemy", range = 900, delay = 0.02, icon = "panorama/images/items/orchid_png.vtex_c" },
-		nullifier = { menu = "Nullifier", names = { "item_nullifier" }, target = "enemy", range = 900, delay = 0.15, pierce = true, icon = "panorama/images/items/nullifier_png.vtex_c" },
-		diffusal = { menu = "Diffusal Blade", names = { "item_diffusal_blade" }, target = "enemy", range = 600, delay = 0.02, icon = "panorama/images/items/diffusal_blade_png.vtex_c" },
-		disperser = { menu = "Disperser", names = { "item_disperser" }, target = "enemy", range = 600, delay = 0.02, icon = "panorama/images/items/disperser_png.vtex_c" },
-		halberd = { menu = "Heaven's Halberd", names = { "item_heavens_halberd" }, target = "enemy", range = 500, delay = 0.02, icon = "panorama/images/items/heavens_halberd_png.vtex_c" },
-		ethereal = { menu = "Ethereal Blade", names = { "item_ethereal_blade" }, target = "enemy", range = 800, delay = 0.12, icon = "panorama/images/items/ethereal_blade_png.vtex_c" },
-		vessel = { menu = "Spirit Vessel", names = { "item_spirit_vessel" }, target = "enemy", range = 750, delay = 0.02, icon = "panorama/images/items/spirit_vessel_png.vtex_c" },
-		urn = { menu = "Urn of Shadows", names = { "item_urn_of_shadows" }, target = "enemy", range = 750, delay = 0.02, icon = "panorama/images/items/urn_of_shadows_png.vtex_c" },
-		veil = { menu = "Veil of Discord", names = { "item_veil_of_discord" }, target = "none", range = 900, delay = 0.02, icon = "panorama/images/items/veil_of_discord_png.vtex_c" },
-		shiva = { menu = "Shiva's Guard", names = { "item_shivas_guard" }, target = "none", range = 840, delay = 0.02, ignore_channel = true, icon = "panorama/images/items/shivas_guard_png.vtex_c" },
-		eul = { menu = "Eul's Scepter", names = { "item_cyclone" }, target = "enemy", range = 550, delay = 0.02, icon = "panorama/images/items/cyclone_png.vtex_c" },
-		wind_waker = { menu = "Wind Waker", names = { "item_wind_waker" }, target = "enemy", range = 550, delay = 0.02, icon = "panorama/images/items/wind_waker_png.vtex_c" },
-		refresher = { menu = "Refresher Orb", names = { "item_refresher", "item_refresher_shard" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/refresher_png.vtex_c" },
-		blood_grenade = { menu = "Blood Grenade", names = { "item_blood_grenade" }, target = "point", range = 900, aoe_edge = 240, delay = 0.10, icon = "panorama/images/items/blood_grenade_png.vtex_c" },
-
-		-- Support, Auras & Saves
-		greaves = { menu = "Guardian Greaves", names = { "item_guardian_greaves" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/guardian_greaves_png.vtex_c" },
-		mekansm = { menu = "Mekansm", names = { "item_mekansm" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/mekansm_png.vtex_c" },
-		bearing = { menu = "Boots of Bearing", names = { "item_boots_of_bearing" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/boots_of_bearing_png.vtex_c" },
-		drums = { menu = "Drum of Endurance", names = { "item_ancient_janggo" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/ancient_janggo_png.vtex_c" },
-		pipe = { menu = "Pipe of Insight", names = { "item_pipe" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/pipe_png.vtex_c" },
-		crimson = { menu = "Crimson Guard", names = { "item_crimson_guard" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/crimson_guard_png.vtex_c" },
-		solar = { menu = "Solar Crest", names = { "item_solar_crest" }, target = "ally", range = 1000, delay = 0.02, icon = "panorama/images/items/solar_crest_png.vtex_c" },
-		pavise = { menu = "Pavise", names = { "item_pavise" }, target = "ally", range = 1000, delay = 0.02, icon = "panorama/images/items/pavise_png.vtex_c" },
-		glimmer = { menu = "Glimmer Cape", names = { "item_glimmer_cape" }, target = "ally", range = 600, delay = 0.02, icon = "panorama/images/items/glimmer_cape_png.vtex_c" },
-		lotus = { menu = "Lotus Orb", names = { "item_lotus_orb" }, target = "ally", range = 900, delay = 0.02, icon = "panorama/images/items/lotus_orb_png.vtex_c" },
-		force_staff = { menu = "Force Staff", names = { "item_force_staff" }, target = "ally", range = 550, delay = 0.02, icon = "panorama/images/items/force_staff_png.vtex_c" },
-		hurricane_pike = { menu = "Hurricane Pike", names = { "item_hurricane_pike" }, target = "ally", range = 650, delay = 0.02, icon = "panorama/images/items/hurricane_pike_png.vtex_c" },
-		holy_locket = { menu = "Holy Locket", names = { "item_holy_locket" }, target = "ally", range = 600, delay = 0.02, icon = "panorama/images/items/holy_locket_png.vtex_c" },
-		arcane_boots = { menu = "Arcane Boots", names = { "item_arcane_boots" }, target = "none", range = 1200, delay = 0.02, icon = "panorama/images/items/arcane_boots_png.vtex_c" },
-		ghost = { menu = "Ghost Scepter", names = { "item_ghost" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/ghost_png.vtex_c" },
-		bkb = { menu = "Black King Bar", names = { "item_black_king_bar" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/black_king_bar_png.vtex_c" },
-		dominator = { menu = "Helm of the Dominator", names = { "item_helm_of_the_overlord", "item_helm_of_the_dominator" }, target = "unit", range = 700, delay = 0.02, icon = "panorama/images/items/helm_of_the_dominator_png.vtex_c" },
-		blink = { menu = "Blink Dagger", names = { "item_overwhelming_blink", "item_arcane_blink", "item_swift_blink", "item_blink" }, target = "point", range = 1200, delay = 0.02, icon = "panorama/images/items/blink_png.vtex_c" },
-
-		-- Neutrals
-		fallen_sky = { menu = "Fallen Sky", names = { "item_fallen_sky" }, target = "point", range = 1200, aoe_edge = 260, delay = 1.00, neutral = true, icon = "panorama/images/items/fallen_sky_png.vtex_c" },
-		jidi_pollen_bag = { menu = "Jidi Pollen Bag", names = { "item_jidi_pollen_bag" }, target = "none", range = 850, delay = 0.02, neutral = true, icon = "panorama/images/items/jidi_pollen_bag_png.vtex_c" },
-		crippling_crossbow = { menu = "Crippling Crossbow", names = { "item_crippling_crossbow" }, target = "enemy", range = 700, delay = 0.15, neutral = true, icon = "panorama/images/items/crippling_crossbow_png.vtex_c" },
-		brick = { menu = "Brick", names = { "item_brick" }, target = "enemy", range = 600, delay = 0.15, neutral = true, icon = "panorama/images/items/brick_png.vtex_c" },
-		heavy_blade = { menu = "Heavy Blade", names = { "item_heavy_blade" }, target = "point", range = 700, aoe_edge = 200, delay = 0.15, neutral = true, icon = "panorama/images/items/heavy_blade_png.vtex_c" },
-		demonicon = { menu = "Book of the Dead", names = { "item_demonicon" }, target = "none", range = 900, delay = 0.02, neutral = true, icon = "panorama/images/items/demonicon_png.vtex_c" },
-		riftshadow_prism = { menu = "Riftshadow Prism", names = { "item_riftshadow_prism" }, target = "none", range = 900, delay = 0.02, neutral = true, icon = "panorama/images/items/riftshadow_prism_png.vtex_c" },
-		kobold_cup = { menu = "Kobold Cup", names = { "item_kobold_cup" }, target = "none", range = 1000, delay = 0.02, neutral = true, icon = "panorama/images/items/kobold_cup_png.vtex_c" },
-		minotaur_horn = { menu = "Minotaur Horn", names = { "item_minotaur_horn" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/minotaur_horn_png.vtex_c" },
-		psychic_headband = { menu = "Psychic Headband", names = { "item_psychic_headband" }, target = "enemy", range = 650, delay = 0.02, neutral = true, icon = "panorama/images/items/psychic_headband_png.vtex_c" },
-		idol_of_screeauk = { menu = "Idol of Scree'Auk", names = { "item_idol_of_screeauk" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/idol_of_screeauk_png.vtex_c" },
-		ash_legion_shield = { menu = "Ash Legion Shield", names = { "item_ash_legion_shield" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/ash_legion_shield_png.vtex_c" },
-		metamorphic_mandible = { menu = "Metamorphic Mandible", names = { "item_metamorphic_mandible" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/metamorphic_mandible_png.vtex_c" },
-		seeds_of_serenity = { menu = "Seeds of Serenity", names = { "item_seeds_of_serenity" }, target = "point", range = 350, delay = 0.02, neutral = true, icon = "panorama/images/items/seeds_of_serenity_png.vtex_c" },
-		polliwog_charm = { menu = "Polliwog Charm", names = { "item_polliwog_charm" }, target = "self", range = 1000, delay = 0.02, neutral = true, icon = "panorama/images/items/polliwog_charm_png.vtex_c" },
-		mana_draught = { menu = "Mana Draught", names = { "item_mana_draught" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/mana_draught_png.vtex_c" },
-		flicker = { menu = "Flicker", names = { "item_flicker" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/flicker_png.vtex_c" },
-	},
-
-	OFF_ORDER = {
-		"hex", "gleipnir", "atos", "bloodthorn", "orchid", "nullifier", "diffusal", "disperser",
-		"halberd", "ethereal", "vessel", "urn", "veil", "shiva", "eul", "wind_waker", "refresher", "blood_grenade",
-	},
-	SUPPORT_ORDER = {
-		"greaves", "mekansm", "bearing", "drums", "pipe", "crimson", "solar", "pavise",
-		"glimmer", "lotus", "force_staff", "hurricane_pike", "holy_locket", "arcane_boots", "ghost", "bkb",
-	},
-	NEUTRAL_OFF_ORDER = { "jidi_pollen_bag", "crippling_crossbow", "brick", "heavy_blade", "demonicon", "riftshadow_prism", "kobold_cup", "fallen_sky" },
-	NEUTRAL_DEF_ORDER = { "minotaur_horn", "psychic_headband", "idol_of_screeauk", "ash_legion_shield", "metamorphic_mandible", "seeds_of_serenity", "polliwog_charm", "mana_draught", "flicker" },
-	LINK_ORDER = {
-		"force_staff", "hurricane_pike", "atos", "eul", "wind_waker", "nullifier",
-		"diffusal", "disperser", "halberd", "orchid", "bloodthorn", "ethereal", "hex",
-	},
-
-	INSTANT_SELF_ITEMS = {
-		greaves = true,
-		mekansm = true,
-		bearing = true,
-		drums = true,
-		pipe = true,
-		crimson = true,
-		arcane_boots = true,
-		ghost = true,
-		bkb = true,
-		shiva = true,
-		veil = true,
-		refresher = true,
-		jidi_pollen_bag = true,
-		demonicon = true,
-		riftshadow_prism = true,
-		kobold_cup = true,
-		minotaur_horn = true,
-		idol_of_screeauk = true,
-		ash_legion_shield = true,
-		metamorphic_mandible = true,
-		mana_draught = true,
-		flicker = true,
-	},
-
-	CYCLONE_MODS = {
-		modifier_invoker_tornado = true,
-		modifier_invoker_tornado_cyclone = true,
-		modifier_eul_cyclone = true,
-		modifier_wind_waker = true,
-		modifier_windwaker = true,
-		modifier_windwaker_cyclone = true,
-		modifier_eul_wind_waker_thinker = true,
-		modifier_brewmaster_storm_cyclone = true,
-	},
-
-	REFLECT_MODS = {
-		modifier_item_lotus_orb_active = true,
-		modifier_antimage_counterspell = true,
-		modifier_item_mirror_shield_delay = true,
-	},
-
-	NO_KS_MODS = {
-		modifier_dazzle_shallow_grave = true,
-		modifier_oracle_false_promise_timer = true,
-		modifier_abaddon_borrowed_time = true,
-		modifier_skeleton_king_reincarnation_scepter_active = true,
-		modifier_troll_warlord_battle_trance = true,
-		modifier_item_aeon_disk_buff = true,
-		modifier_winter_wyvern_winters_curse = true,
-		modifier_winter_wyvern_winters_curse_aura = true,
-	},
-
-	DMG_REDUCE_MODS = {
-		modifier_ursa_enrage = true,
-		modifier_nyx_assassin_burrow = true,
-		modifier_medusa_mana_shield = true,
-	},
-
-	DOT_DANGER_MODS = {
-		modifier_item_spirit_vessel_damage = 38,
-		modifier_item_urn_damage = 24,
-		modifier_venomancer_venomous_gale = 30,
-		modifier_venomancer_poison_nova = 60,
-		modifier_queenofpain_shadow_strike = 28,
-		modifier_doom_bringer_doom = 55,
-		modifier_viper_viper_strike = 55,
-		modifier_huskar_burning_spear_debuff = 20,
-		modifier_jakiro_liquid_fire_burn = 22,
-		modifier_ancient_apparition_cold_feet = 45,
-	},
-
-	ALLY_PURGE_DEBUFFS = {
-		modifier_item_spirit_vessel_damage = true,
-		modifier_item_urn_damage = true,
-		modifier_venomancer_venomous_gale = true,
-		modifier_queenofpain_shadow_strike = true,
-		modifier_crystal_maiden_frostbite = true,
-		modifier_rod_of_atos_debuff = true,
-		modifier_item_gungir_debuff = true,
-		modifier_treant_overgrowth = true,
-		modifier_skywrath_mage_concussive_shot_slow = true,
-		modifier_orchid_malevolence_debuff = true,
-		modifier_bloodthorn_debuff = true,
-		modifier_silence = true,
-	},
-
-	TP_CHANNEL_ABILITIES = {
-		item_tpscroll = true,
-		item_travel_boots = true,
-		item_travel_boots_2 = true,
-		tinker_keen_teleport = true,
-		furion_teleportation = true,
-	},
-
-	IMMUNE_STATE_MAP = {
-		[Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE] = true,
-		[Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE] = true,
-	},
-
-	LINKEN_PROJ_SPEED = {
-		atos = 1500,
-		nullifier = 1100,
-		ethereal = 1275,
-	},
-
-	FOUNTAIN_RADIANT = Vector(-7150, -6650, 384),
+	-- Fountain & Dota 2 Lane Waypoints (Radiant -> Dire)
+	FOUNTAIN_RAD = Vector(-7150, -6650, 384),
 	FOUNTAIN_DIRE = Vector(7000, 6500, 384),
-
-	LANE_GOALS_DIRE = {
-		top = Vector(-6200, 5600, 128),
-		mid = Vector(-400, -400, 128),
-		bot = Vector(5800, -6000, 128),
-		core = Vector(-5800, -5400, 256),
+	LANES = {
+		top = {
+			Vector(-6200, -4000, 128),
+			Vector(-6250, -1500, 128),
+			Vector(-6250, 1500, 128),
+			Vector(-6100, 4800, 128),
+			Vector(-4200, 5850, 128),
+			Vector(-1200, 5900, 128),
+			Vector(2000, 5900, 128),
+			Vector(5200, 5500, 256),
+		},
+		mid = {
+			Vector(-5100, -4700, 128),
+			Vector(-3400, -3000, 128),
+			Vector(-1700, -1400, 128),
+			Vector(-200, -200, 128),
+			Vector(1400, 1200, 128),
+			Vector(3100, 2700, 128),
+			Vector(4800, 4400, 256),
+		},
+		bot = {
+			Vector(-4600, -5800, 128),
+			Vector(-1500, -5950, 128),
+			Vector(1800, -5950, 128),
+			Vector(4800, -5750, 128),
+			Vector(6150, -4200, 128),
+			Vector(6200, -1200, 128),
+			Vector(6150, 1800, 128),
+			Vector(5750, 4600, 256),
+		},
 	},
-	LANE_GOALS_RADIANT = {
-		top = Vector(-6200, 5600, 128),
-		mid = Vector(400, 400, 128),
-		bot = Vector(5800, -6000, 128),
-		core = Vector(5800, 5400, 256),
+
+	-- Chen abilities
+	SPELLS = {
+		penitence = { ability = "chen_penitence", menu = "Penitence", target = "enemy", range = 800, delay = 0.25, icon = "panorama/images/spellicons/chen_penitence_png.vtex_c" },
+		persuasion = { ability = "chen_holy_persuasion", menu = "Holy Persuasion", target = "unit", range = 600, delay = 0.30, icon = "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c" },
+		divine_favor = { ability = "chen_divine_favor", menu = "Divine Favor", target = "ally", range = 1200, delay = 0.20, icon = "panorama/images/spellicons/chen_divine_favor_png.vtex_c" },
+		hand_of_god = { ability = "chen_hand_of_god", menu = "Hand of God", target = "none", range = 0, delay = 0.30, icon = "panorama/images/spellicons/chen_hand_of_god_png.vtex_c" },
+		zealot = { ability = "chen_zealot", menu = "Zealot", target = "none", range = 0, delay = 0.15, icon = "panorama/images/spellicons/chen_summon_convert_png.vtex_c" },
+		martyrdom = { ability = "chen_martyrdom", menu = "Martyrdom", target = "unit", range = 1200, delay = 0.20, icon = "panorama/images/spellicons/chen_martyrdom_png.vtex_c" },
+	},
+
+	-- Active neutral creep spells (verified against game/gui.json 7.42a)
+	CREEP_SPELLS = {
+		centaur_khan_war_stomp = { target = "none", role = "cc", cc_dur = 1.6, radius = 250, cp = 0.40, tag = "STMP", farm = true, push = true },
+		dark_troll_warlord_ensnare = { target = "enemy", role = "cc", cc_dur = 1.75, range = 550, speed = 1500, cp = 0.30, tag = "ROOT" },
+		dark_troll_warlord_raise_dead = { target = "none", role = "summon", range = 0, cp = 0.30, tag = "SKEL", farm = true, push = true },
+		mud_golem_hurl_big_boulder = { target = "point", role = "cc", cc_dur = 2.0, range = 800, radius = 175, speed = 900, cp = 1.00, dmg = 160, tag = "BLDR" },
+		mud_golem_hurl_boulder = { target = "enemy", role = "cc", cc_dur = 0.5, range = 800, speed = 800, cp = 0.30, dmg = 140, tag = "ROCK" },
+		ogre_bruiser_ogre_smash = { target = "point", role = "cc", cc_dur = 2.4, range = 215, radius = 215, cp = 1.40, tag = "SMSH", farm = true },
+		frogmen_congregation_of_the_deep = { target = "none", role = "cc", cc_dur = 1.4, radius = 290, cp = 0.30, tag = "FSTN", farm = true },
+		frogmen_tendrils_of_the_deep = { target = "point", role = "cc", cc_dur = 1.2, range = 300, radius = 220, cp = 0.30, tag = "TNDR" },
+		frogmen_arm_of_the_deep = { target = "point", role = "cc", cc_dur = 0.8, range = 275, radius = 180, cp = 0.30, tag = "FARM" },
+		enraged_wildkin_hurricane = { target = "vector_unit", role = "displace", range = 500, cp = 0.0, tag = "HURR" },
+		enraged_wildkin_tornado = { target = "point", role = "zone", range = 500, cp = 0.40, tag = "TORN" },
+		kobold_disarm = { target = "point", role = "disarm", range = 500, radius = 200, cp = 1.00, tag = "DSRM" },
+		polar_furbolg_ursa_warrior_thunder_clap = { target = "none", role = "nuke", radius = 290, cp = 0.40, dmg = 180, tag = "CLAP", farm = true, push = true },
+		satyr_hellcaller_shockwave = { target = "point", role = "nuke", range = 700, speed = 900, cp = 0.50, dmg = 160, tag = "WAVE", farm = true, push = true },
+		satyr_soulstealer_mana_burn = { target = "enemy", role = "nuke", range = 600, cp = 0.30, tag = "MBRN" },
+		satyr_trickster_purge = { target = "both", role = "purge", range = 450, cp = 0.20, tag = "PRGE" },
+		harpy_storm_chain_lightning = { target = "enemy", role = "nuke", range = 900, cp = 0.30, dmg = 170, tag = "LGHT", farm = true, push = true },
+		harpy_scout_take_off = { target = "toggle", role = "vision", range = 0, cp = 0.0, tag = "FLY" },
+		ogre_magi_frost_armor = { target = "ally", role = "buff", mod = "modifier_ogre_magi_frost_armor", range = 800, cp = 0.56, tag = "ARMR", push = true },
+		forest_troll_high_priest_heal = { target = "ally", role = "heal", range = 380, cp = 0.50, tag = "HEAL" },
+		frogmen_water_bubble_large = { target = "ally", role = "shield", range = 550, cp = 0.30, tag = "BUBL" },
+		frogmen_water_bubble_medium = { target = "ally", role = "shield", range = 550, cp = 0.30, tag = "BUBL" },
+		frogmen_water_bubble_small = { target = "ally", role = "shield", range = 550, cp = 0.30, tag = "BUBL" },
+		giant_wolf_intimidate = { target = "none", role = "debuff", radius = 350, cp = 0.20, tag = "INTM" },
+		warpine_raider_seed_shot = { target = "enemy", role = "nuke", range = 575, cp = 0.20, dmg = 150, tag = "SEED", farm = true },
+		fel_beast_haunt = { target = "enemy", role = "nuke", range = 600, cp = 0.30, tag = "HUNT" },
+		eimermole_miners_slam = { target = "point", role = "nuke", range = 280, radius = 300, cp = 1.00, tag = "SLAM", farm = true },
+		radigull_eggstremism = { target = "point", role = "nuke", range = 400, cp = 0.40, tag = "EGG" },
+		spawnlord_master_stomp = { target = "none", role = "nuke", radius = 290, cp = 0.40, tag = "PSTM", farm = true },
+		spawnlord_master_freeze = { target = "autocast", role = "cc_atk", range = 150, cp = 0.0, tag = "FRZE" },
+		big_thunder_lizard_frenzy = { target = "ally", role = "buff", mod = "modifier_big_thunder_lizard_frenzy", range = 900, cp = 0.0, tag = "FRNZ", push = true },
+		big_thunder_lizard_slam = { target = "none", role = "nuke", radius = 520, cp = 0.30, dmg = 70, tag = "TSLM", farm = true, push = true },
+		black_dragon_fireball = { target = "point", role = "nuke", range = 1000, radius = 150, cp = 0.30, dmg = 200, tag = "FIRE", farm = true, push = true },
+		ice_shaman_incendiary_bomb = { target = "enemy", role = "nuke", range = 700, cp = 0.35, tag = "BOMB" },
+		ogre_seal_flop = { target = "none", role = "nuke", radius = 280, cp = 0.30, tag = "FLOP", farm = true },
+	},
+
+	-- Persuasion priority catalog
+	PERSUADE_LIST = {
+		{ menu = "Centaur Conqueror", unit = "npc_dota_neutral_centaur_khan", lvl = 5, ancient = false, icon = "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c", on = true },
+		{ menu = "Dark Troll Summoner", unit = "npc_dota_neutral_dark_troll_warlord", lvl = 6, ancient = false, icon = "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c", on = true },
+		{ menu = "Hellbear Smasher", unit = "npc_dota_neutral_polar_furbolg_ursa_warrior", lvl = 5, ancient = false, icon = "panorama/images/spellicons/polar_furbolg_ursa_warrior_thunder_clap_png.vtex_c", on = true },
+		{ menu = "Satyr Tormenter", unit = "npc_dota_neutral_satyr_hellcaller", lvl = 6, ancient = false, icon = "panorama/images/spellicons/satyr_hellcaller_shockwave_png.vtex_c", on = true },
+		{ menu = "Wildwing Ripper", unit = "npc_dota_neutral_enraged_wildkin", lvl = 5, ancient = false, icon = "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c", on = true },
+		{ menu = "Mud Golem", unit = "npc_dota_neutral_mud_golem", lvl = 4, ancient = false, icon = "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c", on = true },
+		{ menu = "Satyr Banisher", unit = "npc_dota_neutral_satyr_trickster", lvl = 2, ancient = false, icon = "panorama/images/spellicons/satyr_trickster_purge_png.vtex_c", on = true },
+		{ menu = "Harpy Stormcrafter", unit = "npc_dota_neutral_harpy_storm", lvl = 3, ancient = false, icon = "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c", on = true },
+		{ menu = "Ogre Frostmage", unit = "npc_dota_neutral_ogre_magi", lvl = 3, ancient = false, icon = "panorama/images/spellicons/ogre_magi_frost_armor_png.vtex_c", on = true },
+		{ menu = "Alpha Wolf", unit = "npc_dota_neutral_alpha_wolf", lvl = 5, ancient = false, icon = "panorama/images/spellicons/alpha_wolf_command_aura_png.vtex_c", on = true },
+		{ menu = "Ghost", unit = "npc_dota_neutral_ghost", lvl = 3, ancient = false, icon = "panorama/images/spellicons/ghost_frost_attack_png.vtex_c", on = true },
+		{ menu = "Hill Troll Priest", unit = "npc_dota_neutral_forest_troll_high_priest", lvl = 2, ancient = false, icon = "panorama/images/spellicons/forest_troll_high_priest_heal_png.vtex_c", on = true },
+		{ menu = "Ancient Frog", unit = "npc_dota_neutral_ancient_frog", lvl = 5, ancient = false, icon = "panorama/images/spellicons/frogmen_congregation_of_the_deep_png.vtex_c", on = true },
+		{ menu = "Warpine Raider", unit = "npc_dota_neutral_warpine_raider", lvl = 5, ancient = false, icon = "panorama/images/spellicons/warpine_raider_seed_shot_png.vtex_c", on = true },
+		{ menu = "Ancient Black Dragon", unit = "npc_dota_neutral_black_dragon", lvl = 6, ancient = true, icon = "panorama/images/spellicons/black_dragon_fireball_png.vtex_c", on = true },
+		{ menu = "Ancient Thunderhide", unit = "npc_dota_neutral_big_thunder_lizard", lvl = 6, ancient = true, icon = "panorama/images/spellicons/big_thunder_lizard_frenzy_png.vtex_c", on = true },
+		{ menu = "Ancient Prowler Shaman", unit = "npc_dota_neutral_prowler_shaman", lvl = 6, ancient = true, icon = "panorama/images/spellicons/spawnlord_master_stomp_png.vtex_c", on = true },
+		{ menu = "Ancient Granite Golem", unit = "npc_dota_neutral_granite_golem", lvl = 6, ancient = true, icon = "panorama/images/spellicons/granite_golem_hp_aura_png.vtex_c", on = true },
+		{ menu = "Kobold Foreman", unit = "npc_dota_neutral_kobold_taskmaster", lvl = 2, ancient = false, icon = "panorama/images/spellicons/kobold_taskmaster_speed_aura_png.vtex_c", on = false },
+		{ menu = "Satyr Mindstealer", unit = "npc_dota_neutral_satyr_soulstealer", lvl = 4, ancient = false, icon = "panorama/images/spellicons/satyr_soulstealer_mana_burn_png.vtex_c", on = false },
+	},
+
+	-- Short labels for Unit Control Panel
+	SHORT_NAMES = {
+		npc_dota_neutral_centaur_khan = "Centaur",
+		npc_dota_neutral_dark_troll_warlord = "Dark Troll",
+		npc_dota_neutral_dark_troll = "Troll",
+		npc_dota_neutral_polar_furbolg_ursa_warrior = "Hellbear",
+		npc_dota_neutral_polar_furbolg_champion = "Bear",
+		npc_dota_neutral_satyr_hellcaller = "Tormenter",
+		npc_dota_neutral_satyr_trickster = "Banisher",
+		npc_dota_neutral_satyr_soulstealer = "Mindsteal",
+		npc_dota_neutral_enraged_wildkin = "Wildwing",
+		npc_dota_neutral_wildkin = "Bird",
+		npc_dota_neutral_mud_golem = "Mud Golem",
+		npc_dota_neutral_mud_golem_split = "Shard",
+		npc_dota_neutral_harpy_storm = "Harpy",
+		npc_dota_neutral_harpy_scout = "Scout",
+		npc_dota_neutral_ogre_magi = "Frostmage",
+		npc_dota_neutral_ogre_mauler = "Bruiser",
+		npc_dota_neutral_alpha_wolf = "Alpha Wolf",
+		npc_dota_neutral_giant_wolf = "Wolf",
+		npc_dota_neutral_ghost = "Ghost",
+		npc_dota_neutral_forest_troll_high_priest = "Priest",
+		npc_dota_neutral_kobold_taskmaster = "Foreman",
+		npc_dota_neutral_kobold_tunneler = "Kobold",
+		npc_dota_neutral_warpine_raider = "Warpine",
+		npc_dota_neutral_black_dragon = "Black Drg",
+		npc_dota_neutral_black_drake = "Drake",
+		npc_dota_neutral_big_thunder_lizard = "Thunder",
+		npc_dota_neutral_prowler_shaman = "Prowler",
+		npc_dota_neutral_granite_golem = "Granite",
+		npc_dota_neutral_ice_shaman = "Ice Sham",
+		npc_dota_neutral_ogre_seal = "Ogre Seal",
+		npc_dota_neutral_ancient_frog = "Anc Frog",
+		npc_dota_neutral_grown_frog = "Frog",
+		npc_dota_neutral_froglet = "Froglet",
+		npc_dota_dark_troll_warlord_skeleton_warrior = "Skeleton",
+		npc_dota_chen_zealot = "Zealot",
+	},
+
+	-- Items catalog
+	ITEMS = {
+		hex = { menu = "Hex", names = { "item_sheepstick" }, target = "enemy", range = 800, icon = "panorama/images/items/sheepstick_png.vtex_c" },
+		gleipnir = { menu = "Gleipnir", names = { "item_gungir" }, target = "point", range = 1100, aoe = 240, icon = "panorama/images/items/gungir_png.vtex_c" },
+		atos = { menu = "Rod of Atos", names = { "item_rod_of_atos" }, target = "enemy", range = 1100, icon = "panorama/images/items/rod_of_atos_png.vtex_c" },
+		bloodthorn = { menu = "Bloodthorn", names = { "item_bloodthorn" }, target = "enemy", range = 900, icon = "panorama/images/items/bloodthorn_png.vtex_c" },
+		orchid = { menu = "Orchid", names = { "item_orchid" }, target = "enemy", range = 900, icon = "panorama/images/items/orchid_png.vtex_c" },
+		nullifier = { menu = "Nullifier", names = { "item_nullifier" }, target = "enemy", range = 900, icon = "panorama/images/items/nullifier_png.vtex_c" },
+		diffusal = { menu = "Diffusal Blade", names = { "item_diffusal_blade" }, target = "enemy", range = 600, icon = "panorama/images/items/diffusal_blade_png.vtex_c" },
+		disperser = { menu = "Disperser", names = { "item_disperser" }, target = "enemy", range = 600, icon = "panorama/images/items/disperser_png.vtex_c" },
+		halberd = { menu = "Heaven's Halberd", names = { "item_heavens_halberd" }, target = "enemy", range = 600, icon = "panorama/images/items/heavens_halberd_png.vtex_c" },
+		ethereal = { menu = "Ethereal Blade", names = { "item_ethereal_blade" }, target = "enemy", range = 800, icon = "panorama/images/items/ethereal_blade_png.vtex_c" },
+		vessel = { menu = "Spirit Vessel", names = { "item_spirit_vessel" }, target = "enemy", range = 950, icon = "panorama/images/items/spirit_vessel_png.vtex_c" },
+		urn = { menu = "Urn of Shadows", names = { "item_urn_of_shadows" }, target = "enemy", range = 950, icon = "panorama/images/items/urn_of_shadows_png.vtex_c" },
+		veil = { menu = "Veil of Discord", names = { "item_veil_of_discord" }, target = "none", range = 900, icon = "panorama/images/items/veil_of_discord_png.vtex_c" },
+		shiva = { menu = "Shiva's Guard", names = { "item_shivas_guard" }, target = "none", range = 800, icon = "panorama/images/items/shivas_guard_png.vtex_c" },
+		eul = { menu = "Eul's Scepter", names = { "item_cyclone" }, target = "enemy", range = 575, icon = "panorama/images/items/cyclone_png.vtex_c" },
+		wind_waker = { menu = "Wind Waker", names = { "item_wind_waker" }, target = "enemy", range = 575, icon = "panorama/images/items/wind_waker_png.vtex_c" },
+		blood_grenade = { menu = "Blood Grenade", names = { "item_blood_grenade" }, target = "point", range = 900, aoe = 200, icon = "panorama/images/items/blood_grenade_png.vtex_c" },
+		-- Saves / Auras
+		greaves = { menu = "Guardian Greaves", names = { "item_guardian_greaves" }, target = "none", range = 1200, icon = "panorama/images/items/guardian_greaves_png.vtex_c" },
+		mekansm = { menu = "Mekansm", names = { "item_mekansm" }, target = "none", range = 1200, icon = "panorama/images/items/mekansm_png.vtex_c" },
+		bearing = { menu = "Boots of Bearing", names = { "item_boots_of_bearing" }, target = "none", range = 1200, icon = "panorama/images/items/boots_of_bearing_png.vtex_c" },
+		drums = { menu = "Drum of Endurance", names = { "item_ancient_janggo" }, target = "none", range = 1200, icon = "panorama/images/items/ancient_janggo_png.vtex_c" },
+		pipe = { menu = "Pipe of Insight", names = { "item_pipe" }, target = "none", range = 1200, icon = "panorama/images/items/pipe_png.vtex_c" },
+		crimson = { menu = "Crimson Guard", names = { "item_crimson_guard" }, target = "none", range = 1200, icon = "panorama/images/items/crimson_guard_png.vtex_c" },
+		solar = { menu = "Solar Crest", names = { "item_solar_crest" }, target = "ally", range = 1000, icon = "panorama/images/items/solar_crest_png.vtex_c" },
+		pavise = { menu = "Pavise", names = { "item_pavise" }, target = "ally", range = 1000, icon = "panorama/images/items/pavise_png.vtex_c" },
+		glimmer = { menu = "Glimmer Cape", names = { "item_glimmer_cape" }, target = "ally", range = 600, icon = "panorama/images/items/glimmer_cape_png.vtex_c" },
+		lotus = { menu = "Lotus Orb", names = { "item_lotus_orb" }, target = "ally", range = 900, icon = "panorama/images/items/lotus_orb_png.vtex_c" },
+		force_staff = { menu = "Force Staff", names = { "item_force_staff" }, target = "ally", range = 550, icon = "panorama/images/items/force_staff_png.vtex_c" },
+		holy_locket = { menu = "Holy Locket", names = { "item_holy_locket" }, target = "ally", range = 600, icon = "panorama/images/items/holy_locket_png.vtex_c" },
+		arcane_boots = { menu = "Arcane Boots", names = { "item_arcane_boots" }, target = "none", range = 1200, icon = "panorama/images/items/arcane_boots_png.vtex_c" },
+		ghost = { menu = "Ghost Scepter", names = { "item_ghost" }, target = "none", range = 0, icon = "panorama/images/items/ghost_png.vtex_c" },
+		bkb = { menu = "Black King Bar", names = { "item_black_king_bar" }, target = "none", range = 0, icon = "panorama/images/items/black_king_bar_png.vtex_c" },
+		-- Neutrals
+		jidi_pollen_bag = { menu = "Jidi Pollen Bag", names = { "item_jidi_pollen_bag" }, target = "none", range = 850, neutral = true, icon = "panorama/images/items/jidi_pollen_bag_png.vtex_c" },
+		crippling_crossbow = { menu = "Crippling Crossbow", names = { "item_crippling_crossbow" }, target = "enemy", range = 700, neutral = true, icon = "panorama/images/items/crippling_crossbow_png.vtex_c" },
+		brick = { menu = "Brick", names = { "item_brick" }, target = "enemy", range = 600, neutral = true, icon = "panorama/images/items/brick_png.vtex_c" },
+		heavy_blade = { menu = "Heavy Blade", names = { "item_heavy_blade" }, target = "point", range = 700, aoe = 200, neutral = true, icon = "panorama/images/items/heavy_blade_png.vtex_c" },
+		demonicon = { menu = "Book of the Dead", names = { "item_demonicon" }, target = "none", range = 900, neutral = true, icon = "panorama/images/items/demonicon_png.vtex_c" },
+		minotaur_horn = { menu = "Minotaur Horn", names = { "item_minotaur_horn" }, target = "none", range = 0, neutral = true, icon = "panorama/images/items/minotaur_horn_png.vtex_c" },
+		ash_legion_shield = { menu = "Ash Legion Shield", names = { "item_ash_legion_shield" }, target = "none", range = 0, neutral = true, icon = "panorama/images/items/ash_legion_shield_png.vtex_c" },
+		seeds_of_serenity = { menu = "Seeds of Serenity", names = { "item_seeds_of_serenity" }, target = "point", range = 350, neutral = true, icon = "panorama/images/items/seeds_of_serenity_png.vtex_c" },
+		polliwog_charm = { menu = "Polliwog Charm", names = { "item_polliwog_charm" }, target = "self", range = 1000, neutral = true, icon = "panorama/images/items/polliwog_charm_png.vtex_c" },
+		mana_draught = { menu = "Mana Draught", names = { "item_mana_draught" }, target = "none", range = 0, neutral = true, icon = "panorama/images/items/mana_draught_png.vtex_c" },
+	},
+
+	OFF_ORDER = { "hex", "gleipnir", "atos", "bloodthorn", "orchid", "nullifier", "diffusal", "disperser", "halberd", "ethereal", "vessel", "urn", "veil", "shiva", "eul", "wind_waker", "blood_grenade" },
+	SUP_ORDER = { "greaves", "mekansm", "bearing", "drums", "pipe", "crimson", "solar", "pavise", "glimmer", "lotus", "force_staff", "holy_locket", "arcane_boots", "ghost", "bkb" },
+	LINK_ORDER = { "force_staff", "atos", "eul", "wind_waker", "nullifier", "diffusal", "disperser", "halberd", "orchid", "bloodthorn", "ethereal", "hex" },
+	NEU_OFF_ORDER = { "jidi_pollen_bag", "crippling_crossbow", "brick", "heavy_blade", "demonicon" },
+	NEU_DEF_ORDER = { "minotaur_horn", "ash_legion_shield", "seeds_of_serenity", "polliwog_charm", "mana_draught" },
+
+	INSTANT_SELF = {
+		greaves = true, mekansm = true, bearing = true, drums = true, pipe = true, crimson = true,
+		arcane_boots = true, ghost = true, bkb = true, shiva = true, veil = true,
+		jidi_pollen_bag = true, demonicon = true, minotaur_horn = true, ash_legion_shield = true, mana_draught = true,
+	},
+	NO_KS_MODS = {
+		modifier_dazzle_shallow_grave = true, modifier_oracle_false_promise_timer = true,
+		modifier_abaddon_borrowed_time = true, modifier_skeleton_king_reincarnation_scepter_active = true,
+		modifier_troll_warlord_battle_trance = true, modifier_nyx_assassin_spiked_carapace = true,
+		modifier_winter_wyvern_cold_embrace = true, modifier_item_aeon_disk_buff = true,
+	},
+	PURGE_DEBUFFS = {
+		modifier_orchid_malevolence_debuff = true, modifier_bloodthorn_debuff = true,
+		modifier_rod_of_atos_debuff = true, modifier_gungir_debuff = true,
+		modifier_item_dustofappearance = true, modifier_item_urn_damage = true,
+		modifier_item_spirit_vessel_damage = true, modifier_skywrath_ancient_seal = true,
+		modifier_frostbite = true, modifier_ember_spirit_searing_chains = true,
+		modifier_crystal_maiden_frostbite = true, modifier_silencer_last_word = true,
+		modifier_bounty_hunter_track = true, modifier_slardar_amplify_damage = true,
+	},
+	DOT_MODS = {
+		modifier_item_urn_damage = 35, modifier_item_spirit_vessel_damage = 55,
+		modifier_huskar_burning_spear_debuff = 30, modifier_venomancer_poison_sting = 24,
+		modifier_venomancer_venomous_gale = 50, modifier_viper_poison_attack_slow = 28,
+		modifier_queenofpain_shadow_strike = 55, modifier_doom_bringer_doom = 65,
+		modifier_ice_blast = 25, modifier_ogre_magi_ignite = 40,
+		modifier_jakiro_dual_breath_burn = 40, modifier_batrider_firefly = 50,
+	},
+	BACKDOOR_MODS = {
+		modifier_backdoor_protection = true,
+		modifier_backdoor_protection_active = true,
+		modifier_backdoor_protection_in_base = true,
+	},
+	UNIT_MODES = {
+		FOLLOW = "follow",
+		PUSH_NEAR = "push_near",
+		PUSH_MAX = "push_max",
+		STACK = "stack",
+		FARM = "farm",
 	},
 }
 
 K.ITEM_BY_MENU = {}
-for id, def in pairs(K.ITEMS) do
-	K.ITEM_BY_MENU[def.menu] = id
-end
-
-K.PERSUADE_BY_MENU = {}
-K.PERSUADE_BY_UNIT = {}
-for idx, rec in ipairs(K.PERSUADE_CATALOG) do
-	K.PERSUADE_BY_MENU[rec.menu] = rec
-	K.PERSUADE_BY_UNIT[rec.unit] = { rec = rec, default_rank = idx }
-end
-
 K.HUD_ITEM_MAP = {}
+for id, def in pairs(K.ITEMS) do K.ITEM_BY_MENU[def.menu] = id end
 for _, id in ipairs(K.OFF_ORDER) do
-	for _, nm in ipairs(K.ITEMS[id].names) do
-		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "off" }
-	end
+	for _, nm in ipairs(K.ITEMS[id].names) do K.HUD_ITEM_MAP[nm] = { id = id, kind = "off" } end
 end
-for _, id in ipairs(K.SUPPORT_ORDER) do
-	for _, nm in ipairs(K.ITEMS[id].names) do
-		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "sup" }
-	end
+for _, id in ipairs(K.SUP_ORDER) do
+	for _, nm in ipairs(K.ITEMS[id].names) do K.HUD_ITEM_MAP[nm] = { id = id, kind = "sup" } end
 end
-for _, id in ipairs(K.NEUTRAL_OFF_ORDER) do
-	for _, nm in ipairs(K.ITEMS[id].names) do
-		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "neu_off" }
-	end
+for _, id in ipairs(K.NEU_OFF_ORDER) do
+	for _, nm in ipairs(K.ITEMS[id].names) do K.HUD_ITEM_MAP[nm] = { id = id, kind = "neu_off" } end
 end
-for _, id in ipairs(K.NEUTRAL_DEF_ORDER) do
-	for _, nm in ipairs(K.ITEMS[id].names) do
-		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "neu_def" }
-	end
+for _, id in ipairs(K.NEU_DEF_ORDER) do
+	for _, nm in ipairs(K.ITEMS[id].names) do K.HUD_ITEM_MAP[nm] = { id = id, kind = "neu_def" } end
 end
+K.PERSUADE_BY_UNIT = {}
+for idx, rec in ipairs(K.PERSUADE_LIST) do K.PERSUADE_BY_UNIT[rec.unit] = { rec = rec, rank = idx } end
 
 -- ============================================================================
--- Menu Setup (Heroes -> Hero List -> Chen Pro)
+-- Menu Setup (3 Clean Tabs)
 -- ============================================================================
 local ui = {}
 
@@ -1270,610 +771,301 @@ do
 	tab:Image(K.HERO_ICON)
 
 	-- 1. Main Settings
-	local p_main = tab:Create("Main Settings")
-	local g_combo = p_main:Create("chp_group_combo", Enum.GroupSide.Left)
-	local g_creeps = p_main:Create("chp_group_creeps", Enum.GroupSide.Left)
-	local g_items = p_main:Create("chp_group_items", Enum.GroupSide.Right)
-	local g_neutrals = p_main:Create("chp_group_neutrals", Enum.GroupSide.Right)
-	local g_upd = p_main:Create("chp_group_update", Enum.GroupSide.Right)
+	local p_main = tab:Create("cp_page_main")
+	local g_core = p_main:Create("cp_grp_core", Enum.GroupSide.Left)
+	local g_items = p_main:Create("cp_grp_items", Enum.GroupSide.Right)
+	local g_upd = p_main:Create("cp_grp_upd", Enum.GroupSide.Right)
 
-	ui.enable = g_combo:Switch("chp_enable", true, "\u{f011}")
-	ui.enable:ToolTip("chp_enable_tip")
-	local g_core = ui.enable:Gear("chp_gear_core")
-	ui.debug = g_core:Switch("chp_debug", false, "\u{f188}")
-	ui.debug:ToolTip("chp_debug_tip")
-	ui.manual_pause = g_core:Slider("chp_manual_pause", 0.0, 5.0, 0.8, "%.1f s")
-	ui.manual_pause:Icon("\u{f017}")
-	ui.manual_pause:ToolTip("chp_manual_pause_tip")
-	ui.fog_combo_time = g_core:Slider("chp_fog_combo_time", 0.0, 2.5, 1.2, "%.1f s")
-	ui.fog_combo_time:Icon("\u{f06e}")
-	ui.fog_combo_time:ToolTip("chp_fog_combo_time_tip")
-	ui.protect_scepter_ult = g_core:Switch("chp_protect_scepter_ult", true, K.SPELLS.hand_of_god.icon)
-	ui.protect_scepter_ult:ToolTip("chp_protect_scepter_ult_tip")
-	ui.shield_smart = g_core:Switch("chp_shield_smart", true, "\u{f3ed}")
-	ui.shield_smart:ToolTip("chp_shield_smart_tip")
-	ui.umbrella_synergy = g_core:Switch("chp_umbrella_synergy", true, "\u{f0e8}")
-	ui.umbrella_synergy:ToolTip("chp_umbrella_synergy_tip")
+	ui.enable = g_core:Switch("cp_enable", true, "\u{f011}")
+	ui.enable:ToolTip("cp_enable_tip")
+	local gg_core = ui.enable:Gear("cp_gear_core")
+	ui.debug = gg_core:Switch("cp_debug", false, "\u{f188}")
+	ui.debug:ToolTip("cp_debug_tip")
+	ui.manual_pause = gg_core:Slider("cp_manual_pause", 0.0, 3.0, 0.6, "%.1f s")
+	ui.manual_pause:ToolTip("cp_manual_pause_tip")
+	ui.protect_scepter = gg_core:Switch("cp_protect_scepter", true, K.SPELLS.hand_of_god.icon)
+	ui.protect_scepter:ToolTip("cp_protect_scepter_tip")
 
-	ui.combo_key = g_combo:Bind("chp_combo_key", Enum.ButtonCode.KEY_MOUSE5, "\u{f11c}")
-	ui.combo_key:ToolTip("chp_combo_key_tip")
-	ui.combo_key:Properties(L("chp_bind_combo"))
-	local g_combo_cfg = ui.combo_key:Gear("chp_gear_combo")
-	ui.combo_penitence_first = g_combo_cfg:Switch("chp_combo_penitence_first", true, K.SPELLS.penitence.icon)
-	ui.combo_penitence_first:ToolTip("chp_combo_penitence_first_tip")
-	ui.combo_divine_favor_self = g_combo_cfg:Switch("chp_combo_divine_favor_self", true, K.SPELLS.divine_favor.icon)
-	ui.combo_divine_favor_self:ToolTip("chp_combo_divine_favor_self_tip")
-	ui.combo_zealot = g_combo_cfg:Switch("chp_combo_zealot", true, K.SPELLS.zealot.icon)
-	ui.combo_zealot:ToolTip("chp_combo_zealot_tip")
-	ui.combo_creep_focus = g_combo_cfg:Switch("chp_combo_creep_focus", true, "\u{f0c0}")
-	ui.combo_creep_focus:ToolTip("chp_combo_creep_focus_tip")
-	ui.combo_bodyblock = g_combo_cfg:Switch("chp_combo_bodyblock", true, "\u{f70c}")
-	ui.combo_bodyblock:ToolTip("chp_combo_bodyblock_tip")
+	ui.combo_key = g_core:Bind("cp_combo_key", Enum.ButtonCode.KEY_MOUSE5, "\u{f11c}")
+	ui.combo_key:ToolTip("cp_combo_key_tip")
+	ui.harass_key = g_core:Bind("cp_harass_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.penitence.icon)
+	ui.harass_key:ToolTip("cp_harass_key_tip")
+	ui.penitence_first = g_core:Switch("cp_penitence_first", true, K.SPELLS.penitence.icon)
+	ui.penitence_first:ToolTip("cp_penitence_first_tip")
+	ui.df_combo = g_core:Switch("cp_df_combo", true, K.SPELLS.divine_favor.icon)
+	ui.df_combo:ToolTip("cp_df_combo_tip")
+	ui.zealot_res = g_core:Switch("cp_zealot_res", true, K.SPELLS.zealot.icon)
+	ui.zealot_res:ToolTip("cp_zealot_res_tip")
+	ui.martyrdom = g_core:Switch("cp_martyrdom", true, K.SPELLS.martyrdom.icon)
+	ui.martyrdom:ToolTip("cp_martyrdom_tip")
+	ui.hitrun = g_core:Switch("cp_hitrun", true, "\u{f70c}")
+	ui.hitrun:ToolTip("cp_hitrun_tip")
+	ui.keep_dist = g_core:Slider("cp_keep_dist", 0, 100, 70, "%d%%")
+	ui.keep_dist:ToolTip("cp_keep_dist_tip")
+	ui.target_rad = g_core:Slider("cp_target_rad", 500, 2000, 1300, "%d")
+	ui.target_rad:ToolTip("cp_target_rad_tip")
+	ui.move_mode = g_core:Combo("cp_move_mode", { "cp_move_target", "cp_move_cursor", "cp_move_none" }, 0)
+	ui.move_mode:ToolTip("cp_move_mode_tip")
 
-	ui.harass_key = g_combo:Bind("chp_harass_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.penitence.icon)
-	ui.harass_key:ToolTip("chp_harass_key_tip")
-	ui.harass_key:Properties(L("chp_bind_harass"))
-
-	ui.wave_push_key = g_combo:Bind("chp_wave_push_key", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
-	ui.wave_push_key:ToolTip("chp_wave_push_key_tip")
-	ui.wave_push_key:Properties(L("chp_bind_push"))
-
-	ui.combo_abilities = g_combo:MultiSelect("chp_combo_abilities", {
-		{ K.SPELLS.penitence.menu, K.SPELLS.penitence.icon, true },
-		{ K.SPELLS.divine_favor.menu, K.SPELLS.divine_favor.icon, true },
-		{ K.SPELLS.zealot.menu, K.SPELLS.zealot.icon, true },
-		{ K.SPELLS.martyrdom.menu, K.SPELLS.martyrdom.icon, true },
-	}, true)
-	ui.combo_abilities:Icon("\u{f0d0}")
-	ui.combo_abilities:ToolTip("chp_combo_abilities_tip")
-
-	-- Creep Micro & Abuses Group (Left bottom)
-	ui.creep_chain_cc = g_creeps:Switch("chp_creep_chain_cc", true, "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c")
-	ui.creep_chain_cc:ToolTip("chp_creep_chain_cc_tip")
-	ui.creep_chain_gap = g_creeps:Slider("chp_creep_chain_gap", 0.00, 0.45, 0.15, "%.2f s")
-	ui.creep_chain_gap:Icon("\u{f017}")
-	ui.creep_chain_gap:ToolTip("chp_creep_chain_gap_tip")
-	ui.creep_auto_buffs = g_creeps:Switch("chp_creep_auto_buffs", true, "panorama/images/spellicons/ogre_magi_frost_armor_png.vtex_c")
-	ui.creep_auto_buffs:ToolTip("chp_creep_auto_buffs_tip")
-	ui.creep_harpy_vision = g_creeps:Switch("chp_creep_harpy_vision", true, "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c")
-	ui.creep_harpy_vision:ToolTip("chp_creep_harpy_vision_tip")
-	ui.creep_satyr_purge = g_creeps:Switch("chp_creep_satyr_purge", true, "panorama/images/spellicons/satyr_trickster_purge_png.vtex_c")
-	ui.creep_satyr_purge:ToolTip("chp_creep_satyr_purge_tip")
-	ui.creep_wildwing_hurricane = g_creeps:Switch("chp_creep_wildwing_hurricane", true, "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c")
-	ui.creep_wildwing_hurricane:ToolTip("chp_creep_wildwing_hurricane_tip")
-	ui.auto_persuade = g_creeps:Switch("chp_auto_persuade", true, K.SPELLS.persuasion.icon)
-	ui.auto_persuade:ToolTip("chp_auto_persuade_tip")
-	ui.persuade_key = g_creeps:Bind("chp_persuade_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.persuasion.icon)
-	ui.persuade_key:ToolTip("chp_persuade_key_tip")
-	ui.persuade_key:Properties(L("chp_bind_persuade"))
-	ui.auto_creep_recall = g_creeps:Switch("chp_auto_creep_recall", false, "\u{f3ed}")
-	ui.auto_creep_recall:ToolTip("chp_auto_creep_recall_tip")
-	ui.auto_stack = g_creeps:Switch("chp_auto_stack", false, "\u{f017}")
-	ui.auto_stack:ToolTip("chp_auto_stack_tip")
-	ui.stack_key = g_creeps:Bind("chp_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f017}")
-	ui.stack_key:ToolTip("chp_stack_key_tip")
-	ui.stack_key:Properties(L("chp_bind_stack"))
-
-	-- Items Group (Right Top)
-	ui.items_enable = g_items:Switch("chp_items_enable", true, "\u{f1de}")
-	ui.items_enable:ToolTip("chp_items_enable_tip")
-	local g_cond = ui.items_enable:Gear("chp_gear_items")
-	ui.support_heal_hp = g_cond:Slider("chp_support_heal_hp", 25, 90, 68, "%d%%")
-	ui.support_heal_hp:Icon("\u{f004}")
-	ui.support_heal_hp:ToolTip("chp_support_heal_hp_tip")
-	ui.pipe_crimson_enemies = g_cond:Slider("chp_pipe_crimson_enemies", 1, 5, 2, "%d")
-	ui.pipe_crimson_enemies:Icon("\u{f0c0}")
-	ui.pipe_crimson_enemies:ToolTip("chp_pipe_crimson_enemies_tip")
-	ui.solar_pavise_hp = g_cond:Slider("chp_solar_pavise_hp", 20, 90, 65, "%d%%")
-	ui.solar_pavise_hp:Icon("\u{f3ed}")
-	ui.solar_pavise_hp:ToolTip("chp_solar_pavise_hp_tip")
-	ui.self_items_outside = g_cond:Switch("chp_self_items_outside", true, "\u{f3ed}")
-	ui.self_items_outside:ToolTip("chp_self_items_outside_tip")
-	ui.auto_wand_faerie = g_cond:Switch("chp_auto_wand_faerie", true, "panorama/images/items/magic_wand_png.vtex_c")
-	ui.auto_wand_faerie:ToolTip("chp_auto_wand_faerie_tip")
-	ui.wand_hp_pct = g_cond:Slider("chp_wand_hp_pct", 5, 55, 25, "%d%%")
-	ui.wand_hp_pct:Icon("\u{f004}")
-	ui.hex_no_overlap = g_cond:Switch("chp_hex_no_overlap", true, "\u{f017}")
-	ui.hex_no_overlap:ToolTip("chp_hex_no_overlap_tip")
-	ui.refresher_min_cd = g_cond:Slider("chp_refresher_min_cd", 1, 4, 2, "%d")
-	ui.refresher_min_cd:Icon("\u{f021}")
-	ui.refresher_min_cd:ToolTip("chp_refresher_min_cd_tip")
-
-	local off_list = {}
+	ui.items_on = g_items:Switch("cp_items_on", true, "\u{f1de}")
+	ui.items_on:ToolTip("cp_items_on_tip")
+	local off_l = {}
 	for _, id in ipairs(K.OFF_ORDER) do
 		local d = K.ITEMS[id]
-		off_list[#off_list + 1] = { d.menu, d.icon, id ~= "eul" and id ~= "wind_waker" and id ~= "ethereal" }
+		off_l[#off_l + 1] = { d.menu, d.icon, id ~= "eul" and id ~= "wind_waker" and id ~= "ethereal" }
 	end
-	ui.items = g_items:MultiSelect("chp_off_items", off_list, false)
-	ui.items:Icon("\u{f009}")
-	ui.items:ToolTip("chp_off_items_tip")
-	ui.items:DragAllowed(true)
+	ui.off_items = g_items:MultiSelect("cp_off_items", off_l, false)
+	ui.off_items:ToolTip("cp_off_items_tip")
+	ui.off_items:DragAllowed(true)
 
-	local sup_list = {}
-	for _, id in ipairs(K.SUPPORT_ORDER) do
+	local sup_l = {}
+	for _, id in ipairs(K.SUP_ORDER) do
 		local d = K.ITEMS[id]
-		sup_list[#sup_list + 1] = { d.menu, d.icon, id ~= "bkb" and id ~= "ghost" }
+		sup_l[#sup_l + 1] = { d.menu, d.icon, id ~= "bkb" and id ~= "ghost" }
 	end
-	ui.support_items = g_items:MultiSelect("chp_support_items", sup_list, false)
-	ui.support_items:Icon("\u{f3ed}")
-	ui.support_items:ToolTip("chp_support_items_tip")
-	ui.support_items:DragAllowed(true)
+	ui.sup_items = g_items:MultiSelect("cp_sup_items", sup_l, false)
+	ui.sup_items:ToolTip("cp_sup_items_tip")
+	ui.sup_items:DragAllowed(true)
 
-	local link_list = {}
+	local lnk_l = {}
 	for _, id in ipairs(K.LINK_ORDER) do
 		local d = K.ITEMS[id]
-		link_list[#link_list + 1] = { d.menu, d.icon, id ~= "hex" }
+		lnk_l[#lnk_l + 1] = { d.menu, d.icon, id ~= "hex" }
 	end
-	ui.linkens = g_items:MultiSelect("chp_linkens", link_list, false)
-	ui.linkens:Image("panorama/images/items/sphere_png.vtex_c")
-	ui.linkens:ToolTip("chp_linkens_tip")
-	ui.linkens:DragAllowed(true)
+	ui.linken_items = g_items:MultiSelect("cp_linken_items", lnk_l, false)
+	ui.linken_items:ToolTip("cp_linken_items_tip")
+	ui.linken_items:DragAllowed(true)
 
-	-- Neutrals Group
-	ui.neutrals_enable = g_neutrals:Switch("chp_neutrals_enable", true, "\u{f005}")
-	ui.neutrals_enable:ToolTip("chp_neutrals_enable_tip")
-	local g_neu = ui.neutrals_enable:Gear("chp_gear_neutrals")
-	ui.neutral_save_hp = g_neu:Slider("chp_neutral_save_hp", 10, 85, 45, "%d%%")
-	ui.neutral_save_hp:Icon("\u{f004}")
-
-	local noff_list = {}
-	for _, id in ipairs(K.NEUTRAL_OFF_ORDER) do
+	local no_l = {}
+	for _, id in ipairs(K.NEU_OFF_ORDER) do
 		local d = K.ITEMS[id]
-		noff_list[#noff_list + 1] = { d.menu, d.icon, id ~= "fallen_sky" }
+		no_l[#no_l + 1] = { d.menu, d.icon, true }
 	end
-	ui.neutral_off = g_neutrals:MultiSelect("chp_neutral_off", noff_list, false)
-	ui.neutral_off:Icon("\u{f0e7}")
-	ui.neutral_off:DragAllowed(true)
+	ui.neu_off = g_items:MultiSelect("cp_neu_off", no_l, false)
+	ui.neu_off:DragAllowed(true)
 
-	local ndef_list = {}
-	for _, id in ipairs(K.NEUTRAL_DEF_ORDER) do
+	local nd_l = {}
+	for _, id in ipairs(K.NEU_DEF_ORDER) do
 		local d = K.ITEMS[id]
-		ndef_list[#ndef_list + 1] = { d.menu, d.icon, id ~= "flicker" }
+		nd_l[#nd_l + 1] = { d.menu, d.icon, true }
 	end
-	ui.neutral_def = g_neutrals:MultiSelect("chp_neutral_def", ndef_list, false)
-	ui.neutral_def:Icon("\u{f3ed}")
-	ui.neutral_def:DragAllowed(true)
+	ui.neu_def = g_items:MultiSelect("cp_neu_def", nd_l, false)
+	ui.neu_def:DragAllowed(true)
 
-	-- Auto Update Group
-	ui.upd_mode = g_upd:Combo("chp_upd_mode", { "chp_upd_m_ask", "chp_upd_m_auto", "chp_upd_m_off" }, 0)
-	ui.upd_mode:Icon("\u{f021}")
-	ui.upd_mode:ToolTip("chp_upd_mode_tip")
-	ui.upd_status = g_upd:Label("chp_upd_status_lbl", "\u{f05a}")
-	ui.upd_check = g_upd:Button("chp_upd_check", function() end)
+	ui.wand_auto = g_items:Switch("cp_wand_auto", true, "panorama/images/items/magic_wand_png.vtex_c")
+	ui.wand_hp = g_items:Slider("cp_wand_hp", 5, 55, 28, "%d%%")
+
+	-- Auto Update
+	ui.upd_mode = g_upd:Combo("cp_upd_mode", { "cp_upd_ask", "cp_upd_auto", "cp_upd_off" }, 0)
+	ui.upd_mode:ToolTip("cp_upd_mode_tip")
+	ui.upd_status = g_upd:Label("cp_upd_status", "\u{f05a}")
+	ui.upd_check = g_upd:Button("cp_upd_check", function() end)
 	ui.upd_check:Icon("\u{f019}")
-	ui.upd_check:ToolTip("chp_upd_check_tip")
-	ui.upd_changelog = g_upd:Button("chp_upd_changelog", function() end)
-	ui.upd_changelog:Icon("\u{f15c}")
-	ui.upd_changelog:ToolTip("chp_upd_changelog_tip")
-	ui.upd_reload = g_upd:Button("chp_upd_reload", function() end)
+	ui.upd_check:ToolTip("cp_upd_check_tip")
+	ui.upd_notes = g_upd:Button("cp_upd_notes", function() end)
+	ui.upd_notes:Icon("\u{f15c}")
+	ui.upd_notes:ToolTip("cp_upd_notes_tip")
+	ui.upd_reload = g_upd:Button("cp_upd_reload", function() end)
 	ui.upd_reload:Icon("\u{f2f1}")
-	ui.upd_reload:ToolTip("chp_upd_reload_tip")
+	ui.upd_reload:ToolTip("cp_upd_reload_tip")
 	ui.upd_reload:Visible(false)
 
-	-- 2. Abuses & Saves
-	local p_abuses = tab:Create("Abuses & Saves")
-	local g_hog = p_abuses:Create("chp_group_hog", Enum.GroupSide.Left)
-	local g_sup = p_abuses:Create("chp_group_support", Enum.GroupSide.Left)
-	local g_pers = p_abuses:Create("chp_group_persuasion", Enum.GroupSide.Right)
-	local g_auto = p_abuses:Create("chp_group_auto", Enum.GroupSide.Right)
+	-- 2. Saves & Auto
+	local p_saves = tab:Create("cp_page_saves")
+	local g_hog = p_saves:Create("cp_grp_hog", Enum.GroupSide.Left)
+	local g_auto = p_saves:Create("cp_grp_auto", Enum.GroupSide.Right)
 
-	ui.hog_enable = g_hog:Switch("chp_hog_enable", true, K.SPELLS.hand_of_god.icon)
-	ui.hog_enable:ToolTip("chp_hog_enable_tip")
-	ui.hog_hp_pct = g_hog:Slider("chp_hog_hp_pct", 10, 65, 28, "%d%%")
-	ui.hog_hp_pct:Icon("\u{f004}")
-	ui.hog_hp_pct:ToolTip("chp_hog_hp_pct_tip")
-	ui.hog_self_hp_pct = g_hog:Slider("chp_hog_self_hp_pct", 10, 65, 26, "%d%%")
-	ui.hog_self_hp_pct:Icon("\u{f004}")
-	ui.hog_self_hp_pct:ToolTip("chp_hog_self_hp_pct_tip")
-	ui.hog_proj_predict = g_hog:Switch("chp_hog_proj_predict", true, "\u{f0e7}")
-	ui.hog_proj_predict:ToolTip("chp_hog_proj_predict_tip")
-	ui.hog_min_allies = g_hog:Slider("chp_hog_min_allies", 2, 5, 3, "%d")
-	ui.hog_min_allies:Icon("\u{f0c0}")
-	ui.hog_min_allies:ToolTip("chp_hog_min_allies_tip")
-	ui.hog_purge_debuffs = g_hog:Switch("chp_hog_purge_debuffs", true, "\u{f021}")
-	ui.hog_purge_debuffs:ToolTip("chp_hog_purge_debuffs_tip")
-	ui.hog_save_creeps = g_hog:Switch("chp_hog_save_creeps", false, K.SPELLS.persuasion.icon)
-	ui.hog_save_creeps:ToolTip("chp_hog_save_creeps_tip")
+	ui.hog_on = g_hog:Switch("cp_hog_on", true, K.SPELLS.hand_of_god.icon)
+	ui.hog_on:ToolTip("cp_hog_on_tip")
+	ui.hog_ally_hp = g_hog:Slider("cp_hog_ally_hp", 10, 65, 28, "%d%%")
+	ui.hog_self_hp = g_hog:Slider("cp_hog_self_hp", 10, 65, 26, "%d%%")
+	ui.hog_proj = g_hog:Switch("cp_hog_proj", true, "\u{f0e7}")
+	ui.hog_proj:ToolTip("cp_hog_proj_tip")
+	ui.hog_min_allies = g_hog:Slider("cp_hog_min_allies", 2, 5, 3, "%d")
+	ui.hog_purge = g_hog:Switch("cp_hog_purge", true, "\u{f021}")
+	ui.hog_purge:ToolTip("cp_hog_purge_tip")
+	ui.hog_mek_first = g_hog:Switch("cp_hog_mek_first", true, "panorama/images/items/guardian_greaves_png.vtex_c")
+	ui.hog_mek_first:ToolTip("cp_hog_mek_first_tip")
 
-	ui.df_auto_ally = g_sup:Switch("chp_df_auto_ally", true, K.SPELLS.divine_favor.icon)
-	ui.df_auto_ally:ToolTip("chp_df_auto_ally_tip")
-	ui.df_hp_pct = g_sup:Slider("chp_df_hp_pct", 25, 95, 65, "%d%%")
-	ui.df_hp_pct:Icon("\u{f004}")
-	ui.df_creep_boost = g_sup:Switch("chp_df_creep_boost", true, "\u{f0e7}")
-	ui.df_creep_boost:ToolTip("chp_df_creep_boost_tip")
-	ui.support_save_allies = g_sup:Switch("chp_support_save_allies", true, "\u{f3ed}")
-	ui.support_save_allies:ToolTip("chp_support_save_allies_tip")
+	ui.df_auto = g_hog:Switch("cp_df_auto", true, K.SPELLS.divine_favor.icon)
+	ui.df_auto:ToolTip("cp_df_auto_tip")
+	ui.df_hp = g_hog:Slider("cp_df_hp", 20, 90, 62, "%d%%")
+	ui.sup_allies = g_hog:Switch("cp_sup_allies", true, "\u{f3ed}")
+	ui.sup_heal_hp = g_hog:Slider("cp_sup_heal_hp", 25, 90, 68, "%d%%")
+	ui.sup_save_hp = g_hog:Slider("cp_sup_save_hp", 20, 85, 58, "%d%%")
+	ui.sup_aoe_min = g_hog:Slider("cp_sup_aoe_min", 1, 5, 2, "%d")
 
-	ui.persuade_mode = g_pers:Combo("chp_persuade_mode", { "chp_pers_off", "chp_pers_prio_only", "chp_pers_fill_upg" }, 1)
-	ui.persuade_mode:Image(K.SPELLS.persuasion.icon)
-	ui.persuade_mode:ToolTip("chp_persuade_mode_tip")
-
-	local pers_list = {}
-	for _, rec in ipairs(K.PERSUADE_CATALOG) do
-		pers_list[#pers_list + 1] = { rec.menu, rec.icon, rec.def_on }
-	end
-	ui.persuade_prio = g_pers:MultiSelect("chp_persuade_prio", pers_list, true)
-	ui.persuade_prio:Icon("\u{f0c0}")
-	ui.persuade_prio:ToolTip("chp_persuade_prio_tip")
-	ui.persuade_prio:DragAllowed(true)
-
-	ui.persuade_recall_hp = g_pers:Slider("chp_persuade_recall_hp", 10, 60, 25, "%d%%")
-	ui.persuade_recall_hp:Icon("\u{f004}")
-	ui.persuade_recall_hp:ToolTip("chp_persuade_recall_hp_tip")
-	ui.stack_sec = g_pers:Slider("chp_stack_sec", 51.0, 55.5, 53.2, "%.1f s")
-	ui.stack_sec:Icon("\u{f017}")
-	ui.stack_sec:ToolTip("chp_stack_sec_tip")
-
-	ui.auto_ks = g_auto:Switch("chp_auto_ks", true, "\u{f54c}")
-	ui.auto_ks:ToolTip("chp_auto_ks_tip")
-	ui.ks_tools = g_auto:MultiSelect("chp_ks_tools", {
-		{ K.SPELLS.penitence.menu, K.SPELLS.penitence.icon, true },
-		{ "Harpy Chain Lightning", "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c", true },
-		{ "Satyr Shockwave", "panorama/images/spellicons/satyr_hellcaller_shockwave_png.vtex_c", true },
-		{ "Mud Golem Boulder", "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c", true },
-		{ K.ITEMS.shiva.menu, K.ITEMS.shiva.icon, true },
-		{ K.ITEMS.ethereal.menu, K.ITEMS.ethereal.icon, false },
-	}, true)
-	ui.ks_tools:Icon("\u{f0e7}")
-	ui.ks_tools:DragAllowed(true)
-
-	ui.auto_interrupt = g_auto:Switch("chp_auto_interrupt", true, "\u{f0e7}")
-	ui.auto_interrupt:ToolTip("chp_auto_interrupt_tip")
-	ui.interrupt_tp = g_auto:Switch("chp_interrupt_tp", true, "\u{f3c5}")
-	ui.interrupt_channels = g_auto:Switch("chp_interrupt_channels", true, "\u{f05e}")
-	ui.interrupt_tools = g_auto:MultiSelect("chp_interrupt_tools", {
+	ui.int_on = g_auto:Switch("cp_int_on", true, "\u{f05e}")
+	ui.int_on:ToolTip("cp_int_on_tip")
+	ui.int_tp = g_auto:Switch("cp_int_tp", true, "\u{f3c5}")
+	ui.int_chan = g_auto:Switch("cp_int_chan", true, "\u{f0e7}")
+	ui.int_tools = g_auto:MultiSelect("cp_int_tools", {
 		{ "Centaur War Stomp", "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c", true },
 		{ "Dark Troll Ensnare", "panorama/images/spellicons/dark_troll_warlord_ensnare_png.vtex_c", true },
 		{ "Mud Golem Boulder", "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c", true },
 		{ "Wildwing Hurricane", "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c", true },
 		{ "Frog Stun", "panorama/images/spellicons/frogmen_congregation_of_the_deep_png.vtex_c", true },
+		{ "Ogre Smash", "panorama/images/spellicons/ogre_bruiser_ogre_smash_png.vtex_c", true },
 		{ K.ITEMS.hex.menu, K.ITEMS.hex.icon, true },
 		{ K.ITEMS.eul.menu, K.ITEMS.eul.icon, true },
 	}, true)
-	ui.interrupt_tools:Icon("\u{f0d0}")
-	ui.interrupt_tools:DragAllowed(true)
+	ui.int_tools:DragAllowed(true)
 
-	-- 3. Panel Settings
-	local p_panels = tab:Create("Panel Settings")
-	local g_vis = p_panels:Create("chp_group_visuals", Enum.GroupSide.Left)
-
-	ui.vis_enable = g_vis:Switch("chp_vis_enable", true, "\u{f06e}")
-	ui.vis_enable:ToolTip("chp_vis_enable_tip")
-	ui.vis_penitence_range = g_vis:Switch("chp_vis_penitence_range", true, K.SPELLS.penitence.icon)
-	ui.vis_penitence_range:ToolTip("chp_vis_penitence_range_tip")
-	ui.vis_creep_hud = g_vis:Switch("chp_vis_creep_hud", true, K.SPELLS.persuasion.icon)
-	ui.vis_creep_hud:ToolTip("chp_vis_creep_hud_tip")
-	ui.vis_hog_alert = g_vis:Switch("chp_vis_hog_alert", true, K.SPELLS.hand_of_god.icon)
-	ui.vis_hog_alert:ToolTip("chp_vis_hog_alert_tip")
-	ui.vis_stack_info = g_vis:Switch("chp_vis_stack_info", true, "\u{f017}")
-	ui.vis_stack_info:ToolTip("chp_vis_stack_info_tip")
-	ui.vis_killable = g_vis:Switch("chp_vis_killable", true, "\u{f54c}")
-	ui.vis_killable:ToolTip("chp_vis_killable_tip")
-
-	-- 4. Additional Settings
-	local p_extra = tab:Create("Additional Settings")
-	local g_tgt = p_extra:Create("chp_group_target", Enum.GroupSide.Left)
-	local g_hr = p_extra:Create("chp_group_hitrun", Enum.GroupSide.Right)
-	local g_hud = p_extra:Create("chp_group_hud_ind", Enum.GroupSide.Right)
-
-	ui.target_style = g_tgt:Combo("chp_target_style", { "chp_target_locked", "chp_target_free" }, 0)
-	ui.target_style:Icon("\u{f05b}")
-	ui.target_style:ToolTip("chp_target_style_tip")
-	ui.target_radius = g_tgt:Slider("chp_target_radius", 500, 2200, 1400, "%d")
-	ui.target_radius:Icon("\u{f1ce}")
-	ui.target_radius:ToolTip("chp_target_radius_tip")
-
-	ui.target_indicator = g_tgt:Switch("chp_target_indicator", true, "\u{f06e}")
-	local g_tind = ui.target_indicator:Gear("chp_gear_target_ind")
-	ui.target_ind_size = g_tind:Slider("chp_target_ind_size", 12, 44, 22, "%d")
-	ui.target_ind_size:Icon("\u{f065}")
-	ui.target_ind_alpha = g_tind:Slider("chp_target_ind_alpha", 25, 100, 100, "%d%%")
-	ui.target_ind_alpha:Icon("\u{f042}")
-	ui.target_ind_color = g_tind:ColorPicker("chp_target_ind_color", Color(110, 228, 175, 225), "\u{f53f}")
-
-	ui.target_tracer = g_tgt:Switch("chp_target_tracer", true, "\u{f124}")
-	ui.target_tracer:ToolTip("chp_target_tracer_tip")
-	ui.target_works_on = g_tgt:MultiSelect("chp_target_works_on", {
-		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
-		{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
-		{ "Spirit Bear", "panorama/images/spellicons/lone_druid_spirit_bear_png.vtex_c", true },
+	ui.ks_on = g_auto:Switch("cp_ks_on", true, "\u{f54c}")
+	ui.ks_on:ToolTip("cp_ks_on_tip")
+	ui.ks_tools = g_auto:MultiSelect("cp_ks_tools", {
+		{ K.SPELLS.penitence.menu, K.SPELLS.penitence.icon, true },
+		{ "Harpy Chain Lightning", "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c", true },
+		{ "Satyr Shockwave", "panorama/images/spellicons/satyr_hellcaller_shockwave_png.vtex_c", true },
+		{ "Mud Golem Boulder", "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c", true },
+		{ "Black Dragon Fireball", "panorama/images/spellicons/black_dragon_fireball_png.vtex_c", true },
+		{ "Warpine Seed Shot", "panorama/images/spellicons/warpine_raider_seed_shot_png.vtex_c", true },
+		{ K.ITEMS.shiva.menu, K.ITEMS.shiva.icon, true },
+		{ K.ITEMS.ethereal.menu, K.ITEMS.ethereal.icon, false },
 	}, true)
-	ui.target_works_on:Icon("\u{f0c0}")
-	ui.target_works_on:ToolTip("chp_target_works_on_tip")
-	ui.target_unsafe = g_tgt:Switch("chp_target_unsafe", false, "\u{f071}")
-	ui.target_unsafe:ToolTip("chp_target_unsafe_tip")
+	ui.ks_tools:DragAllowed(true)
 
-	ui.hitrun = g_hr:Switch("chp_hitrun", true, "\u{f70c}")
-	ui.hitrun:ToolTip("chp_hitrun_tip")
-	ui.attack_in_combo = g_hr:Switch("chp_attack_in_combo", true, "\u{f0e7}")
-	ui.attack_in_combo:ToolTip("chp_attack_in_combo_tip")
-	ui.move_style = g_hr:Combo("chp_move_style", { "chp_move_enemy", "chp_move_cursor", "chp_move_none" }, 0)
-	ui.move_style:Icon("\u{f4d7}")
-	ui.move_style:ToolTip("chp_move_style_tip")
-	ui.no_target_mode = g_hr:Combo("chp_no_target_mode", { "chp_no_target_move", "chp_no_target_idle" }, 0)
-	ui.no_target_mode:Icon("\u{f245}")
-	ui.no_target_mode:ToolTip("chp_no_target_mode_tip")
-	ui.keep_distance = g_hr:Slider("chp_keep_distance", 0, 100, 65, "%d%%")
-	ui.keep_distance:Icon("\u{f337}")
-	ui.keep_distance:ToolTip("chp_keep_distance_tip")
+	-- 3. Additional Settings (Unit Control + Interactive Panel)
+	local p_extra = tab:Create("cp_page_extra")
+	local g_units = p_extra:Create("cp_grp_units", Enum.GroupSide.Left)
+	local g_panel = p_extra:Create("cp_grp_panel", Enum.GroupSide.Right)
 
-	ui.inv_item_badges = g_hud:Switch("chp_inv_item_badges", true, "\u{f06e}")
-	ui.inv_item_badges:ToolTip("chp_inv_item_badges_tip")
-	ui.inv_hotkey_toggle = g_hud:Switch("chp_inv_hotkey_toggle", false, "\u{f11c}")
-	ui.inv_hotkey_toggle:ToolTip("chp_inv_hotkey_toggle_tip")
-	ui.inv_ctrl_toggle = g_hud:Switch("chp_inv_ctrl_toggle", false, "\u{f023}")
-	ui.inv_ctrl_toggle:ToolTip("chp_inv_ctrl_toggle_tip")
+	ui.uc_types = g_units:MultiSelect("cp_uc_types", {
+		{ "Persuaded", K.SPELLS.persuasion.icon, true },
+		{ "Zealot", K.SPELLS.zealot.icon, true },
+		{ "Summons", "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c", true },
+		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
+	}, true)
+	ui.uc_types:ToolTip("cp_uc_types_tip")
 
-	local function refresh_disabled()
-		local on = ui.enable:Get()
-		local items_on = on and ui.items_enable:Get()
-		local neu_on = on and ui.neutrals_enable:Get()
-		local hog_on = on and ui.hog_enable:Get()
-		local df_on = on and ui.df_auto_ally:Get()
-		local cc_on = on and ui.creep_chain_cc:Get()
-		local pers_on = on and ui.auto_persuade:Get() and (ui.persuade_mode:Get() > 0)
-		local ks_on = on and ui.auto_ks:Get()
-		local int_on = on and ui.auto_interrupt:Get()
-		local vis_on = on and ui.vis_enable:Get()
-		local inv_on = on and ui.inv_item_badges:Get()
-		local hr_on = on and ui.hitrun:Get()
+	ui.uc_push_toggle = g_units:Bind("cp_uc_push_toggle", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
+	ui.uc_push_toggle:ToolTip("cp_uc_push_toggle_tip")
+	ui.uc_push_mode = g_units:Combo("cp_uc_push_mode", { "cp_uc_push_near", "cp_uc_push_max" }, 0)
+	ui.uc_push_flee_hp = g_units:Slider("cp_uc_push_flee_hp", 0, 50, 18, "%d%%")
 
-		ui.debug:Disabled(not on)
-		ui.manual_pause:Disabled(not on)
-		ui.fog_combo_time:Disabled(not on)
-		ui.protect_scepter_ult:Disabled(not on)
-		ui.shield_smart:Disabled(not on)
-		ui.umbrella_synergy:Disabled(not on)
+	ui.uc_stack_on = g_units:Switch("cp_uc_stack_on", false, "\u{f017}")
+	ui.uc_stack_on:ToolTip("cp_uc_stack_on_tip")
+	ui.uc_stack_key = g_units:Bind("cp_uc_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f017}")
+	ui.uc_stack_sec = g_units:Slider("cp_uc_stack_sec", 51.0, 55.5, 53.2, "%.1f s")
 
-		ui.combo_key:Disabled(not on)
-		ui.combo_penitence_first:Disabled(not on)
-		ui.combo_divine_favor_self:Disabled(not on)
-		ui.combo_zealot:Disabled(not on)
-		ui.combo_creep_focus:Disabled(not on)
-		ui.combo_bodyblock:Disabled(not on)
-		ui.harass_key:Disabled(not on)
-		ui.wave_push_key:Disabled(not on)
-		ui.combo_abilities:Disabled(not on)
+	ui.uc_farm_on = g_units:Switch("cp_uc_farm_on", false, "\u{f1bb}")
+	ui.uc_farm_on:ToolTip("cp_uc_farm_on_tip")
+	ui.uc_farm_key = g_units:Bind("cp_uc_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
+	ui.uc_farm_hp = g_units:Slider("cp_uc_farm_hp", 10, 55, 25, "%d%%")
+	ui.uc_farm_spells = g_units:Switch("cp_uc_farm_spells", true, "\u{f0d0}")
 
-		ui.creep_chain_cc:Disabled(not on)
-		ui.creep_chain_gap:Disabled(not cc_on)
-		ui.creep_auto_buffs:Disabled(not on)
-		ui.creep_harpy_vision:Disabled(not on)
-		ui.creep_satyr_purge:Disabled(not on)
-		ui.creep_wildwing_hurricane:Disabled(not on)
-		ui.auto_persuade:Disabled(not on)
-		ui.persuade_key:Disabled(not on)
-		ui.auto_creep_recall:Disabled(not on)
-		ui.auto_stack:Disabled(not on)
-		ui.stack_key:Disabled(not on)
+	ui.uc_chain_cc = g_units:Switch("cp_uc_chain_cc", true, "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c")
+	ui.uc_chain_cc:ToolTip("cp_uc_chain_cc_tip")
+	ui.uc_chain_gap = g_units:Slider("cp_uc_chain_gap", 0.00, 0.45, 0.12, "%.2f s")
+	ui.uc_buffs = g_units:Switch("cp_uc_buffs", true, "panorama/images/spellicons/ogre_magi_frost_armor_png.vtex_c")
+	ui.uc_buffs:ToolTip("cp_uc_buffs_tip")
+	ui.uc_harpy = g_units:Switch("cp_uc_harpy", true, "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c")
+	ui.uc_harpy:ToolTip("cp_uc_harpy_tip")
+	ui.uc_hurricane = g_units:Switch("cp_uc_hurricane", true, "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c")
+	ui.uc_bodyblock = g_units:Switch("cp_uc_bodyblock", true, "\u{f70c}")
+	ui.uc_idle_follow = g_units:Switch("cp_uc_idle_follow", false, "\u{f0c0}")
 
-		ui.items_enable:Disabled(not on)
-		ui.support_heal_hp:Disabled(not items_on)
-		ui.pipe_crimson_enemies:Disabled(not items_on)
-		ui.solar_pavise_hp:Disabled(not items_on)
-		ui.self_items_outside:Disabled(not items_on)
-		ui.auto_wand_faerie:Disabled(not on)
-		ui.wand_hp_pct:Disabled(not on or not ui.auto_wand_faerie:Get())
-		ui.hex_no_overlap:Disabled(not items_on)
-		ui.refresher_min_cd:Disabled(not items_on)
-		ui.items:Disabled(not items_on)
-		ui.support_items:Disabled(not items_on)
-		ui.linkens:Disabled(not items_on)
-
-		ui.neutrals_enable:Disabled(not on)
-		ui.neutral_save_hp:Disabled(not neu_on)
-		ui.neutral_off:Disabled(not neu_on)
-		ui.neutral_def:Disabled(not neu_on)
-
-		ui.hog_enable:Disabled(not on)
-		ui.hog_hp_pct:Disabled(not hog_on)
-		ui.hog_self_hp_pct:Disabled(not hog_on)
-		ui.hog_proj_predict:Disabled(not hog_on)
-		ui.hog_min_allies:Disabled(not hog_on)
-		ui.hog_purge_debuffs:Disabled(not hog_on)
-		ui.hog_save_creeps:Disabled(not hog_on)
-
-		ui.df_auto_ally:Disabled(not on)
-		ui.df_hp_pct:Disabled(not df_on)
-		ui.df_creep_boost:Disabled(not on)
-		ui.support_save_allies:Disabled(not items_on)
-
-		ui.persuade_mode:Disabled(not on)
-		ui.persuade_prio:Disabled(not on)
-		ui.persuade_recall_hp:Disabled(not on or not ui.auto_creep_recall:Get())
-		ui.stack_sec:Disabled(not on)
-
-		ui.auto_ks:Disabled(not on)
-		ui.ks_tools:Disabled(not ks_on)
-		ui.auto_interrupt:Disabled(not on)
-		ui.interrupt_tp:Disabled(not int_on)
-		ui.interrupt_channels:Disabled(not int_on)
-		ui.interrupt_tools:Disabled(not int_on)
-
-		ui.vis_enable:Disabled(not on)
-		ui.vis_penitence_range:Disabled(not vis_on)
-		ui.vis_creep_hud:Disabled(not vis_on)
-		ui.vis_hog_alert:Disabled(not vis_on)
-		ui.vis_stack_info:Disabled(not vis_on)
-		ui.vis_killable:Disabled(not vis_on)
-
-		ui.target_style:Disabled(not on)
-		ui.target_radius:Disabled(not on)
-		ui.target_indicator:Disabled(not on)
-		ui.target_tracer:Disabled(not on)
-		local tgt_ind_on = on and ui.target_indicator:Get()
-		local tgt_vis_on = on and (ui.target_indicator:Get() or ui.target_tracer:Get())
-		ui.target_ind_size:Disabled(not tgt_ind_on)
-		ui.target_ind_alpha:Disabled(not tgt_vis_on)
-		ui.target_ind_color:Disabled(not tgt_vis_on)
-		ui.target_works_on:Disabled(not on)
-		ui.target_unsafe:Disabled(not on)
-
-		ui.hitrun:Disabled(not on)
-		ui.attack_in_combo:Disabled(not on)
-		ui.move_style:Disabled(not on)
-		ui.no_target_mode:Disabled(not on)
-		ui.keep_distance:Disabled(not hr_on)
-
-		ui.inv_item_badges:Disabled(not on)
-		ui.inv_hotkey_toggle:Disabled(not inv_on)
-		ui.inv_ctrl_toggle:Disabled(not inv_on)
+	ui.uc_pers_auto = g_units:Switch("cp_uc_pers_auto", false, K.SPELLS.persuasion.icon)
+	ui.uc_pers_auto:ToolTip("cp_uc_pers_auto_tip")
+	ui.uc_pers_key = g_units:Bind("cp_uc_pers_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.persuasion.icon)
+	ui.uc_pers_mode = g_units:Combo("cp_uc_pers_mode", { "cp_uc_pers_off", "cp_uc_pers_prio", "cp_uc_pers_fill" }, 1)
+	local pl_items = {}
+	for _, rec in ipairs(K.PERSUADE_LIST) do
+		pl_items[#pl_items + 1] = { rec.menu, rec.icon, rec.on }
 	end
+	ui.uc_pers_list = g_units:MultiSelect("cp_uc_pers_list", pl_items, true)
+	ui.uc_pers_list:DragAllowed(true)
+	ui.uc_recall = g_units:Switch("cp_uc_recall", false, "\u{f3ed}")
+	ui.uc_recall:ToolTip("cp_uc_recall_tip")
+	ui.uc_recall_hp = g_units:Slider("cp_uc_recall_hp", 10, 55, 22, "%d%%")
 
-	ui.refresh_disabled = refresh_disabled
-	ui.enable:SetCallback(refresh_disabled)
-	ui.items_enable:SetCallback(refresh_disabled)
-	ui.auto_wand_faerie:SetCallback(refresh_disabled)
-	ui.neutrals_enable:SetCallback(refresh_disabled)
-	ui.hog_enable:SetCallback(refresh_disabled)
-	ui.df_auto_ally:SetCallback(refresh_disabled)
-	ui.creep_chain_cc:SetCallback(refresh_disabled)
-	ui.auto_persuade:SetCallback(refresh_disabled)
-	ui.persuade_mode:SetCallback(refresh_disabled)
-	ui.auto_creep_recall:SetCallback(refresh_disabled)
-	ui.auto_ks:SetCallback(refresh_disabled)
-	ui.auto_interrupt:SetCallback(refresh_disabled)
-	ui.vis_enable:SetCallback(refresh_disabled)
-	ui.target_indicator:SetCallback(refresh_disabled)
-	ui.target_tracer:SetCallback(refresh_disabled)
-	ui.hitrun:SetCallback(refresh_disabled)
-	ui.inv_item_badges:SetCallback(refresh_disabled)
-	refresh_disabled()
+	ui.panel_on = g_panel:Switch("cp_panel_on", true, "\u{f009}")
+	ui.panel_on:ToolTip("cp_panel_on_tip")
+	ui.panel_lock = g_panel:Switch("cp_panel_lock", false, "\u{f023}")
+	ui.panel_compact = g_panel:Switch("cp_panel_compact", false, "\u{f066}")
+	ui.vis_on = g_panel:Switch("cp_vis_on", true, "\u{f06e}")
+	ui.vis_camps = g_panel:Switch("cp_vis_camps", true, "\u{f017}")
+	ui.vis_ranges = g_panel:Switch("cp_vis_ranges", true, "\u{f1ce}")
+	ui.vis_killable = g_panel:Switch("cp_vis_killable", true, "\u{f54c}")
+	ui.vis_target = g_panel:Switch("cp_vis_target", true, "\u{f05b}")
+	ui.vis_hog = g_panel:Switch("cp_vis_hog", true, K.SPELLS.hand_of_god.icon)
+	ui.inv_badges = g_panel:Switch("cp_inv_badges", true, "\u{f245}")
 end
 
 -- ============================================================================
--- Runtime State & Render Cache
+-- State & Core Entity Helpers
 -- ============================================================================
 local state = {
+	my_hero = nil,
+	my_player = nil,
+	my_player_id = -1,
+	my_team = -1,
 	enemies = {},
 	allies = {},
 	incoming_projs = {},
 	locked_target = nil,
 	preview_target = nil,
-	was_in_combo = false,
-	last_game_time = nil,
-	cached_extra_units = {},
-	cached_extra_at = 0,
+	was_combo = false,
+	last_game_t = 0,
+	last_manual_t = 0,
 	pending_cast = nil,
 	pending_linken = nil,
-	item_cast_cd = {},
-	last_manual_t = 0,
-	last_auto_tick = -1,
-	last_move_at = 0,
+	item_cd = {},
+	last_move_t = 0,
 	last_move_pos = nil,
-	last_attack_at = 0,
-	last_atk_launch_at = 0,
-	last_atk_target = nil,
-	last_self_item_at = 0,
-	last_support_save_at = 0,
-	last_neutral_save_at = 0,
-	last_wand_at = 0,
-	grenade_target_cd = {},
-	hex_flight = nil,
-	eul_flight = nil,
-	atos_flight = nil,
-	-- Chen specific state
-	my_creeps = {},
-	my_creeps_at = -1,
-	creep_order_cd = {},
-	creep_last_order = {},
-	creep_spell_cd = {},
-	pending_vec_hurricanes = {},
-	target_cc_flight = {},
-	last_hog_cast_at = 0,
-	hog_alert = nil,
-	last_df_cast_at = 0,
-	last_persuade_at = 0,
-	persuade_cd_until = {},
-	camps_cache = nil,
+	last_atk_t = 0,
+	last_atk_launch_t = 0,
+	last_atk_tgt = nil,
+	-- Unit control & order dedup keyed by Entity Index
+	units = {},
+	units_at = -1,
+	unit_modes = {},       -- [unit_idx] = "follow"|"push_near"|"push_max"|"stack"|"farm"
+	unit_ord_cd = {},      -- [unit_idx] = next_time
+	unit_last_ord = {},    -- [unit_idx] = { ord, tgt_idx, pos, at }
+	unit_spell_cd = {},    -- [ab_idx] = next_time
+	unit_camp = {},        -- [unit_idx] = camp_id
+	unit_lane = {},        -- [unit_idx] = "top"|"mid"|"bot"
+	vec_pending = {},      -- [unit_idx] = { creep, ab, target, pos, send_at, expire_at }
+	cc_flight = {},        -- [enemy_idx] = { cc_end, expire_at }
+	camps = {},
 	camps_loaded = false,
-	stack_plan = nil,
-	stack_creep = nil,
-	stack_camp_pos = nil,
-	stack_pull_pos = nil,
-	stack_aggro_sent_min = -1,
-	stack_pull_sent_min = -1,
-	killable_cache = {},
-	killable_cache_at = 0,
-	fountain_cache = nil,
-	builtin_chen_widget = nil,
-	builtin_chen_conflict = false,
-	builtin_chen_checked_at = -1,
-	dbg_cd = {},
-	upd = {
-		st = "idle",
-		latest = nil,
-		err = nil,
-		remote_notes = nil,
-		remote_history = nil,
-		head_sha = nil,
-		http_seq = 0,
-		card_open = false,
-		card_mode = "whatsnew",
-		card_opened_at = 0,
-		card_rect = nil,
-		btns = {},
-		scroll = 0,
-		max_scroll = 0,
-		sb_rect = nil,
-		sb_drag = nil,
-		mouse_down = false,
-		layout_cache = nil,
-		pending_reload = false,
-		force_reload = false,
-		reload_at = nil,
-		dup_reload_at = nil,
-		dup_warn = nil,
-		req_id = 0,
-		busy_since = 0,
-		checked_latest = false,
-		auto_shown = nil,
-		notified = nil,
-		post_checked = false,
-		first = true,
-		start_clock = os.clock(),
-		next_tick = 0,
-		last_tick = 0,
-		last_lang = nil,
-		last_mode = nil,
-	},
-}
-
-local R = {
-	fonts_loaded = false,
-	font_n = nil,
-	font_b = nil,
-	font_panel = nil,
-	font_icon = nil,
-	hero_img = nil,
-	penitence_img = nil,
-	persuasion_img = nil,
-	df_img = nil,
-	hog_img = nil,
-	creep_imgs = {},
-	minimap_rect = nil,
-	minimap_rect_at = 0,
-	minimap_rect_w = 0,
-	text_sz_cache = {},
-	text_sz_count = 0,
-	ring_lut = {},
-	theme = nil,
-	theme_at = 0,
-	inv_rects = {},
-	inv_panels = {},
-	inv_rects_at = 0,
-	inv_rects_w = 0,
-	lower_hud_panel = nil,
-	inv_badge_cache = {},
-	inv_badge_cache_at = -1,
+	camp_empty_min = {},   -- [camp_id] = dota_minute cleared
+	stack_aggro_min = {},  -- [unit_idx] = dota_minute
+	stack_pull_min = {},   -- [unit_idx] = dota_minute
+	global_mode = nil,     -- nil | "push_near" | "push_max" | "stack" | "farm"
+	-- Key edge trackers
+	prev_push_key = false,
+	prev_stack_key = false,
+	prev_farm_key = false,
+	-- Timers
+	last_hog_t = 0,
+	hog_alert = nil,
+	last_df_t = 0,
+	last_sup_t = 0,
+	last_wand_t = 0,
+	last_pers_t = 0,
+	last_zealot_t = 0,
+	pers_cd = {},
+	killable = {},
+	killable_at = -1,
+	builtin_widget = nil,
+	builtin_conflict = false,
+	builtin_checked = -1,
+	-- Interactive Panel drag state
+	pnl_x = nil,
+	pnl_y = nil,
+	pnl_drag = false,
+	pnl_dx = 0,
+	pnl_dy = 0,
+	pnl_hits = {},
 	badge_hits = {},
-	team_player_buf = {},
+	-- Updater state
+	upd = { st = "idle", latest = nil, ref = nil, notes = "", card_open = false, card_mode = "info", need_reload = false, checked_at = -999, busy = false, err = nil, btns = {}, scroll = 0 },
 }
 
--- ============================================================================
--- Helpers: Math, Queue, Safety & Entity Resolution
--- ============================================================================
 local H = {}
+local R = {}
+local U = {}
 
 function H.clamp(v, lo, hi)
 	if v < lo then return lo end
@@ -1881,737 +1073,325 @@ function H.clamp(v, lo, hi)
 	return v
 end
 
-function H.dbg(msg)
-	if ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function" then
-		Log.Write("[chen_pro] " .. tostring(msg))
-	end
-end
-
-function H.dbg_throttled(key, interval, msg)
-	if not (ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function") then return end
-	local t = H.now()
-	if (t - (state.dbg_cd[key] or -999)) >= (interval or 0.5) then
-		state.dbg_cd[key] = t
-		Log.Write("[chen_pro] " .. tostring(msg))
-	end
-end
-
 function H.now()
-	if GameRules and type(GameRules.GetGameTime) == "function" then
-		return GameRules.GetGameTime()
-	end
-	return os.clock()
+	return (GameRules and type(GameRules.GetGameTime) == "function") and GameRules.GetGameTime() or os.clock()
 end
 
 function H.dota_time()
 	if GameRules and type(GameRules.GetDOTATime) == "function" then
-		local t = GameRules.GetDOTATime(false, false)
-		if type(t) == "number" then return t end
+		return GameRules.GetDOTATime(false, true) or 0
 	end
 	return H.now()
 end
 
 function H.ping()
-	if NetChannel and type(NetChannel.GetAvgLatency) == "function" then
-		return NetChannel.GetAvgLatency(Enum.Flow.FLOW_OUTGOING) or 0
-	end
-	return 0
+	local n = (NetChannel and type(NetChannel.GetAvgLatency) == "function") and (NetChannel.GetAvgLatency(0) or 0.04) or 0.04
+	return H.clamp(n, 0.01, 0.25)
 end
 
-function H.copy_vec(v)
-	if not v then return nil end
-	return Vector(v.x, v.y, v.z)
+function H.dbg(msg)
+	if ui.debug and ui.debug:Get() then
+		print("[ChenPro2] " .. tostring(msg))
+	end
+end
+
+function H.idx(ent)
+	if not ent or not Entity.IsEntity(ent) then return -1 end
+	return Entity.GetIndex(ent) or -1
+end
+
+function H.same(a, b)
+	return a ~= nil and b ~= nil and Entity.IsEntity(a) and Entity.IsEntity(b) and (Entity.GetIndex(a) == Entity.GetIndex(b))
+end
+
+function H.is_valid_npc(u)
+	return u ~= nil and Entity.IsNPC(u) and Entity.IsAlive(u)
 end
 
 function H.dist2d(a, b)
-	local dx = a.x - b.x
-	local dy = a.y - b.y
+	if not a or not b then return 1e9 end
+	local dx, dy = a.x - b.x, a.y - b.y
 	return math.sqrt(dx * dx + dy * dy)
 end
 
 function H.norm2d(x, y)
 	local l = math.sqrt(x * x + y * y)
-	if l < 0.0001 then return 0, 0, 0 end
+	if l < 0.001 then return 1, 0, 0 end
 	return x / l, y / l, l
 end
 
-function H.ground_z(x, y, fallback)
-	if World and type(World.GetGroundZ) == "function" then
-		return World.GetGroundZ(x, y)
-	end
-	return fallback or 128
+function H.copy_vec(v)
+	return v and Vector(v.x, v.y, v.z) or nil
 end
 
-function H.extend2d(from_pos, to_pos, dist, fallback_dir)
-	local dx, dy, len = H.norm2d(to_pos.x - from_pos.x, to_pos.y - from_pos.y)
-	if len < 0.001 then
-		if fallback_dir then
-			local fx, fy, fl = H.norm2d(fallback_dir.x or 0, fallback_dir.y or 0)
-			if fl >= 0.001 then dx, dy = fx, fy else dx, dy = 1, 0 end
-		else
-			dx, dy = 1, 0
-		end
-	end
-	local x = from_pos.x + dx * dist
-	local y = from_pos.y + dy * dist
-	return Vector(x, y, H.ground_z(x, y, from_pos.z))
+function H.extend2d(from_p, to_p, dist)
+	local dx, dy, l = H.norm2d(to_p.x - from_p.x, to_p.y - from_p.y)
+	if l < 0.001 then return H.copy_vec(from_p) end
+	return Vector(from_p.x + dx * dist, from_p.y + dy * dist, to_p.z or from_p.z or 128)
 end
 
-function H.clamp_traversable(from_pos, to_pos)
-	if not from_pos or not to_pos then return to_pos end
-	if not GridNav or type(GridNav.IsTraversable) ~= "function" then return to_pos end
-	if GridNav.IsTraversable(to_pos) then return to_pos end
-	for frac = 0.85, 0.25, -0.20 do
-		local cx = from_pos.x + (to_pos.x - from_pos.x) * frac
-		local cy = from_pos.y + (to_pos.y - from_pos.y) * frac
-		local pt = Vector(cx, cy, H.ground_z(cx, cy, from_pos.z))
-		if GridNav.IsTraversable(pt) then
-			return pt
-		end
-	end
-	return to_pos
+function H.hp_pct(u)
+	if not H.is_valid_npc(u) then return 0 end
+	local mx = Entity.GetMaxHealth(u) or 1
+	return (Entity.GetHealth(u) or 0) * 100.0 / math.max(1, mx)
 end
 
-function H.find_traversable_near(from_pos, desired_pos, max_r)
-	if not from_pos or not desired_pos then return desired_pos end
-	if not GridNav or type(GridNav.IsTraversable) ~= "function" then return desired_pos end
-	if GridNav.IsTraversable(desired_pos) then return desired_pos end
-	local best, best_d = nil, math.huge
-	local radii = { 75, 140 }
-	local step = math.pi * 0.25
-	for ri = 1, #radii do
-		local rad = radii[ri]
-		for ai = 0, 7 do
-			local ang = ai * step
-			local cx = desired_pos.x + math.cos(ang) * rad
-			local cy = desired_pos.y + math.sin(ang) * rad
-			local pt = Vector(cx, cy, H.ground_z(cx, cy, from_pos.z))
-			if (not max_r or H.dist2d(from_pos, pt) <= max_r) and GridNav.IsTraversable(pt) then
-				local d = H.dist2d(desired_pos, pt)
-				if d < best_d then
-					best_d = d
-					best = pt
-				end
-			end
-		end
-		if best then return best end
-	end
-	return H.clamp_traversable(from_pos, desired_pos)
-end
-
-function H.is_ctrl_down()
-	return Input.IsKeyDown(Enum.ButtonCode.KEY_LCONTROL, true)
-		or Input.IsKeyDown(Enum.ButtonCode.KEY_RCONTROL, true)
+function H.mp_pct(u)
+	if not H.is_valid_npc(u) then return 0 end
+	local mx = NPC.GetMaxMana(u) or 1
+	return (NPC.GetMana(u) or 0) * 100.0 / math.max(1, mx)
 end
 
 function H.queue_len()
-	if not Humanizer or type(Humanizer.GetOrderQueue) ~= "function" then return 0 end
-	local q = Humanizer.GetOrderQueue()
-	return type(q) == "table" and #q or 0
-end
-
-function H.humanizer_ready()
-	if not ui.umbrella_synergy:Get() then return true end
-	return H.queue_len() < 3
-end
-
-function H.can_issue_auto_order()
-	if not H.humanizer_ready() then return false end
-	if ui.umbrella_synergy:Get() and GlobalVars and type(GlobalVars.GetServerTick) == "function" then
-		if GlobalVars.GetServerTick() == state.last_auto_tick then
-			return false
-		end
+	if Player and type(Player.GetOrderQueueLength) == "function" then
+		return Player.GetOrderQueueLength() or 0
 	end
-	return true
+	return 0
 end
 
-function H.mark_auto_order_tick()
-	if GlobalVars and type(GlobalVars.GetServerTick) == "function" then
-		state.last_auto_tick = GlobalVars.GetServerTick()
-	end
-end
-
-function H.same_entity(a, b)
-	if not a or not b then return false end
-	if a == b then return true end
-	return Entity.IsEntity(a) and Entity.IsEntity(b) and Entity.GetIndex(a) == Entity.GetIndex(b)
-end
-
-function H.has_behavior(ent, flag)
-	if not ent or not flag then return false end
-	local ok, raw = pcall(Ability.GetBehavior, ent)
-	if not ok or type(raw) ~= "number" then return false end
-	if bit and type(bit.band) == "function" then
-		local ok_b, res_b = pcall(bit.band, raw, flag)
-		if ok_b and type(res_b) == "number" then return res_b ~= 0 end
-	end
-	local ok2, res = pcall(function() return (raw & flag) ~= 0 end)
-	return ok2 and res == true
-end
-
-function H.is_order_for_me(me, data)
-	if not me or not data then return false end
-	if data.npc then
-		return H.same_entity(data.npc, me)
-	end
-	if data.orderIssuer == Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_HERO_ONLY then
-		return true
-	end
-	if data.ability and Entity.IsAbility(data.ability) then
-		local an = Ability.GetName(data.ability)
-		if an and an ~= "" then
-			local my_ab = NPC.GetAbility(me, an)
-			if my_ab and H.same_entity(my_ab, data.ability) then return true end
-			local my_it = NPC.GetItem(me, an, true)
-			if my_it and H.same_entity(my_it, data.ability) then return true end
-		end
-	end
-	if data.orderIssuer == Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_SELECTED_UNITS then
-		local pl = data.player or Players.GetLocal()
-		local sel = pl and Player.GetSelectedUnits(pl) or nil
-		if type(sel) == "table" then
-			for i = 1, #sel do
-				if H.same_entity(sel[i], me) then return true end
-			end
-		end
-	end
-	return false
-end
-
-function H.is_chen(hero)
-	if not hero or not Entity.IsEntity(hero) then return false end
-	return NPC.GetUnitName(hero) == K.HERO_NAME
-end
-
-function H.get_me()
-	if not Engine.IsInGame() then return nil end
-	local me = Heroes.GetLocal()
-	if not me or not Entity.IsAlive(me) then return nil end
-	if not H.is_chen(me) then return nil end
-	return me
-end
-
-function H.hp_pct(unit)
-	local m = Entity.GetMaxHealth(unit)
-	if not m or m <= 0 then return 100 end
-	return (Entity.GetHealth(unit) / m) * 100
-end
-
-function H.mp_pct(unit)
-	local m = NPC.GetMaxMana(unit)
-	if not m or m <= 0 then return 100 end
-	return (NPC.GetMana(unit) / m) * 100
-end
-
-function H.get_forward(unit)
-	if not unit or not Entity.GetRotation then return nil end
-	local rot = Entity.GetRotation(unit)
-	if not rot then return nil end
-	return rot:GetForward():Normalized()
-end
-
-function H.is_self_cycloned(me)
-	return NPC.HasModifier(me, "modifier_eul_cyclone")
-		or NPC.HasModifier(me, "modifier_windwaker")
-		or NPC.HasModifier(me, "modifier_wind_waker")
-		or NPC.HasModifier(me, "modifier_windwaker_cyclone")
-end
-
-function H.is_leashed(unit)
-	if not unit then return false end
+function H.is_disabled(u, allow_out)
+	if not H.is_valid_npc(u) then return true end
 	local ms = Enum.ModifierState
-	return ms.MODIFIER_STATE_TETHERED ~= nil and NPC.HasState(unit, ms.MODIFIER_STATE_TETHERED)
-end
-
-function H.is_rooted_or_leashed(unit)
-	if not unit then return false end
-	return NPC.HasState(unit, Enum.ModifierState.MODIFIER_STATE_ROOTED) or H.is_leashed(unit)
-end
-
-function H.is_hard_disabled(unit, allow_out_of_game)
-	if not unit or not Entity.IsNPC(unit) or not Entity.IsAlive(unit) then return true end
-	local ms = Enum.ModifierState
-	if NPC.IsStunned(unit)
-		or NPC.HasState(unit, ms.MODIFIER_STATE_HEXED)
-		or NPC.HasState(unit, ms.MODIFIER_STATE_NIGHTMARED) then
+	if NPC.IsStunned(u) or NPC.HasState(u, ms.MODIFIER_STATE_HEXED) or NPC.HasState(u, ms.MODIFIER_STATE_NIGHTMARED) then
 		return true
 	end
-	if (ms.MODIFIER_STATE_TAUNTED and NPC.HasState(unit, ms.MODIFIER_STATE_TAUNTED))
-		or (ms.MODIFIER_STATE_FEARED and NPC.HasState(unit, ms.MODIFIER_STATE_FEARED))
-		or (ms.MODIFIER_STATE_COMMAND_RESTRICTED and NPC.HasState(unit, ms.MODIFIER_STATE_COMMAND_RESTRICTED)) then
+	if (ms.MODIFIER_STATE_TAUNTED and NPC.HasState(u, ms.MODIFIER_STATE_TAUNTED))
+		or (ms.MODIFIER_STATE_FEARED and NPC.HasState(u, ms.MODIFIER_STATE_FEARED))
+		or (ms.MODIFIER_STATE_COMMAND_RESTRICTED and NPC.HasState(u, ms.MODIFIER_STATE_COMMAND_RESTRICTED)) then
 		return true
 	end
-	if (not allow_out_of_game) and NPC.HasState(unit, ms.MODIFIER_STATE_OUT_OF_GAME) then
-		return true
-	end
+	if (not allow_out) and NPC.HasState(u, ms.MODIFIER_STATE_OUT_OF_GAME) then return true end
 	return false
 end
 
-function H.has_any_mod(unit, set)
-	local mods = NPC.GetModifiers(unit)
-	if not mods then return false end
-	for i = 1, #mods do
-		local name = Modifier.GetName(mods[i])
-		if name and set[name] then
-			return true
-		end
-	end
-	return false
-end
-
-function H.is_stealth_protected(me, now)
-	if not me or not Entity.IsNPC(me) then return false end
+function H.is_stealth(me)
+	if not H.is_valid_npc(me) then return false end
 	if not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then return false end
-	return (not NPC.HasModifier(me, "modifier_item_dustofappearance"))
-		and (not NPC.HasModifier(me, "modifier_truesight"))
-		and (not NPC.HasModifier(me, "modifier_gem_active"))
+	return not NPC.HasModifier(me, "modifier_item_dustofappearance")
+		and not NPC.HasModifier(me, "modifier_truesight")
+		and not NPC.HasModifier(me, "modifier_gem_active")
 end
 
-function H.is_manual_paused(now)
-	local pause = ui.manual_pause:Get() or 0
-	if pause <= 0 then return false end
-	return (now - state.last_manual_t) < pause
+function H.is_hog_channel(me)
+	if not H.is_valid_npc(me) then return false end
+	local hog = NPC.GetAbility(me, K.SPELLS.hand_of_god.ability)
+	if hog and Entity.IsAbility(hog) and Ability.IsChannelling and Ability.IsChannelling(hog) then
+		return true
+	end
+	return NPC.HasModifier(me, "modifier_chen_hand_of_god_channel")
 end
 
-function H.get_fountain_pos(me)
-	local my_team = Entity.GetTeamNum(me)
-	local fc = state.fountain_cache
-	if fc and fc.team == my_team and fc.pos then
-		return fc.pos
-	end
-	local now = H.now()
-	if not fc or fc.team ~= my_team or (now - (fc.at or 0)) >= 2.0 then
-		local found = nil
-		for _, u in ipairs(NPCs.GetAll() or {}) do
-			if u and Entity.IsAlive(u) and Entity.GetTeamNum(u) == my_team then
-				local un = NPC.GetUnitName(u)
-				if un and (un == "dota_fountain" or un:find("fountain", 1, true)) then
-					local up = Entity.GetAbsOrigin(u)
-					if up then
-						found = H.copy_vec(up)
-						break
-					end
-				end
-			end
-		end
-		state.fountain_cache = { team = my_team, pos = found, at = now }
-		if found then return found end
-	end
-	if my_team == Enum.TeamNum.TEAM_RADIANT then
-		return K.FOUNTAIN_RADIANT
-	end
-	return K.FOUNTAIN_DIRE
+function H.fountain_pos(team)
+	return (team == Enum.TeamNum.TEAM_DIRE) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RAD
 end
 
--- ============================================================================
--- Chen Ability, Scepter, Talent & Damage Inspection
--- ============================================================================
-function H.has_scepter(me)
-	return (NPC.HasScepter and NPC.HasScepter(me))
-		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
-		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
-		or (NPC.GetItem(me, "item_ultimate_scepter", true) ~= nil)
+function H.enemy_fountain_pos(team)
+	return (team == Enum.TeamNum.TEAM_DIRE) and K.FOUNTAIN_RAD or K.FOUNTAIN_DIRE
 end
 
 function H.has_shard(me)
-	if NPC.HasShard and NPC.HasShard(me) then return true end
-	return NPC.HasModifier(me, "modifier_item_aghanims_shard")
+	return H.is_valid_npc(me) and (NPC.HasModifier(me, "modifier_item_aghanims_shard") or (NPC.HasShard and NPC.HasShard(me)))
 end
 
-function H.has_hog_purge_talent(me)
-	local tal = NPC.GetAbility(me, "special_bonus_unique_chen_12")
-	if tal and (Ability.GetLevel(tal) or 0) > 0 then return true end
-	local hog = NPC.GetAbility(me, K.SPELLS.hand_of_god.ability)
-	return hog ~= nil and (Ability.GetLevelSpecialValueFor(hog, "does_purge") or 0) > 0
+function H.has_scepter(me)
+	return H.is_valid_npc(me) and (NPC.HasModifier(me, "modifier_item_ultimate_scepter")
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
+		or (NPC.HasScepter and NPC.HasScepter(me)))
 end
 
-function H.has_hog_full_heal_talent(me)
-	local tal = NPC.GetAbility(me, "special_bonus_unique_chen_2")
-	if tal and (Ability.GetLevel(tal) or 0) > 0 then return true end
-	local hog = NPC.GetAbility(me, K.SPELLS.hand_of_god.ability)
-	return hog ~= nil and (Ability.GetLevelSpecialValueFor(hog, "full_heal_on_chen_and_creeps") or 0) > 0
-end
-
-function H.is_hog_channelling(me)
-	if not me then return false end
-	if NPC.IsChannellingAbility and NPC.IsChannellingAbility(me) then
-		local ca = NPC.GetChannellingAbility and NPC.GetChannellingAbility(me) or nil
-		if ca and Ability.GetName(ca) == K.SPELLS.hand_of_god.ability then
-			return true
+function H.has_purge_talent(me)
+	if not H.is_valid_npc(me) then return false end
+	for i = 0, 24 do
+		local ab = NPC.GetAbilityByIndex(me, i)
+		if ab and (Ability.GetLevel(ab) or 0) > 0 then
+			local nm = Ability.GetName(ab) or ""
+			if nm:find("special_bonus_unique_chen_", 1, true) and (nm:find("purge", 1, true) or nm:find("strong_dispel", 1, true)) then
+				return true
+			end
 		end
-	end
-	if state.pending_cast and state.pending_cast.id == "hand_of_god" and H.now() < state.pending_cast.until_at then
-		return true
 	end
 	return false
 end
 
-function H.get_persuasion_limits(me)
-	local ab = NPC.GetAbility(me, K.SPELLS.persuasion.ability)
-	if not ab or Ability.GetLevel(ab) <= 0 then
-		return 0, 0, 0
+-- Patch 7.42a Zealot Spell Amp: 5% + 2% * level (+12% talent check)
+function H.zealot_spell_amp(me)
+	if not H.is_valid_npc(me) then return 0.05 end
+	local lvl = (NPC.GetCurrentLevel and NPC.GetCurrentLevel(me)) or 1
+	local amp = 0.05 + 0.02 * lvl
+	for i = 0, 24 do
+		local ab = NPC.GetAbilityByIndex(me, i)
+		if ab and (Ability.GetLevel(ab) or 0) > 0 then
+			local nm = Ability.GetName(ab) or ""
+			if nm:find("special_bonus_unique_chen_", 1, true) and nm:find("damage", 1, true) then
+				amp = amp + 0.12
+				break
+			end
+		end
 	end
-	local lvl = Ability.GetLevel(ab)
-	local max_units = Ability.GetLevelSpecialValueFor(ab, "max_units") or lvl
-	if max_units <= 0 then max_units = lvl end
-	local level_req = Ability.GetLevelSpecialValueFor(ab, "level_req") or (lvl + 2)
-	if level_req <= 0 then level_req = lvl + 2 end
-	local max_ancients = 0
-	if H.has_scepter(me) then
+	return amp
+end
+
+-- Patch 7.42a Persuasion limits: Shard unlocks 1/2/3 ancients by HoG level
+function H.persuade_limits(me)
+	local p = NPC.GetAbility(me, K.SPELLS.persuasion.ability)
+	if not p or (Ability.GetLevel(p) or 0) <= 0 then return 0, 0, 0 end
+	local plvl = Ability.GetLevel(p)
+	local max_units = math.min(4, plvl)
+	local lvl_req = (Ability.GetLevelSpecialValueFor and Ability.GetLevelSpecialValueFor(p, "level_req")) or 0
+	if lvl_req <= 0 then
+		lvl_req = ({ 4, 5, 6, 6 })[plvl] or 6
+	end
+	local max_anc = 0
+	if H.has_shard(me) then
 		local hog = NPC.GetAbility(me, K.SPELLS.hand_of_god.ability)
-		local ulvl = hog and (Ability.GetLevel(hog) or 0) or 0
-		if ulvl > 0 then
-			max_ancients = Ability.GetLevelSpecialValueFor(ab, "ancient_creeps_scepter") or ulvl
-			if max_ancients <= 0 then max_ancients = ulvl end
-		end
+		max_anc = (hog and Ability.GetLevel(hog)) or 0
 	end
-	return max_units, level_req, max_ancients
+	return max_units, lvl_req, max_anc
 end
 
-function H.get_hog_heal(me)
-	local ab = NPC.GetAbility(me, K.SPELLS.hand_of_god.ability)
-	if not ab or Ability.GetLevel(ab) <= 0 then return 0 end
-	local lvl = Ability.GetLevel(ab)
-	local heal = Ability.GetLevelSpecialValueFor(ab, "heal_amount") or 0
-	if heal <= 0 then heal = 100 + lvl * 100 end
-	local amp = 1.0
-	if NPC.GetItem(me, "item_holy_locket", true) then amp = amp + 0.30 end
-	return heal * amp
+-- Patch 7.42a Penitence Pure Damage (60/120/180/240)
+function H.penitence_damage(me)
+	local p = NPC.GetAbility(me, K.SPELLS.penitence.ability)
+	if not p or (Ability.GetLevel(p) or 0) <= 0 then return 0 end
+	local dmg = (Ability.GetLevelSpecialValueFor and Ability.GetLevelSpecialValueFor(p, "damage")) or 0
+	if dmg <= 0 then
+		dmg = K.PENITENCE_DMG[Ability.GetLevel(p)] or 60
+	end
+	local amp = (NPC.GetSpellAmplification and NPC.GetSpellAmplification(me)) or 0
+	return dmg * (1.0 + amp)
 end
 
-function H.get_penitence_damage(me)
-	local ab = NPC.GetAbility(me, K.SPELLS.penitence.ability)
-	if not ab or Ability.GetLevel(ab) <= 0 then return 0 end
-	local lvl = Ability.GetLevel(ab)
-	local raw = Ability.GetLevelSpecialValueFor(ab, "damage") or (lvl * 60)
-	if raw <= 0 then raw = lvl * 60 end
-	local tal = NPC.GetAbility(me, "special_bonus_unique_chen_11")
-	if tal and (Ability.GetLevel(tal) or 0) > 0 then
-		raw = raw + 75
-	end
-	return raw
-end
-
-function H.spell_amp(me)
-	local base = (NPC.GetBaseSpellAmp and NPC.GetBaseSpellAmp(me)) or 0
-	if base > 1.0 then base = base / 100.0 end
-	local mod_amp = 0
-	if NPC.GetModifierProperty and Enum.ModifierFunction and Enum.ModifierFunction.MODIFIER_PROPERTY_SPELL_AMPLIFY_PERCENTAGE then
-		mod_amp = mod_amp + (NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_SPELL_AMPLIFY_PERCENTAGE) or 0)
-	end
-	if NPC.GetModifierPropertyHighest and Enum.ModifierFunction and Enum.ModifierFunction.MODIFIER_PROPERTY_SPELL_AMPLIFY_PERCENTAGE_UNIQUE then
-		mod_amp = mod_amp + (NPC.GetModifierPropertyHighest(me, Enum.ModifierFunction.MODIFIER_PROPERTY_SPELL_AMPLIFY_PERCENTAGE_UNIQUE) or 0)
-	end
-	local pct = (mod_amp ~= 0) and (mod_amp / 100.0) or base
-	return H.clamp(pct, 0, 2.5)
-end
-
-function H.mitigate_damage(target, raw_dmg, kind)
-	if raw_dmg <= 0 then return 0 end
-	local dmg = raw_dmg
+function H.mitigate(target, raw, kind)
+	if not H.is_valid_npc(target) or raw <= 0 then return 0 end
+	if kind == "pure" then return raw end
 	if kind == "magic" then
-		local mult = (NPC.GetMagicalArmorDamageMultiplier and NPC.GetMagicalArmorDamageMultiplier(target)) or 0.75
-		dmg = dmg * mult
-		if NPC.HasModifier(target, "modifier_item_ethereal_blade_ethereal") or NPC.HasModifier(target, "modifier_ghost_state") then
-			dmg = dmg * 1.30
-		end
-	elseif kind == "phys" then
-		local mult = (NPC.GetArmorDamageMultiplier and NPC.GetArmorDamageMultiplier(target)) or 0.70
-		dmg = dmg * mult
+		local mr = (NPC.GetMagicalArmorValue and NPC.GetMagicalArmorValue(target)) or 0.25
+		return raw * math.max(0, 1.0 - mr)
 	end
-	local barriers = NPC.GetBarriers and NPC.GetBarriers(target) or nil
-	if type(barriers) == "table" then
-		local absorb = 0
-		if kind == "magic" and barriers.magic and barriers.magic.current then absorb = absorb + barriers.magic.current end
-		if kind == "phys" and barriers.physical and barriers.physical.current then absorb = absorb + barriers.physical.current end
-		if barriers.all and barriers.all.current then absorb = absorb + barriers.all.current end
-		dmg = math.max(0, dmg - absorb)
+	local ar = (NPC.GetPhysicalArmorValue and NPC.GetPhysicalArmorValue(target)) or 0
+	local red = (0.06 * ar) / (1.0 + 0.06 * math.abs(ar))
+	return raw * math.max(0.05, 1.0 - red)
+end
+
+function H.has_mod_set(u, set)
+	if not H.is_valid_npc(u) then return false end
+	local mods = NPC.GetModifiers(u)
+	if not mods then return false end
+	for i = 1, #mods do
+		local nm = Modifier.GetName(mods[i])
+		if nm and set[nm] then return true end
 	end
-	return dmg
+	return false
 end
 
-function H.magic_damage_to(me, target, raw_dmg)
-	if raw_dmg <= 0 then return 0 end
-	local amp = H.spell_amp(me)
-	return H.mitigate_damage(target, raw_dmg * (1.0 + amp), "magic")
-end
-
-function H.pure_damage_to(me, target, raw_dmg)
-	if raw_dmg <= 0 then return 0 end
-	local amp = H.spell_amp(me)
-	return H.mitigate_damage(target, raw_dmg * (1.0 + amp), "pure")
-end
-
--- ============================================================================
--- Item & Hero Cast Engine
--- ============================================================================
-function H.find_item_by_menu(menu_name)
-	local id = K.ITEM_BY_MENU[menu_name]
-	if id then return id, K.ITEMS[id] end
-	return nil, nil
-end
-
-function H.is_hud_item_enabled(id, kind)
-	local def = K.ITEMS[id]
-	if not def then return false end
-	if kind == "neu_off" then
-		return ui.neutrals_enable:Get() and ui.neutral_off:Get(def.menu)
-	elseif kind == "neu_def" then
-		return ui.neutrals_enable:Get() and ui.neutral_def:Get(def.menu)
-	elseif def.neutral then
-		return ui.neutrals_enable:Get() and (ui.neutral_off:Get(def.menu) or ui.neutral_def:Get(def.menu))
-	elseif kind == "sup" then
-		return ui.items_enable:Get() and ui.support_items:Get(def.menu)
-	end
-	return ui.items_enable:Get() and ui.items:Get(def.menu)
-end
-
-function H.toggle_hud_item(id, kind)
-	local def = K.ITEMS[id]
-	if not def then return end
-	if kind == "neu_off" then
-		if not ui.neutrals_enable:Get() then
-			ui.neutrals_enable:Set(true)
-			ui.neutral_off:Set(def.menu, true)
-		else
-			ui.neutral_off:Set(def.menu, not ui.neutral_off:Get(def.menu))
-		end
-	elseif kind == "neu_def" then
-		if not ui.neutrals_enable:Get() then
-			ui.neutrals_enable:Set(true)
-			ui.neutral_def:Set(def.menu, true)
-		else
-			ui.neutral_def:Set(def.menu, not ui.neutral_def:Get(def.menu))
-		end
-	elseif kind == "sup" then
-		if not ui.items_enable:Get() then
-			ui.items_enable:Set(true)
-			ui.support_items:Set(def.menu, true)
-		else
-			ui.support_items:Set(def.menu, not ui.support_items:Get(def.menu))
-		end
-	else
-		if not ui.items_enable:Get() then
-			ui.items_enable:Set(true)
-			ui.items:Set(def.menu, true)
-		else
-			ui.items:Set(def.menu, not ui.items:Get(def.menu))
-		end
-	end
-	R.inv_badge_cache_at = -1
-	if ui.refresh_disabled then ui.refresh_disabled() end
-	H.dbg("Toggled HUD item: " .. tostring(id))
-end
-
-function H.get_action_entity(me, id)
+function H.get_action(me, id)
 	if K.SPELLS[id] then
-		local def = K.SPELLS[id]
-		return NPC.GetAbility(me, def.ability), def, id
-	elseif K.ITEMS[id] then
-		local def = K.ITEMS[id]
-		for i = 1, #def.names do
-			local it = NPC.GetItem(me, def.names[i], true)
-			if it and Item.IsItemEnabled(it) then
-				return it, def, id
-			end
-		end
-		if def.neutral then
-			local neu = NPC.GetItemByIndex(me, 16)
-			if neu and Item.IsItemEnabled(neu) then
-				local nn = Ability.GetName(neu)
-				for i = 1, #def.names do
-					if nn == def.names[i] then
-						return neu, def, id
-					end
-				end
-			end
-		end
-		return nil, def, id
+		return NPC.GetAbility(me, K.SPELLS[id].ability), K.SPELLS[id]
 	end
-	return nil, nil, id
+	local def = K.ITEMS[id]
+	if not def then return nil, nil end
+	for i = 1, #def.names do
+		local it = NPC.GetItem(me, def.names[i], true)
+		if it and Entity.IsAbility(it) and Item.IsItemEnabled(it) then return it, def end
+	end
+	if def.neutral then
+		local neu = NPC.GetItemByIndex(me, 16)
+		if neu and Entity.IsAbility(neu) and Item.IsItemEnabled(neu) then
+			local nn = Ability.GetName(neu)
+			for i = 1, #def.names do
+				if nn == def.names[i] then return neu, def end
+			end
+		end
+	end
+	return nil, def
 end
 
-function H.can_cast_action(me, id, allow_during_hog)
-	local ent, def = H.get_action_entity(me, id)
-	if not ent or not def then return false, nil, def end
+function H.can_cast(me, id, allow_in_hog)
+	if not H.is_valid_npc(me) or H.is_disabled(me, false) then return false, nil, nil end
+	if H.is_hog_channel(me) and not allow_in_hog then return false, nil, nil end
+	local ent, def = H.get_action(me, id)
+	if not ent or not def or not Entity.IsAbility(ent) then return false, nil, def end
 	local now = H.now()
-	if state.item_cast_cd and (state.item_cast_cd[ent] or 0) > now then
-		return false, ent, def
-	end
-	local mana = NPC.GetMana(me)
-	local cycloned = H.is_self_cycloned(me)
-	if H.is_hard_disabled(me, cycloned) or cycloned then
-		return false, ent, def
-	end
-	if H.is_hog_channelling(me) and not allow_during_hog then
-		return false, ent, def
-	end
+	local ab_i = H.idx(ent)
+	if (state.item_cd[ab_i] or 0) > now then return false, ent, def end
+	if (Ability.GetCooldown(ent) or 0) > 0.05 then return false, ent, def end
+	local mana = NPC.GetMana(me) or 0
+	if mana < (Ability.GetManaCost(ent) or 0) then return false, ent, def end
 
 	if K.SPELLS[id] then
-		if Ability.GetLevel(ent) <= 0 then return false, ent, def end
-		if Ability.IsHidden(ent) or not Ability.IsActivated(ent) then return false, ent, def end
+		if (Ability.GetLevel(ent) or 0) <= 0 or Ability.IsHidden(ent) or not Ability.IsActivated(ent) then return false, ent, def end
 		if Ability.IsInAbilityPhase and Ability.IsInAbilityPhase(ent) then return false, ent, def end
-		if Ability.GetCooldown(ent) > 0.05 then return false, ent, def end
-		if mana < Ability.GetManaCost(ent) then return false, ent, def end
 		if NPC.IsSilenced(me) then return false, ent, def end
 		return true, ent, def
-	else
-		if Item.RequiresCharges(ent) and Item.GetCurrentCharges(ent) <= 0 then
-			return false, ent, def
-		end
-		if Ability.GetCooldown(ent) > 0.05 then return false, ent, def end
-		if mana < Ability.GetManaCost(ent) then return false, ent, def end
-		if (id == "blink" or id == "fallen_sky" or id == "flicker") and H.is_rooted_or_leashed(me) then
-			return false, ent, def
-		end
-		if NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
-			return false, ent, def
-		end
-		if not Ability.IsCastable(ent, mana) then return false, ent, def end
-		return true, ent, def
 	end
+	if NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then return false, ent, def end
+	if Item.RequiresCharges(ent) and (Item.GetCurrentCharges(ent) or 0) <= 0 then return false, ent, def end
+	if Ability.IsCastable and not Ability.IsCastable(ent, mana) then return false, ent, def end
+	return true, ent, def
 end
 
-function H.spell_cast_range(me, ent, def, id)
-	local bonus = (me and NPC.GetCastRangeBonus and NPC.GetCastRangeBonus(me)) or 0
-	if id == "blink" then
-		local br = (ent and Ability.GetLevelSpecialValueFor(ent, "blink_range")) or 0
-		if br > 0 then return br + bonus end
-		return 1200 + bonus
-	end
-	local r = (ent and Ability.GetCastRange(ent)) or 0
+function H.cast_range(me, ent, def, id)
+	local bonus = (NPC.GetCastRangeBonus and NPC.GetCastRangeBonus(me)) or 0
+	local r = (ent and Entity.IsAbility(ent) and Ability.GetCastRange(ent)) or 0
 	if r <= 0 then r = (def and def.range) or 0 end
-	if def and def.target ~= "none" and r > 0 then
-		return r + bonus
-	end
+	if def and def.target ~= "none" and r > 0 then return r + bonus end
 	return r
 end
 
-function H.cast_order(me, id, target, pos, fast)
-	local ef = (fast == true)
-	local max_q = ef and 7 or 5
-	if H.queue_len() >= max_q then return false end
-	local ent, def = H.get_action_entity(me, id)
-	if not ent or not def then return false end
+function H.cast_hero(me, id, tgt, pos, fast)
+	local ent, def = H.get_action(me, id)
+	if not ent or not def or H.queue_len() >= (fast and 6 or 4) then return false end
 	local now = H.now()
-	local fwd = H.get_forward(me)
-
+	local ef = (fast == true)
+	local ab_i = H.idx(ent)
 	if def.target == "self" then
 		Ability.CastTarget(ent, me, false, false, ef, K.ORDER_ID)
-		state.item_cast_cd[ent] = now + 0.16
-		return true, ent, Entity.GetAbsOrigin(me)
+		state.item_cd[ab_i] = now + 0.18
+		return true, ent
 	elseif def.target == "none" then
 		Ability.CastNoTarget(ent, false, false, ef, K.ORDER_ID)
-		if id == "refresher" then
-			state.item_cast_cd = {}
-		elseif id == "hand_of_god" then
-			state.last_hog_cast_at = now
-			state.item_cast_cd[ent] = now + 0.50
-		else
-			state.item_cast_cd[ent] = now + 0.18
-		end
-		return true, ent, Entity.GetAbsOrigin(me)
+		state.item_cd[ab_i] = now + ((id == "hand_of_god") and 0.65 or 0.18)
+		if id == "hand_of_god" then state.last_hog_t = now end
+		return true, ent
 	elseif def.target == "enemy" or def.target == "ally" or def.target == "unit" then
-		if not target or not Entity.IsEntity(target) then return false end
-		Ability.CastTarget(ent, target, false, false, ef, K.ORDER_ID)
-		if id == "persuasion" then
-			state.last_persuade_at = now
-			state.item_cast_cd[ent] = now + 0.45
-		elseif id == "divine_favor" then
-			state.last_df_cast_at = now
-			state.item_cast_cd[ent] = now + 0.30
-		else
-			state.item_cast_cd[ent] = now + 0.22
-		end
-		return true, ent, Entity.GetAbsOrigin(target)
+		if not tgt or not Entity.IsEntity(tgt) then return false end
+		Ability.CastTarget(ent, tgt, false, false, ef, K.ORDER_ID)
+		state.item_cd[ab_i] = now + ((id == "persuasion") and 0.75 or 0.25)
+		if id == "persuasion" then state.last_pers_t = now end
+		if id == "divine_favor" then state.last_df_t = now end
+		return true, ent
 	elseif pos then
-		if K.ITEMS[id] and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_NO_TARGET) then
-			Ability.CastNoTarget(ent, false, false, ef, K.ORDER_ID)
-			state.item_cast_cd[ent] = now + 0.16
-			return true, ent, Entity.GetAbsOrigin(me)
-		end
-		local cast_pos = H.copy_vec(pos)
 		local mp = Entity.GetAbsOrigin(me)
-		local cr = H.spell_cast_range(me, ent, def, id)
-		local max_d = math.max(150, cr - 15)
-		if mp and cr > 0 and H.dist2d(mp, cast_pos) > max_d then
-			cast_pos = H.extend2d(mp, cast_pos, max_d, fwd)
+		local cr = H.cast_range(me, ent, def, id)
+		local p = H.copy_vec(pos)
+		if mp and cr > 0 and H.dist2d(mp, p) > (cr - 15) then
+			p = H.extend2d(mp, p, math.max(120, cr - 15))
 		end
-		Ability.CastPosition(ent, cast_pos, false, false, ef, K.ORDER_ID, false)
-		state.item_cast_cd[ent] = now + 0.18
-		if id == "blood_grenade" and target then
-			state.grenade_target_cd[target] = now + 1.4
-		end
-		return true, ent, cast_pos
+		Ability.CastPosition(ent, p, false, false, ef, K.ORDER_ID, false)
+		state.item_cd[ab_i] = now + 0.20
+		return true, ent
 	end
 	return false
 end
 
-function H.begin_pending_cast(me, id, ent, target, pos, now)
-	if K.INSTANT_SELF_ITEMS[id] then return end
-	local valid_ent = ent ~= nil and Entity.IsAbility(ent)
-	local cd = valid_ent and Ability.GetCooldown(ent) or 0
-	local cp = (valid_ent and Ability.GetCastPoint(ent)) or (K.SPELLS[id] and K.SPELLS[id].delay) or 0.05
-	local turn_t = (pos and NPC.GetTimeToFacePosition) and (NPC.GetTimeToFacePosition(me, pos) or 0) or 0
-	local wait_cap = math.min(0.65, math.max(0.16, cp + turn_t + H.ping() + 0.14))
-
-	if id == "hex" and target then
-		state.hex_flight = { target = target, hex_end = now + 2.8, expire_at = now + 0.35 }
-	elseif (id == "eul" or id == "wind_waker") and target and not H.same_entity(target, me) then
-		state.eul_flight = { target = target, lift_end = now + 2.5, expire_at = now + 0.35 }
-	elseif (id == "atos" or id == "gleipnir") and target then
-		state.atos_flight = { target = target, until_at = now + 0.45 }
-	end
-
-	state.last_attack_at = 0
-	state.last_atk_target = nil
+function H.begin_pending(me, id, ent, now)
+	if K.INSTANT_SELF[id] or not ent or not Entity.IsAbility(ent) then return end
+	local cp = (Ability.GetCastPoint and Ability.GetCastPoint(ent)) or 0.20
 	state.pending_cast = {
-		id = id,
-		ent = ent,
-		cd = cd,
-		started_at = now,
-		until_at = now + wait_cap,
-		target = target,
-		pos = pos and H.copy_vec(pos) or nil,
-		start_pos = H.copy_vec(Entity.GetAbsOrigin(me)),
+		id = id, ent = ent, cd = Ability.GetCooldown(ent) or 0,
+		started = now, until_at = now + math.min(0.60, cp + H.ping() + 0.14),
 	}
 end
 
-function H.tick_pending_cast(me, now)
-	if state.pending_linken then
-		local pl = state.pending_linken
-		local valid_l = pl.ent ~= nil and Entity.IsAbility(pl.ent)
-		local sec_l = (valid_l and Ability.SecondsSinceLastUse) and (Ability.SecondsSinceLastUse(pl.ent) or -1) or -1
-		local popped = (not valid_l) or (Ability.GetCooldown(pl.ent) > pl.cd + 0.01) or (sec_l >= 0 and sec_l <= 0.30)
-		local tgt_linken = false
-		if pl.target and Entity.IsEntity(pl.target) and Entity.IsAlive(pl.target) and not Entity.IsDormant(pl.target) then
-			tgt_linken = NPC.IsLinkensProtected(pl.target) or NPC.HasModifier(pl.target, "modifier_item_sphere_target")
-		end
-		if now >= pl.until_at or (not tgt_linken) or (popped and now >= (pl.started_at + H.ping() + 0.06)) then
-			state.pending_linken = nil
-		else
-			return true
-		end
-	end
-
+function H.tick_pending(now)
 	local pc = state.pending_cast
 	if not pc then return false end
-	if now < pc.started_at - 0.1 or now >= pc.until_at then
+	if now >= pc.until_at or not pc.ent or not Entity.IsAbility(pc.ent) then
 		state.pending_cast = nil
 		return false
 	end
-
-	local ent = pc.ent
-	local valid_ent = ent ~= nil and Entity.IsAbility(ent)
-	local blink_moved = (pc.id == "blink") and pc.start_pos and Entity.GetAbsOrigin(me)
-		and H.dist2d(Entity.GetAbsOrigin(me), pc.start_pos) > 120
-	local sec_used = (valid_ent and Ability.SecondsSinceLastUse) and (Ability.SecondsSinceLastUse(ent) or -1) or -1
-	local fired = (not valid_ent)
-		or (Ability.GetCooldown(ent) > pc.cd + 0.01)
-		or (sec_used >= 0 and sec_used <= 0.25 and (now - pc.started_at) >= 0.03)
-		or blink_moved
-		or ((pc.id == "eul" or pc.id == "wind_waker") and H.same_entity(pc.target, me) and H.is_self_cycloned(me))
-	if fired then
+	local sec = (Ability.SecondsSinceLastUse and Ability.SecondsSinceLastUse(pc.ent)) or -1
+	if (Ability.GetCooldown(pc.ent) or 0) > pc.cd + 0.01 or (sec >= 0 and sec <= 0.25 and (now - pc.started) >= 0.03) then
 		state.pending_cast = nil
 		return false
 	end
@@ -2619,1439 +1399,326 @@ function H.tick_pending_cast(me, now)
 end
 
 -- ============================================================================
--- Enemy & Ally Trackers + Global Projectile Predictor
+-- Trackers (Enemies, Allies, Projectiles, Controlled Units)
 -- ============================================================================
-function H.is_real_enemy_hero(unit)
-	if not unit or not Entity.IsEntity(unit) or not Entity.IsNPC(unit) then return false end
-	if NPC.IsIllusion(unit) then return false end
-	if Entity.IsHero(unit) then return true end
-	local uname = NPC.GetUnitName(unit) or ""
-	return uname:find("target_dummy", 1, true) ~= nil
-end
+function H.update_trackers(me, now)
+	state.my_hero = me
+	state.my_player = Players.GetLocal()
+	state.my_player_id = (state.my_player and Player.GetPlayerID) and (Player.GetPlayerID(state.my_player) or 0) or 0
+	state.my_team = Entity.GetTeamNum(me)
 
-function H.is_target_type_allowed(unit)
-	if not unit or not Entity.IsEntity(unit) or not Entity.IsNPC(unit) then return false end
-	local is_hero = NPC.IsHero(unit)
-	local is_illu = NPC.IsIllusion(unit)
-	local is_meepo = NPC.IsMeepoClone(unit)
-	local uname = NPC.GetUnitName(unit) or ""
-	local is_bear = uname:find("lone_druid_bear", 1, true) ~= nil or uname:find("spirit_bear", 1, true) ~= nil
-	local is_dummy = uname:find("target_dummy", 1, true) ~= nil
-	local is_tempest = NPC.HasModifier(unit, "modifier_arc_warden_tempest_double")
-
-	if is_dummy then return true end
-	if is_illu and not is_tempest then return ui.target_works_on:Get("Illusions") end
-	if is_meepo or is_tempest then return ui.target_works_on:Get("Clones") end
-	if is_bear then return ui.target_works_on:Get("Spirit Bear") end
-	return is_hero
-end
-
-local function decode_cc_bits(raw_es)
-	local n = math.floor(raw_es)
-	if bit and type(bit.band) == "function" and type(bit.rshift) == "function" then
-		return bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_STUNNED), 1) ~= 0,
-			bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_HEXED), 1) ~= 0,
-			bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_ROOTED), 1) ~= 0
-	end
-	return ((n >> Enum.ModifierState.MODIFIER_STATE_STUNNED) & 1) ~= 0,
-		((n >> Enum.ModifierState.MODIFIER_STATE_HEXED) & 1) ~= 0,
-		((n >> Enum.ModifierState.MODIFIER_STATE_ROOTED) & 1) ~= 0
-end
-
-function H.target_pos(unit, tr)
-	if unit and Entity.IsEntity(unit) and Entity.IsAlive(unit) and not Entity.IsDormant(unit) then
-		local p = Entity.GetAbsOrigin(unit)
-		if p then return p end
-	end
-	return tr and tr.pos or nil
-end
-
-function H.update_units_tracker(me, now)
-	local my_team = Entity.GetTeamNum(me)
-	local seen_e, seen_a = {}, {}
-	local units = {}
-	local unit_seen = {}
-
+	local enemies, allies = {}, {}
 	for _, h in ipairs(Heroes.GetAll() or {}) do
-		if h and Entity.IsEntity(h) then
-			if Entity.GetTeamNum(h) ~= my_team then
-				units[#units + 1] = h
-				unit_seen[h] = true
-			elseif (not NPC.IsIllusion(h)) or NPC.HasModifier(h, "modifier_arc_warden_tempest_double") then
-				seen_a[h] = true
-				local atr = state.allies[h]
-				if not atr then atr = {}; state.allies[h] = atr end
-				atr.alive = Entity.IsAlive(h)
-				atr.dormant = Entity.IsDormant(h)
-				if atr.alive and not atr.dormant then
-					atr.pos = H.copy_vec(Entity.GetAbsOrigin(h))
-					atr.hp = Entity.GetHealth(h) or 0
-					atr.max_hp = math.max(1, Entity.GetMaxHealth(h) or 1)
-					atr.hp_pct = (atr.hp / atr.max_hp) * 100
-					atr.ice_blast = NPC.HasModifier(h, "modifier_ice_blast")
-					atr.invuln = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
-						or NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
-					atr.stunned = NPC.IsStunned(h)
-					atr.silenced = NPC.IsSilenced(h)
-					atr.rooted = H.is_rooted_or_leashed(h)
-					atr.has_df = NPC.HasModifier(h, "modifier_chen_divine_favor")
-					atr.has_glimmer = NPC.HasModifier(h, "modifier_item_glimmer_cape_fade")
-					atr.has_lotus = NPC.HasModifier(h, "modifier_item_lotus_orb_active")
-					atr.has_solar = NPC.HasModifier(h, "modifier_item_solar_crest_armor_addition")
-					atr.has_pavise = NPC.HasModifier(h, "modifier_item_pavise_shield")
-					atr.has_grave = H.has_any_mod(h, K.NO_KS_MODS)
-					local dot_dps = 0
-					local has_purge_debuff = false
-					local mods = NPC.GetModifiers(h)
-					if mods then
-						for mi = 1, #mods do
-							local mn = Modifier.GetName(mods[mi]) or ""
-							if K.DOT_DANGER_MODS[mn] then
-								dot_dps = dot_dps + K.DOT_DANGER_MODS[mn]
-							end
-							if K.ALLY_PURGE_DEBUFFS[mn] then
-								has_purge_debuff = true
-							end
-						end
-					end
-					atr.dot_dps = dot_dps
-					atr.has_purge_debuff = has_purge_debuff
-				end
-			end
-		end
-	end
-
-	for a in pairs(state.allies) do
-		if not seen_a[a] then state.allies[a] = nil end
-	end
-
-	if (now - (state.cached_extra_at or 0)) >= 0.25 or now < (state.cached_extra_at or 0) then
-		state.cached_extra_at = now
-		local extras = {}
-		local want_bear = ui.target_works_on:Get("Spirit Bear")
-		for _, u in ipairs(NPCs.GetAll() or {}) do
-			if u and not unit_seen[u] and not H.same_entity(u, me) and Entity.GetTeamNum(u) ~= my_team and Entity.IsAlive(u) then
-				local un = NPC.GetUnitName(u) or ""
-				if un:find("target_dummy", 1, true)
-					or (want_bear and (un:find("lone_druid_bear", 1, true) or un:find("spirit_bear", 1, true))) then
-					extras[#extras + 1] = u
-				end
-			end
-		end
-		state.cached_extra_units = extras
-	end
-	for i = 1, #(state.cached_extra_units or {}) do
-		local eu = state.cached_extra_units[i]
-		if eu and Entity.IsEntity(eu) and not unit_seen[eu] then
-			units[#units + 1] = eu
-			unit_seen[eu] = true
-		end
-	end
-
-	for i = 1, #units do
-		local u = units[i]
-		if u and Entity.IsEntity(u) and not H.same_entity(u, me) and Entity.GetTeamNum(u) ~= my_team
-			and not (NPC.IsWaitingToSpawn and NPC.IsWaitingToSpawn(u))
-			and H.is_target_type_allowed(u) then
-			seen_e[u] = true
-			local tr = state.enemies[u]
-			if not tr then
-				tr = { vx = 0, vy = 0, last_t = now }
-				state.enemies[u] = tr
-			end
-
-			tr.alive = Entity.IsAlive(u)
-			tr.dormant = Entity.IsDormant(u)
-
-			if tr.alive and not tr.dormant then
-				local pos = Entity.GetAbsOrigin(u)
-				if pos then
-					local dt = now - (tr.last_t or now)
-					if tr.pos and dt >= 0.02 and dt <= 0.35 then
-						local nvx = (pos.x - tr.pos.x) / dt
-						local nvy = (pos.y - tr.pos.y) / dt
-						local speed = math.sqrt(nvx * nvx + nvy * nvy)
-						if speed > 1400 then
-							tr.vx, tr.vy = 0, 0
-						else
-							tr.vx = (tr.vx or 0) * 0.35 + nvx * 0.65
-							tr.vy = (tr.vy or 0) * 0.35 + nvy * 0.65
-						end
-					elseif not NPC.IsRunning(u) then
-						tr.vx, tr.vy = 0, 0
-					end
-					tr.pos = H.copy_vec(pos)
-					tr.last_seen = now
-					tr.last_t = now
-				end
-
-				tr.ms = NPC.GetMoveSpeed(u) or 300
-				tr.invuln = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
-				tr.out_of_game = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
-				tr.untargetable = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_UNTARGETABLE)
-					or NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_UNTARGETABLE_ENEMY)
-				tr.immune = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
-					or NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-				tr.linken = NPC.IsLinkensProtected(u) or NPC.HasModifier(u, "modifier_item_sphere_target")
-				tr.silenced = NPC.IsSilenced(u)
-				tr.rooted = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_ROOTED)
-				tr.stunned = NPC.IsStunned(u)
-				tr.nightmared = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
-				tr.disarmed = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_DISARMED)
-				tr.has_penitence = NPC.HasModifier(u, "modifier_chen_penitence")
-
-				local cyclone_end, hard_end, cc_end, reflect_end, bkb_end, tp_rem = 0, 0, 0, 0, 0, 0
-				local is_hex, lotus, channel_tp, channel_spell, has_purge_buff = false, false, false, false, false
-				local mods = NPC.GetModifiers(u)
+		if h and Entity.IsNPC(h) and not Entity.IsDormant(h) then
+			local hi = H.idx(h)
+			local alive = Entity.IsAlive(h)
+			local pos = alive and Entity.GetAbsOrigin(h) or nil
+			local same_t = (Entity.GetTeamNum(h) == state.my_team)
+			if same_t and not NPC.IsIllusion(h) then
+				local dot = 0
+				local mods = alive and NPC.GetModifiers(h) or nil
 				if mods then
-					for m_i = 1, #mods do
-						local m = mods[m_i]
-						local mname = Modifier.GetName(m) or ""
-						local die_t = Modifier.GetDieTime(m) or 0
-						if mname == "modifier_teleporting" then
-							channel_tp = true
-							if die_t > now then tp_rem = math.max(tp_rem, die_t - now) end
-						end
-						if K.CYCLONE_MODS[mname] and die_t > cyclone_end then cyclone_end = die_t end
-						if K.REFLECT_MODS[mname] then
-							lotus = true
-							if die_t > reflect_end then reflect_end = die_t end
-						end
-						if mname == "modifier_black_king_bar_immune" and die_t > bkb_end then
-							bkb_end = die_t
-						end
-						if mname == "modifier_item_glimmer_cape_fade" or mname == "modifier_item_solar_crest_armor_addition"
-							or mname == "modifier_windrunner_windrun" or mname == "modifier_eul_cyclone"
-							or mname == "modifier_ghost_state" or mname == "modifier_dark_seer_surge"
-							or mname == "modifier_omniknight_martyr" or mname == "modifier_rune_haste"
-							or mname == "modifier_rune_doubledamage" or mname == "modifier_ursa_overpower" then
-							has_purge_buff = true
-						end
-						local raw_es = Modifier.GetState(m)
-						if type(raw_es) == "number" and raw_es ~= 0 then
-							local ok_st, m_stun, m_hex, m_root = pcall(decode_cc_bits, raw_es)
-							if ok_st then
-								if m_hex then is_hex = true end
-								if (m_stun or m_hex) and die_t > hard_end then hard_end = die_t end
-								if (m_stun or m_hex or m_root) and die_t > cc_end then cc_end = die_t end
-							end
-						end
+					for mi = 1, #mods do
+						local mn = Modifier.GetName(mods[mi])
+						if mn and K.DOT_MODS[mn] then dot = dot + K.DOT_MODS[mn] end
 					end
 				end
-
-				if NPC.IsChannellingAbility(u) then
-					local ch_ab = NPC.GetChannellingAbility and NPC.GetChannellingAbility(u) or nil
-					local ch_nm = ch_ab and Ability.GetName(ch_ab) or ""
-					if K.TP_CHANNEL_ABILITIES[ch_nm] then
-						channel_tp = true
-					else
-						channel_spell = true
-					end
+				allies[hi] = {
+					u = h, idx = hi, alive = alive, pos = pos,
+					hp = alive and Entity.GetHealth(h) or 0,
+					max_hp = alive and Entity.GetMaxHealth(h) or 1,
+					hp_pct = alive and H.hp_pct(h) or 0,
+					dot = dot,
+					stunned = alive and NPC.IsStunned(h),
+					silenced = alive and NPC.IsSilenced(h),
+					rooted = alive and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_ROOTED),
+					invuln = alive and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE),
+					ice_blast = alive and NPC.HasModifier(h, "modifier_ice_blast"),
+					grave = alive and (NPC.HasModifier(h, "modifier_dazzle_shallow_grave") or NPC.HasModifier(h, "modifier_oracle_false_promise_timer")),
+					has_df = alive and NPC.HasModifier(h, "modifier_chen_divine_favor"),
+					has_glimmer = alive and NPC.HasModifier(h, "modifier_item_glimmer_cape_fade"),
+					has_lotus = alive and NPC.HasModifier(h, "modifier_item_lotus_orb_active"),
+					has_solar = alive and NPC.HasModifier(h, "modifier_item_solar_crest_armor_addition"),
+					has_pavise = alive and NPC.HasModifier(h, "modifier_item_pavise_shield"),
+					has_purge = alive and H.has_mod_set(h, K.PURGE_DEBUFFS),
+				}
+			elseif not same_t then
+				local prev = state.enemies[hi]
+				local vx, vy = 0, 0
+				if prev and prev.pos and pos and (now - prev.seen_at) > 0.01 and (now - prev.seen_at) < 0.5 then
+					local dt = now - prev.seen_at
+					vx = (pos.x - prev.pos.x) / dt
+					vy = (pos.y - prev.pos.y) / dt
 				end
-				if NPC.IsMirrorProtected and NPC.IsMirrorProtected(u) then
-					lotus = true
-					reflect_end = math.max(reflect_end, now + 0.5)
-				end
-				if tr.immune and bkb_end <= now and NPC.GetStatesDuration then
-					local ok_sd, st_d = pcall(NPC.GetStatesDuration, u, K.IMMUNE_STATE_MAP)
-					if ok_sd and type(st_d) == "table" then
-						local d1 = st_d[Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE] or 0
-						local d2 = st_d[Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE] or 0
-						local max_imm = math.max(type(d1) == "number" and d1 or 0, type(d2) == "number" and d2 or 0)
-						if max_imm > 0 then bkb_end = now + max_imm end
-					end
-				end
-				if (tr.stunned or is_hex or tr.nightmared) and not tr.invuln and not tr.out_of_game and hard_end <= now then
-					hard_end = now + 0.45
-					if cc_end < hard_end then cc_end = hard_end end
-				elseif tr.rooted and not tr.invuln and not tr.out_of_game and cc_end <= now then
-					cc_end = now + 0.45
-				end
-
-				tr.cyclone_end = cyclone_end
-				tr.hard_disable_end = hard_end
-				tr.cc_end = cc_end
-				tr.reflect_end = reflect_end
-				tr.bkb_end = bkb_end
-				tr.is_hex = is_hex
-				tr.lotus = lotus
-				tr.channel_tp = channel_tp
-				tr.channel_spell = channel_spell
-				tr.tp_rem = tp_rem
-				tr.has_purge_buff = has_purge_buff
-			else
-				tr.channel_tp = false
-				tr.channel_spell = false
+				enemies[hi] = {
+					u = h, idx = hi, alive = alive, pos = pos, vx = vx, vy = vy, seen_at = now,
+					is_ill = NPC.IsIllusion(h),
+					hp = alive and Entity.GetHealth(h) or 0,
+					immune = alive and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE),
+					invuln = alive and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE),
+					out = alive and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME),
+					stunned = alive and NPC.IsStunned(h),
+					rooted = alive and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_ROOTED),
+					linken = alive and (NPC.IsLinkensProtected(h) or NPC.HasModifier(h, "modifier_item_sphere_target")),
+					lotus = alive and NPC.HasModifier(h, "modifier_item_lotus_orb_active"),
+					tp = alive and NPC.HasModifier(h, "modifier_teleporting"),
+					chan = alive and NPC.IsChannellingAbility(h) and not NPC.HasModifier(h, "modifier_teleporting"),
+					cyclone = alive and (NPC.HasModifier(h, "modifier_eul_cyclone") or NPC.HasModifier(h, "modifier_wind_waker") or NPC.HasModifier(h, "modifier_invoker_tornado")),
+					has_purge = alive and H.has_mod_set(h, K.PURGE_DEBUFFS),
+				}
 			end
 		end
 	end
-	for h in pairs(state.enemies) do
-		if not seen_e[h] then state.enemies[h] = nil end
-	end
+	state.enemies = enemies
+	state.allies = allies
 
-	-- Cleanup stale incoming projectiles
-	for key, pr in pairs(state.incoming_projs) do
-		if not pr or now > (pr.impact_at + 0.35) or not pr.target or not Entity.IsAlive(pr.target) then
-			state.incoming_projs[key] = nil
-		end
+	-- Prune expired projectiles
+	for k, pr in pairs(state.incoming_projs) do
+		if (not pr) or now > (pr.impact_at + 0.35) then state.incoming_projs[k] = nil end
+	end
+	for ei, cf in pairs(state.cc_flight) do
+		if (not cf) or now > cf.expire_at then state.cc_flight[ei] = nil end
 	end
 end
 
-function H.is_target_valid_for_combo(me, unit, now)
-	if not unit or not Entity.IsEntity(unit) or not Entity.IsAlive(unit) then return false end
-	local tr = state.enemies[unit]
-	if not tr then return false end
-	if not tr.dormant then
-		return not tr.untargetable
-	end
-	local fog_t = ui.fog_combo_time:Get() or 0
-	return fog_t > 0 and tr.pos ~= nil and ((now - (tr.last_seen or 0)) <= fog_t)
-end
-
-function H.predict_enemy_pos(target, dt, now)
-	local tr = state.enemies[target]
-	local pos = H.target_pos(target, tr)
-	if not pos or dt <= 0 then return pos end
-	if tr and (tr.stunned or tr.rooted or tr.invuln or tr.out_of_game or (tr.cyclone_end or 0) > now) then
-		return pos
-	end
-	local vx, vy = tr and (tr.vx or 0) or 0, tr and (tr.vy or 0) or 0
-	local spd = math.sqrt(vx * vx + vy * vy)
-	if spd < 25 then
-		local fwd = (not (tr and tr.dormant) and Entity.IsNPC(target) and NPC.IsRunning(target))
-			and H.get_forward(target) or nil
-		if fwd then
-			local ms = NPC.GetMoveSpeed(target) or 300
-			vx, vy = fwd.x * ms, fwd.y * ms
-		else
-			return pos
+function H.count_enemies(pos, rad)
+	local cnt, min_d = 0, math.huge
+	if not pos then return 0, min_d end
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.is_ill and not tr.invuln and not tr.out and tr.pos then
+			local d = H.dist2d(pos, tr.pos)
+			if d <= rad then cnt = cnt + 1; if d < min_d then min_d = d end end
 		end
 	end
-	local pred = Vector(pos.x + vx * dt, pos.y + vy * dt, pos.z)
-	pred.z = H.ground_z(pred.x, pred.y, pos.z)
-	return H.clamp_traversable(pos, pred)
+	return cnt, min_d
 end
 
-function H.select_target(me, combo_active, now)
-	local style = ui.target_style:Get()
-	local radius = ui.target_radius:Get() or 1400
-	local mp = Entity.GetAbsOrigin(me)
-	local eff_rad = math.max(radius, 1550)
-
-	if combo_active and style == 0 and state.locked_target then
-		local l_tr = state.enemies[state.locked_target]
-		local lpos = l_tr and H.target_pos(state.locked_target, l_tr) or nil
-		local l_max = math.max(eff_rad + 450, 2100)
-		if H.is_target_valid_for_combo(me, state.locked_target, now) and mp and lpos and H.dist2d(mp, lpos) <= l_max then
-			state.preview_target = state.locked_target
-			return state.locked_target
+function H.incoming_dmg(ally_idx, now, win)
+	local total = 0
+	local atr = state.allies[ally_idx]
+	if atr and atr.dot > 0 then total = total + atr.dot * win end
+	for _, pr in pairs(state.incoming_projs) do
+		if pr.tgt_idx == ally_idx and pr.impact_at >= (now - 0.06) and pr.impact_at <= (now + win) then
+			total = total + pr.dmg
 		end
-		state.locked_target = nil
 	end
+	return total
+end
 
-	local cursor = Input.GetWorldCursorPos()
-	local unsafe_tgt = ui.target_unsafe:Get()
-	local best, best_score = nil, math.huge
-	for h, tr in pairs(state.enemies) do
-		if H.is_target_valid_for_combo(me, h, now) then
-			local hp = H.target_pos(h, tr)
-			if hp and mp then
-				local d_hero = H.dist2d(mp, hp)
-				if d_hero <= eff_rad then
-					local d_cur = cursor and H.dist2d(cursor, hp) or d_hero
-					if unsafe_tgt or d_cur <= radius then
-						local score = (unsafe_tgt or not cursor) and d_hero or d_cur
-						if not NPC.IsIllusion(h) then score = score * 0.85 end
-						if tr.dormant then score = score + 220 end
-						if score < best_score then
-							best_score = score
-							best = h
-						end
-					end
-				end
-			end
+function H.predict_pos(tr, dt)
+	if not tr or not tr.pos then return nil end
+	local speed = math.sqrt((tr.vx or 0) * (tr.vx or 0) + (tr.vy or 0) * (tr.vy or 0))
+	if speed < 30 or speed > 900 or tr.stunned or tr.rooted then return tr.pos end
+	return Vector(tr.pos.x + tr.vx * dt, tr.pos.y + tr.vy * dt, tr.pos.z)
+end
+
+-- Check if a unit matches enabled types in Additional Settings -> Unit Control
+function H.is_my_unit(me, u)
+	if not H.is_valid_npc(u) or Entity.IsDormant(u) or H.same(u, me) then return false end
+	if Entity.GetTeamNum(u) ~= state.my_team or NPC.IsStructure(u) or NPC.IsCourier(u) then return false end
+	local is_ctrl = (NPC.IsControllableByPlayer and NPC.IsControllableByPlayer(u, state.my_player_id))
+	if not is_ctrl then
+		local ow = Entity.GetOwner(u)
+		if not (H.same(ow, me) or (state.my_player and H.same(ow, state.my_player))) then
+			return false
 		end
 	end
 
-	state.preview_target = best
-	if combo_active then
-		state.locked_target = best
-	else
-		state.locked_target = nil
+	local un = NPC.GetUnitName(u) or ""
+	if Entity.IsHero(u) then
+		return NPC.IsIllusion(u) and ui.uc_types:Get("Illusions")
 	end
-	return best
-end
-
--- ============================================================================
--- Chen Persuaded Creep Registry & Unit Order Helpers
--- ============================================================================
-function H.issue_creep_order(pl, creep, order_type, target_ent, pos, ab)
-	if not pl or not creep or not Entity.IsNPC(creep) or not Entity.IsAlive(creep) then return false end
-	local now = H.now()
-	if (state.creep_order_cd[creep] or 0) > now then return false end
-
-	local is_move_or_atk = (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET)
-		or (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE)
-		or (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION)
-	local prev = state.creep_last_order[creep]
-	if is_move_or_atk and prev and prev.ord == order_type then
-		local age = now - (prev.at or 0)
-		if order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET and target_ent and prev.target and H.same_entity(prev.target, target_ent) then
-			if age < 0.65 and (NPC.IsAttacking(creep) or NPC.IsRunning(creep) or age < 0.30) then
-				return false
-			end
-		elseif (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE or order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION) and pos and prev.pos then
-			if age < 0.70 and H.dist2d(pos, prev.pos) <= 135 and (NPC.IsRunning(creep) or NPC.IsAttacking(creep) or age < 0.35) then
-				return false
-			end
-			if order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE and NPC.IsAttacking(creep) and age < 1.10 then
-				return false
-			end
-		end
+	if NPC.HasModifier(u, "modifier_chen_holy_persuasion") or NPC.HasModifier(u, "modifier_dominated") then
+		return ui.uc_types:Get("Persuaded")
 	end
-
-	local issuer = Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY
-		or Enum.PlayerOrderIssuer.PLAYER_ORDER_ISSUER_PASSED_UNIT_ONLY
-	local vec = pos or Vector(0, 0, 0)
-	local fast = not (order_type == Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION)
-	Player.PrepareUnitOrders(pl, order_type, target_ent, vec, ab, issuer, creep, false, false, false, fast, K.ORDER_ID, false)
-	state.creep_order_cd[creep] = now + 0.14
-	if is_move_or_atk then
-		state.creep_last_order[creep] = {
-			ord = order_type,
-			target = target_ent,
-			pos = pos and H.copy_vec(pos) or nil,
-			at = now,
-		}
-	elseif order_type ~= Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE and order_type ~= Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO then
-		state.creep_last_order[creep] = nil
+	if un:find("chen_zealot", 1, true) then
+		return ui.uc_types:Get("Zealot")
 	end
-	return true
+	return ui.uc_types:Get("Summons")
 end
 
-function H.get_creep_priority_rank(unit_name)
-	if ui.persuade_prio then
-		local enabled = ui.persuade_prio:ListEnabled() or {}
-		for idx = 1, #enabled do
-			local rec = K.PERSUADE_BY_MENU[enabled[idx]]
-			if rec and rec.unit == unit_name then
-				return idx, true
-			end
-		end
-	end
-	local info = K.PERSUADE_BY_UNIT[unit_name]
-	if info then
-		return 100 + info.default_rank, false
-	end
-	return 999, false
-end
-
-function H.get_creep_display_name(unit_name)
-	local info = K.PERSUADE_BY_UNIT[unit_name]
-	if info then return info.rec.menu end
-	local extra = K.EXTRA_CREEP_INFO[unit_name]
-	if extra then return extra.short end
-	return tostring(unit_name or "Creep"):gsub("^npc_dota_neutral_", ""):gsub("_", " ")
-end
-
-function H.is_ancient_unit(u, unit_name)
-	local info = K.PERSUADE_BY_UNIT[unit_name]
-	if info then return info.rec.ancient == true end
-	local extra = K.EXTRA_CREEP_INFO[unit_name]
-	if extra then return extra.ancient == true end
-	return (NPC.IsAncient and NPC.IsAncient(u)) == true
-end
-
-function H.get_unit_level(u, unit_name)
-	local info = K.PERSUADE_BY_UNIT[unit_name]
-	if info then return info.rec.lvl end
-	local extra = K.EXTRA_CREEP_INFO[unit_name]
-	if extra then return extra.lvl end
-	return (NPC.GetLevel and NPC.GetLevel(u)) or 3
-end
-
-function H.get_my_creeps(me, now)
-	if state.my_creeps_at >= 0 and now >= state.my_creeps_at and (now - state.my_creeps_at) < 0.12 then
-		local filtered = {}
-		local dirty = false
-		for i = 1, #state.my_creeps do
-			local c = state.my_creeps[i]
-			if c and c.u and Entity.IsNPC(c.u) and Entity.IsAlive(c.u) and not Entity.IsDormant(c.u) then
+function H.get_units(me, now)
+	if state.units_at >= 0 and now >= state.units_at and (now - state.units_at) < 0.10 then
+		local clean = {}
+		for i = 1, #state.units do
+			local c = state.units[i]
+			if c and H.is_valid_npc(c.u) and not Entity.IsDormant(c.u) then
 				c.pos = Entity.GetAbsOrigin(c.u)
 				c.hp_pct = H.hp_pct(c.u)
 				c.mana = NPC.GetMana(c.u) or 0
-				filtered[#filtered + 1] = c
-			else
-				dirty = true
+				c.mode = state.unit_modes[c.idx] or K.UNIT_MODES.FOLLOW
+				clean[#clean + 1] = c
 			end
 		end
-		if dirty then state.my_creeps = filtered end
-		return state.my_creeps
+		state.units = clean
+		return clean
 	end
-	state.my_creeps_at = now
-	local pl = Players.GetLocal()
-	local my_team = Entity.GetTeamNum(me)
+	state.units_at = now
+
 	local list = {}
+	local alive_ids = {}
 	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if u and Entity.IsEntity(u) and not H.same_entity(u, me) and Entity.IsAlive(u) and not Entity.IsDormant(u)
-			and Entity.GetTeamNum(u) == my_team and not NPC.IsStructure(u) and not NPC.IsCourier(u)
-			and not Entity.IsHero(u) then
-			local owner = Entity.GetOwner(u) or (Entity.RecursiveGetOwner and Entity.RecursiveGetOwner(u))
-			if H.same_entity(owner, me) or (pl and H.same_entity(owner, pl)) then
-				local un = NPC.GetUnitName(u) or ""
-				local is_pers = NPC.HasModifier(u, "modifier_chen_holy_persuasion")
-					or NPC.HasModifier(u, "modifier_dominated")
-					or (un:find("chen_zealot", 1, true) ~= nil)
-					or (un:find("skeleton_warrior", 1, true) ~= nil)
-					or (K.PERSUADE_BY_UNIT[un] ~= nil)
-					or (K.EXTRA_CREEP_INFO[un] ~= nil)
-				if is_pers then
-					local spells = {}
-					for i = 0, 5 do
-						local ab = NPC.GetAbilityByIndex(u, i)
-						if ab and (Ability.GetLevel(ab) or 0) > 0 and Ability.IsActivated(ab) and not Ability.IsHidden(ab) then
-							local an = Ability.GetName(ab)
-							local sdef = an and K.CREEP_SPELLS[an] or nil
-							if sdef then
-								spells[#spells + 1] = { ab = ab, name = an, def = sdef }
-							end
-						end
-					end
-					local rank = H.get_creep_priority_rank(un)
-					list[#list + 1] = {
-						u = u,
-						name = un,
-						label = H.get_creep_display_name(un),
-						pos = Entity.GetAbsOrigin(u),
-						hp_pct = H.hp_pct(u),
-						mana = NPC.GetMana(u) or 0,
-						rank = rank,
-						ancient = H.is_ancient_unit(u, un),
-						is_persuaded = NPC.HasModifier(u, "modifier_chen_holy_persuasion"),
-						spells = spells,
-					}
+		if H.is_my_unit(me, u) then
+			local ui_idx = H.idx(u)
+			alive_ids[ui_idx] = true
+			local un = NPC.GetUnitName(u) or ""
+			local spells = {}
+			for i = 0, 5 do
+				local ab = NPC.GetAbilityByIndex(u, i)
+				if ab and Entity.IsAbility(ab) and (Ability.GetLevel(ab) or 0) > 0 and Ability.IsActivated(ab) and not Ability.IsHidden(ab) then
+					local an = Ability.GetName(ab)
+					local def = an and K.CREEP_SPELLS[an] or nil
+					if def then spells[#spells + 1] = { ab = ab, ab_idx = H.idx(ab), name = an, def = def } end
 				end
 			end
+			local pinfo = K.PERSUADE_BY_UNIT[un]
+			local lbl = K.SHORT_NAMES[un] or un:gsub("^npc_dota_neutral_", ""):gsub("^npc_dota_", ""):gsub("_", " ")
+			local mode = state.unit_modes[ui_idx]
+			if not mode then
+				mode = state.global_mode or K.UNIT_MODES.FOLLOW
+				state.unit_modes[ui_idx] = mode
+			end
+			list[#list + 1] = {
+				u = u, idx = ui_idx, name = un, label = lbl,
+				pos = Entity.GetAbsOrigin(u),
+				hp_pct = H.hp_pct(u),
+				mana = NPC.GetMana(u) or 0,
+				max_mana = math.max(1, NPC.GetMaxMana(u) or 1),
+				atk_range = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150,
+				rank = pinfo and pinfo.rank or 99,
+				ancient = (NPC.IsAncient and NPC.IsAncient(u)) or (pinfo and pinfo.rec.ancient) or false,
+				is_pers = NPC.HasModifier(u, "modifier_chen_holy_persuasion"),
+				is_zealot = un:find("chen_zealot", 1, true) ~= nil,
+				mode = mode,
+				spells = spells,
+			}
 		end
 	end
-	table.sort(list, function(a, b) return a.rank < b.rank end)
-	state.my_creeps = list
+	table.sort(list, function(a, b)
+		if a.rank ~= b.rank then return a.rank < b.rank end
+		return a.idx < b.idx
+	end)
+	-- Cleanup stale unit entries
+	for k in pairs(state.unit_modes) do if not alive_ids[k] then state.unit_modes[k] = nil; state.unit_camp[k] = nil; state.unit_lane[k] = nil; state.unit_last_ord[k] = nil; state.unit_ord_cd[k] = nil end end
+	state.units = list
 	return list
 end
 
-function H.can_creep_cast(c, sp, now)
-	if not c or not c.u or not Entity.IsNPC(c.u) or not Entity.IsAlive(c.u) or not sp or not sp.ab or not Entity.IsAbility(sp.ab) then return false end
-	if H.is_hard_disabled(c.u, false) or NPC.IsSilenced(c.u) then return false end
-	if (state.creep_spell_cd[sp.ab] or 0) > now then return false end
+function H.unit_can_cast(c, sp, now)
+	if not c or not H.is_valid_npc(c.u) or not sp or not sp.ab or not Entity.IsAbility(sp.ab) then return false end
+	if H.is_disabled(c.u, false) or NPC.IsSilenced(c.u) then return false end
+	if (state.unit_spell_cd[sp.ab_idx] or 0) > now then return false end
 	if Ability.IsInAbilityPhase and Ability.IsInAbilityPhase(sp.ab) then return false end
 	if (Ability.GetCooldown(sp.ab) or 0) > 0.05 then return false end
 	if (c.mana or 0) < (Ability.GetManaCost(sp.ab) or 0) then return false end
 	return true
 end
 
-function H.tick_pending_vec_hurricanes(now)
-	local pl = Players.GetLocal()
-	if not pl then return end
-	for creep, pv in pairs(state.pending_vec_hurricanes) do
-		if (not pv) or now >= pv.expire_at or not creep or not Entity.IsNPC(creep) or not Entity.IsAlive(creep) then
-			state.pending_vec_hurricanes[creep] = nil
-		elseif now >= pv.send_at then
-			if pv.target and Entity.IsNPC(pv.target) and Entity.IsAlive(pv.target) then
-				Player.PrepareUnitOrders(
-					pl,
-					Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET,
-					pv.target,
-					pv.pos or Entity.GetAbsOrigin(pv.target),
-					pv.ab,
-					Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
-					creep,
-					false, false, false, false, K.ORDER_ID, false
-				)
-				state.creep_spell_cd[pv.ab] = now + 0.45
-			end
-			state.pending_vec_hurricanes[creep] = nil
-		end
-	end
-end
+-- Clean order sender with per-unit deduplication (eliminates spam!)
+function H.unit_order(c, ord, tgt, pos, ab, force)
+	local pl = state.my_player
+	if not pl or not c or not H.is_valid_npc(c.u) then return false end
+	local now = H.now()
+	local is_cast = (ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET
+		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET
+		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION
+		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE
+		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO
+		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION)
 
--- ============================================================================
--- Global Hand of God Save Predictor (Projectiles + Low HP + Teamfight + Purge)
--- ============================================================================
-function H.get_ally_incoming_damage(ally, now, window)
-	local total = 0
-	local atr = state.allies[ally]
-	if atr and (atr.dot_dps or 0) > 0 then
-		total = total + atr.dot_dps * window
-	end
-	for _, pr in pairs(state.incoming_projs) do
-		if pr and pr.target and H.same_entity(pr.target, ally) and pr.impact_at <= (now + window) and pr.impact_at >= (now - 0.08) then
-			total = total + (pr.dmg or 0)
-		end
-	end
-	return total
-end
-
-function H.count_enemies_near_pos(pos, rad, now)
-	if not pos then return 0, math.huge end
-	local cnt, min_d = 0, math.huge
-	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.invuln and not tr.out_of_game and tr.pos and H.is_real_enemy_hero(h) then
-			local vis_ok = (not tr.dormant) or ((now - (tr.last_seen or 0)) <= 1.2)
-			if vis_ok then
-				local d = H.dist2d(pos, tr.pos)
-				if d <= rad then
-					cnt = cnt + 1
-					if d < min_d then min_d = d end
-				end
-			end
-		end
-	end
-	return cnt, min_d
-end
-
-function H.run_hand_of_god_save(me, now)
-	if not ui.hog_enable:Get() then
-		state.hog_alert = nil
-		return false
-	end
-	local ok_hog, hog = H.can_cast_action(me, "hand_of_god", false)
-	if not ok_hog or not hog then return false end
-	if (now - (state.last_hog_cast_at or 0)) < 1.0 then return false end
-
-	local mp = Entity.GetAbsOrigin(me)
-	local ping = H.ping()
-	local cp = (Ability.GetCastPoint(hog) or 0.30) + ping + 0.12
-	local ally_thr = ui.hog_hp_pct:Get() or 28
-	local self_thr = ui.hog_self_hp_pct:Get() or 26
-	local min_allies = ui.hog_min_allies:Get() or 3
-	local use_proj = ui.hog_proj_predict:Get()
-	local has_purge = ui.hog_purge_debuffs:Get() and H.has_hog_purge_talent(me)
-
-	local urgent_target, urgent_reason = nil, nil
-	local injured_combat = 0
-
-	for ally, atr in pairs(state.allies) do
-		if atr.alive and not atr.dormant and atr.pos and not atr.invuln and not atr.has_grave and not atr.ice_blast then
-			local is_me = H.same_entity(ally, me)
-			local thr = is_me and self_thr or ally_thr
-			local n_en, min_ed = H.count_enemies_near_pos(atr.pos, 950, now)
-			local inc_dmg = use_proj and H.get_ally_incoming_damage(ally, now, cp + 0.25) or 0
-			local proj_lethal = inc_dmg > 0 and (atr.hp - inc_dmg) <= math.max(85, atr.max_hp * 0.12)
-			local in_danger = (n_en > 0) or (inc_dmg > 0) or ((atr.dot_dps or 0) > 0)
-
-			if in_danger and atr.hp_pct <= 55 then
-				injured_combat = injured_combat + 1
-			end
-
-			local should_save = false
-			local reason = nil
-			if proj_lethal then
-				should_save = true
-				reason = "LETHAL PROJ"
-			elseif in_danger and atr.hp_pct <= thr then
-				should_save = true
-				reason = string.format("LOW HP %.0f%%", atr.hp_pct)
-			elseif has_purge and in_danger and (atr.stunned or atr.silenced) and atr.hp_pct <= (thr + 22) and min_ed <= 750 then
-				should_save = true
-				reason = "PURGE SAVE"
-			end
-
-			if should_save then
-				-- Check if nearby Mekansm / Greaves alone can save Chen or local ally before burning global ult
-				if mp and H.dist2d(mp, atr.pos) <= 1150 and not proj_lethal and atr.hp_pct > 15 then
-					for _, mid in ipairs({ "greaves", "mekansm" }) do
-						if H.is_hud_item_enabled(mid, "sup") then
-							local ok_m, m_ent = H.can_cast_action(me, mid, false)
-							if ok_m and m_ent then
-								if H.cast_order(me, mid, nil, nil, true) then
-									H.mark_auto_order_tick()
-									H.dbg("Saved local ally with " .. mid .. " before Hand of God")
-									return true
-								end
-							end
-						end
-					end
-				end
-				urgent_target = ally
-				urgent_reason = reason
-				break
+	if not force and not is_cast then
+		if (state.unit_ord_cd[c.idx] or 0) > now then return false end
+		local prev = state.unit_last_ord[c.idx]
+		local t_idx = (tgt and Entity.IsEntity(tgt)) and H.idx(tgt) or -1
+		if prev and prev.ord == ord then
+			local age = now - prev.at
+			if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET and t_idx == prev.tgt_idx and t_idx > 0 then
+				if age < 0.70 and (NPC.IsAttacking(c.u) or NPC.IsRunning(c.u) or age < 0.30) then return false end
+			elseif (ord == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE) and pos and prev.pos then
+				if age < 0.75 and H.dist2d(pos, prev.pos) <= 150 and (NPC.IsRunning(c.u) or NPC.IsAttacking(c.u) or age < 0.35) then return false end
+				if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE and NPC.IsAttacking(c.u) and age < 1.15 then return false end
 			end
 		end
 	end
 
-	if (not urgent_target) and injured_combat >= min_allies then
-		urgent_target = me
-		urgent_reason = string.format("TEAM HEAL x%d", injured_combat)
-	end
-
-	if (not urgent_target) and ui.hog_save_creeps:Get() then
-		local creeps = H.get_my_creeps(me, now)
-		for i = 1, #creeps do
-			local c = creeps[i]
-			if c.ancient and c.hp_pct <= ally_thr and H.count_enemies_near_pos(c.pos, 850, now) > 0 then
-				urgent_target = c.u
-				urgent_reason = "ANCIENT SAVE"
-				break
-			end
-		end
-	end
-
-	if urgent_target then
-		local sent, sent_ent = H.cast_order(me, "hand_of_god", nil, nil, true)
-		if sent then
-			H.mark_auto_order_tick()
-			H.begin_pending_cast(me, "hand_of_god", sent_ent, me, mp, now)
-			state.hog_alert = {
-				text = (NPC.GetUnitName(urgent_target) or "Ally"):gsub("^npc_dota_hero_", ""):gsub("_", " "):upper() .. " • " .. tostring(urgent_reason),
-				until_at = now + 3.0,
-			}
-			H.dbg("Hand of God Save: " .. tostring(urgent_reason))
-			return true
-		end
-	end
-	return false
-end
-
--- ============================================================================
--- Divine Favor, Support Items, Neutrals & Wand/Faerie Savers
--- ============================================================================
-function H.run_divine_favor(me, now, in_combo)
-	local ok_df, df_ent = H.can_cast_action(me, "divine_favor", false)
-	if not ok_df or not df_ent then return false end
-	if (now - (state.last_df_cast_at or 0)) < 0.35 then return false end
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return false end
-	local cr = H.spell_cast_range(me, df_ent, K.SPELLS.divine_favor, "divine_favor")
-
-	-- 1. Endangered or low-HP ally hero within 1200u
-	if ui.df_auto_ally:Get() or (in_combo and ui.combo_divine_favor_self:Get()) then
-		local thr = ui.df_hp_pct:Get() or 65
-		local best_a, best_score = nil, math.huge
-		for ally, atr in pairs(state.allies) do
-			if atr.alive and not atr.dormant and atr.pos and not atr.invuln and not atr.has_df
-				and not NPC.HasState(ally, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-				and H.dist2d(mp, atr.pos) <= cr then
-				local n_en = H.count_enemies_near_pos(atr.pos, 950, now)
-				local in_danger = (n_en > 0) or ((atr.dot_dps or 0) > 0) or (H.get_ally_incoming_damage(ally, now, 0.8) > 0)
-				local want = (in_combo and n_en > 0 and atr.hp_pct <= 92)
-					or (ui.df_auto_ally:Get() and ((in_danger and atr.hp_pct <= thr) or (atr.hp_pct <= math.min(thr, 38))))
-				if want and atr.hp_pct < best_score then
-					best_score = atr.hp_pct
-					best_a = ally
-				end
-			end
-		end
-		if best_a then
-			local sent, sent_ent = H.cast_order(me, "divine_favor", best_a, Entity.GetAbsOrigin(best_a), true)
-			if sent then
-				H.begin_pending_cast(me, "divine_favor", sent_ent, best_a, Entity.GetAbsOrigin(best_a), now)
-				H.dbg("Divine Favor cast on ally/self")
-				return true
-			end
-		end
-	end
-
-	-- 2. Buff top combat/pushing creep when pushing or in combo near enemies/buildings
-	if ui.df_creep_boost:Get() and (in_combo or ui.wave_push_key:IsDown()) then
-		local creeps = H.get_my_creeps(me, now)
-		for i = 1, #creeps do
-			local c = creeps[i]
-			if c.pos and H.dist2d(mp, c.pos) <= cr and not NPC.HasModifier(c.u, "modifier_chen_divine_favor")
-				and not NPC.HasState(c.u, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-				and (in_combo or NPC.IsAttacking(c.u) or H.count_enemies_near_pos(c.pos, 950, now) > 0) then
-				local sent, sent_ent = H.cast_order(me, "divine_favor", c.u, c.pos, true)
-				if sent then
-					H.begin_pending_cast(me, "divine_favor", sent_ent, c.u, c.pos, now)
-					return true
-				end
-			end
-		end
-	end
-	return false
-end
-
-function H.run_support_savers(me, now, in_combo)
-	if not ui.items_enable:Get() then return false end
-	if (not in_combo) and not ui.self_items_outside:Get() and not ui.support_save_allies:Get() then return false end
-	if (now - (state.last_support_save_at or 0)) < 0.16 then return false end
-	if H.queue_len() >= 4 or H.is_hog_channelling(me) or H.is_self_cycloned(me) then return false end
-	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
-
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return false end
-	local my_hp = H.hp_pct(me)
-	local heal_thr = ui.support_heal_hp:Get() or 68
-	local pipe_min = ui.pipe_crimson_enemies:Get() or 2
-	local save_thr = ui.solar_pavise_hp:Get() or 65
-	local save_allies = ui.support_save_allies:Get()
-
-	local nearby_enemies = H.count_enemies_near_pos(mp, 1050, now)
-	local lowest_ally, lowest_hp = nil, 101
-	local best_dispel_ally, best_invis_ally, best_force_ally = nil, nil, nil
-	local injured_near_count = 0
-
-	for ally, atr in pairs(state.allies) do
-		if atr.alive and not atr.dormant and atr.pos and not atr.invuln then
-			local d = H.dist2d(mp, atr.pos)
-			if d <= 1200 then
-				local n_en = H.count_enemies_near_pos(atr.pos, 900, now)
-				if (n_en > 0 or (atr.dot_dps or 0) > 0) and atr.hp_pct <= heal_thr then
-					injured_near_count = injured_near_count + 1
-				end
-				if (save_allies or H.same_entity(ally, me)) and (n_en > 0 or (atr.dot_dps or 0) > 0 or atr.stunned or atr.silenced) then
-					if atr.hp_pct < lowest_hp then
-						lowest_hp = atr.hp_pct
-						lowest_ally = ally
-					end
-					if (atr.silenced or atr.rooted or atr.stunned or atr.has_purge_debuff) and not atr.has_lotus and d <= 900 then
-						best_dispel_ally = ally
-					end
-					if not atr.has_glimmer and not NPC.HasState(ally, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
-						and atr.hp_pct <= save_thr and d <= 600 then
-						best_invis_ally = ally
-					end
-					if atr.hp_pct <= math.min(40, save_thr) and n_en > 0 and d <= 550 then
-						best_force_ally = ally
-					end
-				end
-			end
-		end
-	end
-
-	for _, menu_name in ipairs(ui.support_items:ListEnabled() or {}) do
-		local id, def = H.find_item_by_menu(menu_name)
-		if id and def and H.is_hud_item_enabled(id, "sup") then
-			local ok, ent = H.can_cast_action(me, id, false)
-			if ok and ent then
-				local fire, tgt, pos = false, nil, mp
-				local cr = H.spell_cast_range(me, ent, def, id)
-				if id == "greaves" then
-					local silenced_or_rooted = NPC.IsSilenced(me) or H.is_rooted_or_leashed(me)
-					fire = injured_near_count >= 1 or (nearby_enemies > 0 and silenced_or_rooted) or (my_hp <= heal_thr and nearby_enemies > 0)
-				elseif id == "mekansm" then
-					fire = (injured_near_count >= 1 or (my_hp <= heal_thr and nearby_enemies > 0))
-						and not NPC.HasModifier(me, "modifier_item_mekansm_noheal")
-				elseif id == "bearing" or id == "drums" then
-					fire = (in_combo or ui.wave_push_key:IsDown()) and (nearby_enemies > 0 or #H.get_my_creeps(me, now) >= 2)
-				elseif id == "pipe" then
-					fire = not NPC.HasModifier(me, "modifier_item_pipe_barrier") and nearby_enemies >= pipe_min
-				elseif id == "crimson" then
-					fire = not NPC.HasModifier(me, "modifier_item_crimson_guard_extra") and nearby_enemies >= pipe_min
-				elseif id == "arcane_boots" then
-					fire = H.mp_pct(me) <= 70
-				elseif id == "holy_locket" then
-					if lowest_ally and lowest_hp <= heal_thr and H.dist2d(mp, state.allies[lowest_ally].pos) <= cr
-						and (Item.GetCurrentCharges(ent) or 0) >= 8 then
-						fire, tgt, pos = true, lowest_ally, state.allies[lowest_ally].pos
-					end
-				elseif id == "solar" then
-					if lowest_ally and not state.allies[lowest_ally].has_solar
-						and (lowest_hp <= save_thr or (in_combo and lowest_hp <= 95))
-						and H.dist2d(mp, state.allies[lowest_ally].pos) <= cr then
-						fire, tgt, pos = true, lowest_ally, state.allies[lowest_ally].pos
-					end
-				elseif id == "pavise" then
-					if lowest_ally and not state.allies[lowest_ally].has_pavise and lowest_hp <= save_thr
-						and H.dist2d(mp, state.allies[lowest_ally].pos) <= cr then
-						fire, tgt, pos = true, lowest_ally, state.allies[lowest_ally].pos
-					end
-				elseif id == "glimmer" and best_invis_ally then
-					fire, tgt, pos = true, best_invis_ally, state.allies[best_invis_ally].pos
-				elseif id == "lotus" and best_dispel_ally then
-					fire, tgt, pos = true, best_dispel_ally, state.allies[best_dispel_ally].pos
-				elseif (id == "force_staff" or id == "hurricane_pike") and best_force_ally then
-					local f_pos = state.allies[best_force_ally].pos
-					local fnt = H.get_fountain_pos(me)
-					local fwd = H.get_forward(best_force_ally)
-					if f_pos and fnt and fwd then
-						local dx, dy = H.norm2d(fnt.x - f_pos.x, fnt.y - f_pos.y)
-						if (fwd.x * dx + fwd.y * dy) >= 0.45 then
-							fire, tgt, pos = true, best_force_ally, f_pos
-						end
-					end
-				elseif id == "ghost" then
-					fire = nearby_enemies > 0 and my_hp <= math.min(45, save_thr)
-						and not NPC.HasModifier(me, "modifier_ghost_state")
-				elseif id == "bkb" then
-					fire = in_combo and nearby_enemies >= 2 and my_hp <= math.min(50, save_thr)
-						and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
-				end
-
-				if fire then
-					local sent, sent_ent = H.cast_order(me, id, tgt, pos, true)
-					if sent then
-						H.mark_auto_order_tick()
-						state.last_support_save_at = now
-						H.begin_pending_cast(me, id, sent_ent, tgt, pos, now)
-						H.dbg("Support item: " .. id)
-						return true
-					end
-				end
-			end
-		end
-	end
-	return false
-end
-
-function H.try_neutral_saves(me, in_combo, now)
-	if not ui.neutrals_enable:Get() then return false end
-	if (now - (state.last_neutral_save_at or 0)) < 0.35 then return false end
-	if H.queue_len() >= 3 or H.is_hog_channelling(me) or H.is_self_cycloned(me) or H.is_hard_disabled(me, false)
-		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
-		return false
-	end
-	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
-
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return false end
-	local hp_pct = H.hp_pct(me)
-	local mana_pct = H.mp_pct(me)
-	local save_hp = ui.neutral_save_hp:Get() or 45
-	local nearby, closest_enemy, closest_d = 0, nil, math.huge
-	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and tr.pos then
-			local hd = H.dist2d(mp, tr.pos)
-			if hd <= 850 then
-				nearby = nearby + 1
-				if hd < closest_d then closest_d = hd; closest_enemy = h end
-			end
-		end
-	end
-
-	for _, menu_name in ipairs(ui.neutral_def:ListEnabled() or {}) do
-		local id = H.find_item_by_menu(menu_name)
-		if id and H.is_hud_item_enabled(id, "neu_def") then
-			local ok, ent = H.can_cast_action(me, id, false)
-			if ok and ent then
-				local fire, tgt, pos = false, me, mp
-				if id == "minotaur_horn" then
-					fire = nearby > 0 and hp_pct <= save_hp and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
-				elseif id == "psychic_headband" and closest_enemy and closest_d <= 360 then
-					local ctr = state.enemies[closest_enemy]
-					if ctr and not ctr.immune and not ctr.invuln and not ctr.lotus and not ctr.linken and hp_pct <= save_hp then
-						fire, tgt, pos = true, closest_enemy, ctr.pos
-					end
-				elseif id == "idol_of_screeauk" or id == "ash_legion_shield" or id == "metamorphic_mandible" then
-					fire = nearby > 0 and hp_pct <= save_hp + 15
-				elseif id == "seeds_of_serenity" then
-					fire = (nearby > 0 and hp_pct <= save_hp + 15) or hp_pct <= math.min(50, save_hp)
-					tgt = nil
-				elseif id == "polliwog_charm" then
-					fire = (nearby > 0 and hp_pct <= save_hp + 20) or hp_pct <= math.min(55, save_hp)
-				elseif id == "mana_draught" then
-					fire = (not in_combo) and (not NPC.IsAttacking(me)) and mana_pct <= 55
-				elseif id == "flicker" then
-					fire = (NPC.IsSilenced(me) or (nearby > 0 and closest_d <= 450 and hp_pct <= save_hp))
-						and not H.is_rooted_or_leashed(me)
-				end
-				if fire then
-					local sent, sent_ent = H.cast_order(me, id, tgt, pos, true)
-					if sent then
-						H.mark_auto_order_tick()
-						state.last_neutral_save_at = now
-						H.begin_pending_cast(me, id, sent_ent, tgt, pos, now)
-						return true
-					end
-				end
-			end
-		end
-	end
-	return false
-end
-
-function H.run_auto_wand_faerie(me, now)
-	if not ui.auto_wand_faerie or not ui.auto_wand_faerie:Get() then return false end
-	if (now - (state.last_wand_at or 0)) < 0.30 then return false end
-	if H.is_hard_disabled(me, false) or H.is_self_cycloned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
-		return false
-	end
-	local hp_pct = H.hp_pct(me)
-	local thr = ui.wand_hp_pct and ui.wand_hp_pct:Get() or 25
-	if hp_pct > thr then return false end
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp or H.count_enemies_near_pos(mp, 950, now) == 0 then return false end
-
-	local wand_names = { "item_holy_locket", "item_magic_wand", "item_magic_stick", "item_faerie_fire" }
-	for i = 1, #wand_names do
-		local it = NPC.GetItem(me, wand_names[i], true)
-		if it and Item.IsItemEnabled(it) and (Ability.GetCooldown(it) or 0) <= 0.05 then
-			local ch = Item.RequiresCharges(it) and (Item.GetCurrentCharges(it) or 0) or 1
-			if ch > 0 then
-				Ability.CastNoTarget(it, false, false, true, K.ORDER_ID)
-				state.last_wand_at = now
-				return true
-			end
-		end
-	end
-	return false
-end
-
--- ============================================================================
--- Creep Abuses: Chain-CC, Buffs, Harpy Vision, Satyr Purge, Rescue, Stacker
--- ============================================================================
-function H.get_target_cc_remaining(target, tr, now)
-	local cc_rem = math.max(0, (tr and tr.cc_end or 0) - now)
-	local hard_rem = math.max(0, (tr and tr.hard_disable_end or 0) - now)
-	if state.hex_flight and state.hex_flight.target == target and now < state.hex_flight.expire_at then
-		local r = math.max(0, state.hex_flight.hex_end - now)
-		cc_rem = math.max(cc_rem, r)
-		hard_rem = math.max(hard_rem, r)
-	end
-	if state.atos_flight and state.atos_flight.target == target and now < state.atos_flight.until_at then
-		cc_rem = math.max(cc_rem, (state.atos_flight.until_at - now) + 1.5)
-	end
-	local cf = state.target_cc_flight[target]
-	if cf and now < cf.until_at then
-		local r = math.max(0, cf.cc_end - now)
-		cc_rem = math.max(cc_rem, r)
-		hard_rem = math.max(hard_rem, r)
-	end
-	return cc_rem, hard_rem
-end
-
-function H.run_creep_passive_abuses(me, now, in_combo)
-	local pl = Players.GetLocal()
-	if not pl then return false end
-	local mp = Entity.GetAbsOrigin(me)
-	local creeps = H.get_my_creeps(me, now)
-	if #creeps == 0 then return false end
-
-	for i = 1, #creeps do
-		local c = creeps[i]
-		if c.pos then
-			for j = 1, #c.spells do
-				local sp = c.spells[j]
-				local def = sp.def
-				if H.can_creep_cast(c, sp, now) then
-					-- 1. Harpy Scout Flying Vision Toggle (only when moving or near danger)
-					if sp.name == "harpy_scout_take_off" and ui.creep_harpy_vision:Get() then
-						local is_on = Ability.GetToggleState and Ability.GetToggleState(sp.ab)
-						local mana_pct = (NPC.GetMaxMana(c.u) or 1) > 0 and ((c.mana / math.max(1, NPC.GetMaxMana(c.u))) * 100) or 100
-						local want_fly = (NPC.IsRunning(c.u) == true) or H.count_enemies_near_pos(c.pos, 1450, now) > 0 or in_combo
-						if (not is_on) and want_fly and mana_pct >= 45 then
-							H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE, nil, nil, sp.ab)
-							state.creep_spell_cd[sp.ab] = now + 1.2
-							break
-						end
-
-					-- 2. Prowler Shaman Auto-Cast Freeze
-					elseif sp.name == "spawnlord_master_freeze" then
-						if Ability.GetAutoCastState and not Ability.GetAutoCastState(sp.ab) then
-							H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO, nil, nil, sp.ab)
-							state.creep_spell_cd[sp.ab] = now + 1.2
-							break
-						end
-
-					-- 3. Friendly Buffs, Heals & Water Bubbles
-					elseif ui.creep_auto_buffs:Get() and (def.role == "buff" or def.role == "heal" or def.role == "shield") then
-						local cr = Ability.GetCastRange(sp.ab) or def.range or 600
-						local best_ally, best_score = nil, math.huge
-						for ally, atr in pairs(state.allies) do
-							if atr.alive and not atr.dormant and atr.pos and not atr.invuln
-								and not NPC.HasState(ally, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-								and H.dist2d(c.pos, atr.pos) <= cr then
-								if def.role == "buff" then
-									if (not def.mod or not NPC.HasModifier(ally, def.mod))
-										and (in_combo or H.count_enemies_near_pos(atr.pos, 1100, now) > 0 or NPC.IsAttacking(ally)) then
-										local sc = H.same_entity(ally, me) and 50 or atr.hp_pct
-										if sp.name == "big_thunder_lizard_frenzy" and not H.same_entity(ally, me) then
-											sc = sc - 40
-										end
-										if sc < best_score then best_score = sc; best_ally = ally end
-									end
-								elseif def.role == "heal" and atr.hp_pct <= 82 and not atr.ice_blast then
-									if atr.hp_pct < best_score then best_score = atr.hp_pct; best_ally = ally end
-								elseif def.role == "shield" and atr.hp_pct <= 78 and H.count_enemies_near_pos(atr.pos, 900, now) > 0 then
-									if atr.hp_pct < best_score then best_score = atr.hp_pct; best_ally = ally end
-								end
-							end
-						end
-						-- Also heal injured persuaded creeps with Troll Priest if heroes are full
-						if (not best_ally) and def.role == "heal" then
-							for k = 1, #creeps do
-								local oc = creeps[k]
-								if oc.pos and oc.hp_pct <= 75 and H.dist2d(c.pos, oc.pos) <= cr then
-									best_ally = oc.u
-									break
-								end
-							end
-						end
-						if best_ally then
-							if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, best_ally, Entity.GetAbsOrigin(best_ally), sp.ab) then
-								state.creep_spell_cd[sp.ab] = now + 0.55
-								break
-							end
-						end
-
-					-- 4. Satyr Trickster Purge on Debuffed Allies
-					elseif sp.name == "satyr_trickster_purge" and ui.creep_satyr_purge:Get() then
-						local cr = Ability.GetCastRange(sp.ab) or def.range or 450
-						for ally, atr in pairs(state.allies) do
-							if atr.alive and not atr.dormant and atr.pos and (atr.silenced or atr.rooted or atr.has_purge_debuff)
-								and H.dist2d(c.pos, atr.pos) <= cr then
-								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, ally, atr.pos, sp.ab) then
-									state.creep_spell_cd[sp.ab] = now + 0.50
-									break
-								end
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-
-	-- 5. Wildwing Hurricane Peel for endangered Chen/ally outside combo
-	if ui.creep_wildwing_hurricane:Get() and not in_combo and mp then
-		for i = 1, #creeps do
-			local c = creeps[i]
-			if c.pos then
-				for j = 1, #c.spells do
-					local sp = c.spells[j]
-					if sp.name == "enraged_wildkin_hurricane" and H.can_creep_cast(c, sp, now) then
-						local cr = Ability.GetCastRange(sp.ab) or sp.def.range or 500
-						for h, tr in pairs(state.enemies) do
-							if tr.alive and not tr.dormant and tr.pos and not tr.immune and not tr.invuln
-								and H.dist2d(mp, tr.pos) <= 320 and H.hp_pct(me) <= 45 and H.dist2d(c.pos, tr.pos) <= cr then
-								local push_to = H.extend2d(mp, tr.pos, 450)
-								Player.PrepareUnitOrders(
-									pl,
-									Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION,
-									nil,
-									push_to,
-									sp.ab,
-									Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
-									c.u,
-									false, false, false, false, K.ORDER_ID, false
-								)
-								state.pending_vec_hurricanes[c.u] = {
-									ab = sp.ab,
-									target = h,
-									pos = H.copy_vec(tr.pos),
-									send_at = now + 0.075,
-									expire_at = now + 0.45,
-								}
-								state.creep_spell_cd[sp.ab] = now + 0.55
-								break
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-	return false
-end
-
-function H.run_creep_rescue(me, now)
-	if not ui.auto_creep_recall:Get() then return false end
-	local creeps = H.get_my_creeps(me, now)
-	if #creeps == 0 then return false end
-	local pl = Players.GetLocal()
-	local mp = Entity.GetAbsOrigin(me)
-	local fnt = H.get_fountain_pos(me)
-	if not pl or not mp then return false end
-
-	local thr = ui.persuade_recall_hp:Get() or 25
-	local far_endangered = false
-	for i = 1, #creeps do
-		local c = creeps[i]
-		if c.pos and c.u ~= state.stack_creep and c.hp_pct <= thr and H.count_enemies_near_pos(c.pos, 850, now) > 0 then
-			if H.dist2d(mp, c.pos) > 1050 and c.is_persuaded then
-				far_endangered = true
-			end
-			local retreat_pt = H.extend2d(c.pos, fnt, 700)
-			H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, retreat_pt, nil)
-		end
-	end
-
-	-- Self-cast Holy Persuasion to teleport far endangered creeps to Chen (only when Chen is safe)
-	if far_endangered and not H.is_hog_channelling(me) and H.count_enemies_near_pos(mp, 800, now) == 0 then
-		local ok_p, p_ent = H.can_cast_action(me, "persuasion", false)
-		if ok_p and p_ent then
-			if H.cast_order(me, "persuasion", me, mp, true) then
-				H.dbg("Auto Creep Recall: self-cast Holy Persuasion")
-				return true
-			end
-		end
-	end
-	return false
-end
-
-function H.run_creep_combo_ai(me, target, tr, now, harass_only)
-	if not target or not tr then return false end
-	local tp = H.target_pos(target, tr)
-	if not tp then return false end
-	local pl = Players.GetLocal()
-	if not pl then return false end
-	local mp = Entity.GetAbsOrigin(me)
-	local creeps = H.get_my_creeps(me, now)
-	if #creeps == 0 then return false end
-
-	local gap = ui.creep_chain_gap:Get() or 0.15
-	local chain_cc = (not harass_only) and ui.creep_chain_cc:Get()
-	local cc_rem, hard_rem = H.get_target_cc_remaining(target, tr, now)
-	local air_rem = math.max(0, (tr.cyclone_end or 0) - now)
-
-	for i = 1, #creeps do
-		local c = creeps[i]
-		if c.pos and c.u ~= state.stack_creep then
-			local d = H.dist2d(c.pos, tp)
-			local acted = false
-
-			if air_rem <= 0.25 and not tr.invuln and not tr.out_of_game then
-				for j = 1, #c.spells do
-					local sp = c.spells[j]
-					local def = sp.def
-					if H.can_creep_cast(c, sp, now) then
-						local allow_spell = true
-						if harass_only then
-							allow_spell = (sp.name == "harpy_storm_chain_lightning" or sp.name == "satyr_hellcaller_shockwave"
-								or sp.name == "satyr_trickster_purge" or sp.name == "satyr_soulstealer_mana_burn"
-								or sp.name == "warpine_raider_seed_shot")
-						end
-
-						if allow_spell then
-							-- Chain CC Check (Zero Overlap!)
-							if def.role == "cc" then
-								if not chain_cc or tr.immune or (tr.linken and def.target == "enemy") then
-									allow_spell = false
-								elseif cc_rem > gap or hard_rem > gap then
-									allow_spell = false
-								end
-							elseif def.role == "purge" then
-								if (not ui.creep_satyr_purge:Get()) or tr.immune or tr.dormant then
-									allow_spell = false
-								elseif (not tr.has_purge_buff) and (not NPC.IsIllusion(target)) and cc_rem > 0.2 then
-									allow_spell = false
-								end
-							elseif def.role == "displace" then
-								if (not ui.creep_wildwing_hurricane:Get()) or tr.immune or tr.dormant or not mp then
-									allow_spell = false
-								elseif H.dist2d(mp, tp) <= 450 then
-									allow_spell = false
-								end
-							elseif def.role == "nuke" or def.role == "debuff" or def.role == "disarm" then
-								if tr.immune and def.role ~= "summon" then
-									allow_spell = false
-								end
-								if def.role == "disarm" and tr.disarmed then
-									allow_spell = false
-								end
-							elseif def.role == "buff" or def.role == "heal" or def.role == "shield" or def.role == "vision" or def.role == "zone" then
-								allow_spell = false
-							end
-						end
-
-						if allow_spell then
-							if def.target == "none" then
-								local eff_r = (def.radius or 250) - 35
-								if d <= eff_r then
-									if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab) then
-										state.creep_spell_cd[sp.ab] = now + 0.50
-										if def.role == "cc" then
-											local dur = def.cc_dur or 1.4
-											local flight_end = now + (def.cp or 0.35) + 0.12
-											state.target_cc_flight[target] = { until_at = flight_end, cc_end = flight_end + dur }
-											cc_rem = dur
-											hard_rem = dur
-										end
-										acted = true
-										break
-									end
-								elseif def.role == "cc" and not harass_only and d <= (eff_r + 420) then
-									local pred = H.predict_enemy_pos(target, def.cp or 0.35, now) or tp
-									H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, pred, nil)
-									acted = true
-									break
-								end
-							elseif def.target == "enemy" or def.target == "both" then
-								local cr = (Ability.GetCastRange(sp.ab) or def.range or 600) + 15
-								if not tr.dormant and d <= cr then
-									if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, target, tp, sp.ab) then
-										state.creep_spell_cd[sp.ab] = now + 0.45
-										if def.role == "cc" then
-											local travel = def.speed and (d / def.speed) or 0.20
-											local flight_end = now + (def.cp or 0.3) + travel + 0.10
-											state.target_cc_flight[target] = { until_at = flight_end, cc_end = flight_end + (def.cc_dur or 1.4) }
-											cc_rem = def.cc_dur or 1.4
-											hard_rem = cc_rem
-										end
-										acted = true
-										break
-									end
-								end
-							elseif def.target == "point" then
-								local cr = (Ability.GetCastRange(sp.ab) or def.range or 600) + 15
-								local lead = (def.cp or 0.35) + (def.speed and (d / def.speed) or 0.45)
-								local pred = H.predict_enemy_pos(target, math.min(1.3, lead), now) or tp
-								if H.dist2d(c.pos, pred) <= cr then
-									if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, sp.ab) then
-										state.creep_spell_cd[sp.ab] = now + 0.55
-										if def.role == "cc" then
-											local flight_end = now + math.min(1.5, lead) + 0.12
-											state.target_cc_flight[target] = { until_at = flight_end, cc_end = flight_end + (def.cc_dur or 1.5) }
-											cc_rem = def.cc_dur or 1.5
-											hard_rem = cc_rem
-										end
-										acted = true
-										break
-									end
-								end
-							elseif def.target == "vector_unit" and mp then
-								local cr = (Ability.GetCastRange(sp.ab) or def.range or 500) + 15
-								if not tr.dormant and d <= cr then
-									local pull_to = H.extend2d(tp, mp, 420)
-									Player.PrepareUnitOrders(
-										pl,
-										Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION,
-										nil,
-										pull_to,
-										sp.ab,
-										Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
-										c.u,
-										false, false, false, false, K.ORDER_ID, false
-									)
-									state.pending_vec_hurricanes[c.u] = {
-										ab = sp.ab,
-										target = target,
-										pos = H.copy_vec(tp),
-										send_at = now + 0.075,
-										expire_at = now + 0.45,
-									}
-									state.creep_spell_cd[sp.ab] = now + 0.55
-									acted = true
-									break
-								end
-							end
-						end
-					end
-				end
-			end
-
-			-- Bodyblock or Attack Target if no spell was cast this tick
-			if (not acted) and (ui.combo_creep_focus:Get() or harass_only) then
-				local speed_sq = (tr.vx or 0) * (tr.vx or 0) + (tr.vy or 0) * (tr.vy or 0)
-				local is_fleeing = speed_sq > (180 * 180) and not tr.stunned and not tr.rooted
-				local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(c.u)) or 150
-				if (not harass_only) and ui.combo_bodyblock:Get() and is_fleeing and atk_r <= 250 and (i % 2 == 0) and d <= 420 then
-					local block_pt = H.predict_enemy_pos(target, 0.35, now) or tp
-					H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, block_pt, nil)
-				elseif not tr.dormant and not tr.invuln and not tr.out_of_game then
-					H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil)
-				else
-					H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE, nil, tp, nil)
-				end
-			end
-		end
+	local issuer = Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY
+	local ef = (ord ~= Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION)
+	Player.PrepareUnitOrders(pl, ord, tgt, pos or Vector(0, 0, 0), ab, issuer, c.u, false, false, false, ef, K.ORDER_ID, false)
+	state.unit_ord_cd[c.idx] = now + (is_cast and 0.14 or 0.18)
+	if not is_cast then
+		state.unit_last_ord[c.idx] = { ord = ord, tgt_idx = (tgt and Entity.IsEntity(tgt)) and H.idx(tgt) or -1, pos = pos and H.copy_vec(pos) or nil, at = now }
+	elseif ord ~= Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE and ord ~= Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO then
+		state.unit_last_ord[c.idx] = nil
 	end
 	return true
 end
 
--- ============================================================================
--- Auto Persuade (Best Priority, Level Req, Shard & Scepter Ancient Limits)
--- ============================================================================
-function H.run_auto_persuade(me, now, force_manual)
-	local mode = ui.persuade_mode:Get() -- 0=Off, 1=Best Priority Only, 2=Fill Any + Upgrade
-	if (not force_manual) and (not ui.auto_persuade:Get() or mode == 0) then return false end
-	if (now - (state.last_persuade_at or 0)) < 0.85 then return false end
+-- Two-step vector cast for Wildwing Hurricane (EF:0, 0.075s gap)
+function H.cast_hurricane(c, sp, target_u, from_pos, push_to, now)
+	local pl = state.my_player
+	if not pl or not H.is_valid_npc(c.u) or not H.is_valid_npc(target_u) then return false end
+	Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION, nil, push_to, sp.ab,
+		Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, c.u, false, false, false, false, K.ORDER_ID, false)
+	state.vec_pending[c.idx] = {
+		creep = c.u, ab = sp.ab, target = target_u, pos = H.copy_vec(from_pos),
+		send_at = now + 0.075, expire_at = now + 0.45,
+	}
+	state.unit_spell_cd[sp.ab_idx] = now + 0.60
+	return true
+end
 
-	local ok_p, p_ent = H.can_cast_action(me, "persuasion", false)
-	if not ok_p or not p_ent then return false end
-
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return false end
-	if not force_manual then
-		local near_en = H.count_enemies_near_pos(mp, 900, now)
-		if near_en > 0 then return false end
-		local my_mana = NPC.GetMana(me) or 0
-		if H.count_enemies_near_pos(mp, 1600, now) > 0 and my_mana < 220 then return false end
-	end
-
-	local max_units, level_req, max_ancients = H.get_persuasion_limits(me)
-	if max_units <= 0 then return false end
-
-	local cr = H.spell_cast_range(me, p_ent, K.SPELLS.persuasion, "persuasion")
-	local search_r = force_manual and (cr + 350) or cr
-
-	local creeps = H.get_my_creeps(me, now)
-	local pers_count, anc_count = 0, 0
-	local worst_rank = -1
-	for i = 1, #creeps do
-		if creeps[i].is_persuaded then
-			pers_count = pers_count + 1
-			if creeps[i].ancient then anc_count = anc_count + 1 end
-			if creeps[i].rank > worst_rank then worst_rank = creeps[i].rank end
-		end
-	end
-
-	local cursor = force_manual and Input.GetWorldCursorPos() or nil
-	local my_team = Entity.GetTeamNum(me)
-	local best_u, best_score = nil, math.huge
-
-	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if u and Entity.IsNPC(u) and Entity.IsAlive(u) and not Entity.IsDormant(u)
-			and Entity.GetTeamNum(u) ~= my_team
-			and (NPC.IsNeutral and NPC.IsNeutral(u))
-			and not (NPC.IsRoshan and NPC.IsRoshan(u))
-			and not (NPC.IsAncient and NPC.IsAncient(u) and max_ancients <= 0)
-			and not NPC.HasModifier(u, "modifier_chen_holy_persuasion")
-			and not NPC.HasModifier(u, "modifier_dominated")
-			and (state.persuade_cd_until[u] or 0) <= now
-			and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
-			local un = NPC.GetUnitName(u) or ""
-			if not un:find("miniboss", 1, true) then
-				local is_anc = H.is_ancient_unit(u, un)
-				local ulvl = H.get_unit_level(u, un)
-				local up = Entity.GetAbsOrigin(u)
-				if up and ulvl <= level_req and ((not is_anc) or anc_count < max_ancients) then
-					local d = H.dist2d(mp, up)
-					if d <= search_r then
-						local rank, in_enabled = H.get_creep_priority_rank(un)
-						local allow = false
-						if pers_count < max_units then
-							allow = force_manual or (mode == 2) or in_enabled
-						elseif (mode == 2 or force_manual) and in_enabled and rank < worst_rank then
-							allow = true
-						end
-						if allow then
-							local sc = rank * 1000 + (cursor and H.dist2d(cursor, up) or d)
-							if sc < best_score then
-								best_score = sc
-								best_u = u
-							end
-						end
-					end
-				end
+function H.tick_vec_pending(now)
+	local pl = state.my_player
+	if not pl then return end
+	for u_idx, pv in pairs(state.vec_pending) do
+		if (not pv) or now >= pv.expire_at or not H.is_valid_npc(pv.creep) then
+			state.vec_pending[u_idx] = nil
+		elseif now >= pv.send_at then
+			if H.is_valid_npc(pv.target) then
+				Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, pv.target,
+					pv.pos or Entity.GetAbsOrigin(pv.target), pv.ab,
+					Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, pv.creep, false, false, false, false, K.ORDER_ID, false)
 			end
+			state.vec_pending[u_idx] = nil
 		end
 	end
+end
 
-	if best_u then
-		local bp = Entity.GetAbsOrigin(best_u)
-		local sent, sent_ent = H.cast_order(me, "persuasion", best_u, bp, true)
-		if sent then
-			state.persuade_cd_until[best_u] = now + 2.0
-			H.mark_auto_order_tick()
-			H.begin_pending_cast(me, "persuasion", sent_ent, best_u, bp, now)
-			H.dbg("Auto Persuade: " .. tostring(NPC.GetUnitName(best_u)))
-			return true
-		end
+function H.set_all_units_mode(mode)
+	if state.global_mode == mode then
+		state.global_mode = K.UNIT_MODES.FOLLOW
+	else
+		state.global_mode = mode
 	end
-	return false
+	for i = 1, #state.units do
+		local c = state.units[i]
+		state.unit_modes[c.idx] = state.global_mode
+		c.mode = state.global_mode
+		state.unit_lane[c.idx] = nil
+		state.unit_camp[c.idx] = nil
+		state.unit_last_ord[c.idx] = nil
+	end
+	H.dbg("ALL units mode -> " .. tostring(state.global_mode))
+end
+
+function H.set_unit_mode(u_idx, mode)
+	state.unit_modes[u_idx] = mode
+	state.unit_lane[u_idx] = nil
+	state.unit_camp[u_idx] = nil
+	state.unit_last_ord[u_idx] = nil
 end
 
 -- ============================================================================
--- Auto Jungle Camp Stacker
+-- Jungle Camps & Dota 2 Lane Pressure / Auto-Push Engine
 -- ============================================================================
 function H.load_camps()
-	if state.camps_loaded then return state.camps_cache or {} end
+	if state.camps_loaded then return state.camps end
 	state.camps_loaded = true
 	local camps = {}
 	if Camps and type(Camps.GetAll) == "function" then
-		for _, camp in ipairs(Camps.GetAll() or {}) do
+		for idx, camp in ipairs(Camps.GetAll() or {}) do
 			local box = Camp and Camp.GetCampBox and Camp.GetCampBox(camp) or nil
-			local orig = Entity.GetAbsOrigin(camp)
+			local orig = Entity.IsEntity(camp) and Entity.GetAbsOrigin(camp) or nil
 			local cx, cy, cz = nil, nil, 128
 			if orig and (math.abs(orig.x) > 1 or math.abs(orig.y) > 1) then
 				cx, cy, cz = orig.x, orig.y, orig.z or 128
@@ -4061,686 +1728,868 @@ function H.load_camps()
 				cz = box.min.z or 128
 			end
 			if cx and cy then
-				camps[#camps + 1] = { pos = Vector(cx, cy, cz), box = box }
+				camps[#camps + 1] = { id = idx, pos = Vector(cx, cy, cz), box = box }
 			end
 		end
 	end
-	state.camps_cache = camps
+	state.camps = camps
 	return camps
 end
 
-function H.run_auto_stacker(me, now, force_key)
-	local active = force_key or ui.auto_stack:Get()
-	if not active then
-		state.stack_plan = nil
-		state.stack_creep = nil
-		return false
+function H.camp_neutrals(camp)
+	local out = {}
+	if not camp or not camp.pos then return out end
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if H.is_valid_npc(u) and not Entity.IsDormant(u) and (NPC.IsNeutral and NPC.IsNeutral(u))
+			and not (NPC.IsRoshan and NPC.IsRoshan(u)) then
+			local up = Entity.GetAbsOrigin(u)
+			if up then
+				local in_c = false
+				if camp.box and camp.box.min and camp.box.max then
+					in_c = (up.x >= camp.box.min.x - 100 and up.x <= camp.box.max.x + 100
+						and up.y >= camp.box.min.y - 100 and up.y <= camp.box.max.y + 100)
+				else
+					in_c = H.dist2d(up, camp.pos) <= 450
+				end
+				if in_c then out[#out + 1] = { u = u, pos = up } end
+			end
+		end
 	end
-	local pl = Players.GetLocal()
-	local mp = Entity.GetAbsOrigin(me)
-	if not pl or not mp then return false end
+	return out
+end
+
+function H.is_backdoor(tower)
+	if not H.is_valid_npc(tower) then return false end
+	return H.has_mod_set(tower, K.BACKDOOR_MODS)
+end
+
+-- Returns lane waypoints ordered from local team toward enemy Ancient
+function H.get_lane_points(lane_name)
+	local raw = K.LANES[lane_name] or K.LANES.mid
+	if state.my_team == Enum.TeamNum.TEAM_DIRE then
+		local rev = {}
+		for i = #raw, 1, -1 do rev[#rev + 1] = raw[i] end
+		return rev
+	end
+	return raw
+end
+
+function H.nearest_lane_to(pos)
+	local best_name, best_d = "mid", math.huge
+	for _, lname in ipairs({ "top", "mid", "bot" }) do
+		local pts = H.get_lane_points(lname)
+		for i = 1, #pts do
+			local d = H.dist2d(pos, pts[i])
+			if d < best_d then best_d = d; best_name = lname end
+		end
+	end
+	return best_name
+end
+
+-- Compute which lane is most pushed forward OR has weakest un-backdoored tower
+function H.most_pushed_lane()
+	local best_name, best_score = "mid", -1e9
+	local ally_fnt = H.fountain_pos(state.my_team)
+	local enemy_towers = {}
+	if Towers and type(Towers.GetAll) == "function" then
+		for _, t in ipairs(Towers.GetAll() or {}) do
+			if H.is_valid_npc(t) and Entity.GetTeamNum(t) ~= state.my_team then
+				local tp = Entity.GetAbsOrigin(t)
+				if tp then enemy_towers[#enemy_towers + 1] = { u = t, pos = tp, lane = H.nearest_lane_to(tp), bd = H.is_backdoor(t), hp = H.hp_pct(t) } end
+			end
+		end
+	end
+
+	for _, lname in ipairs({ "top", "mid", "bot" }) do
+		local pts = H.get_lane_points(lname)
+		local score = 0
+		local max_ally_prog = 0
+		for _, u in ipairs(NPCs.GetAll() or {}) do
+			if H.is_valid_npc(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) == state.my_team
+				and (NPC.IsLaneCreep and NPC.IsLaneCreep(u)) then
+				local up = Entity.GetAbsOrigin(u)
+				if up and H.nearest_lane_to(up) == lname then
+					local prog = H.dist2d(ally_fnt, up)
+					if prog > max_ally_prog then max_ally_prog = prog end
+				end
+			end
+		end
+		score = score + max_ally_prog * 0.1
+		local lane_tower = nil
+		local min_td = math.huge
+		for ti = 1, #enemy_towers do
+			local tw = enemy_towers[ti]
+			if tw.lane == lname then
+				local td = H.dist2d(ally_fnt, tw.pos)
+				if td < min_td then min_td = td; lane_tower = tw end
+			end
+		end
+		if lane_tower then
+			if not lane_tower.bd then score = score + 800 end
+			score = score + (100 - lane_tower.hp) * 6
+		else
+			score = score + 1000
+		end
+		if score > best_score then best_score = score; best_name = lname end
+	end
+	return best_name
+end
+
+function H.next_lane_goal(c, lane_name)
+	local pts = H.get_lane_points(lane_name)
+	local enemy_core = H.enemy_fountain_pos(state.my_team)
+	local nearest_i, best_d = 1, math.huge
+	for i = 1, #pts do
+		local d = H.dist2d(c.pos, pts[i])
+		if d < best_d then best_d = d; nearest_i = i end
+	end
+
+	-- Look for real enemy wave creeps or non-backdoored tower nearby first
+	local best_target_pos, best_score = nil, math.huge
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if H.is_valid_npc(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= state.my_team
+			and not (NPC.IsNeutral and NPC.IsNeutral(u)) and not (NPC.IsCourier and NPC.IsCourier(u))
+			and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+			local up = Entity.GetAbsOrigin(u)
+			if up then
+				local d = H.dist2d(c.pos, up)
+				if d <= 1650 then
+					local is_tw = NPC.IsStructure(u)
+					if (not is_tw) or (not H.is_backdoor(u)) then
+						local sc = d + (is_tw and 220 or 0)
+						if sc < best_score then best_score = sc; best_target_pos = up end
+					end
+				end
+			end
+		end
+	end
+	if best_target_pos then return best_target_pos, true end
+
+	-- Otherwise advance forward along the lane waypoints
+	local next_i = math.min(#pts, nearest_i + ((best_d <= 600) and 1 or 0))
+	local goal = pts[next_i] or enemy_core
+	if next_i == #pts and H.dist2d(c.pos, goal) <= 550 then
+		goal = enemy_core
+	end
+	return goal, false
+end
+
+function H.cast_unit_wave_spell(c, enemies_in_area, mode_tag, now)
+	if #enemies_in_area == 0 then return false end
+	for j = 1, #c.spells do
+		local sp = c.spells[j]
+		local def = sp.def
+		if def[mode_tag] and H.unit_can_cast(c, sp, now) then
+			local min_cnt = (def.role == "summon" or def.role == "buff") and 1 or 2
+			local cr = (Ability.GetCastRange(sp.ab) or def.range or def.radius or 500)
+			if def.role == "buff" then
+				if not def.mod or not NPC.HasModifier(c.u, def.mod) then
+					if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, c.u, c.pos, sp.ab, true) then
+						state.unit_spell_cd[sp.ab_idx] = now + 0.60
+						return true
+					end
+				end
+			elseif def.role == "summon" then
+				if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab, true) then
+					state.unit_spell_cd[sp.ab_idx] = now + 0.60
+					return true
+				end
+			elseif (c.mana / c.max_mana) >= 0.30 then
+				local cnt, first_e = 0, nil
+				for ei = 1, #enemies_in_area do
+					if H.dist2d(c.pos, enemies_in_area[ei].pos) <= cr then
+						cnt = cnt + 1
+						if not first_e then first_e = enemies_in_area[ei] end
+					end
+				end
+				if cnt >= min_cnt and first_e then
+					if def.target == "none" then
+						if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab, true) then
+							state.unit_spell_cd[sp.ab_idx] = now + 0.60; return true
+						end
+					elseif def.target == "point" then
+						if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, first_e.pos, sp.ab, true) then
+							state.unit_spell_cd[sp.ab_idx] = now + 0.60; return true
+						end
+					elseif def.target == "enemy" then
+						if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, first_e.u, first_e.pos, sp.ab, true) then
+							state.unit_spell_cd[sp.ab_idx] = now + 0.60; return true
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+function H.run_unit_push(c, mode, now)
+	if not c.pos then return end
+	local fnt = H.fountain_pos(state.my_team)
+	local flee_hp = ui.uc_push_flee_hp:Get() or 18
+	if flee_hp > 0 and c.hp_pct <= flee_hp and H.count_enemies(c.pos, 900) > 0 then
+		H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, H.extend2d(c.pos, fnt, 900), nil, false)
+		return
+	end
+
+	local lane = state.unit_lane[c.idx]
+	if (not lane) or mode == K.UNIT_MODES.PUSH_MAX then
+		lane = (mode == K.UNIT_MODES.PUSH_MAX) and H.most_pushed_lane() or H.nearest_lane_to(c.pos)
+		state.unit_lane[c.idx] = lane
+	end
+	local goal, has_wave = H.next_lane_goal(c, lane)
+	if has_wave then
+		local hostiles = {}
+		for _, u in ipairs(NPCs.GetAll() or {}) do
+			if H.is_valid_npc(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= state.my_team
+				and not (NPC.IsNeutral and NPC.IsNeutral(u)) then
+				local up = Entity.GetAbsOrigin(u)
+				if up and H.dist2d(c.pos, up) <= 750 then
+					hostiles[#hostiles + 1] = { u = u, pos = up }
+				end
+			end
+		end
+		if H.cast_unit_wave_spell(c, hostiles, "push", now) then return end
+	end
+	H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE, nil, goal, nil, false)
+end
+
+-- ============================================================================
+-- Smart Auto-Stack & Auto-Farm Jungle (Distinct Camp Assignment)
+-- ============================================================================
+function H.pick_camp_for_unit(c, used_camps, for_farm, cur_min)
+	local camps = H.load_camps()
+	local best, best_d = nil, math.huge
+	for i = 1, #camps do
+		local camp = camps[i]
+		local skip = used_camps[camp.id]
+		if for_farm and (state.camp_empty_min[camp.id] == cur_min) then skip = true end
+		if not skip and H.count_enemies(camp.pos, 900) == 0 then
+			local d = H.dist2d(c.pos, camp.pos)
+			if d < best_d then best_d = d; best = camp end
+		end
+	end
+	return best
+end
+
+function H.find_open_pull_point(camp, dist)
+	local fnt = H.fountain_pos(state.my_team)
+	local base = H.extend2d(camp.pos, fnt, dist)
+	if GridNav and type(GridNav.IsTraversable) == "function" then
+		if GridNav.IsTraversable(base) then return base end
+		for ang = 30, 180, 30 do
+			for _, sgn in ipairs({ 1, -1 }) do
+				local dx, dy = H.norm2d(fnt.x - camp.pos.x, fnt.y - camp.pos.y)
+				local rad = math.rad(ang * sgn)
+				local rx = dx * math.cos(rad) - dy * math.sin(rad)
+				local ry = dx * math.sin(rad) + dy * math.cos(rad)
+				local cand = Vector(camp.pos.x + rx * dist, camp.pos.y + ry * dist, camp.pos.z)
+				if GridNav.IsTraversable(cand) then return cand end
+			end
+		end
+	end
+	return base
+end
+
+function H.run_unit_stack(c, used_camps, now, force_early)
+	if not c.pos then return end
+	local dt = H.dota_time()
+	if dt < 58 then return end -- Do not run before 01:00 spawn
+	local cur_min = math.floor(dt / 60)
+	local sec = dt % 60
+	if (not force_early) and sec < 39.0 then
+		return
+	end
 
 	local camps = H.load_camps()
-	if #camps == 0 then return false end
-
-	local creeps = H.get_my_creeps(me, now)
-	if #creeps == 0 then
-		state.stack_plan = nil
-		state.stack_creep = nil
-		return false
+	local camp = state.unit_camp[c.idx] and camps[state.unit_camp[c.idx]] or nil
+	if (not camp) or used_camps[camp.id] then
+		camp = H.pick_camp_for_unit(c, used_camps, false, cur_min)
+		if not camp then return end
+		state.unit_camp[c.idx] = camp.id
 	end
+	used_camps[camp.id] = true
 
-	local dota_t = H.dota_time()
-	if dota_t < 58 then
-		state.stack_plan = nil
-		state.stack_creep = nil
-		return false
-	end
-
-	local cur_min = math.floor(dota_t / 60)
-	local sec = dota_t % 60
-	if (not force_key) and sec < 40.0 then
-		state.stack_plan = nil
-		state.stack_creep = nil
-		return false
-	end
-
-	-- Pick lowest-priority non-ancient persuaded creep to stack
-	local stack_c = creeps[#creeps]
-	for idx = #creeps, 1, -1 do
-		if not creeps[idx].ancient then
-			stack_c = creeps[idx]
-			break
-		end
-	end
-	if not stack_c or not stack_c.pos then
-		state.stack_plan = nil
-		state.stack_creep = nil
-		return false
-	end
-	state.stack_creep = stack_c.u
-
-	-- Find nearest camp within 2800u of creep
-	local best_camp, best_d = nil, math.huge
-	for i = 1, #camps do
-		local c = camps[i]
-		local d = H.dist2d(stack_c.pos, c.pos)
-		if d <= 2800 and d < best_d then
-			best_d = d
-			best_camp = c
-		end
-	end
-	if not best_camp then
-		state.stack_plan = nil
-		return false
-	end
-
-	local fnt = H.get_fountain_pos(me)
-	local wait_pt = H.find_traversable_near(stack_c.pos, H.extend2d(best_camp.pos, fnt, 520), 650)
-	local pull_pt = H.find_traversable_near(best_camp.pos, H.extend2d(best_camp.pos, fnt, 1250), 1400)
-	local pull_sec = ui.stack_sec:Get() or 53.2
-
-	state.stack_camp_pos = best_camp.pos
-	state.stack_pull_pos = pull_pt
-	state.stack_plan = {
-		creep = stack_c.label,
-		sec = sec,
-		pull_sec = pull_sec,
-		phase = (sec >= pull_sec and sec < 59.5) and "PULLING" or "WAITING",
-	}
+	local wait_pt = H.find_open_pull_point(camp, 490)
+	local pull_pt = H.find_open_pull_point(camp, 1280)
+	local base_sec = ui.uc_stack_sec:Get() or 53.2
+	local is_ranged = (c.atk_range >= 280)
+	local pull_sec = is_ranged and (base_sec + 0.2) or (base_sec - 0.3)
 
 	if sec < (pull_sec - 0.6) then
-		if H.dist2d(stack_c.pos, wait_pt) > 95 then
-			H.issue_creep_order(pl, stack_c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, wait_pt, nil)
+		if H.dist2d(c.pos, wait_pt) > 120 then
+			H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, wait_pt, nil, false)
 		end
-	elseif sec >= pull_sec and sec < 55.2 then
-		if state.stack_aggro_sent_min ~= cur_min then
-			-- Attack nearest neutral inside camp or attack-move center
-			local target_n = nil
-			local best_nd = 450
-			for _, u in ipairs(NPCs.GetAll() or {}) do
-				if u and Entity.IsAlive(u) and not Entity.IsDormant(u) and (NPC.IsNeutral and NPC.IsNeutral(u)) then
-					local up = Entity.GetAbsOrigin(u)
-					if up and H.dist2d(up, best_camp.pos) < best_nd then
-						best_nd = H.dist2d(up, best_camp.pos)
-						target_n = u
-					end
-				end
-			end
-			if target_n then
-				H.issue_creep_order(pl, stack_c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET, target_n, Entity.GetAbsOrigin(target_n), nil)
+	elseif sec >= pull_sec and sec < 55.4 then
+		if state.stack_aggro_min[c.idx] ~= cur_min then
+			local neutrals = H.camp_neutrals(camp)
+			if #neutrals > 0 then
+				H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET, neutrals[1].u, neutrals[1].pos, nil, true)
 			else
-				H.issue_creep_order(pl, stack_c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE, nil, best_camp.pos, nil)
+				H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE, nil, camp.pos, nil, true)
 			end
-			state.stack_aggro_sent_min = cur_min
-		elseif sec >= (pull_sec + 0.8) and state.stack_pull_sent_min ~= cur_min then
-			H.issue_creep_order(pl, stack_c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, pull_pt, nil)
-			state.stack_pull_sent_min = cur_min
+			state.stack_aggro_min[c.idx] = cur_min
+		elseif sec >= (pull_sec + 0.85) and state.stack_pull_min[c.idx] ~= cur_min then
+			H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, pull_pt, nil, true)
+			state.stack_pull_min[c.idx] = cur_min
 		end
-	elseif sec >= 55.2 and sec < 59.8 then
-		if H.dist2d(stack_c.pos, pull_pt) > 120 then
-			H.issue_creep_order(pl, stack_c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, pull_pt, nil)
+	elseif sec >= 55.4 and sec < 59.8 then
+		if H.dist2d(c.pos, pull_pt) > 140 then
+			H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, pull_pt, nil, false)
 		end
 	end
-	return true
 end
 
--- ============================================================================
--- Offensive Items, Linken Breaker, Hit & Run, Combo, Harass, Push
--- ============================================================================
-function H.shield_blocks_action(me, id, ent, def, target, tr, now)
-	if not target or not tr or not def then return false end
-	if def.target == "enemy" then
-		if ui.shield_smart:Get() then
-			local cp = (ent and Ability.GetCastPoint(ent)) or 0.05
-			local turn_t = (not tr.dormant and NPC.GetTimeToFace) and (NPC.GetTimeToFace(me, target) or 0) or 0
-			if (tr.reflect_end or 0) > now + math.max(0, cp + turn_t - 0.05) then
-				return true
-			end
-		elseif tr.lotus then
-			return true
-		end
-	end
-	if not def.pierce and tr.immune then
-		if ui.shield_smart:Get() and (tr.bkb_end or 0) > now then
-			local ttl = (def.delay or 0.05) + H.ping()
-			if (tr.bkb_end - now) <= ttl - 0.06 then
-				return false
-			end
-		end
-		return true
-	end
-	return false
-end
-
-function H.is_protected_from_linken(id)
-	return id == "penitence" or id == "hex" or id == "bloodthorn" or id == "orchid"
-		or id == "nullifier" or id == "ethereal" or id == "eul" or id == "wind_waker"
-end
-
-function H.pick_linken_breaker(me, target, tr, now)
-	if not ui.items_enable:Get() or not target or not tr or tr.dormant then return nil end
-	local mp = Entity.GetAbsOrigin(me)
-	local tp = H.target_pos(target, tr)
-	if not mp or not tp then return nil end
-	local dist = H.dist2d(mp, tp)
-	for _, menu_name in ipairs(ui.linkens:ListEnabled() or {}) do
-		local id, def = H.find_item_by_menu(menu_name)
-		if id and def then
-			local ok, ent = H.can_cast_action(me, id, false)
-			if ok and ent and not H.shield_blocks_action(me, id, ent, def, target, tr, now) then
-				if dist <= H.spell_cast_range(me, ent, def, id) + 10 then
-					return id
-				end
-			end
-		end
-	end
-	return nil
-end
-
-function H.try_linken_break(me, target, tr, now)
-	if not target or not tr or not tr.linken or tr.dormant then return false end
-	local bid = H.pick_linken_breaker(me, target, tr, now)
-	if not bid then return false end
-	local sent, sent_ent = H.cast_order(me, bid, target, tr.pos, true)
-	if sent then
-		local spd = K.LINKEN_PROJ_SPEED[bid]
-		local mp = Entity.GetAbsOrigin(me)
-		local d = (mp and tr.pos) and H.dist2d(mp, tr.pos) or 400
-		local wait_t = spd and math.min(0.75, (d / spd) + 0.14 + H.ping()) or (0.14 + H.ping())
-		state.pending_linken = {
-			ent = sent_ent,
-			cd = sent_ent and Ability.GetCooldown(sent_ent) or 0,
-			target = target,
-			started_at = now,
-			until_at = now + wait_t,
-		}
-		return true
-	end
-	return false
-end
-
-function H.pick_smart_item(me, target, dist, tr, now)
-	if (not ui.items_enable:Get() and not ui.neutrals_enable:Get()) or not target or not tr then return nil end
-	if tr.invuln or tr.out_of_game then return nil end
-	local cc_rem, hard_rem = H.get_target_cc_remaining(target, tr, now)
-	local air_rem = math.max(0, (tr.cyclone_end or 0) - now)
-	if air_rem > 0.25 then return nil end
-	local has_breaker = (not tr.linken) or (H.pick_linken_breaker(me, target, tr, now) ~= nil)
-
-	if ui.items_enable:Get() then
-		for _, menu_name in ipairs(ui.items:ListEnabled() or {}) do
-			local id, def = H.find_item_by_menu(menu_name)
-			if id and def and H.is_hud_item_enabled(id, "off") and id ~= "refresher" then
-				local ok, ent = H.can_cast_action(me, id, false)
-				if ok and ent and not H.shield_blocks_action(me, id, ent, def, target, tr, now)
-					and not (def.target == "enemy" and tr.dormant) then
-					local r = H.spell_cast_range(me, ent, def, id)
-					local max_r = (def.target == "point") and (r + (def.aoe_edge or 0)) or ((def.target == "none") and r or (r + 15))
-					if dist <= max_r then
-						local item_ok = true
-						if id == "hex" and ui.hex_no_overlap:Get() and hard_rem > 0.35 then
-							item_ok = false
-						elseif (id == "eul" or id == "wind_waker") and not tr.channel_spell and not tr.channel_tp then
-							item_ok = false
-						elseif (id == "atos" or id == "gleipnir") and ui.hex_no_overlap:Get() and cc_rem > 0.35 then
-							item_ok = false
-						elseif (id == "orchid" or id == "bloodthorn") and not tr.dormant
-							and (NPC.HasModifier(target, "modifier_bloodthorn_debuff") or NPC.HasModifier(target, "modifier_orchid_malevolence_debuff")) then
-							item_ok = false
-						elseif id == "nullifier" and not tr.dormant and NPC.HasModifier(target, "modifier_item_nullifier_mute") then
-							item_ok = false
-						elseif (id == "vessel" or id == "urn") and not tr.dormant
-							and (NPC.HasModifier(target, "modifier_item_spirit_vessel_damage") or NPC.HasModifier(target, "modifier_item_urn_damage")) then
-							item_ok = false
-						elseif id == "halberd" and not tr.dormant and NPC.HasModifier(target, "modifier_heavens_halberd_debuff") then
-							item_ok = false
-						elseif id == "veil" and not tr.dormant and NPC.HasModifier(target, "modifier_item_veil_of_discord_debuff") then
-							item_ok = false
-						elseif id == "blood_grenade" and ((state.grenade_target_cd[target] or 0) > now or (not tr.dormant and NPC.HasModifier(target, "modifier_item_blood_grenade_debuff"))) then
-							item_ok = false
-						end
-						if item_ok and tr.linken and def.target == "enemy" and not has_breaker
-							and H.is_protected_from_linken(id) and not ui.linkens:Get(def.menu) then
-							item_ok = false
-						end
-						if item_ok then
-							return id, ent, def
-						end
-					end
-				end
-			end
-		end
-	end
-
-	if ui.neutrals_enable:Get() then
-		for _, menu_name in ipairs(ui.neutral_off:ListEnabled() or {}) do
-			local id, def = H.find_item_by_menu(menu_name)
-			if id and def and H.is_hud_item_enabled(id, "neu_off") then
-				local ok, ent = H.can_cast_action(me, id, false)
-				if ok and ent and not H.shield_blocks_action(me, id, ent, def, target, tr, now)
-					and not (def.target == "enemy" and tr.dormant) then
-					local r = H.spell_cast_range(me, ent, def, id)
-					local max_r = (def.target == "point") and (r + (def.aoe_edge or 0)) or ((def.target == "none") and r or (r + 15))
-					if dist <= max_r then
-						return id, ent, def
-					end
-				end
-			end
-		end
-	end
-	return nil
-end
-
-function H.try_attack_or_move(me, target, tr, now)
-	if H.is_hog_channelling(me) or state.pending_cast then return end
-	if H.queue_len() >= 2 then return end
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return end
-
-	if not target or not tr or not H.target_pos(target, tr) then
-		if ui.no_target_mode:Get() == 0 and (now - state.last_move_at) >= 0.14 then
-			local cp = Input.GetWorldCursorPos()
-			if cp and (not state.last_move_pos or H.dist2d(cp, state.last_move_pos) > 30 or (now - state.last_move_at) >= 0.40) then
-				NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
-				state.last_move_at = now
-				state.last_move_pos = H.copy_vec(cp)
-			end
+function H.run_unit_farm(c, used_camps, now, me)
+	if not c.pos then return end
+	local dt = H.dota_time()
+	local cur_min = math.floor(dt / 60)
+	local flee_hp = ui.uc_farm_hp:Get() or 25
+	if c.hp_pct <= flee_hp then
+		local safe = Entity.GetAbsOrigin(me) or H.fountain_pos(state.my_team)
+		if H.dist2d(c.pos, safe) > 280 then
+			H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, safe, nil, false)
 		end
 		return
 	end
 
-	local tp = H.target_pos(target, tr)
-	local d = H.dist2d(mp, tp)
-	local atk_r = (NPC.GetAttackRange(me) or 650) + (NPC.GetAttackRangeBonus(me) or 0)
-	local ms = ui.move_style:Get() -- 0=To Target, 1=To Cursor, 2=Stand Still
-
-	if ui.attack_in_combo:Get() and not tr.dormant and not tr.invuln and not tr.out_of_game and not tr.nightmared
-		and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
-		and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) then
-		local chase_r = (ms == 0) and (atk_r + 170) or (atk_r + 40)
-		if d <= chase_r then
-			local pl = Players.GetLocal()
-			local atk_cd = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false)) or 1.2
-			local since_cmd = now - (state.last_attack_at or 0)
-			local since_launch = now - (state.last_atk_launch_at or 0)
-			local attacking_now = (NPC.IsAttacking(me) == true)
-			local target_changed = (state.last_atk_target ~= target)
-
-			if ui.hitrun:Get() then
-				local atk_pt = H.clamp(atk_cd * 0.35, 0.25, 0.50)
-				local ready = since_launch >= math.max(0.25, atk_cd - atk_pt)
-				local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
-				if atk_pending and not target_changed and (attacking_now or since_cmd < atk_cd * 0.75) then
-					return
-				end
-				if ready and pl and (not attacking_now or target_changed or since_cmd >= 0.65) and since_cmd >= 0.18 then
-					Player.AttackTarget(pl, me, target, false, false, false, K.ORDER_ID, false)
-					state.last_attack_at = now
-					state.last_atk_target = target
-					return
-				end
-				if (not ready) and (not atk_pending) and (not attacking_now) and since_launch >= 0.05 and (now - state.last_move_at) >= 0.20 then
-					local dst = (ms == 1 and Input.GetWorldCursorPos()) or H.predict_enemy_pos(target, 0.15, now) or tp
-					if ms ~= 2 and dst then
-						local keep_pct = ui.keep_distance:Get() or 65
-						local stop_r = math.max(120, atk_r * (keep_pct / 100.0))
-						if ms == 0 and d <= stop_r then
-							dst = H.extend2d(tp, mp, stop_r)
-						end
-						if (not state.last_move_pos) or H.dist2d(dst, state.last_move_pos) > 40 or (now - state.last_move_at) >= 0.55 then
-							NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
-							state.last_move_at = now
-							state.last_move_pos = H.copy_vec(dst)
-						end
-					end
-					return
-				end
-			else
-				if pl and (not attacking_now or target_changed) and since_cmd >= 0.22 then
-					Player.AttackTarget(pl, me, target, false, false, false, K.ORDER_ID, false)
-					state.last_attack_at = now
-					state.last_atk_target = target
-					return
-				end
-			end
-		end
+	local camps = H.load_camps()
+	local camp = state.unit_camp[c.idx] and camps[state.unit_camp[c.idx]] or nil
+	if (not camp) or (state.camp_empty_min[camp.id] == cur_min) or used_camps[camp.id] or H.count_enemies(camp.pos, 900) > 0 then
+		camp = H.pick_camp_for_unit(c, used_camps, true, cur_min)
+		if not camp then return end
+		state.unit_camp[c.idx] = camp.id
 	end
+	used_camps[camp.id] = true
 
-	if ms == 2 or (now - state.last_move_at) < 0.12 then return end
-	local dst = (ms == 1) and Input.GetWorldCursorPos() or (H.predict_enemy_pos(target, 0.15, now) or tp)
-	if dst then
-		local keep_pct = (ui.hitrun:Get() and ui.keep_distance:Get()) or 65
-		if ms == 0 and keep_pct > 0 then
-			local stop_r = math.max(120, atk_r * (keep_pct / 100.0))
-			if d <= stop_r then return end
-		end
-		NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
-		state.last_move_at = now
-		state.last_move_pos = H.copy_vec(dst)
-	end
-end
-
-function H.run_combo(me, target, now, harass_only)
-	if H.tick_pending_cast(me, now) then return end
-	if H.is_hog_channelling(me) and ui.protect_scepter_ult:Get() then
-		if target then
-			H.run_creep_combo_ai(me, target, state.enemies[target], now, harass_only)
-		end
+	local neutrals = H.camp_neutrals(camp)
+	local d = H.dist2d(c.pos, camp.pos)
+	if d <= 450 and #neutrals == 0 then
+		state.camp_empty_min[camp.id] = cur_min
+		state.unit_camp[c.idx] = nil
 		return
 	end
 
-	local tr = target and state.enemies[target] or nil
-	if not target or not tr then
-		H.try_attack_or_move(me, nil, nil, now)
-		return
-	end
-
-	-- Always direct creep micro & chain-CC immediately on target
-	H.run_creep_combo_ai(me, target, tr, now, harass_only)
-
-	local mp = Entity.GetAbsOrigin(me)
-	local tp = H.target_pos(target, tr)
-	if not mp or not tp then return end
-	local dist = H.dist2d(mp, tp)
-
-	-- Support & Defensive items / Divine Favor in fight
-	if not harass_only then
-		H.run_support_savers(me, now, true)
-		H.try_neutral_saves(me, true, now)
-	end
-
-	if tr.invuln or tr.out_of_game then
-		H.try_attack_or_move(me, target, tr, now)
-		return
-	end
-
-	-- Linken breaker before Penitence / Hex
-	if not harass_only and tr.linken and not tr.dormant and dist <= 900 then
-		if H.try_linken_break(me, target, tr, now) then
+	if #neutrals > 0 then
+		if ui.uc_farm_spells:Get() and H.cast_unit_wave_spell(c, neutrals, "farm", now) then
 			return
 		end
+		H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET, neutrals[1].u, neutrals[1].pos, nil, false)
+	else
+		H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE, nil, camp.pos, nil, false)
 	end
-
-	-- 1. Penitence (Pure Damage + Slow + Bonus Attack Speed for Chen & All Creeps!)
-	if ui.combo_abilities:Get(K.SPELLS.penitence.menu) and (harass_only or ui.combo_penitence_first:Get()) then
-		local ok_pen, pen_ent = H.can_cast_action(me, "penitence", false)
-		if ok_pen and pen_ent and not tr.dormant and not tr.linken
-			and not H.shield_blocks_action(me, "penitence", pen_ent, K.SPELLS.penitence, target, tr, now) then
-			local pr = H.spell_cast_range(me, pen_ent, K.SPELLS.penitence, "penitence")
-			if dist <= pr + 15 then
-				local sent, sent_ent = H.cast_order(me, "penitence", target, tp, true)
-				if sent then
-					H.begin_pending_cast(me, "penitence", sent_ent, target, tp, now)
-					H.dbg("Combo Penitence cast")
-					return
-				end
-			end
-		end
-	end
-
-	if harass_only then
-		H.try_attack_or_move(me, target, tr, now)
-		return
-	end
-
-	-- 2. Zealot Innate Summon
-	if ui.combo_zealot:Get() and ui.combo_abilities:Get(K.SPELLS.zealot.menu) and dist <= 900 then
-		local ok_z, z_ent = H.can_cast_action(me, "zealot", false)
-		if ok_z and z_ent then
-			local sent, sent_ent = H.cast_order(me, "zealot", nil, nil, true)
-			if sent then
-				H.begin_pending_cast(me, "zealot", sent_ent, nil, mp, now)
-				return
-			end
-		end
-	end
-
-	-- 3. Divine Favor (Self / Endangered Ally)
-	if ui.combo_divine_favor_self:Get() and ui.combo_abilities:Get(K.SPELLS.divine_favor.menu) then
-		if H.run_divine_favor(me, now, true) then return end
-	end
-
-	-- 4. Offensive / Control Items (Hex, Gleipnir, Atos, Bloodthorn, Orchid, Nullifier, Vessel, Shiva, etc.)
-	local picked_id = H.pick_smart_item(me, target, dist, tr, now)
-	if picked_id then
-		local tgt_arg = (K.ITEMS[picked_id].target == "enemy") and target or nil
-		local pos_arg = (K.ITEMS[picked_id].target == "point") and (H.predict_enemy_pos(target, 0.18, now) or tp) or tp
-		local sent, sent_ent, used_pos = H.cast_order(me, picked_id, tgt_arg, pos_arg, true)
-		if sent then
-			H.begin_pending_cast(me, picked_id, sent_ent, target, used_pos, now)
-			H.dbg("Combo Item: " .. picked_id)
-			if not K.INSTANT_SELF_ITEMS[picked_id] then return end
-		end
-	end
-
-	-- 5. Martyrdom (if present on hero)
-	if ui.combo_abilities:Get(K.SPELLS.martyrdom.menu) and not tr.dormant and not tr.immune and not tr.linken then
-		local ok_m, m_ent = H.can_cast_action(me, "martyrdom", false)
-		if ok_m and m_ent and dist <= H.spell_cast_range(me, m_ent, K.SPELLS.martyrdom, "martyrdom") and H.hp_pct(me) > 45 then
-			local sent, sent_ent = H.cast_order(me, "martyrdom", target, tp, true)
-			if sent then
-				H.begin_pending_cast(me, "martyrdom", sent_ent, target, tp, now)
-				return
-			end
-		end
-	end
-
-	H.try_attack_or_move(me, target, tr, now)
 end
 
-function H.run_wave_push(me, now)
-	local pl = Players.GetLocal()
+function H.run_autonomous_units(me, now, in_combo)
+	local units = H.get_units(me, now)
+	if #units == 0 then return end
+	local used_stack, used_farm = {}, {}
 	local mp = Entity.GetAbsOrigin(me)
-	if not pl or not mp then return true end
+	local auto_stack = ui.uc_stack_on:Get()
+	local auto_farm = ui.uc_farm_on:Get()
 
-	local cp = Input.GetWorldCursorPos()
-	local focus_pos = cp or mp
-	local creeps = H.get_my_creeps(me, now)
-	if #creeps > 0 then
-		local my_team = Entity.GetTeamNum(me)
-		local goals = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.LANE_GOALS_RADIANT or K.LANE_GOALS_DIRE
-		local enemy_core = goals.core
-
-		local best_hp_pos, best_hd = nil, math.huge
-		local hostile_creeps = {}
-		for _, u in ipairs(NPCs.GetAll() or {}) do
-			if u and Entity.IsNPC(u) and Entity.IsAlive(u) and not Entity.IsDormant(u)
-				and Entity.GetTeamNum(u) ~= my_team
-				and not (NPC.IsNeutral and NPC.IsNeutral(u))
-				and not (NPC.IsCourier and NPC.IsCourier(u))
-				and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
-				local up = Entity.GetAbsOrigin(u)
-				if up then
-					local d_foc = H.dist2d(focus_pos, up)
-					local d_hero = H.dist2d(mp, up)
-					if d_foc <= 1900 or d_hero <= 1900 then
-						hostile_creeps[#hostile_creeps + 1] = { u = u, pos = up }
-						local score = math.min(d_foc, d_hero)
-						if NPC.IsStructure(u) then score = score + 180 end
-						if score < best_hd then
-							best_hd = score
-							best_hp_pos = up
-						end
-					end
-				end
+	for i = 1, #units do
+		local c = units[i]
+		local m = c.mode or K.UNIT_MODES.FOLLOW
+		if m == K.UNIT_MODES.PUSH_NEAR or m == K.UNIT_MODES.PUSH_MAX then
+			H.run_unit_push(c, m, now)
+		elseif m == K.UNIT_MODES.STACK then
+			H.run_unit_stack(c, used_stack, now, true)
+		elseif m == K.UNIT_MODES.FARM then
+			H.run_unit_farm(c, used_farm, now, me)
+		elseif not in_combo then
+			if auto_stack and i == #units and (H.dota_time() >= 58) and ((H.dota_time() % 60) >= 39.0) then
+				H.run_unit_stack(c, used_stack, now, false)
+			elseif auto_farm and H.dota_time() >= 60 then
+				H.run_unit_farm(c, used_farm, now, me)
+			elseif ui.uc_idle_follow:Get() and mp and c.pos and H.dist2d(c.pos, mp) > 420 then
+				H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, mp, nil, false)
 			end
 		end
+	end
+end
 
-		local goal = best_hp_pos
-		if not goal then
-			if cp and H.dist2d(mp, cp) >= 250 then
-				goal = H.extend2d(cp, enemy_core, 950)
-			else
-				goal = H.extend2d(mp, enemy_core, 1200)
-			end
-			goal = Vector(H.clamp(goal.x, -6600, 6600), H.clamp(goal.y, -6200, 6200), H.ground_z(goal.x, goal.y, mp.z or 256))
-		end
+-- ============================================================================
+-- Creep Passive Saves, Buffs, Harpy Smart Vision & Hurricane Peel
+-- ============================================================================
+function H.run_unit_passive_abuses(me, now, in_combo)
+	local units = H.get_units(me, now)
+	if #units == 0 then return end
+	local mp = Entity.GetAbsOrigin(me)
 
-		-- Cast Raise Dead / Frenzy / Frost Armor / AoE Waveclear on wave & attack-move
-		for i = 1, #creeps do
-			local c = creeps[i]
-			if c.pos and c.u ~= state.stack_creep then
-				local cast_done = false
-				for j = 1, #c.spells do
-					local sp = c.spells[j]
-					if sp.name == "dark_troll_warlord_raise_dead" and #hostile_creeps >= 1 and H.can_creep_cast(c, sp, now) then
-						if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab) then
-							state.creep_spell_cd[sp.ab] = now + 0.55
-							cast_done = true
+	for i = 1, #units do
+		local c = units[i]
+		if c.pos then
+			for j = 1, #c.spells do
+				local sp = c.spells[j]
+				local def = sp.def
+				if H.unit_can_cast(c, sp, now) then
+					if sp.name == "harpy_scout_take_off" and ui.uc_harpy:Get() then
+						local is_on = Ability.GetToggleState and Ability.GetToggleState(sp.ab)
+						local want = (NPC.IsRunning(c.u) == true) or H.count_enemies(c.pos, 1450) > 0 or in_combo
+						if (not is_on) and want and (c.mana / c.max_mana) >= 0.45 then
+							H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE, nil, nil, sp.ab, true)
+							state.unit_spell_cd[sp.ab_idx] = now + 1.2
 							break
 						end
-					elseif (sp.name == "big_thunder_lizard_frenzy" or sp.name == "ogre_magi_frost_armor") and #hostile_creeps >= 1 and H.can_creep_cast(c, sp, now) then
-						if not NPC.HasModifier(c.u, sp.def.mod or "") then
-							if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, c.u, c.pos, sp.ab) then
-								state.creep_spell_cd[sp.ab] = now + 0.55
-								cast_done = true
+					elseif sp.name == "spawnlord_master_freeze" then
+						if Ability.GetAutoCastState and not Ability.GetAutoCastState(sp.ab) then
+							H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TOGGLE_AUTO, nil, nil, sp.ab, true)
+							state.unit_spell_cd[sp.ab_idx] = now + 1.2
+							break
+						end
+					elseif ui.uc_buffs:Get() and (def.role == "buff" or def.role == "heal" or def.role == "shield") then
+						local cr = Ability.GetCastRange(sp.ab) or def.range or 600
+						local best_a, best_sc = nil, math.huge
+						for _, atr in pairs(state.allies) do
+							if atr.alive and atr.pos and not atr.invuln
+								and not NPC.HasState(atr.u, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+								and H.dist2d(c.pos, atr.pos) <= cr then
+								if def.role == "buff" then
+									if (not def.mod or not NPC.HasModifier(atr.u, def.mod))
+										and (in_combo or H.count_enemies(atr.pos, 1100) > 0 or NPC.IsAttacking(atr.u)) then
+										local sc = H.same(atr.u, me) and 50 or atr.hp_pct
+										if sp.name == "big_thunder_lizard_frenzy" and not H.same(atr.u, me) then sc = sc - 40 end
+										if sc < best_sc then best_sc = sc; best_a = atr.u end
+									end
+								elseif def.role == "heal" and atr.hp_pct <= 82 and not atr.ice_blast then
+									if atr.hp_pct < best_sc then best_sc = atr.hp_pct; best_a = atr.u end
+								elseif def.role == "shield" and atr.hp_pct <= 75 and H.count_enemies(atr.pos, 950) > 0 then
+									if atr.hp_pct < best_sc then best_sc = atr.hp_pct; best_a = atr.u end
+								end
+							end
+						end
+						if best_a and H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, best_a, Entity.GetAbsOrigin(best_a), sp.ab, true) then
+							state.unit_spell_cd[sp.ab_idx] = now + 0.55
+							break
+						end
+					elseif sp.name == "satyr_trickster_purge" and ui.uc_buffs:Get() then
+						local cr = Ability.GetCastRange(sp.ab) or def.range or 450
+						for _, atr in pairs(state.allies) do
+							if atr.alive and atr.pos and (atr.silenced or atr.rooted or atr.has_purge) and H.dist2d(c.pos, atr.pos) <= cr then
+								if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, atr.u, atr.pos, sp.ab, true) then
+									state.unit_spell_cd[sp.ab_idx] = now + 0.50
+									break
+								end
+							end
+						end
+					elseif sp.name == "enraged_wildkin_hurricane" and ui.uc_hurricane:Get() and (not in_combo) and mp and H.hp_pct(me) <= 45 then
+						local cr = Ability.GetCastRange(sp.ab) or 500
+						for _, tr in pairs(state.enemies) do
+							if tr.alive and not tr.is_ill and not tr.immune and not tr.invuln and tr.pos
+								and H.dist2d(mp, tr.pos) <= 320 and H.dist2d(c.pos, tr.pos) <= cr then
+								H.cast_hurricane(c, sp, tr.u, tr.pos, H.extend2d(mp, tr.pos, 450), now)
 								break
 							end
 						end
-					elseif (sp.name == "satyr_hellcaller_shockwave" or sp.name == "harpy_storm_chain_lightning"
-						or sp.name == "black_dragon_fireball" or sp.name == "polar_furbolg_ursa_warrior_thunder_clap"
-						or sp.name == "big_thunder_lizard_slam") and #hostile_creeps >= 2 and H.can_creep_cast(c, sp, now) then
-						local cr = (Ability.GetCastRange(sp.ab) or sp.def.range or sp.def.radius or 500)
-						local n_close, aoe_target = 0, nil
-						for hk = 1, #hostile_creeps do
-							if H.dist2d(c.pos, hostile_creeps[hk].pos) <= cr then
-								n_close = n_close + 1
-								if not aoe_target then aoe_target = hostile_creeps[hk] end
-							end
-						end
-						if n_close >= 2 and aoe_target then
-							if sp.def.target == "none" then
-								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab) then
-									state.creep_spell_cd[sp.ab] = now + 0.55; cast_done = true; break
-								end
-							elseif sp.def.target == "point" then
-								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, aoe_target.pos, sp.ab) then
-									state.creep_spell_cd[sp.ab] = now + 0.55; cast_done = true; break
-								end
-							elseif sp.def.target == "enemy" then
-								if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, aoe_target.u, aoe_target.pos, sp.ab) then
-									state.creep_spell_cd[sp.ab] = now + 0.55; cast_done = true; break
-								end
+					end
+				end
+			end
+		end
+	end
+end
+
+-- ============================================================================
+-- Patch 7.42a: Auto Persuasion, Zealot Resurrect, Recall & Martyrdom
+-- ============================================================================
+function H.run_zealot_742a(me, now)
+	if not ui.zealot_res:Get() or H.is_stealth(me) or H.is_hog_channel(me) then return false end
+	if (now - state.last_zealot_t) < 1.5 then return false end
+	local units = H.get_units(me, now)
+	for i = 1, #units do
+		if units[i].is_zealot then return false end
+	end
+	local ok, z = H.can_cast(me, "zealot", false)
+	if ok and z then
+		local sent, sent_ent = H.cast_hero(me, "zealot", nil, nil, true)
+		if sent then
+			state.last_zealot_t = now
+			H.begin_pending(me, "zealot", sent_ent, now)
+			H.dbg("7.42a Zealot resurrected")
+			return true
+		end
+	end
+	return false
+end
+
+function H.run_martyrdom_742a(me, now)
+	if not ui.martyrdom:Get() or H.is_stealth(me) or H.is_hog_channel(me) then return false end
+	local ok, m_ent = H.can_cast(me, "martyrdom", false)
+	if not ok or not m_ent then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	local cr = H.cast_range(me, m_ent, K.SPELLS.martyrdom, "martyrdom")
+	-- Emergency heal on critically endangered ally hero (<= 22% HP)
+	for _, atr in pairs(state.allies) do
+		if atr.alive and atr.pos and not atr.ice_blast and not atr.grave and atr.hp_pct <= 22
+			and H.count_enemies(atr.pos, 900) > 0 and H.dist2d(mp, atr.pos) <= cr then
+			local sent, sent_ent = H.cast_hero(me, "martyrdom", atr.u, atr.pos, true)
+			if sent then H.begin_pending(me, "martyrdom", sent_ent, now); H.dbg("7.42a Martyrdom save!"); return true end
+		end
+	end
+	return false
+end
+
+function H.persuade_rank(un)
+	local enabled = {}
+	for i, nm in ipairs(ui.uc_pers_list:ListEnabled() or {}) do enabled[nm] = i end
+	local pinfo = K.PERSUADE_BY_UNIT[un]
+	if pinfo then
+		local en = enabled[pinfo.rec.menu]
+		return en or (100 + pinfo.rank), (en ~= nil)
+	end
+	return 200, false
+end
+
+function H.run_persuade(me, now, force_key)
+	local mode = ui.uc_pers_mode:Get() -- 0=Off, 1=Priority, 2=Fill+Upgrade
+	if (not force_key) and ((not ui.uc_pers_auto:Get()) or mode == 0) then return false end
+	if (now - state.last_pers_t) < 0.90 then return false end
+	local ok, p_ent = H.can_cast(me, "persuasion", false)
+	if not ok or not p_ent then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+	if not force_key then
+		if H.count_enemies(mp, 900) > 0 then return false end
+		if H.count_enemies(mp, 1600) > 0 and (NPC.GetMana(me) or 0) < 220 then return false end
+	end
+
+	local max_u, lvl_req, max_anc = H.persuade_limits(me)
+	if max_u <= 0 then return false end
+	local cr = H.cast_range(me, p_ent, K.SPELLS.persuasion, "persuasion")
+	local search_r = force_key and (cr + 300) or cr
+
+	local units = H.get_units(me, now)
+	local pers_cnt, anc_cnt, worst_rank = 0, 0, -1
+	for i = 1, #units do
+		if units[i].is_pers then
+			pers_cnt = pers_cnt + 1
+			if units[i].ancient then anc_cnt = anc_cnt + 1 end
+			local rk = H.persuade_rank(units[i].name)
+			if rk > worst_rank then worst_rank = rk end
+		end
+	end
+
+	local cursor = force_key and Input.GetWorldCursorPos() or nil
+	local best_u, best_sc = nil, math.huge
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if H.is_valid_npc(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= state.my_team
+			and (NPC.IsNeutral and NPC.IsNeutral(u)) and not (NPC.IsRoshan and NPC.IsRoshan(u))
+			and not NPC.HasModifier(u, "modifier_chen_holy_persuasion")
+			and not NPC.HasModifier(u, "modifier_dominated")
+			and (state.pers_cd[H.idx(u)] or 0) <= now
+			and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+			local un = NPC.GetUnitName(u) or ""
+			if not un:find("miniboss", 1, true) then
+				local is_anc = (NPC.IsAncient and NPC.IsAncient(u)) or (K.PERSUADE_BY_UNIT[un] and K.PERSUADE_BY_UNIT[un].rec.ancient)
+				local ulvl = (NPC.GetCurrentLevel and NPC.GetCurrentLevel(u)) or (K.PERSUADE_BY_UNIT[un] and K.PERSUADE_BY_UNIT[un].rec.lvl) or 3
+				local up = Entity.GetAbsOrigin(u)
+				if up and ulvl <= lvl_req and ((not is_anc) or anc_cnt < max_anc) and H.dist2d(mp, up) <= search_r then
+					local rk, is_en = H.persuade_rank(un)
+					local allow = false
+					if pers_cnt < max_u then
+						allow = force_key or (mode == 2) or is_en
+					elseif (mode == 2 or force_key) and is_en and rk < worst_rank then
+						allow = true
+					end
+					if allow then
+						local sc = rk * 1000 + (cursor and H.dist2d(cursor, up) or H.dist2d(mp, up))
+						if sc < best_sc then best_sc = sc; best_u = u end
+					end
+				end
+			end
+		end
+	end
+	if best_u then
+		local sent, sent_ent = H.cast_hero(me, "persuasion", best_u, Entity.GetAbsOrigin(best_u), true)
+		if sent then
+			state.pers_cd[H.idx(best_u)] = now + 2.2
+			H.begin_pending(me, "persuasion", sent_ent, now)
+			H.dbg("Persuade -> " .. tostring(NPC.GetUnitName(best_u)))
+			return true
+		end
+	end
+	return false
+end
+
+function H.run_recall(me, now)
+	if not ui.uc_recall:Get() or H.is_hog_channel(me) then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp or H.count_enemies(mp, 850) > 0 then return false end
+	local ok, p_ent = H.can_cast(me, "persuasion", false)
+	if not ok or not p_ent then return false end
+	local thr = ui.uc_recall_hp:Get() or 22
+	local units = H.get_units(me, now)
+	for i = 1, #units do
+		local c = units[i]
+		if c.is_pers and c.pos and c.hp_pct <= thr and H.dist2d(mp, c.pos) > 1050 and H.count_enemies(c.pos, 900) > 0 then
+			local sent, sent_ent = H.cast_hero(me, "persuasion", me, mp, true)
+			if sent then H.begin_pending(me, "persuasion", sent_ent, now); H.dbg("Recall low-HP creep (7.42a self-TP)"); return true end
+		end
+	end
+	return false
+end
+
+-- ============================================================================
+-- Global Saves: Hand of God Predictor, Divine Favor, Items, Wand/Faerie
+-- ============================================================================
+function H.run_hog_save(me, now)
+	if not ui.hog_on:Get() then state.hog_alert = nil; return false end
+	local ok, hog = H.can_cast(me, "hand_of_god", false)
+	if not ok or not hog or (now - state.last_hog_t) < 1.0 then return false end
+
+	local mp = Entity.GetAbsOrigin(me)
+	local cp = ((Ability.GetCastPoint and Ability.GetCastPoint(hog)) or 0.30) + H.ping() + 0.12
+	local a_thr = ui.hog_ally_hp:Get() or 28
+	local s_thr = ui.hog_self_hp:Get() or 26
+	local min_a = ui.hog_min_allies:Get() or 3
+	local use_proj = ui.hog_proj:Get()
+	local purge_ok = ui.hog_purge:Get() and H.has_purge_talent(me)
+	local hurt_cnt, target_atr, reason = 0, nil, nil
+
+	for ai, atr in pairs(state.allies) do
+		if atr.alive and atr.pos and not atr.invuln and not atr.grave and not atr.ice_blast then
+			local is_me = H.same(atr.u, me)
+			local thr = is_me and s_thr or a_thr
+			local n_en, min_ed = H.count_enemies(atr.pos, 950)
+			local inc = use_proj and H.incoming_dmg(ai, now, cp + 0.25) or 0
+			local lethal = inc > 0 and (atr.hp - inc) <= math.max(85, atr.max_hp * 0.12)
+			local danger = (n_en > 0) or (inc > 0) or (atr.dot > 0)
+			if danger and atr.hp_pct <= 55 then hurt_cnt = hurt_cnt + 1 end
+
+			local save = false
+			local rsn = nil
+			if lethal then save = true; rsn = "LETHAL PROJ"
+			elseif danger and atr.hp_pct <= thr then save = true; rsn = string.format("HP %.0f%%", atr.hp_pct)
+			elseif purge_ok and danger and (atr.stunned or atr.silenced) and atr.hp_pct <= (thr + 22) and min_ed <= 750 then save = true; rsn = "PURGE SAVE" end
+
+			if save then
+				if ui.hog_mek_first:Get() and not lethal and atr.hp_pct > 15 and mp and H.dist2d(mp, atr.pos) <= 1150 then
+					for _, mid in ipairs({ "greaves", "mekansm" }) do
+						if ui.items_on:Get() and ui.sup_items:Get(K.ITEMS[mid].menu) then
+							local ok_m = H.can_cast(me, mid, false)
+							if ok_m and H.cast_hero(me, mid, nil, nil, true) then
+								H.dbg("Saved with " .. mid .. " before HoG")
+								return true
 							end
 						end
 					end
 				end
-				if not cast_done then
-					H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE, nil, goal, nil)
+				target_atr = atr; reason = rsn
+				break
+			end
+		end
+	end
+
+	if (not target_atr) and hurt_cnt >= min_a then
+		target_atr = state.allies[H.idx(me)]
+		reason = string.format("TEAM x%d", hurt_cnt)
+	end
+	if target_atr then
+		local sent, sent_ent = H.cast_hero(me, "hand_of_god", nil, nil, true)
+		if sent then
+			H.begin_pending(me, "hand_of_god", sent_ent, now)
+			local nm = (NPC.GetUnitName(target_atr.u) or "Ally"):gsub("^npc_dota_hero_", ""):gsub("_", " "):upper()
+			state.hog_alert = { text = nm .. " • " .. tostring(reason), until_at = now + 3.0 }
+			H.dbg("Hand of God -> " .. state.hog_alert.text)
+			return true
+		end
+	end
+	return false
+end
+
+function H.run_divine_favor(me, now, in_combo)
+	local ok, df = H.can_cast(me, "divine_favor", false)
+	if not ok or not df or (now - state.last_df_t) < 0.35 then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	local cr = H.cast_range(me, df, K.SPELLS.divine_favor, "divine_favor")
+	local thr = ui.df_hp:Get() or 62
+	local best, best_hp = nil, 101
+	for ai, atr in pairs(state.allies) do
+		if atr.alive and atr.pos and not atr.invuln and not atr.has_df
+			and not NPC.HasState(atr.u, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+			and H.dist2d(mp, atr.pos) <= cr then
+			local n_en = H.count_enemies(atr.pos, 950)
+			local danger = (n_en > 0) or (atr.dot > 0) or (H.incoming_dmg(ai, now, 0.8) > 0)
+			local want = (in_combo and ui.df_combo:Get() and n_en > 0 and atr.hp_pct <= 92)
+				or (ui.df_auto:Get() and ((danger and atr.hp_pct <= thr) or (atr.hp_pct <= math.min(thr, 38))))
+			if want and atr.hp_pct < best_hp then best_hp = atr.hp_pct; best = atr end
+		end
+	end
+	if best then
+		local sent, sent_ent = H.cast_hero(me, "divine_favor", best.u, best.pos, true)
+		if sent then H.begin_pending(me, "divine_favor", sent_ent, now); return true end
+	end
+	return false
+end
+
+function H.run_support_items(me, now, in_combo)
+	if not ui.items_on:Get() or (now - state.last_sup_t) < 0.18 then return false end
+	if H.is_hog_channel(me) or (not in_combo and H.is_stealth(me)) then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	local my_hp = H.hp_pct(me)
+	local heal_thr = ui.sup_heal_hp:Get() or 68
+	local save_thr = ui.sup_save_hp:Get() or 58
+	local aoe_min = ui.sup_aoe_min:Get() or 2
+	local near_en = H.count_enemies(mp, 1050)
+	local save_allies = ui.sup_allies:Get()
+	local hurt_near, low_a, dispel_a, invis_a, force_a = 0, nil, nil, nil, nil
+	local low_hp = 101
+
+	for ai, atr in pairs(state.allies) do
+		if atr.alive and atr.pos and not atr.invuln then
+			local d = H.dist2d(mp, atr.pos)
+			if d <= 1200 then
+				local n_en = H.count_enemies(atr.pos, 900)
+				local danger = (n_en > 0) or (atr.dot > 0) or (H.incoming_dmg(ai, now, 0.6) > 0)
+				if danger and atr.hp_pct <= heal_thr then hurt_near = hurt_near + 1 end
+				if (save_allies or H.same(atr.u, me)) and danger then
+					if atr.hp_pct < low_hp then low_hp = atr.hp_pct; low_a = atr end
+					if (atr.silenced or atr.rooted or atr.stunned or atr.has_purge) and not atr.has_lotus and d <= 900 then dispel_a = atr end
+					if not atr.has_glimmer and not NPC.HasState(atr.u, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and atr.hp_pct <= save_thr and d <= 600 then invis_a = atr end
+					if atr.hp_pct <= math.min(40, save_thr) and n_en > 0 and d <= 550 then force_a = atr end
 				end
 			end
 		end
 	end
 
-	-- Buff push with Drums / Bearing only when enemy near
-	if ui.items_enable:Get() and H.count_enemies_near_pos(mp, 1400, now) > 0 then
-		for _, id in ipairs({ "bearing", "drums" }) do
-			if H.is_hud_item_enabled(id, "sup") then
-				local ok, ent = H.can_cast_action(me, id, false)
-				if ok and ent then
-					H.cast_order(me, id, nil, nil, true)
-					break
+	for _, menu_nm in ipairs(ui.sup_items:ListEnabled() or {}) do
+		local id = K.ITEM_BY_MENU[menu_nm]
+		local def = id and K.ITEMS[id] or nil
+		if id and def then
+			local ok, ent = H.can_cast(me, id, false)
+			if ok and ent then
+				local cr = H.cast_range(me, ent, def, id)
+				local fire, tgt, pos = false, nil, mp
+				if id == "greaves" then fire = (hurt_near >= 1) or (near_en > 0 and NPC.IsSilenced(me))
+				elseif id == "mekansm" then fire = (hurt_near >= 1) and not NPC.HasModifier(me, "modifier_item_mekansm_noheal")
+				elseif id == "bearing" or id == "drums" then fire = (in_combo and near_en > 0)
+				elseif id == "pipe" then fire = (near_en >= aoe_min) and not NPC.HasModifier(me, "modifier_item_pipe_barrier")
+				elseif id == "crimson" then fire = (near_en >= aoe_min) and not NPC.HasModifier(me, "modifier_item_crimson_guard_extra")
+				elseif id == "arcane_boots" then fire = H.mp_pct(me) <= 68
+				elseif id == "holy_locket" and low_a and low_hp <= heal_thr and H.dist2d(mp, low_a.pos) <= cr and (Item.GetCurrentCharges(ent) or 0) >= 8 then
+					fire, tgt, pos = true, low_a.u, low_a.pos
+				elseif id == "solar" and low_a and not low_a.has_solar and (low_hp <= save_thr or (in_combo and low_hp <= 92)) and H.dist2d(mp, low_a.pos) <= cr then
+					fire, tgt, pos = true, low_a.u, low_a.pos
+				elseif id == "pavise" and low_a and not low_a.has_pavise and low_hp <= save_thr and H.dist2d(mp, low_a.pos) <= cr then
+					fire, tgt, pos = true, low_a.u, low_a.pos
+				elseif id == "glimmer" and invis_a then fire, tgt, pos = true, invis_a.u, invis_a.pos
+				elseif id == "lotus" and dispel_a then fire, tgt, pos = true, dispel_a.u, dispel_a.pos
+				elseif id == "force_staff" and force_a and Entity.GetRotation then
+					local rot = Entity.GetRotation(force_a.u)
+					local fwd = rot and rot:GetForward() or nil
+					local fnt = H.fountain_pos(state.my_team)
+					local dx, dy = H.norm2d(fnt.x - force_a.pos.x, fnt.y - force_a.pos.y)
+					if fwd and (fwd.x * dx + fwd.y * dy) >= 0.45 then fire, tgt, pos = true, force_a.u, force_a.pos end
+				elseif id == "ghost" then fire = near_en > 0 and my_hp <= math.min(45, save_thr) and not NPC.HasModifier(me, "modifier_ghost_state")
+				elseif id == "bkb" then fire = in_combo and near_en >= 2 and my_hp <= math.min(48, save_thr)
+				end
+				if fire then
+					local sent, sent_ent = H.cast_hero(me, id, tgt, pos, true)
+					if sent then state.last_sup_t = now; H.begin_pending(me, id, sent_ent, now); return true end
 				end
 			end
 		end
 	end
-	if (now - state.last_move_at) >= 0.22 and H.queue_len() < 2 and not H.is_hog_channelling(me) and cp then
-		if H.dist2d(mp, cp) > 95 and ((not state.last_move_pos) or H.dist2d(cp, state.last_move_pos) > 45 or (now - state.last_move_at) >= 0.55) then
-			NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
-			state.last_move_pos = H.copy_vec(cp)
+
+	-- Defensive neutrals
+	for _, menu_nm in ipairs(ui.neu_def:ListEnabled() or {}) do
+		local id = K.ITEM_BY_MENU[menu_nm]
+		if id then
+			local ok, ent = H.can_cast(me, id, false)
+			if ok and ent then
+				local fire, tgt, pos = false, me, mp
+				if id == "minotaur_horn" then fire = near_en > 0 and my_hp <= save_thr
+				elseif id == "ash_legion_shield" then fire = near_en > 0 and my_hp <= save_thr + 15
+				elseif id == "seeds_of_serenity" then fire = my_hp <= save_thr; tgt = nil
+				elseif id == "polliwog_charm" then fire = my_hp <= save_thr + 15
+				elseif id == "mana_draught" then fire = (not in_combo) and H.mp_pct(me) <= 55
+				end
+				if fire then
+					local sent, sent_ent = H.cast_hero(me, id, tgt, pos, true)
+					if sent then state.last_sup_t = now; H.begin_pending(me, id, sent_ent, now); return true end
+				end
+			end
 		end
 	end
-	return true
+	return false
+end
+
+function H.run_wand(me, now)
+	if not ui.wand_auto:Get() or (now - state.last_wand_t) < 0.35 then return false end
+	if H.is_disabled(me, false) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then return false end
+	if H.hp_pct(me) > (ui.wand_hp:Get() or 28) then return false end
+	if H.count_enemies(Entity.GetAbsOrigin(me), 950) == 0 then return false end
+	for _, nm in ipairs({ "item_holy_locket", "item_magic_wand", "item_magic_stick", "item_faerie_fire" }) do
+		local it = NPC.GetItem(me, nm, true)
+		if it and Entity.IsAbility(it) and Item.IsItemEnabled(it) and (Ability.GetCooldown(it) or 0) <= 0.05 then
+			local ch = Item.RequiresCharges(it) and (Item.GetCurrentCharges(it) or 0) or 1
+			if ch > 0 then
+				Ability.CastNoTarget(it, false, false, true, K.ORDER_ID)
+				state.last_wand_t = now
+				return true
+			end
+		end
+	end
+	return false
 end
 
 -- ============================================================================
--- Passive Automations: Auto Interrupt & Auto Killsteal
+-- Auto Interrupt & Killsteal (Chen 7.42a + Controlled Units)
 -- ============================================================================
-function H.run_auto_interrupt(me, now)
-	if not ui.auto_interrupt:Get() then return false end
-	if H.is_hog_channelling(me) or H.tick_pending_cast(me, now) or not H.can_issue_auto_order() then return false end
+function H.run_interrupt(me, now)
+	if not ui.int_on:Get() or H.is_hog_channel(me) or H.tick_pending(now) then return false end
 	local mp = Entity.GetAbsOrigin(me)
-	local pl = Players.GetLocal()
-	if not mp or not pl then return false end
+	local tools = ui.int_tools:ListEnabled() or {}
+	if #tools == 0 or not mp then return false end
+	local want_tp, want_ch = ui.int_tp:Get(), ui.int_chan:Get()
+	local units = H.get_units(me, now)
 
-	local tools = ui.interrupt_tools:ListEnabled() or {}
-	if #tools == 0 then return false end
-	local want_tp = ui.interrupt_tp:Get()
-	local want_chan = ui.interrupt_channels:Get()
-	local creeps = H.get_my_creeps(me, now)
-
-	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and not tr.invuln and not tr.out_of_game and tr.pos then
-			local is_tp = want_tp and (tr.channel_tp or NPC.HasModifier(h, "modifier_teleporting"))
-			local is_chan = want_chan and (tr.channel_spell or (NPC.IsChannellingAbility(h) and not NPC.HasModifier(h, "modifier_teleporting")))
-			if is_tp or is_chan then
-				for ti = 1, #tools do
-					local mname = tools[ti]
-					if (mname == K.ITEMS.hex.menu or mname == K.ITEMS.eul.menu) and not tr.immune and not tr.linken and not tr.lotus then
-						local id = (mname == K.ITEMS.hex.menu) and "hex"
-							or (H.can_cast_action(me, "wind_waker", false) and "wind_waker" or "eul")
-						local ok, it = H.can_cast_action(me, id, false)
-						if ok and it and H.dist2d(mp, tr.pos) <= H.spell_cast_range(me, it, K.ITEMS[id], id) + 20 then
-							local sent, sent_ent = H.cast_order(me, id, h, tr.pos, true)
-							if sent then
-								H.mark_auto_order_tick()
-								H.begin_pending_cast(me, id, sent_ent, h, tr.pos, now)
-								return true
-							end
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.is_ill and not tr.invuln and not tr.out and not tr.immune and tr.pos then
+			if (want_tp and tr.tp) or (want_ch and tr.chan) then
+				for _, mname in ipairs(tools) do
+					if (mname == K.ITEMS.hex.menu or mname == K.ITEMS.eul.menu) and not tr.linken and not tr.lotus then
+						local id = (mname == K.ITEMS.hex.menu) and "hex" or (H.can_cast(me, "wind_waker", false) and "wind_waker" or "eul")
+						local ok, it = H.can_cast(me, id, false)
+						if ok and it and H.dist2d(mp, tr.pos) <= H.cast_range(me, it, K.ITEMS[id], id) + 20 then
+							local sent, sent_ent = H.cast_hero(me, id, tr.u, tr.pos, true)
+							if sent then H.begin_pending(me, id, sent_ent, now); return true end
 						end
-					elseif not tr.immune then
-						local wanted_spell = nil
-						if mname == "Centaur War Stomp" then wanted_spell = "centaur_khan_war_stomp"
-						elseif mname == "Dark Troll Ensnare" then wanted_spell = "dark_troll_warlord_ensnare"
-						elseif mname == "Mud Golem Boulder" then wanted_spell = "mud_golem_hurl_boulder"
-						elseif mname == "Wildwing Hurricane" then wanted_spell = "enraged_wildkin_hurricane"
-						elseif mname == "Frog Stun" then wanted_spell = "frogmen_congregation_of_the_deep" end
-
-						for ci = 1, #creeps do
-							local c = creeps[ci]
-							if c.pos then
-								for si = 1, #c.spells do
-									local sp = c.spells[si]
-									local match = (sp.name == wanted_spell)
-										or (mname == "Mud Golem Boulder" and sp.name == "mud_golem_hurl_big_boulder")
-										or (mname == "Frog Stun" and (sp.name == "frogmen_tendrils_of_the_deep" or sp.name == "frogmen_arm_of_the_deep"))
-									if match and H.can_creep_cast(c, sp, now) then
-										local d = H.dist2d(c.pos, tr.pos)
-										if sp.def.target == "none" and d <= (sp.def.radius or 250) then
-											if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab) then
-												state.creep_spell_cd[sp.ab] = now + 0.50
-												return true
+					else
+						local wanted = nil
+						if mname == "Centaur War Stomp" then wanted = "centaur_khan_war_stomp"
+						elseif mname == "Dark Troll Ensnare" then wanted = "dark_troll_warlord_ensnare"
+						elseif mname == "Mud Golem Boulder" then wanted = "mud_golem_hurl_boulder"
+						elseif mname == "Wildwing Hurricane" then wanted = "enraged_wildkin_hurricane"
+						elseif mname == "Frog Stun" then wanted = "frogmen_congregation_of_the_deep"
+						elseif mname == "Ogre Smash" then wanted = "ogre_bruiser_ogre_smash" end
+						if wanted then
+							for ui_i = 1, #units do
+								local c = units[ui_i]
+								if c.pos then
+									for si = 1, #c.spells do
+										local sp = c.spells[si]
+										local match = (sp.name == wanted)
+											or (mname == "Mud Golem Boulder" and sp.name == "mud_golem_hurl_big_boulder")
+											or (mname == "Frog Stun" and (sp.name == "frogmen_tendrils_of_the_deep" or sp.name == "frogmen_arm_of_the_deep"))
+										if match and H.unit_can_cast(c, sp, now) then
+											local d = H.dist2d(c.pos, tr.pos)
+											local cr = Ability.GetCastRange(sp.ab) or sp.def.range or sp.def.radius or 500
+											if sp.def.target == "none" and d <= (sp.def.radius or 250) then
+												if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab, true) then
+													state.unit_spell_cd[sp.ab_idx] = now + 0.55; return true
+												end
+											elseif sp.def.target == "enemy" and d <= cr then
+												if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, tr.u, tr.pos, sp.ab, true) then
+													state.unit_spell_cd[sp.ab_idx] = now + 0.55; return true
+												end
+											elseif sp.def.target == "point" and d <= cr then
+												if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, tr.pos, sp.ab, true) then
+													state.unit_spell_cd[sp.ab_idx] = now + 0.55; return true
+												end
+											elseif sp.def.target == "vector_unit" and d <= cr then
+												H.cast_hurricane(c, sp, tr.u, tr.pos, H.extend2d(c.pos, tr.pos, 400), now); return true
 											end
-										elseif sp.def.target == "enemy" and d <= (Ability.GetCastRange(sp.ab) or sp.def.range or 600) then
-											if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, h, tr.pos, sp.ab) then
-												state.creep_spell_cd[sp.ab] = now + 0.50
-												return true
-											end
-										elseif sp.def.target == "point" and d <= (Ability.GetCastRange(sp.ab) or sp.def.range or 700) then
-											if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, tr.pos, sp.ab) then
-												state.creep_spell_cd[sp.ab] = now + 0.50
-												return true
-											end
-										elseif sp.def.target == "vector_unit" and d <= (Ability.GetCastRange(sp.ab) or 500) then
-											local push_to = H.extend2d(c.pos, tr.pos, 400)
-											Player.PrepareUnitOrders(
-												pl,
-												Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION,
-												nil,
-												push_to,
-												sp.ab,
-												Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY,
-												c.u,
-												false, false, false, false, K.ORDER_ID, false
-											)
-											state.pending_vec_hurricanes[c.u] = {
-												ab = sp.ab, target = h, pos = H.copy_vec(tr.pos),
-												send_at = now + 0.075, expire_at = now + 0.45,
-											}
-											state.creep_spell_cd[sp.ab] = now + 0.50
-											return true
 										end
 									end
 								end
@@ -4754,121 +2603,103 @@ function H.run_auto_interrupt(me, now)
 	return false
 end
 
-function H.can_burst_kill_now(me, target, tr)
-	if not target or not tr or tr.dormant or tr.invuln or tr.out_of_game then return false end
-	if H.has_any_mod(target, K.NO_KS_MODS) or H.has_any_mod(target, K.DMG_REDUCE_MODS) then return false end
-	local hp = Entity.GetHealth(target)
-	if hp <= 0 then return false end
+function H.total_burst_dmg(me, tr, now)
+	if not tr or not tr.alive or not tr.pos or tr.is_ill or tr.immune then return 0 end
 	local mp = Entity.GetAbsOrigin(me)
-	local tp = H.target_pos(target, tr)
-	if not mp or not tp then return false end
-	local dist = H.dist2d(mp, tp)
+	local d = H.dist2d(mp, tr.pos)
 	local total = 0
-
-	if not tr.immune then
-		local ok_p, pen = H.can_cast_action(me, "penitence", false)
-		if ok_p and pen and dist <= H.spell_cast_range(me, pen, K.SPELLS.penitence, "penitence") then
-			total = total + H.pure_damage_to(me, target, H.get_penitence_damage(me))
-		end
-		if H.is_hud_item_enabled("shiva", "off") then
-			local ok_sh, sh = H.can_cast_action(me, "shiva", true)
-			if ok_sh and sh and dist <= 800 then
-				local raw = Ability.GetLevelSpecialValueFor(sh, "blast_damage") or 225
-				if raw <= 0 then raw = 225 end
-				total = total + H.magic_damage_to(me, target, raw)
-			end
+	local ok_p, pen = H.can_cast(me, "penitence", false)
+	if ok_p and pen and not tr.linken and d <= H.cast_range(me, pen, K.SPELLS.penitence, "penitence") then
+		total = total + H.penitence_damage(me)
+	end
+	if ui.items_on:Get() and ui.off_items:Get(K.ITEMS.shiva.menu) then
+		local ok_s, sh = H.can_cast(me, "shiva", true)
+		if ok_s and sh and d <= 780 then
+			local raw = (Ability.GetLevelSpecialValueFor and Ability.GetLevelSpecialValueFor(sh, "blast_damage")) or 225
+			if raw <= 0 then raw = 225 end
+			total = total + H.mitigate(tr.u, raw * (1 + ((NPC.GetSpellAmplification and NPC.GetSpellAmplification(me)) or 0)), "magic")
 		end
 	end
-	local creeps = H.get_my_creeps(me, H.now())
-	for i = 1, #creeps do
-		local c = creeps[i]
+	local z_amp = H.zealot_spell_amp(me)
+	local units = H.get_units(me, now)
+	for i = 1, #units do
+		local c = units[i]
 		if c.pos then
 			for j = 1, #c.spells do
 				local sp = c.spells[j]
-				if sp.def.dmg and H.can_creep_cast(c, sp, H.now()) and not tr.immune then
-					if H.dist2d(c.pos, tp) <= (Ability.GetCastRange(sp.ab) or sp.def.range or 700) then
-						total = total + H.mitigate_damage(target, sp.def.dmg, "magic")
-					end
+				if sp.def.dmg and H.unit_can_cast(c, sp, now) and H.dist2d(c.pos, tr.pos) <= (Ability.GetCastRange(sp.ab) or sp.def.range or 700) then
+					local raw = ((Ability.GetLevelSpecialValueFor and Ability.GetLevelSpecialValueFor(sp.ab, "damage")) or sp.def.dmg) * (1 + z_amp)
+					total = total + H.mitigate(tr.u, raw, "magic")
 				end
 			end
 		end
 	end
-	return total >= (hp * 1.04)
+	return total
 end
 
-function H.run_auto_ks(me, now)
-	if not ui.auto_ks:Get() then return false end
-	if H.is_hog_channelling(me) or H.tick_pending_cast(me, now) or not H.can_issue_auto_order() then return false end
+function H.run_killsteal(me, now)
+	if not ui.ks_on:Get() or H.is_hog_channel(me) or H.tick_pending(now) then return false end
 	local mp = Entity.GetAbsOrigin(me)
-	local pl = Players.GetLocal()
-	if not mp or not pl then return false end
 	local tools = ui.ks_tools:ListEnabled() or {}
-	if #tools == 0 then return false end
-	local creeps = H.get_my_creeps(me, now)
+	if #tools == 0 or not mp then return false end
+	local z_amp = H.zealot_spell_amp(me)
+	local units = H.get_units(me, now)
 
-	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and not tr.invuln and not tr.out_of_game and not tr.immune
-			and tr.pos and H.is_real_enemy_hero(h)
-			and not NPC.HasAegis(h) and not H.has_any_mod(h, K.NO_KS_MODS) and not H.has_any_mod(h, K.DMG_REDUCE_MODS) then
-			local hp = Entity.GetHealth(h)
-			local dist = H.dist2d(mp, tr.pos)
-			for i = 1, #tools do
-				local mname = tools[i]
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.is_ill and not tr.invuln and not tr.out and not tr.immune and tr.pos
+			and not NPC.HasAegis(tr.u) and not H.has_mod_set(tr.u, K.NO_KS_MODS) then
+			local d = H.dist2d(mp, tr.pos)
+			for _, mname in ipairs(tools) do
 				if mname == K.SPELLS.penitence.menu and not tr.linken and not tr.lotus then
-					local ok, pen = H.can_cast_action(me, "penitence", false)
-					if ok and pen and dist <= H.spell_cast_range(me, pen, K.SPELLS.penitence, "penitence") then
-						if H.pure_damage_to(me, h, H.get_penitence_damage(me)) >= (hp + 10) then
-							local sent, sent_ent = H.cast_order(me, "penitence", h, tr.pos, true)
-							if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "penitence", sent_ent, h, tr.pos, now); return true end
-						end
+					local ok, pen = H.can_cast(me, "penitence", false)
+					if ok and pen and d <= H.cast_range(me, pen, K.SPELLS.penitence, "penitence") and H.penitence_damage(me) >= (tr.hp + 8) then
+						local sent, sent_ent = H.cast_hero(me, "penitence", tr.u, tr.pos, true)
+						if sent then H.begin_pending(me, "penitence", sent_ent, now); return true end
 					end
 				elseif mname == K.ITEMS.shiva.menu then
-					local ok, sh = H.can_cast_action(me, "shiva", true)
-					if ok and sh and dist <= 780 then
-						local raw = Ability.GetLevelSpecialValueFor(sh, "blast_damage") or 225
-						if raw <= 0 then raw = 225 end
-						if H.magic_damage_to(me, h, raw) >= (hp + 10) then
-							local sent, sent_ent = H.cast_order(me, "shiva", nil, nil, true)
-							if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "shiva", sent_ent, h, mp, now); return true end
+					local ok, sh = H.can_cast(me, "shiva", true)
+					if ok and sh and d <= 780 then
+						local raw = ((Ability.GetLevelSpecialValueFor and Ability.GetLevelSpecialValueFor(sh, "blast_damage")) or 225)
+							* (1 + ((NPC.GetSpellAmplification and NPC.GetSpellAmplification(me)) or 0))
+						if H.mitigate(tr.u, raw, "magic") >= (tr.hp + 10) then
+							local sent, sent_ent = H.cast_hero(me, "shiva", nil, nil, true)
+							if sent then H.begin_pending(me, "shiva", sent_ent, now); return true end
 						end
 					end
 				elseif mname == K.ITEMS.ethereal.menu and not tr.linken and not tr.lotus then
-					local ok, eb = H.can_cast_action(me, "ethereal", false)
-					if ok and eb and dist <= H.spell_cast_range(me, eb, K.ITEMS.ethereal, "ethereal") then
-						local raw = 125 + ((Hero and Hero.GetIntellectTotal and Hero.GetIntellectTotal(h)) or 50) * 1.5
-						if H.magic_damage_to(me, h, raw) >= (hp + 12) then
-							local sent, sent_ent = H.cast_order(me, "ethereal", h, tr.pos, true)
-							if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "ethereal", sent_ent, h, tr.pos, now); return true end
+					local ok, eb = H.can_cast(me, "ethereal", false)
+					if ok and eb and d <= H.cast_range(me, eb, K.ITEMS.ethereal, "ethereal") then
+						local raw = 125 + ((Hero and Hero.GetIntellectTotal and Hero.GetIntellectTotal(tr.u)) or 50) * 1.5
+						if H.mitigate(tr.u, raw, "magic") >= (tr.hp + 12) then
+							local sent, sent_ent = H.cast_hero(me, "ethereal", tr.u, tr.pos, true)
+							if sent then H.begin_pending(me, "ethereal", sent_ent, now); return true end
 						end
 					end
 				else
 					local wanted = nil
 					if mname == "Harpy Chain Lightning" then wanted = "harpy_storm_chain_lightning"
 					elseif mname == "Satyr Shockwave" then wanted = "satyr_hellcaller_shockwave"
-					elseif mname == "Mud Golem Boulder" then wanted = "mud_golem_hurl_boulder" end
+					elseif mname == "Mud Golem Boulder" then wanted = "mud_golem_hurl_boulder"
+					elseif mname == "Black Dragon Fireball" then wanted = "black_dragon_fireball"
+					elseif mname == "Warpine Seed Shot" then wanted = "warpine_raider_seed_shot" end
 					if wanted then
-						for ci = 1, #creeps do
-							local c = creeps[ci]
+						for ci = 1, #units do
+							local c = units[ci]
 							if c.pos then
 								for si = 1, #c.spells do
 									local sp = c.spells[si]
 									local match = (sp.name == wanted) or (wanted == "mud_golem_hurl_boulder" and sp.name == "mud_golem_hurl_big_boulder")
-									if match and H.can_creep_cast(c, sp, now) then
-										local cr = Ability.GetCastRange(sp.ab) or sp.def.range or 700
-										if H.dist2d(c.pos, tr.pos) <= cr then
-											local raw = (Ability.GetLevelSpecialValueFor(sp.ab, "damage") or Ability.GetLevelSpecialValueFor(sp.ab, "initial_damage") or sp.def.dmg or 150)
-											if H.mitigate_damage(h, raw, "magic") >= (hp + 10) then
-												if sp.def.target == "point" then
-													local pred = H.predict_enemy_pos(h, 0.55, now) or tr.pos
-													if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, sp.ab) then
-														state.creep_spell_cd[sp.ab] = now + 0.55
-														return true
-													end
-												else
-													if H.issue_creep_order(pl, c.u, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, h, tr.pos, sp.ab) then
-														state.creep_spell_cd[sp.ab] = now + 0.45
-														return true
-													end
+									if match and H.unit_can_cast(c, sp, now) and H.dist2d(c.pos, tr.pos) <= (Ability.GetCastRange(sp.ab) or sp.def.range or 700) then
+										local raw = ((Ability.GetLevelSpecialValueFor and Ability.GetLevelSpecialValueFor(sp.ab, "damage")) or sp.def.dmg or 150) * (1 + z_amp)
+										if H.mitigate(tr.u, raw, "magic") >= (tr.hp + 10) then
+											if sp.def.target == "point" then
+												local pred = H.predict_pos(tr, 0.45) or tr.pos
+												if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, sp.ab, true) then
+													state.unit_spell_cd[sp.ab_idx] = now + 0.55; return true
+												end
+											else
+												if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, tr.u, tr.pos, sp.ab, true) then
+													state.unit_spell_cd[sp.ab_idx] = now + 0.50; return true
 												end
 											end
 										end
@@ -4885,531 +2716,558 @@ function H.run_auto_ks(me, now)
 end
 
 -- ============================================================================
--- Rendering, World Visuals, Compact Creep Status HUD & Inventory Badges
+-- Combo, Target Selector, Creep Chain-CC & Hit & Run
 -- ============================================================================
-function H.check_builtin_conflict()
-	local clk = os and type(os.clock) == "function" and os.clock() or 0
-	if state.builtin_chen_checked_at and (clk - state.builtin_chen_checked_at) < 0.25 and (clk >= state.builtin_chen_checked_at) then
-		return state.builtin_chen_conflict == true
+function H.select_target(me, active, now)
+	local rad = ui.target_rad:Get() or 1300
+	local mp = Entity.GetAbsOrigin(me)
+	local eff = math.max(rad, 1500)
+	if active and state.locked_target then
+		local tr = state.enemies[state.locked_target]
+		if tr and tr.alive and not tr.invuln and not tr.out and tr.pos and H.dist2d(mp, tr.pos) <= eff + 400 then
+			state.preview_target = tr.u
+			return tr
+		end
+		state.locked_target = nil
 	end
-	state.builtin_chen_checked_at = clk
-	if not ui.enable or not ui.enable:Get() then
-		state.builtin_chen_conflict = false
-		return false
+	local cursor = Input.GetWorldCursorPos()
+	local best, best_sc = nil, math.huge
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.invuln and not tr.out and tr.pos and (not tr.is_ill or ui.uc_types:Get("Illusions")) then
+			local dh = H.dist2d(mp, tr.pos)
+			local dc = cursor and H.dist2d(cursor, tr.pos) or dh
+			if dh <= eff and dc <= rad then
+				local sc = tr.is_ill and (dc * 1.4) or dc
+				if sc < best_sc then best_sc = sc; best = tr end
+			end
+		end
 	end
-	if (not state.builtin_chen_widget) and Menu and type(Menu.Find) == "function" then
-		state.builtin_chen_widget = Menu.Find("Heroes", "Hero List", "Chen", "Main Settings", "Hero Settings", "Enable")
+	state.preview_target = best and best.u or nil
+	state.locked_target = (active and best) and best.idx or nil
+	return best
+end
+
+function H.cc_remaining(tr, now)
+	local rem = 0
+	local cf = state.cc_flight[tr.idx]
+	if cf and cf.cc_end > now then rem = math.max(rem, cf.cc_end - now) end
+	local mods = NPC.GetModifiers(tr.u)
+	if mods then
+		for i = 1, #mods do
+			local m = mods[i]
+			local nm = Modifier.GetName(m) or ""
+			if nm:find("stun", 1, true) or nm:find("hex", 1, true) or nm:find("ensnare", 1, true)
+				or nm:find("root", 1, true) or nm:find("sheep", 1, true) or nm:find("frostbite", 1, true) then
+				local r = (Modifier.GetRemainingTime and Modifier.GetRemainingTime(m)) or 0
+				if r > rem then rem = r end
+			end
+		end
+	end
+	return rem
+end
+
+function H.run_units_combo(me, tr, now, harass_only)
+	local units = H.get_units(me, now)
+	if #units == 0 or not tr or not tr.pos then return end
+	local mp = Entity.GetAbsOrigin(me)
+	local gap = ui.uc_chain_gap:Get() or 0.12
+	local cc_rem = H.cc_remaining(tr, now)
+	local chain_on = (not harass_only) and ui.uc_chain_cc:Get()
+
+	for i = 1, #units do
+		local c = units[i]
+		-- Skip units explicitly assigned to Push/Stack/Farm unless holding full combo near them
+		local is_busy = (c.mode == K.UNIT_MODES.PUSH_NEAR or c.mode == K.UNIT_MODES.PUSH_MAX or c.mode == K.UNIT_MODES.STACK or c.mode == K.UNIT_MODES.FARM)
+		if c.pos and ((not is_busy) or H.dist2d(c.pos, tr.pos) <= 950) then
+			local d = H.dist2d(c.pos, tr.pos)
+			local acted = false
+			if (not tr.cyclone) and (not tr.invuln) and (not tr.out) then
+				for j = 1, #c.spells do
+					local sp = c.spells[j]
+					local def = sp.def
+					if H.unit_can_cast(c, sp, now) then
+						local allow = true
+						if harass_only then
+							allow = (sp.name == "harpy_storm_chain_lightning" or sp.name == "satyr_hellcaller_shockwave"
+								or sp.name == "satyr_trickster_purge" or sp.name == "warpine_raider_seed_shot")
+						end
+						if allow then
+							if def.role == "cc" then
+								if (not chain_on) or tr.immune or (tr.linken and def.target == "enemy") or cc_rem > gap then allow = false end
+							elseif def.role == "purge" then
+								if (not ui.uc_buffs:Get()) or tr.immune or ((not tr.has_purge) and (not tr.is_ill) and cc_rem > 0.2) then allow = false end
+							elseif def.role == "displace" then
+								if (not ui.uc_hurricane:Get()) or tr.immune or (mp and H.dist2d(mp, tr.pos) <= 450) then allow = false end
+							elseif def.role == "buff" or def.role == "heal" or def.role == "shield" or def.role == "vision" or def.role == "zone" then
+								allow = false
+							elseif def.role == "nuke" or def.role == "debuff" or def.role == "disarm" then
+								if tr.immune then allow = false end
+							end
+						end
+						if allow then
+							local cr = Ability.GetCastRange(sp.ab) or def.range or 600
+							if def.target == "none" and d <= ((def.radius or 250) - 30) then
+								if H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, nil, sp.ab, true) then
+									state.unit_spell_cd[sp.ab_idx] = now + 0.55
+									if def.role == "cc" then
+										local fin = now + (def.cp or 0.35) + (def.cc_dur or 1.4) + 0.1
+										state.cc_flight[tr.idx] = { cc_end = fin, expire_at = fin + 0.2 }
+										cc_rem = def.cc_dur or 1.4
+									end
+									acted = true; break
+								end
+							elseif def.target == "enemy" or def.target == "both" then
+								if d <= cr + 15 and H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET, tr.u, tr.pos, sp.ab, true) then
+									state.unit_spell_cd[sp.ab_idx] = now + 0.50
+									if def.role == "cc" then
+										local t = (def.cp or 0.3) + (def.speed and (d / def.speed) or 0.2)
+										state.cc_flight[tr.idx] = { cc_end = now + t + (def.cc_dur or 1.4), expire_at = now + t + (def.cc_dur or 1.4) + 0.2 }
+										cc_rem = def.cc_dur or 1.4
+									end
+									acted = true; break
+								end
+							elseif def.target == "point" then
+								local pred = H.predict_pos(tr, math.min(1.1, (def.cp or 0.35) + 0.3)) or tr.pos
+								if H.dist2d(c.pos, pred) <= cr + 15 and H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, sp.ab, true) then
+									state.unit_spell_cd[sp.ab_idx] = now + 0.55
+									if def.role == "cc" then
+										state.cc_flight[tr.idx] = { cc_end = now + 0.8 + (def.cc_dur or 1.5), expire_at = now + 1.0 + (def.cc_dur or 1.5) }
+										cc_rem = def.cc_dur or 1.5
+									end
+									acted = true; break
+								end
+							elseif def.target == "vector_unit" and mp and d <= cr + 15 then
+								H.cast_hurricane(c, sp, tr.u, tr.pos, H.extend2d(tr.pos, mp, 420), now)
+								acted = true; break
+							end
+						end
+					end
+				end
+			end
+
+			if not acted then
+				local spd_sq = (tr.vx or 0) * (tr.vx or 0) + (tr.vy or 0) * (tr.vy or 0)
+				if (not harass_only) and ui.uc_bodyblock:Get() and c.atk_range <= 250 and (not tr.stunned) and (not tr.rooted)
+					and spd_sq > (185 * 185) and (i % 2 == 0) and d <= 420 then
+					H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, H.predict_pos(tr, 0.35) or tr.pos, nil, false)
+				else
+					H.unit_order(c, Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET, tr.u, tr.pos, nil, false)
+				end
+			end
+		end
+	end
+end
+
+function H.try_hitrun(me, tr, now)
+	if H.is_hog_channel(me) or state.pending_cast or H.queue_len() >= 2 then return end
+	local mp = Entity.GetAbsOrigin(me)
+	local ms = ui.move_mode:Get()
+	if not tr or not tr.pos then
+		if ms == 1 and (now - state.last_move_t) >= 0.22 then
+			local cp = Input.GetWorldCursorPos()
+			if cp and ((not state.last_move_pos) or H.dist2d(cp, state.last_move_pos) > 45) then
+				NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
+				state.last_move_t = now; state.last_move_pos = H.copy_vec(cp)
+			end
+		end
+		return
+	end
+
+	local d = H.dist2d(mp, tr.pos)
+	local atk_r = (NPC.GetAttackRange(me) or 650) + (NPC.GetAttackRangeBonus(me) or 0)
+	if (not tr.invuln) and (not tr.out) and not NPC.HasState(tr.u, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
+		and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) and d <= (atk_r + 160) then
+		local atk_cd = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false)) or 1.2
+		local since_cmd = now - state.last_atk_t
+		local since_launch = now - state.last_atk_launch_t
+		local attacking = (NPC.IsAttacking(me) == true)
+		local changed = (state.last_atk_tgt ~= tr.idx)
+
+		if ui.hitrun:Get() then
+			local atk_pt = H.clamp(atk_cd * 0.35, 0.24, 0.48)
+			local ready = since_launch >= math.max(0.25, atk_cd - atk_pt)
+			local pending = state.last_atk_t > state.last_atk_launch_t
+			if pending and (not changed) and (attacking or since_cmd < atk_cd * 0.7) then return end
+			if ready and state.my_player and (not attacking or changed or since_cmd >= 0.65) and since_cmd >= 0.18 then
+				Player.AttackTarget(state.my_player, me, tr.u, false, false, false, K.ORDER_ID, false)
+				state.last_atk_t = now; state.last_atk_tgt = tr.idx
+				return
+			end
+			if (not ready) and (not pending) and (not attacking) and since_launch >= 0.05 and (now - state.last_move_t) >= 0.20 and ms ~= 2 then
+				local dst = (ms == 1 and Input.GetWorldCursorPos()) or H.predict_pos(tr, 0.18) or tr.pos
+				local stop_r = math.max(120, atk_r * ((ui.keep_dist:Get() or 70) / 100.0))
+				if ms == 0 and d <= stop_r then dst = H.extend2d(tr.pos, mp, stop_r) end
+				if dst and ((not state.last_move_pos) or H.dist2d(dst, state.last_move_pos) > 42 or (now - state.last_move_t) >= 0.55) then
+					NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+					state.last_move_t = now; state.last_move_pos = H.copy_vec(dst)
+				end
+				return
+			end
+		elseif state.my_player and (not attacking or changed) and since_cmd >= 0.25 then
+			Player.AttackTarget(state.my_player, me, tr.u, false, false, false, K.ORDER_ID, false)
+			state.last_atk_t = now; state.last_atk_tgt = tr.idx
+			return
+		end
+	end
+
+	if ms ~= 2 and (now - state.last_move_t) >= 0.22 then
+		local dst = (ms == 1 and Input.GetWorldCursorPos()) or tr.pos
+		if dst and ((not state.last_move_pos) or H.dist2d(dst, state.last_move_pos) > 45 or (now - state.last_move_t) >= 0.55) then
+			local stop_r = math.max(120, atk_r * ((ui.keep_dist:Get() or 70) / 100.0))
+			if ms == 0 and d <= stop_r then return end
+			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_t = now; state.last_move_pos = H.copy_vec(dst)
+		end
+	end
+end
+
+function H.run_combo(me, tr, now, harass_only)
+	if H.tick_pending(now) then return end
+	if not tr then H.try_hitrun(me, nil, now); return end
+	H.run_units_combo(me, tr, now, harass_only)
+	if H.is_hog_channel(me) and ui.protect_scepter:Get() then return end
+
+	if not harass_only then
+		H.run_support_items(me, now, true)
+	end
+	local mp = Entity.GetAbsOrigin(me)
+	local d = H.dist2d(mp, tr.pos)
+
+	-- Linken break
+	if (not harass_only) and tr.linken and ui.items_on:Get() then
+		for _, nm in ipairs(ui.linken_items:ListEnabled() or {}) do
+			local id = K.ITEM_BY_MENU[nm]
+			if id then
+				local ok, ent = H.can_cast(me, id, false)
+				if ok and ent and d <= H.cast_range(me, ent, K.ITEMS[id], id) + 15 then
+					local sent, sent_ent = H.cast_hero(me, id, tr.u, tr.pos, true)
+					if sent then H.begin_pending(me, id, sent_ent, now); return end
+				end
+			end
+		end
+	end
+
+	-- 1. Penitence (Patch 7.42a Pure Dmg + Slow + AS)
+	if (harass_only or ui.penitence_first:Get()) and not tr.linken then
+		local ok, pen = H.can_cast(me, "penitence", false)
+		if ok and pen and d <= H.cast_range(me, pen, K.SPELLS.penitence, "penitence") + 15 then
+			local sent, sent_ent = H.cast_hero(me, "penitence", tr.u, tr.pos, true)
+			if sent then H.begin_pending(me, "penitence", sent_ent, now); return end
+		end
+	end
+
+	if harass_only then H.try_hitrun(me, tr, now); return end
+
+	-- 2. Divine Favor
+	if ui.df_combo:Get() and H.run_divine_favor(me, now, true) then return end
+
+	-- 3. Offensive Items & Neutrals
+	if ui.items_on:Get() and not tr.cyclone and not tr.invuln then
+		local cc_rem = H.cc_remaining(tr, now)
+		for _, nm in ipairs(ui.off_items:ListEnabled() or {}) do
+			local id = K.ITEM_BY_MENU[nm]
+			local def = id and K.ITEMS[id] or nil
+			if id and def and (id ~= "eul" and id ~= "wind_waker" or tr.tp or tr.chan) then
+				local ok, ent = H.can_cast(me, id, false)
+				if ok and ent and d <= H.cast_range(me, ent, def, id) + (def.aoe or 15) then
+					local skip = (id == "hex" and cc_rem > 0.35)
+						or ((id == "atos" or id == "gleipnir") and cc_rem > 0.35)
+						or ((id == "orchid" or id == "bloodthorn") and (NPC.HasModifier(tr.u, "modifier_bloodthorn_debuff") or NPC.HasModifier(tr.u, "modifier_orchid_malevolence_debuff")))
+						or (id == "nullifier" and NPC.HasModifier(tr.u, "modifier_item_nullifier_mute"))
+						or (id == "veil" and NPC.HasModifier(tr.u, "modifier_item_veil_of_discord_debuff"))
+					if not skip and not (tr.linken and def.target == "enemy" and id == "hex") then
+						local tgt = (def.target == "enemy") and tr.u or nil
+						local pos = (def.target == "point") and (H.predict_pos(tr, 0.2) or tr.pos) or tr.pos
+						local sent, sent_ent = H.cast_hero(me, id, tgt, pos, true)
+						if sent then
+							H.begin_pending(me, id, sent_ent, now)
+							if not K.INSTANT_SELF[id] then return end
+						end
+					end
+				end
+			end
+		end
+		for _, nm in ipairs(ui.neu_off:ListEnabled() or {}) do
+			local id = K.ITEM_BY_MENU[nm]
+			local def = id and K.ITEMS[id] or nil
+			if id and def then
+				local ok, ent = H.can_cast(me, id, false)
+				if ok and ent and d <= H.cast_range(me, ent, def, id) + (def.aoe or 15) then
+					local tgt = (def.target == "enemy") and tr.u or nil
+					local sent, sent_ent = H.cast_hero(me, id, tgt, tr.pos, true)
+					if sent then H.begin_pending(me, id, sent_ent, now); if not K.INSTANT_SELF[id] then return end end
+				end
+			end
+		end
+	end
+
+	H.try_hitrun(me, tr, now)
+end
+
+-- ============================================================================
+-- Interactive Unit Control Panel & World Visuals + Conflict Banner
+-- ============================================================================
+function H.check_conflict()
+	local clk = os.clock()
+	if (clk - state.builtin_checked) < 0.30 then return end
+	state.builtin_checked = clk
+	if not ui.enable:Get() then state.builtin_conflict = false; return end
+	if (not state.builtin_widget) and Menu and type(Menu.Find) == "function" then
+		state.builtin_widget = Menu.Find("Heroes", "Hero List", "Chen", "Main Settings", "Hero Settings", "Enable")
 			or Menu.Find("Heroes", "Hero List", "Chen", "Main Settings", "Main", "Enable")
 	end
 	local active = false
-	if state.builtin_chen_widget and type(state.builtin_chen_widget.Get) == "function" then
-		local ok_g, val = pcall(state.builtin_chen_widget.Get, state.builtin_chen_widget)
-		if ok_g and val == true then
-			active = true
-		end
+	if state.builtin_widget and type(state.builtin_widget.Get) == "function" then
+		local ok, v = pcall(state.builtin_widget.Get, state.builtin_widget)
+		if ok and v == true then active = true end
 	end
-	state.builtin_chen_conflict = active
-	return active
+	state.builtin_conflict = active
 end
 
-function R.draw_builtin_warning(scr)
-	if state.builtin_chen_conflict ~= true then return end
-	local f = R.font_b or R.font_n
-	if not f then return end
-
-	local main_txt = L("chp_builtin_warn_title")
-	local sub_txt = L("chp_builtin_warn_sub")
-	local path_txt = L("chp_builtin_warn_path")
-
-	local fs1 = math.max(36, math.min(64, math.floor(scr.y * 0.052)))
-	local fs2 = math.max(19, math.min(30, math.floor(scr.y * 0.023)))
-	local fs3 = math.max(16, math.min(24, math.floor(scr.y * 0.018)))
-
-	local s1 = Render.TextSize(f, fs1, main_txt)
-	local s2 = Render.TextSize(f, fs2, sub_txt)
-	local s3 = Render.TextSize(f, fs3, path_txt)
-
-	local max_tw = math.max(s1.x, s2.x, s3.x)
-	local box_w = math.max(math.floor(scr.x * 0.50), max_tw + 84)
-	box_w = math.min(box_w, math.floor(scr.x * 0.90))
-	local total_th = s1.y + s2.y + s3.y + 22
-	local box_h = math.max(math.floor(scr.y * 0.24), total_th + 56)
-
-	local bx = math.floor((scr.x - box_w) * 0.5)
-	local by = math.floor((scr.y - box_h) * 0.42)
-
-	Render.FilledRect(Vec2(bx, by), Vec2(bx + box_w, by + box_h), Color(26, 6, 8, 232), 14)
-	Render.Rect(Vec2(bx, by), Vec2(bx + box_w, by + box_h), Color(255, 48, 48, 250), 14, Enum.DrawFlags.None, 3.0)
-	Render.Rect(Vec2(bx + 4, by + 4), Vec2(bx + box_w - 4, by + box_h - 4), Color(255, 90, 90, 95), 11, Enum.DrawFlags.None, 1.0)
-
-	local y1 = by + math.floor((box_h - total_th) * 0.5)
-	local x1 = math.floor((scr.x - s1.x) * 0.5)
-	Render.Text(f, fs1, main_txt, Vec2(x1 + 3, y1 + 3), Color(0, 0, 0, 230))
-	Render.Text(f, fs1, main_txt, Vec2(x1, y1), Color(255, 52, 52, 255))
-
-	local y2 = y1 + s1.y + 12
-	local x2 = math.floor((scr.x - s2.x) * 0.5)
-	Render.Text(f, fs2, sub_txt, Vec2(x2 + 2, y2 + 2), Color(0, 0, 0, 210))
-	Render.Text(f, fs2, sub_txt, Vec2(x2, y2), Color(255, 215, 215, 250))
-
-	local y3 = y2 + s2.y + 10
-	local x3 = math.floor((scr.x - s3.x) * 0.5)
-	Render.Text(f, fs3, path_txt, Vec2(x3 + 1, y3 + 1), Color(0, 0, 0, 200))
-	Render.Text(f, fs3, path_txt, Vec2(x3, y3), Color(255, 165, 165, 240))
+function R.init()
+	if R.ready then return end
+	R.fb = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.BOLD)
+	R.fn = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.NORMAL)
+	if not R.fn or R.fn == 0 then R.fn = R.fb end
+	R.hog_img = Render.LoadImage and Render.LoadImage(K.SPELLS.hand_of_god.icon) or nil
+	R.ready = true
 end
 
-function R.ensure_fonts()
-	if R.fonts_loaded then return end
-	R.font_n = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.NORMAL)
-	R.font_b = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.BOLD)
-	R.font_panel = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 500)
-	if not R.font_n or R.font_n == 0 then R.font_n = R.font_b end
-	if not R.font_panel or R.font_panel == 0 then R.font_panel = R.font_b end
-	R.font_icon = Render.LoadFont("FontAwesome", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.NORMAL)
-	if not R.font_icon or R.font_icon == 0 then R.font_icon = R.font_b end
-	if Render.LoadImage then
-		R.hero_img = Render.LoadImage(K.HERO_ICON)
-		R.penitence_img = Render.LoadImage(K.SPELLS.penitence.icon)
-		R.persuasion_img = Render.LoadImage(K.SPELLS.persuasion.icon)
-		R.df_img = Render.LoadImage(K.SPELLS.divine_favor.icon)
-		R.hog_img = Render.LoadImage(K.SPELLS.hand_of_god.icon)
-	end
-	R.fonts_loaded = true
+function R.theme()
+	local s = (Menu and type(Menu.Style) == "function" and Menu.Style()) or {}
+	return {
+		bg = s.main_background or Color(16, 19, 27, 232),
+		card = s.group_background or Color(24, 29, 41, 225),
+		btn = s.button_background or Color(36, 42, 58, 225),
+		line = s.outline or Color(255, 255, 255, 34),
+		ac = s.primary or Color(86, 224, 172, 255),
+		txt = s.active_widgets_text or Color(240, 244, 252, 255),
+		sub = s.primary_widgets_text or Color(160, 172, 194, 225),
+	}
 end
 
-function R.get_theme()
-	local clk = os.clock()
-	if not R.theme or clk >= R.theme_at then
-		local s = (Menu and type(Menu.Style) == "function" and Menu.Style()) or {}
-		R.theme = {
-			bg = s.main_background or Color(15, 18, 26, 232),
-			card = s.group_background or Color(22, 26, 36, 218),
-			btn_bg = s.button_background or Color(34, 40, 56, 220),
-			outline = s.outline or Color(255, 255, 255, 36),
-			primary = s.primary or Color(98, 220, 175, 255),
-			text = s.active_widgets_text or Color(242, 246, 252, 255),
-			subtext = s.primary_widgets_text or Color(168, 178, 196, 230),
-			active = s.indication_active or Color(98, 228, 148, 240),
-		}
-		R.theme_at = clk + 0.25
-	end
-	return R.theme
-end
-
-function R.is_my_hero_hud_active(me)
-	local pl = Players.GetLocal()
-	if not pl then return false end
-	local sel = Player.GetSelectedUnits(pl)
-	if type(sel) ~= "table" or #sel == 0 or not H.same_entity(sel[1], me) then return false end
-	if Player.GetTeamPlayer then
-		local tp = Player.GetTeamPlayer(pl, R.team_player_buf)
-		if tp and tp.override_selection_entity and Entity.IsNPC(tp.override_selection_entity) and not H.same_entity(tp.override_selection_entity, me) then
-			return false
-		end
-	end
-	if R.lower_hud_panel and R.lower_hud_panel:IsValid() and not R.lower_hud_panel:IsVisible() then
-		return false
-	end
-	return true
-end
-
-function R.refresh_inv_rects(scr, now)
-	local ttl = (next(R.inv_rects) ~= nil) and 2.5 or 0.65
-	if now >= R.inv_rects_at and (now - R.inv_rects_at) < ttl and R.inv_rects_w == scr.x then return end
-	R.inv_rects_at = now
-	R.inv_rects_w = scr.x
-	R.inv_rects = {}
-	R.inv_panels = {}
-	if not Panorama then return end
-	local hud = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
-	R.lower_hud_panel = hud
-	for slot = 0, 5 do
-		local name = "inventory_slot_" .. slot
-		local p = (hud and hud:FindChildTraverse(name)) or Panorama.GetPanelByName(name, false)
-		if p and p:IsValid() and p:IsVisible() then
-			local b = p:GetBounds()
-			if b and b.w and b.w > 12 and b.h > 12 and b.x >= 0 and b.x < scr.x and b.y >= 0 and b.y < scr.y then
-				R.inv_rects[slot] = { x = b.x, y = b.y, w = b.w, h = b.h }
-				R.inv_panels[slot] = p
-			end
-		end
+function R.draw_pill(x, y, title, col, sub)
+	local s1 = Render.TextSize(R.fb, 11, title)
+	local s2 = sub and Render.TextSize(R.fn, 10, sub) or Vec2(0, 0)
+	local w = math.max(s1.x, s2.x) + 16
+	local h = sub and 30 or 18
+	local bx, by = math.floor(x - w * 0.5), math.floor(y - h * 0.5)
+	Render.FilledRect(Vec2(bx, by), Vec2(bx + w, by + h), Color(12, 15, 22, 225), 5)
+	Render.Rect(Vec2(bx, by), Vec2(bx + w, by + h), col, 5, Enum.DrawFlags.None, 1.2)
+	Render.Text(R.fb, 11, title, Vec2(bx + math.floor((w - s1.x) * 0.5), by + 3), col)
+	if sub then
+		Render.Text(R.fn, 10, sub, Vec2(bx + math.floor((w - s2.x) * 0.5), by + 16), Color(235, 240, 248, 240))
 	end
 end
 
-function R.text_size(font, size, text)
-	local key = tostring(font) .. ":" .. tostring(size) .. ":" .. tostring(text)
-	local cached = R.text_sz_cache[key]
-	if cached then return cached end
-	if R.text_sz_count >= 256 then
-		R.text_sz_cache = {}
-		R.text_sz_count = 0
-	end
-	local sz = Render.TextSize(font, size, text)
-	R.text_sz_cache[key] = sz
-	R.text_sz_count = R.text_sz_count + 1
-	return sz
-end
+function R.draw_panel(me, scr, now)
+	state.pnl_hits = {}
+	if not ui.panel_on:Get() then return end
+	local th = R.theme()
+	local compact = ui.panel_compact:Get()
+	local units = H.get_units(me, now)
+	local w = compact and 262 or 318
+	local hdr_h = 26
+	local bar_h = 26
+	local row_h = compact and 24 or 30
+	local max_rows = math.min(#units, 10)
+	local h = hdr_h + bar_h + math.max(1, max_rows) * row_h + 10
 
-function R.draw_inventory_badges(me, scr, now)
-	R.badge_hits = {}
-	if not ui.inv_item_badges:Get() or Menu.Opened() then return end
-	if not R.is_my_hero_hud_active(me) then return end
-	R.refresh_inv_rects(scr, now)
-
-	if R.inv_badge_cache_at < 0 or (now - R.inv_badge_cache_at) >= 0.08 or now < R.inv_badge_cache_at then
-		R.inv_badge_cache_at = now
-		local nc = {}
-		for slot = 0, 5 do
-			local it = NPC.GetItemByIndex(me, slot)
-			if it then
-				local iname = Ability.GetName(it) or ""
-				local info = K.HUD_ITEM_MAP[iname]
-				if info then
-					nc[slot] = { info = info, on = H.is_hud_item_enabled(info.id, info.kind) }
-				end
-			end
-		end
-		R.inv_badge_cache = nc
-	end
-	if next(R.inv_badge_cache) == nil then return end
-
-	local th = R.get_theme()
-	local accent = th.primary
-	local fsz = math.max(10, math.floor(scr.y / 96))
-	local on_lbl = L("chp_badge_on")
-	local off_lbl = L("chp_badge_off")
-	local on_sz = R.text_size(R.font_panel, fsz, on_lbl)
-	local off_sz = R.text_size(R.font_panel, fsz, off_lbl)
-	local bw = math.max(28, math.floor(math.max(on_sz.x, off_sz.x) + 8))
-	local bh = math.max(14, math.floor(math.max(on_sz.y, off_sz.y) + 3))
-
-	local ctrl_req = ui.inv_ctrl_toggle:Get()
-	local ctrl_down = ctrl_req and H.is_ctrl_down()
-	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle:Get() and Input.IsKeyDown(Enum.ButtonCode.KEY_LALT, true)
-
-	for slot = 0, 5 do
-		local b = R.inv_rects[slot]
-		local entry = R.inv_badge_cache[slot]
-		local sp = R.inv_panels[slot]
-		local sp_vis = (not sp) or (not sp:IsValid()) or sp:IsVisible()
-		if b and entry and sp_vis then
-			local info = entry.info
-			local on = entry.on
-			local lbl = on and on_lbl or off_lbl
-			local bx = math.floor(b.x + b.w - bw - 1)
-			local by = math.floor(b.y + 1)
-			local hov = ctrl_req and (ctrl_down and Input.IsCursorInRect(b.x, b.y, b.w, b.h))
-				or ((not ctrl_req) and Input.IsCursorInRect(bx - 2, by - 2, bw + 4, bh + 4))
-
-			Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(th.bg.r, th.bg.g, th.bg.b, 235), 3, Enum.DrawFlags.RoundCornersAll)
-			if on then
-				Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(accent.r, accent.g, accent.b, 42), 3, Enum.DrawFlags.RoundCornersAll)
-			end
-			local bcol = hov and accent or (on and Color(accent.r, accent.g, accent.b, 145) or th.outline)
-			Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bcol, 3, Enum.DrawFlags.RoundCornersAll, 1.0)
-
-			local lsz = on and on_sz or off_sz
-			local tc = on and accent or th.subtext
-			Render.Text(R.font_panel, fsz, lbl, Vec2(bx + (bw - lsz.x) * 0.5, by + (bh - lsz.y) * 0.5), tc)
-
-			if ctrl_req then
-				if ctrl_down then R.badge_hits[#R.badge_hits + 1] = { x = b.x, y = b.y, w = b.w, h = b.h, id = info.id, kind = info.kind } end
-			elseif alt_down then
-				R.badge_hits[#R.badge_hits + 1] = { x = b.x, y = b.y, w = b.w, h = b.h, id = info.id, kind = info.kind }
-			else
-				R.badge_hits[#R.badge_hits + 1] = { x = bx - 2, y = by - 2, w = bw + 4, h = bh + 4, id = info.id, kind = info.kind }
-			end
-		end
-	end
-end
-
-function R.refresh_minimap_rect(scr, now)
-	if R.minimap_rect and R.minimap_rect_w == scr.x and now >= R.minimap_rect_at and (now - R.minimap_rect_at) < 3.0 then
-		return R.minimap_rect
-	end
-	R.minimap_rect_at = now
-	R.minimap_rect_w = scr.x
-	local rect = nil
-	if Panorama then
-		local p = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "minimap_container" })
-			or Panorama.GetPanelByName("minimap_container", false)
-		if p and p:IsValid() and p:IsVisible() then
-			local b = p:GetBounds()
-			if b and b.w and b.w > 60 and b.h and b.h > 60 then
-				rect = { x0 = b.x - 4, y0 = b.y - 4, x1 = b.x + b.w + 4, y1 = b.y + b.h + 4 }
-			end
-		end
-	end
-	if not rect then
-		local mw = math.floor(scr.y * 0.27)
-		rect = { x0 = 0, y0 = scr.y - mw, x1 = mw, y1 = scr.y }
-	end
-	R.minimap_rect = rect
-	return rect
-end
-
-function R.is_in_minimap(sp, scr, now)
-	if not sp or not scr then return false end
-	if sp.x < -8 or sp.x > (scr.x + 8) or sp.y < -8 or sp.y > (scr.y + 8) then return true end
-	local mr = R.refresh_minimap_rect(scr, now or H.now())
-	return mr ~= nil and sp.x >= mr.x0 and sp.x <= mr.x1 and sp.y >= mr.y0 and sp.y <= mr.y1
-end
-
-function R.get_ring_lut(segments)
-	local lut = R.ring_lut[segments]
-	if lut then return lut end
-	lut = {}
-	local step = (math.pi * 2) / segments
-	for i = 0, segments do
-		local a = i * step
-		lut[i] = { c = math.cos(a), s = math.sin(a) }
-	end
-	R.ring_lut[segments] = lut
-	return lut
-end
-
-function R.draw_world_ring(center, radius, color, thickness, segments, z_off, scr, now)
-	if not center then return end
-	segments = segments or 32
-	z_off = z_off or 10
-	local z = center.z + z_off
-	if scr then
-		local csp, cvis = Render.WorldToScreen(Vector(center.x, center.y, z))
-		if (not cvis) and csp and (csp.x < -scr.x * 0.65 or csp.x > scr.x * 1.65 or csp.y < -scr.y * 0.65 or csp.y > scr.y * 1.65) then
-			return
-		end
-	end
-	local mr = scr and R.refresh_minimap_rect(scr, now or H.now()) or nil
-	local sx_max = scr and (scr.x + 8) or 1e9
-	local sy_max = scr and (scr.y + 8) or 1e9
-	local lut = R.get_ring_lut(segments)
-	local run = {}
-	local n_run = 0
-	local function flush()
-		if n_run >= 2 then Render.PolyLine(run, color, thickness or 2.0) end
-		if n_run > 0 then run = {}; n_run = 0 end
-	end
-	local cx, cy = center.x, center.y
-	for i = 0, segments do
-		local pt = lut[i]
-		local sp, vis = Render.WorldToScreen(Vector(cx + pt.c * radius, cy + pt.s * radius, z))
-		if vis and sp.x >= -8 and sp.x <= sx_max and sp.y >= -8 and sp.y <= sy_max
-			and not (mr and sp.x >= mr.x0 and sp.x <= mr.x1 and sp.y >= mr.y0 and sp.y <= mr.y1) then
-			n_run = n_run + 1
-			run[n_run] = sp
-		else
-			flush()
-		end
-	end
-	flush()
-end
-
-function R.draw_world_pill(cx, cy, text, accent, icon_img, sub_text, sub_col)
-	local th = R.get_theme()
-	local fsz = 12
-	local tsz = R.text_size(R.font_panel, fsz, text)
-	local ssz = sub_text and R.text_size(R.font_panel, 11, sub_text) or nil
-	local icon_w = icon_img and 16 or 0
-	local pad_x = 8
-	local gap = icon_img and 6 or 0
-	local sub_gap = ssz and 7 or 0
-	local pw = math.floor(pad_x * 2 + icon_w + gap + tsz.x + (ssz and (sub_gap + ssz.x) or 0))
-	local ph = 22
-	local bx = math.floor(cx - pw * 0.5)
-	local by = math.floor(cy - ph * 0.5)
-
-	Render.FilledRect(Vec2(bx - 1, by + 2), Vec2(bx + pw + 1, by + ph + 2), Color(0, 0, 0, 115), 6, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(bx, by), Vec2(bx + pw, by + ph), Color(th.bg.r, th.bg.g, th.bg.b, 228), 6, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(bx, by), Vec2(bx + pw, by + ph), Color(accent.r, accent.g, accent.b, 175), 6, Enum.DrawFlags.RoundCornersAll, 1.1)
-
-	local x = bx + pad_x
-	if icon_img then
-		Render.Image(icon_img, Vec2(x, by + 3), Vec2(16, 16), Color(255, 255, 255, 255), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-		x = x + icon_w + gap
-	end
-	Render.Text(R.font_panel, fsz, text, Vec2(x, by + (ph - tsz.y) * 0.5), Color(245, 248, 255, 250))
-	if ssz then
-		x = x + tsz.x + sub_gap
-		local sc = sub_col or accent
-		Render.Text(R.font_panel, 11, sub_text, Vec2(x, by + (ph - ssz.y) * 0.5), sc)
-	end
-end
-
-function R.draw_creep_hud(me, scr, now)
-	if not ui.vis_creep_hud:Get() or Menu.Opened() then return end
-	local creeps = H.get_my_creeps(me, now)
-	local max_units = H.get_persuasion_limits(me)
-	if #creeps == 0 and max_units == 0 then return end
-
-	local th = R.get_theme()
-	local ac = th.primary
-	local w = 228
-	local pad = 10
-	local row_h = 22
-	local max_rows = math.min(#creeps, 6)
-	local h = 34 + (max_rows > 0 and (max_rows * row_h + 6) or 18)
-	local px = math.max(12, math.floor(scr.x * 0.015))
-	local py = math.floor(scr.y * 0.24)
-
-	Render.FilledRect(Vec2(px - 1, py + 2), Vec2(px + w + 1, py + h + 3), Color(0, 0, 0, 105), 8, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(th.bg.r, th.bg.g, th.bg.b, 224), 8, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), th.outline, 8, Enum.DrawFlags.RoundCornersAll, 1.0)
-	Render.FilledRect(Vec2(px + 8, py), Vec2(px + w - 8, py + 2), Color(ac.r, ac.g, ac.b, 220), 1, Enum.DrawFlags.RoundCornersAll)
-
-	if R.persuasion_img then
-		Render.Image(R.persuasion_img, Vec2(px + pad, py + 7), Vec2(18, 18), Color(255, 255, 255, 255), 4, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-	end
-	local mode_txt = L("chp_hud_creeps") .. string.format(" %d/%d", #creeps, math.max(max_units, #creeps))
-	Render.Text(R.font_panel, 12, mode_txt, Vec2(px + pad + 24, py + 9), th.text)
-
-	local mode_badge = nil
-	if H.is_hog_channelling(me) then mode_badge = L("chp_hud_mode_scepter")
-	elseif ui.combo_key:IsDown() then mode_badge = L("chp_hud_mode_combo")
-	elseif ui.harass_key:IsDown() then mode_badge = L("chp_hud_mode_harass")
-	elseif ui.wave_push_key:IsDown() then mode_badge = L("chp_hud_mode_push")
-	elseif ui.auto_stack:Get() or ui.stack_key:IsDown() then mode_badge = L("chp_hud_mode_stack") end
-
-	if mode_badge then
-		local msz = R.text_size(R.font_b, 10, mode_badge)
-		local mbx = px + w - pad - msz.x - 10
-		Render.FilledRect(Vec2(mbx, py + 8), Vec2(px + w - pad, py + 24), Color(ac.r, ac.g, ac.b, 42), 4, Enum.DrawFlags.RoundCornersAll)
-		Render.Text(R.font_b, 10, mode_badge, Vec2(mbx + 5, py + 10), ac)
+	if not state.pnl_x then state.pnl_x = math.floor(scr.x * 0.015) end
+	if not state.pnl_y then state.pnl_y = math.floor(scr.y * 0.30) end
+	local px = H.clamp(state.pnl_x, 4, math.max(4, scr.x - w - 4))
+	local py = H.clamp(state.pnl_y, 4, math.max(4, scr.y - h - 4))
+	if state.pnl_drag and not ui.panel_lock:Get() then
+		local mx, my = Input.GetCursorPos()
+		px = H.clamp(mx - state.pnl_dx, 4, math.max(4, scr.x - w - 4))
+		py = H.clamp(my - state.pnl_dy, 4, math.max(4, scr.y - h - 4))
+		state.pnl_x = px; state.pnl_y = py
 	end
 
-	local y = py + 30
+	-- Panel frame
+	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), th.bg, 8)
+	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), th.line, 8, Enum.DrawFlags.None, 1.0)
+	Render.Text(R.fb, 11, L("cp_pnl_title") .. " (" .. #units .. ")", Vec2(px + 10, py + 7), th.txt)
+
+	-- Global mode badge in header
+	local gm = state.global_mode
+	if gm and gm ~= K.UNIT_MODES.FOLLOW then
+		local gm_lbl = (gm == K.UNIT_MODES.FARM and L("cp_pnl_farm_active"))
+			or (gm == K.UNIT_MODES.STACK and L("cp_pnl_stack_active"))
+			or L("cp_pnl_push_active")
+		local gsz = Render.TextSize(R.fb, 10, gm_lbl)
+		local bx = px + w - gsz.x - 18
+		Render.FilledRect(Vec2(bx, py + 5), Vec2(px + w - 8, py + 21), Color(th.ac.r, th.ac.g, th.ac.b, 48), 4)
+		Render.Text(R.fb, 10, gm_lbl, Vec2(bx + 5, py + 7), th.ac)
+	end
+	state.pnl_hdr = { x = px, y = py, w = w, h = hdr_h }
+
+	-- ALL quick-assign buttons
+	local by = py + hdr_h
+	Render.Text(R.fb, 10, L("cp_pnl_all"), Vec2(px + 10, by + 6), th.sub)
+	local defs = {
+		{ mode = K.UNIT_MODES.FOLLOW, lbl = L("cp_pnl_follow") },
+		{ mode = K.UNIT_MODES.PUSH_NEAR, lbl = L("cp_pnl_push_n") },
+		{ mode = K.UNIT_MODES.PUSH_MAX, lbl = L("cp_pnl_push_m") },
+		{ mode = K.UNIT_MODES.STACK, lbl = L("cp_pnl_stack") },
+		{ mode = K.UNIT_MODES.FARM, lbl = L("cp_pnl_farm") },
+	}
+	local bw = compact and 38 or 44
+	local bx0 = px + w - 8 - (#defs * (bw + 3))
+	for di = 1, #defs do
+		local d = defs[di]
+		local bx = bx0 + (di - 1) * (bw + 3)
+		local active = (state.global_mode == d.mode)
+		Render.FilledRect(Vec2(bx, by + 3), Vec2(bx + bw, by + 21), active and Color(th.ac.r, th.ac.g, th.ac.b, 70) or th.btn, 4)
+		Render.Rect(Vec2(bx, by + 3), Vec2(bx + bw, by + 21), active and th.ac or th.line, 4, Enum.DrawFlags.None, 1.0)
+		local lsz = Render.TextSize(R.fb, 9, d.lbl)
+		Render.Text(R.fb, 9, d.lbl, Vec2(bx + math.floor((bw - lsz.x) * 0.5), by + 7), active and th.ac or th.txt)
+		state.pnl_hits[#state.pnl_hits + 1] = { x = bx, y = by + 3, w = bw, h = 18, all = true, mode = d.mode }
+	end
+
+	-- Per-unit rows
+	local ry = by + bar_h + 2
 	if max_rows == 0 then
-		Render.Text(R.font_n, 11, "—", Vec2(px + pad, y), th.subtext)
+		Render.Text(R.fn, 11, L("cp_pnl_empty"), Vec2(px + 10, ry + 4), th.sub)
 		return
 	end
-
 	for i = 1, max_rows do
-		local c = creeps[i]
-		if c and c.u and Entity.IsNPC(c.u) and Entity.IsAlive(c.u) then
-			local hp_col = c.hp_pct > 55 and Color(96, 224, 148, 235) or (c.hp_pct > 28 and Color(255, 198, 72, 235) or Color(255, 86, 98, 245))
-			local lbl = c.label
-			if #lbl > 15 then lbl = lbl:sub(1, 14) .. "." end
-			Render.Text(R.font_n, 11, lbl, Vec2(px + pad, y + 1), th.text)
+		local c = units[i]
+		local name_w = w - 16 - (#defs * (compact and 26 or 30)) - 4
+		local nm = c.label
+		if #nm > (compact and 10 or 12) then nm = nm:sub(1, compact and 9 or 11) .. "." end
+		Render.Text(R.fn, compact and 10 or 11, nm, Vec2(px + 10, ry + 2), th.txt)
+		local hp_col = c.hp_pct > 55 and Color(92, 224, 148, 235) or (c.hp_pct > 28 and Color(255, 198, 72, 235) or Color(255, 86, 98, 240))
+		local bar_w = math.max(36, name_w - 6)
+		Render.FilledRect(Vec2(px + 10, ry + row_h - 8), Vec2(px + 10 + bar_w, ry + row_h - 5), Color(255, 255, 255, 22), 2)
+		Render.FilledRect(Vec2(px + 10, ry + row_h - 8), Vec2(px + 10 + math.max(2, math.floor(bar_w * H.clamp(c.hp_pct / 100, 0, 1))), ry + row_h - 5), hp_col, 2)
 
-			local tag_txt = nil
-			local tag_col = th.subtext
-			for si = 1, #c.spells do
-				local sp = c.spells[si]
-				if sp.def.tag then
-					if H.can_creep_cast(c, sp, now) then
-						tag_txt = sp.def.tag .. " " .. L("chp_hud_ready")
-						tag_col = ac
-					else
-						local cd = Ability.GetCooldown(sp.ab) or 0
-						if cd > 0.1 then
-							tag_txt = string.format("%s %.0fs", sp.def.tag, cd)
-						end
-					end
-					break
-				end
-			end
-			if tag_txt then
-				local tsz = R.text_size(R.font_n, 10, tag_txt)
-				Render.Text(R.font_n, 10, tag_txt, Vec2(px + w - pad - tsz.x, y + 1), tag_col)
-			end
-
-			local bar_y = y + 15
-			local bar_w = w - pad * 2
-			Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + bar_w, bar_y + 3), Color(255, 255, 255, 22), 2, Enum.DrawFlags.RoundCornersAll)
-			local fill_w = math.max(2, math.floor(bar_w * H.clamp(c.hp_pct / 100.0, 0, 1)))
-			Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + fill_w, bar_y + 3), hp_col, 2, Enum.DrawFlags.RoundCornersAll)
-			y = y + row_h
+		local ubw = compact and 23 or 27
+		local ubx0 = px + w - 8 - (#defs * (ubw + 3))
+		for di = 1, #defs do
+			local d = defs[di]
+			local ux = ubx0 + (di - 1) * (ubw + 3)
+			local is_act = (c.mode == d.mode)
+			local txt = ({ "F", "P", "M", "S", "J" })[di]
+			Render.FilledRect(Vec2(ux, ry + 3), Vec2(ux + ubw, ry + row_h - 6), is_act and Color(th.ac.r, th.ac.g, th.ac.b, 75) or th.btn, 3)
+			Render.Rect(Vec2(ux, ry + 3), Vec2(ux + ubw, ry + row_h - 6), is_act and th.ac or th.line, 3, Enum.DrawFlags.None, 1.0)
+			local tsz = Render.TextSize(R.fb, 9, txt)
+			Render.Text(R.fb, 9, txt, Vec2(ux + math.floor((ubw - tsz.x) * 0.5), ry + math.floor((row_h - 9) * 0.5) - 1), is_act and th.ac or th.sub)
+			state.pnl_hits[#state.pnl_hits + 1] = { x = ux, y = ry + 3, w = ubw, h = row_h - 9, unit_idx = c.idx, mode = d.mode }
 		end
+		ry = ry + row_h
 	end
 end
 
-function R.draw_world_visuals(me, scr, now)
+function R.draw_world(me, scr, now)
+	if not ui.vis_on:Get() then return end
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return end
 
-	if ui.vis_enable and ui.vis_enable:Get() then
-		-- 1. Penitence & Persuasion Range Rings
-		if ui.vis_penitence_range:Get() and (ui.combo_key:IsDown() or ui.harass_key:IsDown() or ui.persuade_key:IsDown()) then
-			local ok_pen, pen = H.can_cast_action(me, "penitence", false)
-			if ok_pen and pen then
-				R.draw_world_ring(mp, H.spell_cast_range(me, pen, K.SPELLS.penitence, "penitence"), Color(110, 228, 175, 110), 1.6, 36, 8, scr, now)
+	-- Range rings on combo/harass/persuade hold
+	if ui.vis_ranges:Get() and (ui.combo_key:IsDown() or ui.harass_key:IsDown()) then
+		local ok_p, pen = H.can_cast(me, "penitence", false)
+		if ok_p and pen then
+			local r = H.cast_range(me, pen, K.SPELLS.penitence, "penitence")
+			local pts = {}
+			for s = 0, 32 do
+				local a = s * (math.pi * 2 / 32)
+				local sp, vis = Render.WorldToScreen(Vector(mp.x + math.cos(a) * r, mp.y + math.sin(a) * r, mp.z + 10))
+				if vis then pts[#pts + 1] = sp end
 			end
-			local ok_per, per = H.can_cast_action(me, "persuasion", false)
-			if ok_per and per and ui.persuade_key:IsDown() then
-				R.draw_world_ring(mp, H.spell_cast_range(me, per, K.SPELLS.persuasion, "persuasion"), Color(255, 212, 92, 130), 1.6, 32, 8, scr, now)
-			end
+			if #pts >= 2 then Render.PolyLine(pts, Color(96, 224, 172, 115), 1.6) end
 		end
-
-		-- 2. Jungle Camp Stacker Indicator
-		if ui.vis_stack_info:Get() and state.stack_plan and state.stack_camp_pos then
-			local sp_c, v_c = Render.WorldToScreen(Vector(state.stack_camp_pos.x, state.stack_camp_pos.y, state.stack_camp_pos.z + 45))
-			if v_c and not R.is_in_minimap(sp_c, scr, now) then
-				local sub = string.format("%.1fs / %.1fs", state.stack_plan.sec or 0, state.stack_plan.pull_sec or 53.2)
-				R.draw_world_pill(sp_c.x, sp_c.y, L("chp_hud_stack_lbl"), Color(115, 225, 255, 235), nil, sub, Color(255, 230, 140, 245))
-			end
-			if state.stack_pull_pos then
-				local sp_p, v_p = Render.WorldToScreen(Vector(state.stack_pull_pos.x, state.stack_pull_pos.y, state.stack_pull_pos.z + 20))
-				if v_c and v_p and not R.is_in_minimap(sp_c, scr, now) and not R.is_in_minimap(sp_p, scr, now) then
-					Render.Line(sp_c, sp_p, Color(115, 225, 255, 165), 2.0)
-				end
-			end
-		end
-
-		-- 3. Hand of God Save Alert Pill
-		if ui.vis_hog_alert:Get() and state.hog_alert and now <= (state.hog_alert.until_at or 0) then
-			R.draw_world_pill(math.floor(scr.x * 0.5), math.floor(scr.y * 0.14), L("chp_hud_save_lbl"), Color(98, 240, 156, 250), R.hog_img, state.hog_alert.text, Color(245, 248, 255, 245))
-		end
-
-		-- 4. Killable Badge
-		if ui.vis_killable:Get() then
-			if now >= (state.killable_cache_at or 0) or now < (state.killable_cache_at or 0) - 1.0 then
-				state.killable_cache_at = now + 0.16
-				local kc = {}
-				for h, tr in pairs(state.enemies) do
-					if tr.alive and not tr.dormant and tr.pos and H.is_real_enemy_hero(h)
-						and H.dist2d(mp, tr.pos) <= 1850 and H.can_burst_kill_now(me, h, tr) then
-						kc[h] = true
-					end
-				end
-				state.killable_cache = kc
-			end
-			local kill_col = Color(255, 86, 108, 245)
-			local k_lbl = L("chp_hud_killable")
-			for h in pairs(state.killable_cache or {}) do
-				local tr = state.enemies[h]
-				if tr and tr.alive and not tr.dormant and tr.pos then
-					local k_sp, k_vis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 195))
-					if k_vis and not R.is_in_minimap(k_sp, scr, now) then
-						R.draw_world_pill(k_sp.x, k_sp.y, k_lbl, kill_col, nil, nil, nil)
-					end
-				end
-			end
-		end
-
-		-- 5. Compact Creep Status HUD
-		R.draw_creep_hud(me, scr, now)
 	end
 
-	-- 6. Target Circle & Tracer
-	if ui.target_indicator:Get() or ui.target_tracer:Get() then
-		local vis_tgt = state.locked_target or state.preview_target
-		if vis_tgt then
-			local tr = state.enemies[vis_tgt]
-			if tr and tr.alive and not tr.dormant and tr.pos then
-				local col = ui.target_ind_color:Get() or Color(110, 228, 175, 225)
-				local alpha = math.floor(255 * ((ui.target_ind_alpha:Get() or 100) / 100.0))
-				local c = Color(col.r, col.g, col.b, alpha)
-				local locked = (state.locked_target == vis_tgt)
-				if ui.target_indicator:Get() then
-					local world_r = math.max(55, (ui.target_ind_size:Get() or 22) * 3.4)
-					R.draw_world_ring(tr.pos, world_r + 5, Color(c.r, c.g, c.b, math.floor(alpha * 0.28)), 4.0, 22, 8, scr, now)
-					R.draw_world_ring(tr.pos, world_r, c, locked and 2.4 or 1.8, 22, 10, scr, now)
+	-- Camp lines for Stacking & Farming units
+	if ui.vis_camps:Get() and #state.camps > 0 then
+		for i = 1, #state.units do
+			local c = state.units[i]
+			local cid = state.unit_camp[c.idx]
+			if cid and state.camps[cid] and c.pos and (c.mode == K.UNIT_MODES.STACK or c.mode == K.UNIT_MODES.FARM or ui.uc_stack_on:Get() or ui.uc_farm_on:Get()) then
+				local camp = state.camps[cid]
+				local sp1, v1 = Render.WorldToScreen(c.pos)
+				local sp2, v2 = Render.WorldToScreen(camp.pos)
+				local is_stk = (c.mode == K.UNIT_MODES.STACK or (ui.uc_stack_on:Get() and c.mode == K.UNIT_MODES.FOLLOW))
+				local col = is_stk and Color(110, 220, 255, 190) or Color(255, 200, 90, 190)
+				if v1 and v2 then Render.Line(sp1, sp2, col, 1.5) end
+				if v2 then R.draw_pill(sp2.x, sp2.y - 16, is_stk and L("cp_hud_stack") or L("cp_hud_farm"), col, c.label) end
+			end
+		end
+	end
+
+	-- Killable badge
+	if ui.vis_killable:Get() then
+		if now >= state.killable_at then
+			state.killable_at = now + 0.18
+			local k = {}
+			for _, tr in pairs(state.enemies) do
+				if tr.alive and not tr.is_ill and tr.pos and H.dist2d(mp, tr.pos) <= 1800 and H.total_burst_dmg(me, tr, now) >= tr.hp then
+					k[tr.idx] = true
 				end
-				if ui.target_tracer:Get() then
-					local tsp, tvis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 16))
-					local msp, mvis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 16))
-					if mvis and tvis and not R.is_in_minimap(tsp, scr, now) and not R.is_in_minimap(msp, scr, now) then
-						Render.Line(msp, tsp, Color(c.r, c.g, c.b, math.floor(alpha * 0.25)), 4.0)
-						Render.Line(msp, tsp, Color(c.r, c.g, c.b, math.floor(alpha * 0.78)), 1.6)
+			end
+			state.killable = k
+		end
+		for ei in pairs(state.killable) do
+			local tr = state.enemies[ei]
+			if tr and tr.alive and tr.pos then
+				local sp, vis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 195))
+				if vis then R.draw_pill(sp.x, sp.y, L("cp_hud_killable"), Color(255, 86, 108, 245), nil) end
+			end
+		end
+	end
+
+	-- Target circle & tracer
+	if ui.vis_target:Get() and (state.locked_target or state.preview_target) then
+		local tr = state.locked_target and state.enemies[state.locked_target] or (state.preview_target and state.enemies[H.idx(state.preview_target)])
+		if tr and tr.alive and tr.pos then
+			local tsp, tv = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 16))
+			local msp, mv = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 16))
+			if tv and mv then Render.Line(msp, tsp, Color(92, 232, 178, 175), 1.8) end
+			local pts = {}
+			for s = 0, 22 do
+				local a = s * (math.pi * 2 / 22)
+				local sp, vis = Render.WorldToScreen(Vector(tr.pos.x + math.cos(a) * 68, tr.pos.y + math.sin(a) * 68, tr.pos.z + 10))
+				if vis then pts[#pts + 1] = sp end
+			end
+			if #pts >= 2 then Render.PolyLine(pts, Color(92, 232, 178, 225), 2.2) end
+		end
+	end
+
+	-- Hand of God Alert
+	if ui.vis_hog:Get() and state.hog_alert and now <= state.hog_alert.until_at then
+		R.draw_pill(math.floor(scr.x * 0.5), math.floor(scr.y * 0.14), L("cp_hud_save"), Color(98, 240, 156, 250), state.hog_alert.text)
+	end
+end
+
+function R.draw_inv_badges(me, scr)
+	state.badge_hits = {}
+	if not ui.inv_badges:Get() or Menu.Opened() or not Panorama then return end
+	local hud = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
+	local th = R.theme()
+	for slot = 0, 5 do
+		local it = NPC.GetItemByIndex(me, slot)
+		if it and Entity.IsAbility(it) then
+			local info = K.HUD_ITEM_MAP[Ability.GetName(it) or ""]
+			if info then
+				local p = (hud and hud:FindChildTraverse("inventory_slot_" .. slot)) or Panorama.GetPanelByName("inventory_slot_" .. slot, false)
+				if p and p:IsValid() and p:IsVisible() then
+					local b = p:GetBounds()
+					if b and b.w and b.w > 12 and b.h > 12 then
+						local mname = K.ITEMS[info.id].menu
+						local on = false
+						if info.kind == "off" then on = ui.items_on:Get() and ui.off_items:Get(mname)
+						elseif info.kind == "sup" then on = ui.items_on:Get() and ui.sup_items:Get(mname)
+						elseif info.kind == "neu_off" then on = ui.items_on:Get() and ui.neu_off:Get(mname)
+						elseif info.kind == "neu_def" then on = ui.items_on:Get() and ui.neu_def:Get(mname) end
+						local lbl = on and L("cp_badge_on") or L("cp_badge_off")
+						local bw, bh = 28, 14
+						local bx, by = math.floor(b.x + b.w - bw - 1), math.floor(b.y + 1)
+						Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(14, 18, 26, 228), 3)
+						Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), on and th.ac or th.line, 3, Enum.DrawFlags.None, 1.0)
+						local lsz = Render.TextSize(R.fb, 9, lbl)
+						Render.Text(R.fb, 9, lbl, Vec2(bx + math.floor((bw - lsz.x) * 0.5), by + 2), on and th.ac or th.sub)
+						state.badge_hits[#state.badge_hits + 1] = { x = bx - 2, y = by - 2, w = bw + 4, h = bh + 4, info = info, mname = mname }
 					end
 				end
 			end
@@ -5417,1501 +3275,404 @@ function R.draw_world_visuals(me, scr, now)
 	end
 end
 
--- ============================================================================
--- State Reset
--- ============================================================================
-function H.reset_state()
-	state.enemies = {}
-	state.allies = {}
-	state.incoming_projs = {}
-	state.locked_target = nil
-	state.preview_target = nil
-	state.was_in_combo = false
-	state.last_game_time = nil
-	state.cached_extra_units = {}
-	state.cached_extra_at = 0
-	state.pending_cast = nil
-	state.pending_linken = nil
-	state.item_cast_cd = {}
-	state.last_manual_t = 0
-	state.last_auto_tick = -1
-	state.last_move_at = 0
-	state.last_move_pos = nil
-	state.last_attack_at = 0
-	state.last_atk_launch_at = 0
-	state.last_atk_target = nil
-	state.last_self_item_at = 0
-	state.last_support_save_at = 0
-	state.last_neutral_save_at = 0
-	state.last_wand_at = 0
-	state.grenade_target_cd = {}
-	state.hex_flight = nil
-	state.eul_flight = nil
-	state.atos_flight = nil
-	state.my_creeps = {}
-	state.my_creeps_at = -1
-	state.creep_order_cd = {}
-	state.creep_last_order = {}
-	state.creep_spell_cd = {}
-	state.pending_vec_hurricanes = {}
-	state.target_cc_flight = {}
-	state.last_hog_cast_at = 0
-	state.hog_alert = nil
-	state.last_df_cast_at = 0
-	state.last_persuade_at = 0
-	state.persuade_cd_until = {}
-	state.camps_cache = nil
-	state.camps_loaded = false
-	state.stack_plan = nil
-	state.stack_creep = nil
-	state.stack_camp_pos = nil
-	state.stack_pull_pos = nil
-	state.stack_aggro_sent_min = -1
-	state.stack_pull_sent_min = -1
-	state.killable_cache = {}
-	state.killable_cache_at = 0
-	state.fountain_cache = nil
-	state.dbg_cd = {}
-	R.inv_badge_cache_at = -1
+function R.draw_conflict(scr)
+	if not state.builtin_conflict then return end
+	local t1, t2, t3 = L("cp_warn_title"), L("cp_warn_sub"), L("cp_warn_path")
+	local f1, f2, f3 = math.max(32, math.floor(scr.y * 0.045)), math.max(18, math.floor(scr.y * 0.022)), math.max(15, math.floor(scr.y * 0.017))
+	local s1, s2, s3 = Render.TextSize(R.fb, f1, t1), Render.TextSize(R.fn, f2, t2), Render.TextSize(R.fn, f3, t3)
+	local bw = math.min(math.floor(scr.x * 0.90), math.max(s1.x, s2.x, s3.x) + 80)
+	local bh = s1.y + s2.y + s3.y + 64
+	local bx, by = math.floor((scr.x - bw) * 0.5), math.floor((scr.y - bh) * 0.40)
+	Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(28, 6, 8, 232), 12)
+	Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(255, 52, 52, 248), 12, Enum.DrawFlags.None, 3.0)
+	Render.Text(R.fb, f1, t1, Vec2(math.floor((scr.x - s1.x) * 0.5), by + 22), Color(255, 56, 56, 255))
+	Render.Text(R.fn, f2, t2, Vec2(math.floor((scr.x - s2.x) * 0.5), by + 30 + s1.y), Color(255, 220, 220, 250))
+	Render.Text(R.fn, f3, t3, Vec2(math.floor((scr.x - s3.x) * 0.5), by + 38 + s1.y + s2.y), Color(255, 165, 165, 240))
 end
 
 -- ============================================================================
--- GitHub Auto-Updater (ro33-it/Chen_pro) & In-Game Update Card
+-- GitHub Auto-Updater (ro33-it/Chen_pro)
 -- ============================================================================
-function H.upd_parse_ver(s)
-	local t = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local a, b, c = t:match("^v?(%d+)%.(%d+)%.(%d+)$")
-	if not a then return nil end
-	return { tonumber(a), tonumber(b), tonumber(c) }
+function U.parse_ver(s)
+	local a, b, c = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""):match("^v?(%d+)%.(%d+)%.(%d+)$")
+	return a and { tonumber(a), tonumber(b), tonumber(c) } or nil
 end
 
-function H.upd_ver_cmp(va, vb)
-	if not va or not vb then return nil end
-	for i = 1, 3 do
-		if va[i] < vb[i] then return -1 end
-		if va[i] > vb[i] then return 1 end
-	end
+function U.ver_cmp(a, b)
+	if not a or not b then return 0 end
+	for i = 1, 3 do if a[i] ~= b[i] then return (a[i] < b[i]) and -1 or 1 end end
 	return 0
 end
 
-function H.upd_read_file(path)
+function U.read(path)
 	if not path or not io or type(io.open) ~= "function" then return nil end
-	local f = io.open(path, "rb")
-	if not f then return nil end
-	local data = f:read("*a")
-	f:close()
-	return data
+	local f = io.open(path, "rb"); if not f then return nil end
+	local d = f:read("*a"); f:close(); return d
 end
 
-function H.upd_write_file(path, content)
-	if not path or type(content) ~= "string" or not io or type(io.open) ~= "function" then
-		return false
-	end
-	local orig = H.upd_read_file(path)
-	local bak = path .. ".backup"
-	local tmp = path .. ".tmp"
-	local bak_ok = false
+function U.write_safe(path, content)
+	if not path or type(content) ~= "string" or not io or type(io.open) ~= "function" then return false end
+	local orig = U.read(path)
 	if orig and #orig > 0 then
-		local fb = io.open(bak, "wb")
-		if fb then
-			local ok_bw = fb:write(orig)
-			local ok_bf = fb:flush()
-			local ok_bc = fb:close()
-			if ok_bw and ok_bf ~= false and ok_bc ~= false and H.upd_read_file(bak) == orig then
-				bak_ok = true
-			end
-		end
+		local fb = io.open(path .. ".backup", "wb")
+		if fb then fb:write(orig); fb:flush(); fb:close() end
 	end
-	local has_rm = os and type(os.remove) == "function"
-	local has_rn = os and type(os.rename) == "function"
+	local tmp = path .. ".tmp"
 	local ft = io.open(tmp, "wb")
-	if ft then
-		local ok_tw = ft:write(content)
-		local ok_tf = ft:flush()
-		local ok_tc = ft:close()
-		local verify = H.upd_read_file(tmp)
-		if ok_tw and ok_tf ~= false and ok_tc ~= false and verify == content then
-			if has_rm and has_rn then
-				local ok_ren = os.rename(tmp, path)
-				if not ok_ren then
-					os.remove(path)
-					ok_ren = os.rename(tmp, path)
-				end
-				if ok_ren and H.upd_read_file(path) == content then
-					return true
-				end
-			end
-		end
-		if has_rm then os.remove(tmp) end
+	if not ft then return false end
+	ft:write(content); ft:flush(); ft:close()
+	if U.read(tmp) ~= content then return false end
+	if os and type(os.rename) == "function" then
+		local ok = os.rename(tmp, path)
+		if not ok then os.remove(path); ok = os.rename(tmp, path) end
+		if ok and U.read(path) == content then return true end
 	end
-	local fw = io.open(path, "wb")
-	if fw then
-		local ok_fw = fw:write(content)
-		local ok_ff = fw:flush()
-		local ok_fc = fw:close()
-		if ok_fw and ok_ff ~= false and ok_fc ~= false and H.upd_read_file(path) == content then
-			return true
-		end
-	end
-	if orig and #orig > 0 and H.upd_read_file(path) ~= orig then
-		local restored = false
-		if bak_ok and has_rn then
-			restored = os.rename(bak, path) == true and H.upd_read_file(path) == orig
-		end
-		if not restored then
-			local fr = io.open(path, "wb")
-			if fr then
-				fr:write(orig)
-				fr:flush()
-				fr:close()
-			end
-		end
-	end
-	return false
+	local f = io.open(path, "wb"); if not f then return false end
+	f:write(content); f:flush(); f:close()
+	if os and os.remove then os.remove(tmp) end
+	return U.read(path) == content
 end
 
-function H.upd_log(msg)
-	if Log and type(Log.Write) == "function" then
-		Log.Write("[Chen Pro] " .. tostring(msg))
-	end
-end
-
-function H.upd_validate_script(body, target_ver)
-	if type(body) ~= "string" or #body < K.UPD_MIN_BYTES then
-		H.upd_log("Update validate failed: size=" .. tostring(type(body) == "string" and #body or 0))
-		return false
-	end
-	if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
-	if body:find("^%s*<") then
-		H.upd_log("Update validate failed: HTML response")
-		return false
-	end
-	if not body:find('HERO_NAME%s*=%s*"npc_dota_hero_chen"') or not body:find('DB_KEY%s*=%s*"chen_pro"') then
-		H.upd_log("Update validate failed: invalid script identity")
-		return false
-	end
-	local rv = body:match('^%s*VERSION%s*=%s*"([^"]+)"') or body:match('\r?\n%s*VERSION%s*=%s*"([^"]+)"')
-	local rv_t = H.upd_parse_ver(rv)
-	local tv_t = H.upd_parse_ver(target_ver)
-	if not rv_t or not tv_t or H.upd_ver_cmp(rv_t, tv_t) < 0 then
-		H.upd_log("Update validate failed: expected >= " .. tostring(target_ver) .. ", got " .. tostring(rv))
-		return false
-	end
-	if not body:find("return%s+script%s*$") then
-		H.upd_log("Update validate failed: missing 'return script' at EOF")
-		return false
-	end
-	if type(load) == "function" then
-		local ok_p, chunk, lerr = pcall(load, body, "chen_pro_upd", "t")
-		if not ok_p or not chunk then
-			H.upd_log("Update validate failed: Lua syntax error: " .. tostring(lerr or chunk))
-			return false
-		end
-	end
-	return true
-end
-
-function H.upd_kv_get(key, def)
-	if type(db) == "userdata" or type(db) == "table" then
-		local v = db[K.DB_KEY .. "_" .. key]
-		if v ~= nil and v ~= "" then return v end
-	end
-	if Config and type(Config.ReadString) == "function" then
-		local cv = Config.ReadString(K.DB_KEY, key, "")
-		if cv ~= nil and cv ~= "" then return cv end
-	end
-	return def
-end
-
-function H.upd_kv_set(key, val)
-	if type(db) == "userdata" or type(db) == "table" then
-		if val == nil or val == "" then
-			db[K.DB_KEY .. "_" .. key] = nil
-		else
-			db[K.DB_KEY .. "_" .. key] = val
-		end
-	end
-	if Config and type(Config.WriteString) == "function" then
-		Config.WriteString(K.DB_KEY, key, val == nil and "" or tostring(val))
-	end
-end
-
-function H.upd_can_open(path)
-	if not path or not io or type(io.open) ~= "function" then return false end
-	local f = io.open(path, "rb")
-	if not f then return false end
-	f:close()
-	return true
-end
-
-function H.upd_scripts_dir()
-	local dir = ""
-	if Engine and type(Engine.GetCheatDirectory) == "function" then
-		dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
-	end
-	if dir ~= "" and (H.upd_can_open(dir .. "/scripts/" .. K.UPD_FILE) or H.upd_can_open(dir .. "/debug.log") or H.upd_can_open(dir .. "/gui.json")) then
-		return dir .. "/scripts", dir
-	end
-	if H.upd_can_open("scripts/" .. K.UPD_FILE) or H.upd_can_open("debug.log") or H.upd_can_open("gui.json") then
-		return "scripts", "."
-	end
-	if dir ~= "" then
-		return dir .. "/scripts", dir
-	end
-	return nil, nil
-end
-
-function H.upd_is_browser_dup_name(fname)
-	local low = tostring(fname or ""):lower()
-	if low == "" or low == K.UPD_FILE:lower() then return false end
-	if low:match("^chen%s*%(%d+%)") then return true end
-	if low:match("^chen[_%-]%d+%.lua$") then return true end
-	if low:match("^chen%s*%-") then return true end
-	return false
-end
-
-function H.upd_read_log_scripts(cheat_dir)
-	local out = {}
-	if not cheat_dir or not io or type(io.open) ~= "function" then return out end
-	local log_path = (cheat_dir == "." or cheat_dir == "") and "debug.log" or (cheat_dir .. "/debug.log")
-	local f = io.open(log_path, "rb")
-	if not f then return out end
-	local txt = nil
-	if type(f.seek) == "function" then
-		local sz = f:seek("end")
-		if type(sz) == "number" then
-			f:seek("set", math.max(0, sz - 65536))
-			txt = f:read(65536)
-		end
-	end
-	if not txt then txt = f:read("*a") end
-	f:close()
-	if type(txt) ~= "string" or #txt == 0 then return out end
-	local last_pos, from = nil, 1
-	while true do
-		local p = txt:find("loaded userscripts:", from, true)
-		if not p then break end
-		last_pos = p + 19
-		from = last_pos
-	end
-	if not last_pos then return out end
-	local chunk = txt:sub(last_pos)
-	local started = false
-	for raw in chunk:gmatch("([^\r\n]*)[\r\n]?") do
-		local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
-		if line == "" then
-			if started then break end
-		else
-			local valid = line:find("%.lua$") and (not line:find('[/\\:%*%?"<>|]')) and (not line:find("..", 1, true))
-			if not valid then
-				if started then break end
-			else
-				started = true
-				out[#out + 1] = line
-			end
-		end
-	end
-	return out
-end
-
-function H.upd_inspect_file(path, fname)
-	if not path or not io or type(io.open) ~= "function" then return nil end
-	local f = io.open(path, "rb")
-	if not f then return nil end
-	local sz, head_txt, tail_txt = nil, nil, nil
-	if type(f.seek) == "function" then
-		sz = f:seek("end")
-		if type(sz) == "number" then
-			if sz < K.UPD_MIN_BYTES then f:close(); return nil end
-			f:seek("set", 0)
-			head_txt = f:read(math.min(sz, 393216))
-			f:seek("set", math.max(0, sz - 128))
-			tail_txt = f:read(128)
-		end
-	end
-	if not head_txt then
-		head_txt = f:read("*a")
-		tail_txt = head_txt and head_txt:sub(-128) or ""
-		sz = head_txt and #head_txt or 0
-	end
-	f:close()
-	if type(head_txt) ~= "string" or #head_txt < K.UPD_MIN_BYTES or type(tail_txt) ~= "string" then return nil end
-	if not head_txt:find("chp_group_combo", 1, true) then return nil end
-	if not head_txt:find('HERO_NAME%s*=%s*"npc_dota_hero_chen"') then return nil end
-	if not head_txt:find('DB_KEY%s*=%s*"chen_pro"') then return nil end
-	if not tail_txt:find("return%s+script%s*$") then return nil end
-	local ver = head_txt:match('\r?\n%s*VERSION%s*=%s*"(v?%d+%.%d+%.%d+)"') or head_txt:match('^%s*VERSION%s*=%s*"(v?%d+%.%d+%.%d+)"')
-	local ver_t = H.upd_parse_ver(ver) or { 0, 0, 0 }
-	return {
-		name = fname,
-		path = path,
-		size = sz,
-		ver = ver or "v0.0.0",
-		ver_t = ver_t,
-		is_canon = (fname:lower() == K.UPD_FILE:lower()),
-	}
-end
-
-function H.upd_scan_files(include_log)
-	local sdir, cdir = H.upd_scripts_dir()
-	if not sdir then return {} end
-	local cands, seen = {}, {}
-	local function add_cand(nm)
-		if type(nm) ~= "string" or nm == "" then return end
-		local low = nm:lower()
-		if not seen[low] then
-			seen[low] = true
-			cands[#cands + 1] = nm
-		end
-	end
-	if include_log and cdir then
-		local logged = H.upd_read_log_scripts(cdir)
-		for i = 1, #logged do add_cand(logged[i]) end
-	end
-	add_cand(K.UPD_FILE)
-	for i = 1, 25 do add_cand("chen (" .. tostring(i) .. ").lua") end
-	for i = 1, 15 do
-		add_cand("chen(" .. tostring(i) .. ").lua")
-		add_cand("chen_" .. tostring(i) .. ".lua")
-		add_cand("chen-" .. tostring(i) .. ".lua")
-	end
-	add_cand("chen - Copy.lua")
-	add_cand("chen - копия.lua")
-	local found = {}
-	for i = 1, #cands do
-		local nm = cands[i]
-		local rec = H.upd_inspect_file(sdir .. "/" .. nm, nm)
-		if rec then found[#found + 1] = rec end
-	end
-	return found
-end
-
-function H.upd_consolidate_files()
-	local sdir = H.upd_scripts_dir()
-	if not sdir then return 0, 0, false end
-	local files = H.upd_scan_files(true)
-	if #files <= 1 then return 0, 0, false end
-	local best, canon, had_old = nil, nil, false
-	for i = 1, #files do
-		local f = files[i]
-		if f.is_canon then canon = f end
-		if H.upd_ver_cmp(f.ver_t, K.DUP_GUARD_MIN_VER) < 0 then had_old = true end
-		if not best then
-			best = f
-		else
-			local cmp = H.upd_ver_cmp(f.ver_t, best.ver_t)
-			if cmp > 0 or (cmp == 0 and f.is_canon and not best.is_canon) then best = f end
-		end
-	end
-	local my_ver_t = H.upd_parse_ver(K.VERSION)
-	if not best or (my_ver_t and H.upd_ver_cmp(best.ver_t, my_ver_t) < 0) then
-		return 0, #files, false
-	end
-	local canon_path = sdir .. "/" .. K.UPD_FILE
-	local canon_ok = false
-	if canon and H.upd_ver_cmp(canon.ver_t, best.ver_t) == 0 then
-		local cb = H.upd_read_file(canon.path)
-		if cb and H.upd_validate_script(cb, canon.ver) then
-			canon_ok = true
-			canon_path = canon.path
-		end
-	end
-	if not canon_ok then
-		local src_bytes = H.upd_read_file(best.path)
-		if src_bytes and H.upd_validate_script(src_bytes, best.ver) then
-			if src_bytes:sub(1, 3) == "\239\187\191" then src_bytes = src_bytes:sub(4) end
-			if H.upd_write_file(canon_path, src_bytes) and H.upd_read_file(canon_path) == src_bytes then
-				canon_ok = true
-			end
-		end
-	end
-	if not canon_ok then return 0, #files - 1, false end
-	local canon_low = canon_path:lower()
-	local removed, locked = 0, 0
-	for i = 1, #files do
-		local f = files[i]
-		if f.path:lower() ~= canon_low and not f.is_canon then
-			if os and type(os.remove) == "function" then os.remove(f.path) end
-			if H.upd_read_file(f.path) == nil then
-				removed = removed + 1
-				H.upd_log("Removed duplicate script: " .. f.name .. " (" .. f.ver .. ")")
-			else
-				locked = locked + 1
-				H.upd_log("Failed to remove duplicate script: " .. f.name)
-			end
-		end
-	end
-	local need_reload = had_old or (my_ver_t ~= nil and H.upd_ver_cmp(best.ver_t, my_ver_t) > 0)
-	return removed, locked, need_reload
-end
-
-function H.upd_script_path()
-	local sdir = H.upd_scripts_dir()
+function U.script_path()
 	if debug and type(debug.getinfo) == "function" then
-		local info = debug.getinfo(1, "S")
-		local src = info and info.source
-		if type(src) == "string" and src:sub(1, 1) == "@" then
-			local cand = src:sub(2):gsub("\\", "/")
-			local base = cand:match("([^/]+)$")
-			if cand ~= "" and cand:find("%.lua$") and base and not H.upd_is_browser_dup_name(base) and H.upd_read_file(cand) ~= nil then
-				return cand
-			end
-		end
+		local src = (debug.getinfo(1, "S") or {}).source or ""
+		if src:sub(1, 1) == "@" then return src:sub(2) end
 	end
-	local files = H.upd_scan_files(true)
-	if #files == 1 and not H.upd_is_browser_dup_name(files[1].name) then
-		return files[1].path
-	end
-	if sdir then
-		return sdir .. "/" .. K.UPD_FILE
-	end
-	return nil
+	return "scripts/chen.lua"
 end
 
-function H.upd_refresh_ui()
-	if not ui.upd_status then return end
+function U.set_status(msg)
+	if ui.upd_status and ui.upd_status.Set then pcall(ui.upd_status.Set, ui.upd_status, msg) end
+end
+
+function U.refresh_ui()
 	local u = state.upd
-	local st = u.st
-	local cur = K.VERSION
-	local lat = u.latest or cur
-	local mode = ui.upd_mode and ui.upd_mode:Get() or 0
-	local text = cur
-	if (u.dup_warn or 0) > 0 then
-		text = string.format(L("chp_upd_st_dup"), cur, u.dup_warn)
-	elseif u.checked_latest then
-		text = string.format(L("chp_upd_st_idle"), cur)
-	elseif mode == 2 then
-		text = string.format(L("chp_upd_st_off"), cur)
-	end
-	if st == "checking" then
-		text = string.format(L("chp_upd_st_checking"), cur)
-	elseif st == "downloading" then
-		text = string.format(L("chp_upd_st_downloading"), lat)
-	elseif st == "avail" then
-		text = string.format(L("chp_upd_st_avail"), lat)
-	elseif st == "ready" then
-		text = string.format(L("chp_upd_st_ready"), lat)
-	elseif st == "err" then
-		text = string.format(L("chp_upd_st_err"), cur)
-	elseif st == "nowrite" then
-		text = string.format(L("chp_upd_st_nowrite"), lat)
-	end
-	u.last_lang = localization.GetLanguage()
-	u.last_mode = mode
-	ui.upd_status:ForceLocalization(text)
-	ui.upd_status:Name(text)
-	if ui.upd_reload then
-		ui.upd_reload:Visible(u.pending_reload == true or u.dup_reload_at ~= nil)
-	end
+	if u.st == "checking" then U.set_status(L("cp_upd_st_chk"))
+	elseif u.st == "downloading" then U.set_status(string.format(L("cp_upd_st_dl"), tostring(u.latest or "")))
+	elseif u.st == "updated" then U.set_status(string.format(L("cp_upd_st_ok"), tostring(u.latest or "")))
+	elseif u.st == "available" then U.set_status(string.format(L("cp_upd_st_avail"), tostring(u.latest or "")))
+	elseif u.st == "error" then U.set_status(L("cp_upd_st_err"))
+	else U.set_status(string.format(L("cp_upd_st_idle"), K.VERSION)) end
+	if ui.upd_reload and ui.upd_reload.Visible then ui.upd_reload:Visible(u.need_reload == true) end
 end
 
-function H.upd_mirror_url(mirror, ref, file)
-	local url = mirror.base .. ref .. "/" .. file
-	if mirror.bust and ref == "main" and os and type(os.time) == "function" then
-		state.upd.http_seq = (state.upd.http_seq or 0) + 1
-		url = url .. "?t=" .. tostring(math.floor(os.time())) .. "_" .. tostring(state.upd.http_seq)
-	end
-	return url
-end
-
-function H.upd_fetch(urls, idx, timeout_sec, validate_fn, on_done, is_stale_fn)
-	if is_stale_fn and is_stale_fn() then return end
-	if not HTTP or type(HTTP.Request) ~= "function" then
-		on_done(false, "no_http")
-		return
-	end
-	local url = urls[idx]
-	if not url then
-		on_done(false, "no_url")
-		return
-	end
-	local u = state.upd
-	u.http_seq = (u.http_seq or 0) + 1
-	local tag = "chp_upd_" .. tostring(u.http_seq) .. "_" .. tostring(idx)
-	local sent = HTTP.Request("GET", url, { timeout = timeout_sec or 8, headers = { ["User-Agent"] = "Umbrella-ChenPro" } }, function(res)
-		if is_stale_fn and is_stale_fn() then return end
-		local body = res and res.response or nil
-		local code = res and tonumber(res.code) or 0
-		local ok = (code == 200) and type(body) == "string" and #body > 0
-		if ok and validate_fn then
-			ok = validate_fn(body) == true
-		end
-		if ok then
-			on_done(true, body)
-			return
-		end
-		if idx < #urls then
-			H.upd_fetch(urls, idx + 1, timeout_sec, validate_fn, on_done, is_stale_fn)
+function U.fetch(urls, idx, on_done)
+	if not HTTP or type(HTTP.Request) ~= "function" then on_done(nil, "no HTTP"); return end
+	if idx > #urls then on_done(nil, "all mirrors failed"); return end
+	local ok = HTTP.Request("GET", urls[idx], { timeout = 8, headers = { ["User-Agent"] = "Umbrella-ChenPro" } }, function(res)
+		if res and (res.code == 200 or res.status == 200) and type(res.response) == "string" and #res.response > 0 then
+			on_done(res.response, nil)
 		else
-			local err = res and (res.error_message or tostring(res.code or "err")) or "err"
-			H.upd_log("Fetch failed on all mirrors (last code=" .. tostring(code) .. ", err=" .. tostring(err) .. ", url=" .. tostring(url) .. ")")
-			on_done(false, err)
+			U.fetch(urls, idx + 1, on_done)
 		end
-	end, tag)
-	if sent == false then
-		if idx < #urls then
-			H.upd_fetch(urls, idx + 1, timeout_sec, validate_fn, on_done, is_stale_fn)
-		else
-			on_done(false, "send_fail")
-		end
-	end
+	end)
+	if not ok then U.fetch(urls, idx + 1, on_done) end
 end
 
-function H.upd_parse_changelog_all(body)
-	if type(body) ~= "string" or #body == 0 then return nil end
-	if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
-	local sections, cur_sec, cur_lang = {}, nil, nil
-	local function ensure_sec(ver_str)
-		local s = { ver = ver_str or K.VERSION, ru = {}, en = {} }
-		sections[#sections + 1] = s
-		cur_sec = s
-		cur_lang = nil
-	end
-	for raw in body:gmatch("[^\r\n]+") do
-		local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
-		local hdr = line:match("^%[(.-)%]$")
-		if hdr then
-			local hv = H.upd_parse_ver(hdr)
-			local vlabel = hv and string.format("v%d.%d.%d", hv[1], hv[2], hv[3]) or hdr
-			ensure_sec(vlabel)
-		elseif line ~= "" then
-			local low = line:lower()
-			if low == "ru:" then
-				if not cur_sec then ensure_sec(K.VERSION) end
-				cur_lang = "ru"
-			elseif low == "en:" then
-				if not cur_sec then ensure_sec(K.VERSION) end
-				cur_lang = "en"
-			elseif line:sub(1, 1) == "-" or line:sub(1, 1) == "*" then
-				if not cur_sec then ensure_sec(K.VERSION) end
-				local item = line:sub(2):gsub("^%s+", ""):gsub("%s+$", "")
-				if item ~= "" then
-					local dst = (cur_lang == "en") and cur_sec.en or cur_sec.ru
-					if #dst < 20 then dst[#dst + 1] = item end
-				end
-			end
-		end
-	end
+function U.urls_for(file)
+	local ref = state.upd.ref or "main"
 	local out = {}
-	for i = 1, #sections do
-		local s = sections[i]
-		if #s.ru > 0 or #s.en > 0 then
-			if #s.ru == 0 then s.ru = s.en end
-			if #s.en == 0 then s.en = s.ru end
-			out[#out + 1] = s
-		end
+	for i = 1, #K.UPD_MIRRORS do
+		local m = K.UPD_MIRRORS[i]
+		local url = m.base .. ref .. "/" .. file
+		if m.bust then url = url .. "?t=" .. tostring(math.floor(os.time())) end
+		out[#out + 1] = url
 	end
-	if #out == 0 then return nil end
 	return out
 end
 
-function H.upd_parse_changelog(body, target_ver)
-	local all = H.upd_parse_changelog_all(body)
-	if not all then return nil end
-	local tgt_v = H.upd_parse_ver(target_ver)
-	if tgt_v then
-		for i = 1, #all do
-			local hv = H.upd_parse_ver(all[i].ver)
-			if hv and H.upd_ver_cmp(hv, tgt_v) == 0 then
-				return { ru = all[i].ru, en = all[i].en }
-			end
+function U.install(ver)
+	local u = state.upd
+	if u.busy then return end
+	u.busy = true; u.st = "downloading"; u.latest = ver; U.refresh_ui()
+	U.fetch(U.urls_for("chen.lua"), 1, function(body, err)
+		u.busy = false
+		if not body or not body:find("return script", 1, true) or #body < 1000 then
+			u.st = "error"; u.err = err or "invalid body"; U.refresh_ui(); return
 		end
-	end
-	return { ru = all[1].ru, en = all[1].en }
-end
-
-function H.upd_resolve_head_ref(on_done, is_stale_fn)
-	local api_url = K.UPD_HEAD_API
-	if not api_url or api_url == "" then on_done("main"); return end
-	H.upd_fetch({ api_url }, 1, 5, function(body)
-		local sha = type(body) == "string" and body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"') or nil
-		return sha ~= nil and #sha == 40
-	end, function(ok, body)
-		if is_stale_fn and is_stale_fn() then return end
-		local sha = ok and type(body) == "string" and body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"') or nil
-		if sha and #sha == 40 then
-			state.upd.head_sha = sha
-			on_done(sha)
+		if U.write_safe(U.script_path(), body) then
+			u.st = "updated"; u.need_reload = true; u.card_open = true; u.card_mode = "updated"
 		else
-			on_done("main")
+			u.st = "error"; u.err = "write failed"
 		end
-	end, is_stale_fn)
+		U.refresh_ui()
+	end)
 end
 
-function H.upd_fetch_changelog(target_ver, on_done, pref_ref)
-	local function do_fetch(ref)
-		local urls = {}
-		if ref and ref ~= "" and ref ~= "main" then
-			for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, ref, "changelog.txt") end
-		end
-		for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, "main", "changelog.txt") end
-		if target_ver and target_ver ~= "" and target_ver ~= "main" and target_ver ~= ref then
-			for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, target_ver, "changelog.txt") end
-		end
-		H.upd_fetch(urls, 1, 6, function(body)
-			return type(body) == "string" and #body > 0 and not body:find("^%s*<")
-		end, function(ok, body)
-			if ok then
-				local hist = H.upd_parse_changelog_all(body)
-				if hist then
-					state.upd.remote_history = hist
-					state.upd.layout_cache = nil
-				end
-				if on_done then on_done(H.upd_parse_changelog(body, target_ver), hist) end
-			else
-				if on_done then on_done(nil, nil) end
-			end
-		end)
-	end
-	if pref_ref then do_fetch(pref_ref) else H.upd_resolve_head_ref(do_fetch) end
-end
-
-function H.upd_fetch_remote_history(on_done, pref_ref)
-	H.upd_fetch_changelog(nil, function(_, hist)
-		if on_done then on_done(hist) end
-	end, pref_ref)
-end
-
-function H.upd_open_card(mode)
+function U.check(manual)
 	local u = state.upd
-	u.card_open = true
-	u.card_mode = mode or "whatsnew"
-	u.card_opened_at = os.clock()
-	u.mouse_down = false
-	u.scroll = 0
-	u.max_scroll = 0
-	u.sb_rect = nil
-	u.sb_drag = nil
-end
-
-function H.upd_wrap_lines(font, fsz, text, max_w)
-	local lines, cur = {}, ""
-	for word in tostring(text or ""):gmatch("%S+") do
-		local cand = (cur == "") and word or (cur .. " " .. word)
-		if cur ~= "" and Render.TextSize(font, fsz, cand).x > max_w then
-			lines[#lines + 1] = cur
-			cur = word
+	if u.busy or (ui.upd_mode:Get() == 2 and not manual) then return end
+	u.busy = true; u.st = "checking"; u.checked_at = os.clock(); U.refresh_ui()
+	U.fetch(U.urls_for("version.txt"), 1, function(body)
+		u.busy = false
+		local remote = body and body:match("v?%d+%.%d+%.%d+") or nil
+		local rv, lv = U.parse_ver(remote), U.parse_ver(K.VERSION)
+		if not rv then u.st = "error"; U.refresh_ui(); return end
+		if U.ver_cmp(rv, lv) > 0 then
+			u.latest = remote:sub(1, 1) == "v" and remote or ("v" .. remote)
+			u.st = "available"
+			U.fetch(U.urls_for("changelog.txt"), 1, function(cb)
+				u.notes = cb and cb:sub(1, 2000) or ""
+				if ui.upd_mode:Get() == 1 and not Engine.IsInGame() then U.install(u.latest)
+				else u.card_open = true; u.card_mode = "update" end
+				U.refresh_ui()
+			end)
 		else
-			cur = cand
-		end
-	end
-	if cur ~= "" then lines[#lines + 1] = cur end
-	if #lines == 0 then lines[1] = "" end
-	return lines
-end
-
-function H.upd_notes_for_card()
-	local u = state.upd
-	local is_ru = (localization.GetLanguage() == "ru")
-	if u.card_mode == "avail" or u.card_mode == "downloading" or u.card_mode == "ready" then
-		if u.remote_notes then
-			local list = is_ru and u.remote_notes.ru or u.remote_notes.en
-			if list and #list > 0 then return list end
-		end
-		return { L("chp_upd_card_fallback") }
-	end
-	local local_list = is_ru and K.CHANGELOG.ru or K.CHANGELOG.en
-	if local_list and #local_list > 0 then return local_list end
-	return K.CHANGELOG.en or { L("chp_upd_card_fallback") }
-end
-
-function H.upd_sections_for_card()
-	local u = state.upd
-	if u.card_mode == "avail" or u.card_mode == "downloading" or u.card_mode == "ready" then
-		return { { ver = tostring(u.latest or K.VERSION), items = H.upd_notes_for_card() } }
-	end
-	local is_ru = (localization.GetLanguage() == "ru")
-	local hist = (type(u.remote_history) == "table" and #u.remote_history > 0) and u.remote_history or K.CHANGELOG_HISTORY
-	if type(hist) == "table" and #hist > 0 then
-		local out = {}
-		for i = 1, #hist do
-			local e = hist[i]
-			local list = (is_ru and e.ru or e.en) or e.en
-			if list and #list > 0 then out[#out + 1] = { ver = e.ver, items = list } end
-		end
-		if #out > 0 then return out end
-	end
-	return { { ver = K.VERSION, items = H.upd_notes_for_card() } }
-end
-
-function H.upd_get_layout(text_w)
-	local u = state.upd
-	local lang = localization.GetLanguage()
-	local c = u.layout_cache
-	if c and c.mode == u.card_mode and c.latest == u.latest and c.notes == u.remote_notes
-		and c.history == u.remote_history and c.lang == lang and c.text_w == text_w
-		and c.font_n == R.font_n and c.font_b == R.font_b then
-		return c
-	end
-	local sections = H.upd_sections_for_card()
-	local multi_ver = (#sections > 1)
-	local wrapped_secs, y = {}, 0
-	for s_i = 1, #sections do
-		local sec = sections[s_i]
-		local s_items = sec.items or {}
-		local sy0 = y
-		local v_lbl = tostring(sec.ver or "")
-		local vpw = 0
-		if multi_ver then
-			vpw = Render.TextSize(R.font_b, 11, v_lbl).x + 12
-			y = y + 24
-		end
-		local w_bullets = {}
-		for b_i = 1, #s_items do
-			local lines = H.upd_wrap_lines(R.font_n, 13, s_items[b_i], text_w)
-			local bh = #lines * 17
-			local by0 = y
-			w_bullets[#w_bullets + 1] = { lines = lines, bh = bh, y0 = by0, y1 = by0 + bh }
-			y = y + bh + 6
-		end
-		if multi_ver and s_i < #sections then y = y + 8 end
-		wrapped_secs[#wrapped_secs + 1] = { ver = v_lbl, vpw = vpw, y0 = sy0, y1 = y, bullets = w_bullets }
-	end
-	c = {
-		mode = u.card_mode, latest = u.latest, notes = u.remote_notes, history = u.remote_history,
-		lang = lang, text_w = text_w, font_n = R.font_n, font_b = R.font_b,
-		multi_ver = multi_ver, content_h = y, sections = wrapped_secs,
-	}
-	u.layout_cache = c
-	return c
-end
-
-function H.upd_install(target_ver, manual)
-	local u = state.upd
-	if u.st == "downloading" and (os.clock() - (u.busy_since or 0)) <= 125 then return end
-	u.req_id = (u.req_id or 0) + 1
-	local my_id = u.req_id
-	u.st = "downloading"
-	u.busy_since = os.clock()
-	u.latest = target_ver
-	if manual then
-		if not u.card_open then H.upd_open_card("downloading") else u.card_mode = "downloading" end
-	end
-	H.upd_refresh_ui()
-	local is_stale = function() return u.req_id ~= my_id end
-	local function start_download(ref)
-		if is_stale() then return end
-		local urls = {}
-		if ref and ref ~= "" and ref ~= "main" then
-			for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, ref, K.UPD_FILE) end
-		end
-		for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, "main", K.UPD_FILE) end
-		if target_ver and target_ver ~= "" and target_ver ~= "main" and target_ver ~= ref then
-			for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, target_ver, K.UPD_FILE) end
-		end
-		H.upd_log("Downloading update " .. tostring(target_ver) .. " (ref=" .. tostring(ref) .. ")...")
-		H.upd_fetch(urls, 1, 15, function(body)
-			return H.upd_validate_script(body, target_ver)
-		end, function(ok, body)
-			if is_stale() then return end
-			if not ok then
-				u.st = "err"
-				u.err = tostring(body or "dl")
-				H.upd_refresh_ui()
-				return
+			u.st = "idle"; U.refresh_ui()
+			if manual then
+				U.fetch(U.urls_for("changelog.txt"), 1, function(cb)
+					u.notes = cb and cb:sub(1, 2000) or ""
+					u.card_open = true; u.card_mode = "info"
+				end)
 			end
-			if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
-			local path = H.upd_script_path()
-			local wrote = path ~= nil and H.upd_write_file(path, body) and H.upd_read_file(path) == body
-			if not wrote then
-				local fname = (path and path:match("([^/]+)$")) or K.UPD_FILE
-				local rel_path = "scripts/" .. fname
-				if rel_path ~= path and H.upd_write_file(rel_path, body) and H.upd_read_file(rel_path) == body then
-					path = rel_path
-					wrote = true
-				end
-			end
-			if not wrote then
-				H.upd_log("Update write failed: " .. tostring(path or "nil"))
-				u.st = "nowrite"
-				u.err = "write"
-				H.upd_refresh_ui()
-				return
-			end
-			local path_low = path:lower()
-			local all_files = H.upd_scan_files(true)
-			for i = 1, #all_files do
-				local f = all_files[i]
-				if f.path:lower() ~= path_low then
-					if os and type(os.remove) == "function" then os.remove(f.path) end
-					if H.upd_read_file(f.path) == nil then
-						H.upd_log("Cleaned duplicate after update: " .. f.name)
-					end
-				end
-			end
-			H.upd_kv_set("upd_post_ver", target_ver)
-			u.st = "ready"
-			u.pending_reload = true
-			local in_game_now = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-			u.force_reload = (manual and not in_game_now) and true or false
-			u.reload_at = os.clock() + 1.2
-			if u.card_open then u.card_mode = "ready" end
-			H.upd_refresh_ui()
-			if Render and type(Render.CenteredNotification) == "function" then
-				Render.CenteredNotification(string.format(L("chp_upd_toast_ready"), target_ver), 5.0)
-			end
-		end, is_stale)
-	end
-	if u.head_sha and #u.head_sha == 40 then start_download(u.head_sha) else H.upd_resolve_head_ref(start_download, is_stale) end
+		end
+	end)
 end
 
-function H.upd_check(manual)
+function U.draw_card()
 	local u = state.upd
-	local clk = os.clock()
-	if u.st == "downloading" and (clk - (u.busy_since or 0)) <= 125 then return end
-	if u.st == "checking" and (clk - (u.busy_since or 0)) <= (manual and 4 or 30) then return end
-	local mode = ui.upd_mode and ui.upd_mode:Get() or 0
-	if not manual and mode == 2 then return end
-	u.req_id = (u.req_id or 0) + 1
-	local my_id = u.req_id
-	u.st = "checking"
-	u.busy_since = clk
-	H.upd_refresh_ui()
-	local is_stale = function() return u.req_id ~= my_id end
-	H.upd_resolve_head_ref(function(ref)
-		if is_stale() then return end
-		local urls = {}
-		if ref and ref ~= "" and ref ~= "main" then
-			for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, ref, "version.txt") end
-		end
-		for _, m in ipairs(K.UPD_MIRRORS) do urls[#urls + 1] = H.upd_mirror_url(m, "main", "version.txt") end
-		H.upd_fetch(urls, 1, 6, function(body)
-			return H.upd_parse_ver(body) ~= nil and not body:find("<")
-		end, function(ok, body)
-			if is_stale() then return end
-			if not ok then
-				u.st = "err"
-				u.err = tostring(body or "ver")
-				H.upd_refresh_ui()
-				return
-			end
-			local rv_t = H.upd_parse_ver(body)
-			local cv_t = H.upd_parse_ver(K.VERSION)
-			if not rv_t or not cv_t then
-				u.st = "err"
-				H.upd_refresh_ui()
-				return
-			end
-			local rv = string.format("v%d.%d.%d", rv_t[1], rv_t[2], rv_t[3])
-			if H.upd_ver_cmp(rv_t, cv_t) <= 0 then
-				u.checked_latest = true
-				u.st = u.pending_reload and "ready" or "idle"
-				H.upd_refresh_ui()
-				H.upd_fetch_remote_history(nil, ref)
-				if manual and not u.pending_reload and Render and type(Render.CenteredNotification) == "function" then
-					Render.CenteredNotification(string.format(L("chp_upd_toast_latest"), K.VERSION), 4.0)
-				end
-				return
-			end
-			u.latest = rv
-			local cur_mode = ui.upd_mode and ui.upd_mode:Get() or 0
-			if cur_mode == 1 then H.upd_install(rv, manual); return end
-			u.st = "avail"
-			H.upd_refresh_ui()
-			if manual then u.auto_shown = rv; H.upd_open_card("avail") end
-			H.upd_fetch_changelog(rv, function(notes)
-				if is_stale() then return end
-				u.remote_notes = notes
-				u.layout_cache = nil
-				local skip_ver = tostring(H.upd_kv_get("upd_skip_ver", "") or "")
-				local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-				if manual then
-					if not u.card_open then H.upd_open_card("avail") end
-				elseif (not in_game) and rv ~= skip_ver and u.auto_shown ~= rv then
-					u.auto_shown = rv
-					H.upd_open_card("avail")
-				elseif u.notified ~= rv then
-					u.notified = rv
-					if Render and type(Render.CenteredNotification) == "function" then
-						Render.CenteredNotification(string.format(L("chp_upd_toast_avail"), rv), 6.0)
-					end
-				end
-			end, ref)
-		end, is_stale)
-	end, is_stale)
-end
-
-function H.upd_dedup_on_load()
-	local u = state.upd
-	local removed, locked, need_reload = H.upd_consolidate_files()
-	u.dup_warn = (locked > 0) and locked or nil
-	if locked > 0 and Render and type(Render.CenteredNotification) == "function" then
-		Render.CenteredNotification(string.format(L("chp_upd_toast_dedup_lock"), locked), 9.0)
-	end
-	if removed > 0 then
-		if need_reload then
-			H.upd_kv_set("dup_cleaned", tostring(removed))
-			local now_ts = (os and type(os.time) == "function") and os.time() or 0
-			local last_ts = tonumber(H.upd_kv_get("dup_reload_at", 0)) or 0
-			if now_ts == 0 or (now_ts - last_ts) >= 60 then
-				u.dup_reload_at = os.clock() + 1.0
-				u.pending_reload = true
-			elseif Render and type(Render.CenteredNotification) == "function" then
-				Render.CenteredNotification(string.format(L("chp_upd_toast_dedup"), removed), 7.0)
-			end
-		elseif Render and type(Render.CenteredNotification) == "function" then
-			Render.CenteredNotification(string.format(L("chp_upd_toast_dedup"), removed), 7.0)
-		end
-	end
-	local prev_cleaned = tonumber(H.upd_kv_get("dup_cleaned", "")) or 0
-	if prev_cleaned > 0 and not u.dup_reload_at then
-		H.upd_kv_set("dup_cleaned", nil)
-		if Render and type(Render.CenteredNotification) == "function" then
-			Render.CenteredNotification(string.format(L("chp_upd_toast_dedup"), prev_cleaned), 7.0)
-		end
-	end
-end
-
-function H.upd_tick()
-	local u = state.upd
-	local clk = os.clock()
-	if clk - (u.last_tick or 0) < 0.05 then return end
-	u.last_tick = clk
-	local lang = localization.GetLanguage()
-	local cur_mode_ui = ui.upd_mode and ui.upd_mode:Get() or 0
-	if u.last_lang ~= lang or u.last_mode ~= cur_mode_ui then H.upd_refresh_ui() end
-	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-	if (not u.post_checked) and not in_game then
-		u.post_checked = true
-		local pv = tostring(H.upd_kv_get("upd_post_ver", "") or "")
-		if pv == K.VERSION then
-			H.upd_kv_set("upd_post_ver", nil)
-			H.upd_open_card("done")
-			H.upd_fetch_remote_history()
-		end
-	end
-	if u.dup_reload_at and clk >= u.dup_reload_at and not in_game then
-		u.dup_reload_at = nil
-		local now_ts = (os and type(os.time) == "function") and os.time() or 0
-		if now_ts > 0 then H.upd_kv_set("dup_reload_at", now_ts) end
-		if Engine and type(Engine.ReloadScriptSystem) == "function" then Engine.ReloadScriptSystem() end
-		return
-	end
-	if u.pending_reload and u.reload_at and clk >= u.reload_at then
-		if (not in_game) or u.force_reload then
-			u.reload_at = nil
-			if Engine and type(Engine.ReloadScriptSystem) == "function" then Engine.ReloadScriptSystem() end
-			return
-		end
-	end
-	if cur_mode_ui == 2 then return end
-	if u.first then
-		if clk - u.start_clock >= 2.0 then
-			u.first = false
-			u.next_tick = clk + K.UPD_CHECK_SEC
-			H.upd_check(false)
-		end
-	elseif clk >= u.next_tick then
-		u.next_tick = clk + K.UPD_CHECK_SEC
-		H.upd_check(false)
-	end
-end
-
-local function upd_col_alpha(c, mul)
-	local a = math.floor((c and c.a or 255) * H.clamp(mul or 1, 0, 1))
-	return Color(c and c.r or 255, c and c.g or 255, c and c.b or 255, a)
-end
-
-local function upd_center_text(font, fsz, text, bx, by, bw, bh, col)
-	local sz = Render.TextSize(font, fsz, text)
-	Render.Text(font, fsz, text, Vec2(bx + (bw - sz.x) * 0.5, by + (bh - sz.y) * 0.5), col)
-end
-
-function H.upd_draw_btn(id, bx, by, bw, bh, label, accent_fill, e, ac)
-	local hov = Input.IsCursorInRect(bx, by, bw, bh)
-	local u = state.upd
-	u.btns[#u.btns + 1] = { id = id, x = bx, y = by, w = bw, h = bh }
-	local bg, bdr, txt
-	if accent_fill == "primary" then
-		local boost = hov and 18 or 0
-		bg = Color(math.min(255, ac.r + boost), math.min(255, ac.g + boost), math.min(255, ac.b + boost), math.floor((hov and 245 or 220) * e))
-		bdr = Color(math.min(255, ac.r + 25), math.min(255, ac.g + 25), math.min(255, ac.b + 25), math.floor(235 * e))
-		txt = Color(255, 255, 255, math.floor(255 * e))
-	elseif accent_fill == "soft" then
-		bg = Color(255, 255, 255, math.floor((hov and 26 or 14) * e))
-		bdr = Color(255, 255, 255, math.floor((hov and 48 or 24) * e))
-		txt = Color(230, 234, 242, math.floor(245 * e))
-	else
-		bg = Color(255, 255, 255, math.floor((hov and 16 or 6) * e))
-		bdr = Color(255, 255, 255, math.floor((hov and 30 or 12) * e))
-		txt = Color(175, 182, 196, math.floor((hov and 245 or 200) * e))
-	end
-	Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), bg, 6, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bdr, 6, Enum.DrawFlags.RoundCornersAll, 1)
-	upd_center_text(R.font_panel, 13, label, bx, by, bw, bh, txt)
-end
-
-function H.upd_draw_card()
-	local u = state.upd
-	if not u.card_open then
-		if u.card_rect ~= nil then
-			u.card_rect = nil; u.btns = {}; u.sb_rect = nil; u.sb_drag = nil
-		end
-		return
-	end
-	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-	if in_game and u.card_mode == "done" then
-		u.card_open = false; u.card_rect = nil; u.btns = {}; u.sb_rect = nil; u.sb_drag = nil
-		return
-	end
-	R.ensure_fonts()
+	if not u.card_open then return end
 	local scr = Render.ScreenSize()
-	local theme = R.get_theme()
-	local ac = theme.primary
-	local clk = os.clock()
-	local t = H.clamp((clk - (u.card_opened_at or clk)) / 0.18, 0, 1)
-	local inv_t = 1 - t
-	local e = 1 - inv_t * inv_t * inv_t
+	local th = R.theme()
+	local cw, ch = math.min(540, scr.x - 60), math.min(360, scr.y - 80)
+	local cx, cy = math.floor((scr.x - cw) * 0.5), math.floor((scr.y - ch) * 0.5)
+	Render.FilledRect(Vec2(cx, cy), Vec2(cx + cw, cy + ch), th.bg, 10)
+	Render.Rect(Vec2(cx, cy), Vec2(cx + cw, cy + ch), th.ac, 10, Enum.DrawFlags.None, 1.5)
+	Render.Text(R.fb, 16, L("cp_upd_card_title") .. " (" .. tostring(u.latest or K.VERSION) .. ")", Vec2(cx + 16, cy + 14), th.txt)
 
-	local w = 368
-	local pad = 16
-	local text_w = w - pad * 2 - 26
-	local layout = H.upd_get_layout(text_w)
-	local wrapped_secs = layout.sections
-	local multi_ver = layout.multi_ver
-	local content_h = layout.content_h
-	local max_view_h = math.max(150, math.min(310, math.floor(scr.y * 0.42)))
-	local view_h = math.min(content_h, max_view_h)
-	u.max_scroll = math.max(0, content_h - view_h)
-	u.scroll = H.clamp(u.scroll or 0, 0, u.max_scroll)
+	local y = cy + 46
+	local notes = (u.notes and #u.notes > 0) and u.notes or K.VERSION
+	local line_no = 0
+	for ln in (notes .. "\n"):gmatch("([^\n]*)\n") do
+		line_no = line_no + 1
+		if line_no <= 14 then
+			Render.Text(R.fn, 11, ln:sub(1, 78), Vec2(cx + 16, y), th.sub)
+			y = y + 17
+		end
+	end
 
-	local is_dl = (u.st == "downloading")
-	local is_ready = (u.pending_reload == true) or (u.card_mode == "ready")
-	local is_avail = (u.card_mode == "avail") and (not is_ready)
-	local extra_h = (is_dl or is_ready) and 28 or 0
-	local header_h, footer_h = 46, 30
-	local h = pad + header_h + 10 + view_h + extra_h + 10 + footer_h + pad
-
-	local px = math.max(12, math.floor(scr.x - w - 20))
-	local py = math.floor(64 + (1 - e) * 8)
-	u.card_rect = { x = px, y = py, w = w, h = h }
 	u.btns = {}
-
-	Render.FilledRect(Vec2(px - 2, py + 3), Vec2(px + w + 2, py + h + 5), Color(0, 0, 0, math.floor(105 * e)), 12, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), upd_col_alpha(theme.bg, e * 0.96), 10, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), upd_col_alpha(theme.outline, e), 10, Enum.DrawFlags.RoundCornersAll, 1.0)
-	Render.FilledRect(Vec2(px + 12, py), Vec2(px + w - 12, py + 2), upd_col_alpha(ac, 0.88 * e), 1, Enum.DrawFlags.RoundCornersAll)
-
-	local ix, iy = px + pad, py + pad + 2
-	if R.hero_img then
-		Render.Image(R.hero_img, Vec2(ix, iy), Vec2(24, 24), Color(255, 255, 255, math.floor(255 * e)), 5, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+	local by = cy + ch - 40
+	local function add_btn(id, bx, bw, lbl, accent)
+		Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + 26), accent and Color(th.ac.r, th.ac.g, th.ac.b, 90) or th.btn, 5)
+		Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + 26), accent and th.ac or th.line, 5, Enum.DrawFlags.None, 1.0)
+		local sz = Render.TextSize(R.fb, 11, lbl)
+		Render.Text(R.fb, 11, lbl, Vec2(bx + math.floor((bw - sz.x) * 0.5), by + 6), th.txt)
+		u.btns[#u.btns + 1] = { id = id, x = bx, y = by, w = bw, h = 26 }
 	end
-	local tx = ix + 34
-	Render.Text(R.font_panel, 15, L("chp_upd_card_title"), Vec2(tx, py + pad - 1), upd_col_alpha(theme.text, e))
-	local sub_key = "chp_upd_card_sub_cur"
-	if u.card_mode == "done" or is_ready then sub_key = "chp_upd_card_sub_done" elseif is_avail then sub_key = "chp_upd_card_sub_avail" end
-	Render.Text(R.font_panel, 13, L(sub_key), Vec2(tx, py + pad + 17), upd_col_alpha(theme.subtext, e))
-
-	local pill_text = K.VERSION
-	local pill_col = upd_col_alpha(ac, e)
-	local pill_bg = upd_col_alpha(ac, 0.16 * e)
-	if is_avail or is_dl then
-		pill_text = K.VERSION .. " -> " .. tostring(u.latest or K.VERSION)
-	elseif is_ready or u.card_mode == "done" then
-		pill_text = tostring(u.latest or K.VERSION)
-		pill_col = upd_col_alpha(theme.active, e)
-		pill_bg = upd_col_alpha(theme.active, 0.16 * e)
-	end
-	local psz = Render.TextSize(R.font_panel, 12, pill_text)
-	local pw, ph = psz.x + 14, 20
-	local cx, cy = px + w - pad - 20, py + pad + 1
-	local pbx, pby = cx - pw - 8, cy + 1
-	Render.FilledRect(Vec2(pbx, pby), Vec2(pbx + pw, pby + ph), pill_bg, 5, Enum.DrawFlags.RoundCornersAll)
-	upd_center_text(R.font_panel, 12, pill_text, pbx, pby, pw, ph, pill_col)
-
-	local xhov = Input.IsCursorInRect(cx, cy, 20, 20)
-	u.btns[#u.btns + 1] = { id = "close", x = cx, y = cy, w = 20, h = 20 }
-	Render.FilledRect(Vec2(cx, cy), Vec2(cx + 20, cy + 20), upd_col_alpha(theme.btn_bg, (xhov and 0.95 or 0.55) * e), 5, Enum.DrawFlags.RoundCornersAll)
-	upd_center_text(R.font_icon, 12, "\u{f00d}", cx, cy, 20, 20, upd_col_alpha(xhov and theme.primary or theme.subtext, e))
-
-	local div_y = py + pad + header_h
-	Render.FilledRect(Vec2(px + pad, div_y), Vec2(px + w - pad, div_y + 1), Color(255, 255, 255, math.floor(16 * e)))
-
-	local body_top = div_y + 10
-	local body_bot = body_top + view_h
-	if (u.max_scroll or 0) > 0 and content_h > 0 then
-		local trk_x = px + w - 12
-		local trk_y0 = body_top + 2
-		local trk_h = math.max(24, view_h - 4)
-		local th_h = math.max(24, math.floor(trk_h * (view_h / content_h)))
-		local travel = math.max(1, trk_h - th_h)
-		if u.sb_drag then
-			if Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) then
-				local _, cur_my = Input.GetCursorPos()
-				local new_ty = H.clamp(cur_my - (u.sb_drag.grab or 0), trk_y0, trk_y0 + travel)
-				u.scroll = H.clamp(((new_ty - trk_y0) / travel) * u.max_scroll, 0, u.max_scroll)
-			else
-				u.sb_drag = nil
-			end
-		end
-		local th_y = trk_y0 + math.floor(travel * ((u.scroll or 0) / u.max_scroll))
-		u.sb_rect = { x = trk_x - 8, y = trk_y0 - 4, w = 20, h = trk_h + 8, trk_x = trk_x, trk_y0 = trk_y0, trk_h = trk_h, th_y = th_y, th_h = th_h, travel = travel }
+	if u.card_mode == "update" then
+		add_btn("install", cx + cw - 216, 98, L("cp_upd_btn_inst"), true)
+		add_btn("close", cx + cw - 110, 94, L("cp_upd_btn_later"), false)
+	elseif u.card_mode == "updated" then
+		add_btn("reload", cx + cw - 216, 108, L("cp_upd_btn_reload"), true)
+		add_btn("close", cx + cw - 100, 84, L("cp_upd_btn_close"), false)
 	else
-		u.sb_rect = nil; u.sb_drag = nil
-	end
-
-	local scroll_px = math.floor(u.scroll or 0)
-	local base_y = body_top - scroll_px
-	local vis_top, vis_bot = scroll_px - 24, scroll_px + view_h + 24
-	local col_cur_bg = Color(ac.r, ac.g, ac.b, math.floor(38 * e))
-	local col_cur_fg = Color(ac.r, ac.g, ac.b, math.floor(240 * e))
-	local col_old_bg = Color(255, 255, 255, math.floor(16 * e))
-	local col_old_fg = Color(175, 182, 196, math.floor(225 * e))
-	local col_rule = Color(255, 255, 255, math.floor(14 * e))
-	local col_dot = Color(ac.r, ac.g, ac.b, math.floor(235 * e))
-	local col_txt = Color(224, 228, 236, math.floor(245 * e))
-	Render.PushClip(Vec2(px + pad, body_top), Vec2(px + w - pad, body_bot), false)
-	for s_i = 1, #wrapped_secs do
-		local sec = wrapped_secs[s_i]
-		if sec.y0 > vis_bot then break end
-		if sec.y1 >= vis_top then
-			if multi_ver then
-				local sy = base_y + sec.y0
-				if sy + 20 >= body_top and sy <= body_bot then
-					local vpw = sec.vpw
-					local is_cur_v = (s_i == 1)
-					Render.FilledRect(Vec2(px + pad, sy), Vec2(px + pad + vpw, sy + 18), is_cur_v and col_cur_bg or col_old_bg, 4, Enum.DrawFlags.RoundCornersAll)
-					Render.Text(R.font_b, 11, sec.ver, Vec2(px + pad + 6, sy + 2), is_cur_v and col_cur_fg or col_old_fg)
-					Render.FilledRect(Vec2(px + pad + vpw + 8, sy + 9), Vec2(px + w - pad - 10, sy + 10), col_rule)
-				end
-			end
-			local w_bullets = sec.bullets
-			for b_i = 1, #w_bullets do
-				local b = w_bullets[b_i]
-				if b.y0 > vis_bot then break end
-				if b.y1 >= vis_top then
-					local by = base_y + b.y0
-					Render.FilledCircle(Vec2(px + pad + 4, by + 8), 2.5, col_dot)
-					for j = 1, #b.lines do
-						local ly = by + (j - 1) * 17
-						if ly + 17 >= body_top and ly <= body_bot then
-							Render.Text(R.font_n, 13, b.lines[j], Vec2(px + pad + 14, ly), col_txt)
-						end
-					end
-				end
-			end
-		end
-	end
-	Render.PopClip()
-
-	if u.sb_rect then
-		local sb = u.sb_rect
-		local sb_hov = (u.sb_drag ~= nil) or Input.IsCursorInRect(sb.x, sb.y, sb.w, sb.h)
-		Render.FilledRect(Vec2(sb.trk_x, sb.trk_y0), Vec2(sb.trk_x + 6, sb.trk_y0 + sb.trk_h), Color(255, 255, 255, math.floor((sb_hov and 28 or 18) * e)), 3, Enum.DrawFlags.RoundCornersAll)
-		Render.FilledRect(Vec2(sb.trk_x, sb.th_y), Vec2(sb.trk_x + 6, sb.th_y + sb.th_h), Color(ac.r, ac.g, ac.b, math.floor((sb_hov and 245 or 185) * e)), 3, Enum.DrawFlags.RoundCornersAll)
-	end
-
-	local y = body_bot
-	if is_dl then
-		Render.Text(R.font_n, 12, L("chp_upd_card_dl"), Vec2(px + pad, y), Color(180, 186, 198, math.floor(240 * e)))
-		local bar_y, bar_w = y + 17, w - pad * 2
-		Render.FilledRect(Vec2(px + pad, bar_y), Vec2(px + pad + bar_w, bar_y + 4), Color(255, 255, 255, math.floor(20 * e)), 2, Enum.DrawFlags.RoundCornersAll)
-		local seg_w = math.floor(bar_w * 0.35)
-		local sx = px + pad + math.floor((bar_w - seg_w) * ((clk * 1.4) % 1))
-		Render.FilledRect(Vec2(sx, bar_y), Vec2(sx + seg_w, bar_y + 4), Color(ac.r, ac.g, ac.b, math.floor(235 * e)), 2, Enum.DrawFlags.RoundCornersAll)
-	elseif is_ready then
-		Render.Text(R.font_n, 12, L("chp_upd_card_ready"), Vec2(px + pad, y + 4), Color(94, 224, 140, math.floor(245 * e)))
-	end
-
-	local fy = py + h - pad - footer_h
-	local inner_w = w - pad * 2
-	if is_ready then
-		local bw1 = math.floor((inner_w - 8) * 0.6)
-		local bw2 = inner_w - 8 - bw1
-		H.upd_draw_btn("reload", px + pad, fy, bw1, footer_h, L("chp_upd_btn_reload"), "primary", e, ac)
-		H.upd_draw_btn("later", px + pad + bw1 + 8, fy, bw2, footer_h, L("chp_upd_btn_later"), "soft", e, ac)
-	elseif is_avail then
-		local gap = 6
-		local bw3 = math.floor((inner_w - gap * 2) * 0.30)
-		local bw2 = math.floor((inner_w - gap * 2) * 0.28)
-		local bw1 = inner_w - gap * 2 - bw2 - bw3
-		H.upd_draw_btn("update", px + pad, fy, bw1, footer_h, L("chp_upd_btn_update"), "primary", e, ac)
-		H.upd_draw_btn("later", px + pad + bw1 + gap, fy, bw2, footer_h, L("chp_upd_btn_later"), "soft", e, ac)
-		H.upd_draw_btn("skip", px + pad + bw1 + gap + bw2 + gap, fy, bw3, footer_h, L("chp_upd_btn_skip"), "ghost", e, ac)
-	else
-		H.upd_draw_btn("ok", px + pad, fy, inner_w, footer_h, L("chp_upd_btn_ok"), "soft", e, ac)
+		add_btn("close", cx + cw - 110, 94, L("cp_upd_btn_close"), false)
 	end
 end
 
-function H.upd_on_key(data)
+function U.on_key(data)
 	local u = state.upd
 	if not u.card_open or not data then return true end
-	if data.key == Enum.ButtonCode.KEY_ESCAPE and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
-		u.card_open = false; u.sb_drag = nil; return false
-	end
-	local mx, my = Input.GetCursorPos()
-	local r = u.card_rect
-	local inside = r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h
-	local is_scroll_up = (data.event == Enum.EKeyEvent.EKeyEvent_SCROLL_UP)
-		or (data.key == Enum.ButtonCode.KEY_MWHEELUP and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
-	local is_scroll_down = (data.event == Enum.EKeyEvent.EKeyEvent_SCROLL_DOWN)
-		or (data.key == Enum.ButtonCode.KEY_MWHEELDOWN and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
-	if (is_scroll_up or is_scroll_down) and inside then
-		if (u.max_scroll or 0) > 0 then
-			u.scroll = H.clamp((u.scroll or 0) + (is_scroll_up and -42 or 42), 0, u.max_scroll)
-		end
-		return false
-	end
-	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 and (inside or not Heroes.GetLocal()) then
-		if data.key == Enum.ButtonCode.KEY_UP or data.key == Enum.ButtonCode.KEY_DOWN
-			or data.key == Enum.ButtonCode.KEY_PAGEUP or data.key == Enum.ButtonCode.KEY_PAGEDOWN then
-			local kstep = (data.key == Enum.ButtonCode.KEY_UP) and -34 or (data.key == Enum.ButtonCode.KEY_DOWN) and 34
-				or (data.key == Enum.ButtonCode.KEY_PAGEUP) and -140 or 140
-			u.scroll = H.clamp((u.scroll or 0) + kstep, 0, u.max_scroll)
-			return false
-		end
-	end
-	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
-		local sb = u.sb_rect
-		if sb and (u.max_scroll or 0) > 0 and mx >= sb.x and mx <= sb.x + sb.w and my >= sb.y and my <= sb.y + sb.h then
-			if my >= sb.th_y and my <= sb.th_y + sb.th_h then
-				u.sb_drag = { grab = my - sb.th_y }
-			else
-				local new_ty = H.clamp(my - sb.th_h * 0.5, sb.trk_y0, sb.trk_y0 + sb.travel)
-				u.scroll = H.clamp(((new_ty - sb.trk_y0) / sb.travel) * u.max_scroll, 0, u.max_scroll)
-				u.sb_drag = { grab = sb.th_h * 0.5 }
-			end
-			u.mouse_down = true
-			return false
-		end
-		if inside then u.mouse_down = true; return false end
-		return true
-	elseif data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
-		if u.sb_drag then u.sb_drag = nil; u.mouse_down = false; return false end
-		if not u.mouse_down and not inside then return true end
-		u.mouse_down = false
-		if inside then
+		if data.key == Enum.ButtonCode.KEY_ESCAPE then u.card_open = false; return false end
+		if data.key == Enum.ButtonCode.KEY_MOUSE1 then
+			local mx, my = Input.GetCursorPos()
 			for i = 1, #u.btns do
 				local b = u.btns[i]
 				if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
-					if b.id == "close" or b.id == "later" or b.id == "ok" then
-						u.card_open = false
-					elseif b.id == "skip" then
-						if u.latest then H.upd_kv_set("upd_skip_ver", u.latest) end
-						u.card_open = false
-					elseif b.id == "update" then
-						if u.latest then H.upd_install(u.latest, true) end
-					elseif b.id == "reload" then
-						if Engine and type(Engine.ReloadScriptSystem) == "function" then Engine.ReloadScriptSystem() end
-					end
-					break
+					if b.id == "install" then U.install(u.latest)
+					elseif b.id == "reload" and Engine and Engine.ReloadScriptSystem then Engine.ReloadScriptSystem()
+					elseif b.id == "close" then u.card_open = false end
+					return false
 				end
 			end
-			return false
 		end
 	end
 	return true
 end
 
-if ui.upd_check then
-	ui.upd_check:SetCallback(function() H.upd_check(true) end)
-end
-if ui.upd_changelog then
-	ui.upd_changelog:SetCallback(function()
-		local u = state.upd
-		if u.card_open then u.card_open = false; return end
-		local mode = u.pending_reload and "ready" or ((u.st == "avail") and "avail" or "whatsnew")
-		H.upd_open_card(mode)
-		if mode == "avail" or mode == "ready" then
-			H.upd_fetch_changelog(u.latest, function(notes)
-				if notes then u.remote_notes = notes; u.layout_cache = nil end
-			end)
-		else
-			H.upd_fetch_remote_history()
-		end
+ui.upd_check:SetCallback(function() U.check(true) end)
+ui.upd_notes:SetCallback(function()
+	U.fetch(U.urls_for("changelog.txt"), 1, function(cb)
+		state.upd.notes = cb and cb:sub(1, 2000) or ""
+		state.upd.card_open = true; state.upd.card_mode = "info"
 	end)
-end
-if ui.upd_reload then
-	ui.upd_reload:SetCallback(function()
-		if Engine and type(Engine.ReloadScriptSystem) == "function" then Engine.ReloadScriptSystem() end
-	end)
-end
+end)
+ui.upd_reload:SetCallback(function()
+	if Engine and type(Engine.ReloadScriptSystem) == "function" then Engine.ReloadScriptSystem() end
+end)
 
 -- ============================================================================
--- Umbrella API v2.0 Callbacks
+-- Umbrella Callbacks
 -- ============================================================================
-local script = {}
-
 function script.OnScriptsLoaded()
-	H.upd_dedup_on_load()
-	H.upd_refresh_ui()
-	H.dbg("Loaded Chen Pro " .. K.VERSION)
-end
-
-function script.OnUpdateEx()
-	H.upd_tick()
-end
-
-function script.OnFrame()
-	H.upd_tick()
-	H.upd_draw_card()
+	U.refresh_ui()
+	if ui.upd_mode:Get() ~= 2 then U.check(false) end
 end
 
 function script.OnGameEnd()
-	H.reset_state()
+	state.enemies = {}; state.allies = {}; state.incoming_projs = {}
+	state.units = {}; state.unit_modes = {}; state.unit_camp = {}; state.unit_lane = {}
+	state.unit_last_ord = {}; state.unit_ord_cd = {}; state.camp_empty_min = {}
+	state.global_mode = nil; state.camps_loaded = false; state.camps = {}
 end
 
-function script.OnThemeUpdate()
-	R.theme = nil
-	R.theme_at = 0
-end
-
-function script.OnUnitInventoryUpdated()
-	R.inv_badge_cache_at = -1
+function script.OnFrame()
+	if state.upd.card_open then U.draw_card() end
 end
 
 function script.OnUpdate()
-	if not ui.enable:Get() then return end
-	if not Engine.IsInGame() then return end
+	if not ui.enable:Get() or not Engine.IsInGame() then return end
 	local me = Heroes.GetLocal()
-	if not me or not H.is_chen(me) then return end
-
-	if not Entity.IsAlive(me) then
-		state.pending_cast = nil
-		state.pending_linken = nil
-		state.locked_target = nil
-		state.preview_target = nil
-		state.was_in_combo = false
-		return
-	end
-
-	if GameRules and type(GameRules.IsPaused) == "function" and GameRules.IsPaused() then
-		return
-	end
+	if not me or not Entity.IsNPC(me) or (NPC.GetUnitName(me) ~= K.HERO_NAME) then return end
+	if not Entity.IsAlive(me) then state.pending_cast = nil; state.locked_target = nil; return end
+	if GameRules and type(GameRules.IsPaused) == "function" and GameRules.IsPaused() then return end
 
 	local now = H.now()
-	if state.last_game_time and (now + 5.0) < state.last_game_time then
-		H.reset_state()
+	if now + 5 < state.last_game_t then script.OnGameEnd() end
+	state.last_game_t = now
+
+	H.update_trackers(me, now)
+	H.tick_vec_pending(now)
+
+	-- Global Hand of God Save runs first!
+	if H.run_hog_save(me, now) then return end
+	H.run_wand(me, now)
+
+	local blocked = Input.IsInputCaptured()
+	local combo_down = (not blocked) and ui.combo_key:IsDown()
+	local harass_down = (not blocked) and ui.harass_key:IsDown()
+	local pers_down = (not blocked) and ui.uc_pers_key:IsDown()
+
+	-- One-Button Toggles (Push ALL, Force Stack, Force Farm)
+	local push_k = (not blocked) and ui.uc_push_toggle:IsDown()
+	if push_k and not state.prev_push_key then
+		local pm = (ui.uc_push_mode:Get() == 1) and K.UNIT_MODES.PUSH_MAX or K.UNIT_MODES.PUSH_NEAR
+		H.set_all_units_mode(pm)
 	end
-	state.last_game_time = now
+	state.prev_push_key = push_k
 
-	H.update_units_tracker(me, now)
-	H.tick_pending_vec_hurricanes(now)
+	local stk_k = (not blocked) and ui.uc_stack_key:IsDown()
+	if stk_k and not state.prev_stack_key then H.set_all_units_mode(K.UNIT_MODES.STACK) end
+	state.prev_stack_key = stk_k
 
-	-- Global Hand of God Save Predictor runs before everything else!
-	if not H.is_manual_paused(now) then
-		if H.run_hand_of_god_save(me, now) then return end
-	end
+	local frm_k = (not blocked) and ui.uc_farm_key:IsDown()
+	if frm_k and not state.prev_farm_key then H.set_all_units_mode(K.UNIT_MODES.FARM) end
+	state.prev_farm_key = frm_k
 
-	local input_blocked = Input.IsInputCaptured()
-	local combo_down = (not input_blocked) and ui.combo_key:IsDown()
-	local harass_down = (not input_blocked) and ui.harass_key:IsDown()
-	local push_down = (not input_blocked) and ui.wave_push_key:IsDown()
-	local persuade_down = (not input_blocked) and ui.persuade_key:IsDown()
-	local stack_down = (not input_blocked) and ui.stack_key:IsDown()
+	if combo_down and not state.was_combo then state.pending_cast = nil; state.was_combo = true
+	elseif (not combo_down) and state.was_combo then state.was_combo = false; state.pending_cast = nil; state.locked_target = nil end
 
-	if combo_down and not state.was_in_combo then
-		state.pending_cast = nil
-		state.pending_linken = nil
-		state.was_in_combo = true
-	elseif (not combo_down) and state.was_in_combo then
-		state.was_in_combo = false
-		state.pending_cast = nil
-		state.pending_linken = nil
-		state.locked_target = nil
-	end
+	if pers_down then H.run_persuade(me, now, true) end
 
-	H.run_auto_wand_faerie(me, now)
-
-	-- 2. Manual Persuade Key
-	if persuade_down then
-		H.run_auto_persuade(me, now, true)
-	end
-
-	-- 3. Full Combo
+	-- Active Combo / Harass
 	if combo_down then
-		local target = H.select_target(me, true, now)
-		H.run_combo(me, target, now, false)
+		local tr = H.select_target(me, true, now)
+		H.run_combo(me, tr, now, false)
+		H.run_autonomous_units(me, now, true)
 		return
 	end
-
-	-- 4. Harass / Orb-Walk + Harpy/Satyr/Ghost Harass
 	if harass_down then
-		local target = H.select_target(me, true, now)
-		H.run_combo(me, target, now, true)
+		local tr = H.select_target(me, true, now)
+		H.run_combo(me, tr, now, true)
+		H.run_autonomous_units(me, now, true)
 		return
 	end
 
-	-- 5. Wave Push Key
-	if push_down then
-		H.run_wave_push(me, now)
-		return
-	end
-
-	-- 6. Passive Automations
 	state.locked_target = nil
 	H.select_target(me, false, now)
 
-	if H.is_stealth_protected(me, now) then return end
-
-	if not H.is_manual_paused(now) then
-		if H.run_auto_interrupt(me, now) then return end
-		if H.run_auto_ks(me, now) then return end
-		if H.run_support_savers(me, now, false) then return end
-		if H.try_neutral_saves(me, false, now) then return end
-		if H.run_divine_favor(me, now, false) then return end
-		if H.run_creep_rescue(me, now) then return end
-		if H.run_auto_persuade(me, now, false) then return end
-		H.run_creep_passive_abuses(me, now, false)
-		H.run_auto_stacker(me, now, stack_down)
+	-- Passive Automations (respect manual pause)
+	if (now - state.last_manual_t) >= (ui.manual_pause:Get() or 0.6) then
+		if not H.is_stealth(me) then
+			if H.run_interrupt(me, now) then return end
+			if H.run_killsteal(me, now) then return end
+			if H.run_martyrdom_742a(me, now) then return end
+			if H.run_support_items(me, now, false) then return end
+			if H.run_divine_favor(me, now, false) then return end
+			if H.run_recall(me, now) then return end
+			if H.run_zealot_742a(me, now) then return end
+			if H.run_persuade(me, now, false) then return end
+			H.run_unit_passive_abuses(me, now, false)
+		end
 	end
+
+	-- Always keep assigned unit modes running (Push / Stack / Farm)
+	H.run_autonomous_units(me, now, false)
 end
 
 function script.OnDraw()
-	if not ui.enable:Get() then return end
-	local me = H.get_me()
-	if not me then return end
-
-	H.check_builtin_conflict()
-	R.ensure_fonts()
+	if not ui.enable:Get() or not Engine.IsInGame() then return end
+	local me = Heroes.GetLocal()
+	if not me or not Entity.IsNPC(me) or (NPC.GetUnitName(me) ~= K.HERO_NAME) then return end
+	H.check_conflict()
+	R.init()
 	local scr = Render.ScreenSize()
 	local now = H.now()
-	R.draw_world_visuals(me, scr, now)
-	R.draw_inventory_badges(me, scr, now)
-	R.draw_builtin_warning(scr)
+	R.draw_world(me, scr, now)
+	R.draw_panel(me, scr, now)
+	R.draw_inv_badges(me, scr)
+	R.draw_conflict(scr)
 end
 
 function script.OnKeyEvent(data)
-	if H.upd_on_key(data) == false then return false end
-	if not ui.enable:Get() then return true end
-	if not data or data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
+	if U.on_key(data) == false then return false end
+	if not ui.enable:Get() or not data then return true end
+	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 
+	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+		state.pnl_drag = false
+		return true
+	end
+	if data.event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN or Menu.Opened() then return true end
 	local mx, my = Input.GetCursorPos()
-	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and not Menu.Opened() and #R.badge_hits > 0 then
-		for i = 1, #R.badge_hits do
-			local b = R.badge_hits[i]
-			if mx >= b.x and mx <= (b.x + b.w) and my >= b.y and my <= (b.y + b.h) then
-				H.toggle_hud_item(b.id, b.kind)
-				return false
-			end
+
+	-- Unit Control Panel clicks & drag
+	for i = 1, #state.pnl_hits do
+		local h = state.pnl_hits[i]
+		if mx >= h.x and mx <= h.x + h.w and my >= h.y and my <= h.y + h.h then
+			if h.all then H.set_all_units_mode(h.mode)
+			else H.set_unit_mode(h.unit_idx, h.mode) end
+			return false
+		end
+	end
+	if state.pnl_hdr and not ui.panel_lock:Get() then
+		local hd = state.pnl_hdr
+		if mx >= hd.x and mx <= hd.x + hd.w and my >= hd.y and my <= hd.y + hd.h then
+			state.pnl_drag = true; state.pnl_dx = mx - hd.x; state.pnl_dy = my - hd.y
+			return false
+		end
+	end
+
+	-- Inventory badge clicks
+	for i = 1, #state.badge_hits do
+		local b = state.badge_hits[i]
+		if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
+			local w = (b.info.kind == "off" and ui.off_items)
+				or (b.info.kind == "sup" and ui.sup_items)
+				or (b.info.kind == "neu_off" and ui.neu_off)
+				or ui.neu_def
+			if w then w:Set(b.mname, not w:Get(b.mname)) end
+			return false
 		end
 	end
 	return true
 end
 
 function script.OnPrepareUnitOrders(data)
-	if not ui.enable:Get() or not data then return true end
-	if data.identifier == K.ORDER_ID then return true end
-
-	local me = H.get_me()
-	if not me then return true end
-	if not H.is_order_for_me(me, data) then return true end
-
-	local now = H.now()
+	if not ui.enable:Get() or not data or data.identifier == K.ORDER_ID then return true end
+	local me = Heroes.GetLocal()
+	if not me or not H.is_valid_npc(me) then return true end
+	if data.npc and Entity.IsEntity(data.npc) and not H.same(data.npc, me) then return true end
 	local ord = data.order
-	if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION
-		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET
+	if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET
 		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET then
-		state.last_manual_t = now
+		state.last_manual_t = H.now()
 	end
-
-	-- Protect active Scepter Hand of God 6s channel from accidental movement/attack clicks
-	if ui.protect_scepter_ult:Get() and H.is_hog_channelling(me) then
-		if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION
-			or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_TARGET
-			or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE
-			or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET then
+	if ui.protect_scepter:Get() and H.is_hog_channel(me) then
+		if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_TARGET
+			or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET then
 			return false
 		end
 	end
@@ -6920,68 +3681,36 @@ end
 
 function script.OnProjectile(data)
 	if not ui.enable:Get() or not data then return end
-	local me = H.get_me()
+	local me = Heroes.GetLocal()
 	if not me then return end
 	local now = H.now()
-
-	if data.isAttack and H.same_entity(data.source, me) then
-		if (not state.last_atk_target) or H.same_entity(data.target, state.last_atk_target) or (not NPC.IsAttacking(me)) then
-			state.last_atk_launch_at = now
-		end
+	if data.isAttack and H.same(data.source, me) then
+		state.last_atk_launch_t = now
 	end
-
-	-- Track incoming enemy projectiles targeting any allied hero globally for Hand of God Predictor
 	local tgt = data.target
-	if tgt and Entity.IsEntity(tgt) and Entity.IsSameTeam(me, tgt) and Entity.IsHero(tgt) and not NPC.IsIllusion(tgt) then
+	if tgt and Entity.IsNPC(tgt) and Entity.IsSameTeam(me, tgt) and Entity.IsHero(tgt) and not NPC.IsIllusion(tgt) then
 		if data.source and Entity.IsSameTeam(me, data.source) then return end
 		local tpos = Entity.GetAbsOrigin(tgt)
-		local src = data.source
-		local spos = (src and Entity.IsEntity(src)) and Entity.GetAbsOrigin(src) or nil
-		local speed = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed or 1000
+		local spos = (data.source and Entity.IsEntity(data.source)) and Entity.GetAbsOrigin(data.source) or nil
+		local spd = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed or 1000
 		local dist = (spos and tpos) and H.dist2d(spos, tpos) or 600
-		local impact_at = now + (dist / speed)
-		if data.maxImpactTime and data.maxImpactTime > now and (data.maxImpactTime - now) < 6.0 then
-			impact_at = math.min(impact_at, data.maxImpactTime)
-		end
-
 		local dmg = 90
-		if data.isAttack then
-			if src and Entity.IsNPC(src) then
-				local raw_atk = (NPC.GetTrueDamage and NPC.GetTrueDamage(src)) or (NPC.GetMinDamage and NPC.GetMinDamage(src)) or 90
-				if NPC.IsIllusion(src) then raw_atk = raw_atk * 0.40 end
-				dmg = H.mitigate_damage(tgt, raw_atk, "phys")
-			else
-				dmg = H.mitigate_damage(tgt, 85, "phys")
-			end
-		elseif data.ability then
-			local ab = data.ability
-			local raw_ab = (Ability.GetDamage and Ability.GetDamage(ab)) or 0
-			if raw_ab <= 0 and Ability.GetLevelSpecialValueFor then
-				raw_ab = Ability.GetLevelSpecialValueFor(ab, "damage") or Ability.GetLevelSpecialValueFor(ab, "projectile_damage") or 0
-			end
-			if raw_ab <= 0 then raw_ab = 240 end
-			local kind = "magic"
-			local dt = Ability.GetDamageType and Ability.GetDamageType(ab)
-			if Enum and Enum.DamageTypes then
-				if dt == Enum.DamageTypes.DAMAGE_TYPE_PURE then kind = "pure"
-				elseif dt == Enum.DamageTypes.DAMAGE_TYPE_PHYSICAL then kind = "phys" end
-			end
-			dmg = H.mitigate_damage(tgt, raw_ab, kind)
+		if data.isAttack and data.source and Entity.IsNPC(data.source) then
+			local raw = (NPC.GetTrueDamage and NPC.GetTrueDamage(data.source)) or (NPC.GetMinDamage and NPC.GetMinDamage(data.source)) or 90
+			if NPC.IsIllusion(data.source) then raw = raw * 0.4 end
+			dmg = H.mitigate(tgt, raw, "phys")
+		elseif data.ability and Entity.IsAbility(data.ability) then
+			local raw = (Ability.GetDamage and Ability.GetDamage(data.ability)) or 0
+			if raw <= 0 then raw = 220 end
+			dmg = H.mitigate(tgt, raw, "magic")
 		end
-
-		local key = data.handle or ("chp_p_" .. tostring(now) .. "_" .. tostring(speed))
-		state.incoming_projs[key] = {
-			target = tgt,
-			dmg = dmg,
-			impact_at = impact_at,
-		}
+		local key = data.handle or ("p_" .. tostring(now) .. "_" .. tostring(spd))
+		state.incoming_projs[key] = { tgt_idx = H.idx(tgt), dmg = dmg, impact_at = now + (dist / spd) }
 	end
 end
 
 function script.OnProjectileDestroy(data)
-	if data and data.handle then
-		state.incoming_projs[data.handle] = nil
-	end
+	if data and data.handle then state.incoming_projs[data.handle] = nil end
 end
 
 return script

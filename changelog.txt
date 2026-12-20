@@ -1,25 +1,23 @@
+[v2.0.0]
+ru:
+- Полностью переписанный с нуля Chen Pro v2.0.0 под патч Dota 2 7.42a и Umbrella v2.0 (без legacy-кода v1.0.x)
+- Добавлена секция «Контроль юнитов» в Дополнительные настройки и интерактивная перетаскиваемая Панель управления юнитами (назначение Follow / Push Near / Push Max / Stack / Farm для всех или каждого юнита отдельно)
+- Автопуш всех подконтрольных юнитов одной кнопкой (выбор ближайшей или самой пропушенной линии / слабой вышки без backdoor protection + AoE-заклинания по волнам)
+- Умный авто-стак леса (разные лагеря, учёт melee/ranged тайминга, проверка траверсности, игнор до 1:00) и авто-фарм леса (память пустых лагерей до спавна, спеллы на фарме, отход на лоу-HP)
+- Рабочие механики 7.42a: чистый урон Penitence (60/120/180/240), Zealot (бонус spell amp в расчётах киллстила + авто-воскрешение), умный Martyrdom, Holy Persuasion (отзыв на себя только в безопасности, Shard-древние 1/2/3), защита 6с канала Аганима
+- Глобальные сейвы (Hand of God предиктор + Mek/Greaves + Divine Favor только в опасности + предметы/крип-сейвы), авто-сбив TP/кастов и киллстил героем и крипами, автообновление с GitHub
+en:
+- Complete rewrite from scratch of Chen Pro v2.0.0 for Dota 2 Patch 7.42a & Umbrella v2.0
+- Added Unit Control in Additional Settings and an interactive draggable Unit Control Panel (assign Follow / Push Near / Push Max / Stack / Farm globally or per unit)
+- One-button Auto-Push toggle for all controlled units (nearest lane or most-pushed / weakest non-backdoored tower with AoE waveclear)
+- Smart Auto-Stack (distinct camps, melee/ranged pull timing, traversable pull points, 1:00 spawn guard) and Auto-Farm jungle (empty-camp memory, farm spells, low-HP retreat)
+- Patch 7.42a mechanics: Penitence pure damage (60/120/180/240), Zealot spell amp scaling & auto-resurrect, smart Martyrdom save, Holy Persuasion safe self-recall & Shard ancient limits (1/2/3), Scepter 6s channel protection
+- Global saves (Hand of God predictor + local Mek/Greaves + danger-gated Divine Favor + item/creep saves), auto interrupt & killsteal with hero and controlled units, GitHub auto-updater
+
 [v1.0.1]
 ru:
-- Удалён режим и все настройки побега героя (Escape) как лишние для Chen
-- Исправлена ошибка Lua в is_hard_disabled / can_creep_cast / HUD крипов при смерти или исчезновении призванного юнита (Entity.IsNPC/IsAlive + фильтрация кэша крипов)
-- Устранён спам ордерами атаки/движения крипов (до 440+ повторных приказов из issue_creep_order) и дёргание орб-волка в Hit & Run; векторный Wildwing Hurricane теперь отправляется через executeFast=false и задержку 0.075с
-- Переработана логика пуша линии (крипы атакуют реальную вражескую волну/вышку и двигаются вперёд к вражеской базе/курсору вместо возврата в центр карты 400,400), умнее работают Auto Persuade, Auto Stacker, Divine Favor и пассивные бафы крипов
+- Удалён режим и все настройки побега героя (Escape)
+- Исправлена ошибка Lua в is_hard_disabled и устранён спам ордерами
 en:
-- Removed Hero Escape mode and all Escape settings from UI and runtime loop
-- Fixed Lua runtime error in is_hard_disabled / can_creep_cast / creep HUD when a controlled creep/summon despawns (Entity.IsNPC/IsAlive guards and live cache filtering)
-- Eliminated creep attack/move order flooding (deduplicated issue_creep_order) and smoother Hit & Run spacing; vector Wildwing Hurricane now uses executeFast=false with 0.075s delay
-- Reworked Wave Push targeting (pushes real enemy lane creeps/towers or forward toward enemy core instead of walking back to river 400,400) and refined Auto Persuade, Auto Stacker, Divine Favor, and passive creep buffs
-
-[v1.0.0]
-ru:
-- Релиз Chen Pro v1.0.0 для Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)
-- Глобальный предиктор спасения Hand of God: расчёт летальных снарядов, пороги HP союзников и Chen, защита от Ice Blast, учёт таланта на развеивание и защита 6с канала Аганима
-- Чейн-контроль прирученных крипов без наложения (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy вижн/харасс, бафы Огра/Ящера/Жреца и бодиблок
-- Авто-приручение приоритетных крипов (учёт уровня Persuasion, Shard и лимита древних с Аганимом), авто-сейв/отзыв раненых крипов, авто-стак лесных лагерей и пуш линии
-- Полная синергия саппорт/контроль предметов (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), компактный HUD крипов и автообновление (ro33-it/Chen_pro)
-en:
-- Initial release of Chen Pro v1.0.0 for Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)
-- Global Hand of God save predictor: lethal projectile impact math, ally & self HP thresholds, Ice Blast guard, Lvl 25 purge talent awareness, and 6s Scepter channel protection
-- Zero-overlap neutral creep chain-CC (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy flying vision/harass, auto buffs/heals, and creep bodyblock
-- Auto Persuade priority engine (Persuasion level cap, Shard upgrade, Scepter ancient limits), auto creep rescue/recall, auto jungle camp stacker, and lane wave push
-- Full support & offensive item synergy (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), compact Creep Status HUD, and GitHub auto-updater (ro33-it/Chen_pro)
+- Removed Hero Escape mode and settings
+- Fixed is_hard_disabled Lua error and order flooding
