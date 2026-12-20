@@ -1,3 +1,9 @@
+[v1.1.8]
+ru:
+- Поднята метка урона Martyrdom (+42 пкс выше), чтобы не накладывалась на иконки статусов и текст над врагом (действует сразу без сброса ползунка)
+en:
+- Raised Martyrdom damage label (+42px clearance) so it no longer overlaps status icons and overhead text (applies immediately without resetting slider)
+
 [v1.1.7]
 ru:
 - Удалён бинд «Фиксировать / отменить цепочку» и связанные уведомления/метка «ФИКС» (авто-киллстил и метка урона работают на улучшенных PlayerID и поиске цели)

@@ -1,4 +1,4 @@
--- Chen Pro v1.1.7 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.8 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.7 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.8 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.7",
+		chn_upd_status_lbl = "v1.1.8",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -559,7 +559,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.7 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.8 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.7",
+		chn_upd_status_lbl = "v1.1.8",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -822,8 +822,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.7",
-	DUP_GUARD_MIN_VER = { 1, 1, 7 },
+	VERSION = "v1.1.8",
+	DUP_GUARD_MIN_VER = { 1, 1, 8 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,13 +840,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Удалён бинд «Фиксировать / отменить цепочку» и связанные уведомления/метка «ФИКС» (авто-киллстил и метка урона работают на улучшенных PlayerID и поиске цели)",
+			"Поднята метка урона Martyrdom (+42 пкс выше), чтобы не накладывалась на иконки статусов и текст над врагом (действует сразу без сброса ползунка)",
 		},
 		en = {
-			"Removed the Lock / cancel chain key bind and related toasts/LOCK badge (auto-killsteal and damage label keep the improved PlayerID and cursor lookup)",
+			"Raised Martyrdom damage label (+42px clearance) so it no longer overlaps status icons and overhead text (applies immediately without resetting slider)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.8",
+			ru = {
+				"Поднята метка урона Martyrdom над врагом (+42 пкс)",
+			},
+			en = {
+				"Raised Martyrdom damage label clearance (+42px)",
+			},
+		},
 		{
 			ver = "v1.1.7",
 			ru = {
@@ -4299,7 +4308,7 @@ function H.draw_world(me, scr, now)
 		if now >= (z.marker_t or 0) + 0.16 then
 			z.marker_t = now
 			z.markers = {}
-			local pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or S.pid
+			local pid = Z.player_id(me)
 			Z.scan(me, S.team, pid, nil)
 			for _, h in ipairs(Heroes.GetAll() or {}) do
 				if H.attackable(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h) then
@@ -4324,7 +4333,7 @@ function H.draw_world(me, scr, now)
 					local lethal = (row.in_range >= Entity.GetHealth(row.target)) and not NPC.HasState(row.target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
 					local lbl = tostring(row.amount) .. (lethal and (" • " .. L("chn_lbl_kill")) or "")
 					local w = H.text_size(R.font_b, fsz, lbl).x + 34 * sc
-					local x, y = math.floor(pos.x + dx - w * 0.5), math.floor(pos.y - dy)
+					local x, y = math.floor(pos.x + dx - w * 0.5), math.floor(pos.y - dy - 42)
 					Render.FilledRect(Vec2(x, y), Vec2(x + w, y + 22 * sc), Color(20, 22, 28, 232), 5 * sc)
 					Render.FilledRect(Vec2(x, y + 19 * sc), Vec2(x + w, y + 22 * sc), lethal and Color(255, 72, 84, 255) or Color(204, 45, 59, 255), 2 * sc)
 					if icon then Render.Image(icon, Vec2(x + 2 * sc, y + 1 * sc), Vec2(19 * sc, 19 * sc), Color(255, 255, 255, 255), 4 * sc) end
