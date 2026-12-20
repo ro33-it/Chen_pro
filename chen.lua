@@ -1,4 +1,4 @@
--- Chen Pro v1.1.2 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.3 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.2 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.3 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.2",
+		chn_upd_status_lbl = "v1.1.3",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -556,7 +556,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.2 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.3 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -655,7 +655,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.2",
+		chn_upd_status_lbl = "v1.1.3",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -816,8 +816,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.2",
-	DUP_GUARD_MIN_VER = { 1, 1, 2 },
+	VERSION = "v1.1.3",
+	DUP_GUARD_MIN_VER = { 1, 1, 3 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -834,13 +834,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Удалена клавиша «Фиксировать / отменить цепочку» из раздела Фанатик / Martyrdom (авто-киллстил и метка урона работают без изменений)",
+			"Исправлены уведомления (toasts) при приручении крипов: человекочитаемые имена вместо сырых ID (ogre_mauler -> Ogre Bruiser), иконки слева и справа с ровным центрированием",
+			"Убрано дублирование одинаковых уведомлений (дедупликация по kind/title/sub в окне 3с), спокойный голубой акцент для info-уведомлений вместо красного и защита текста от наезда на иконку",
 		},
 		en = {
-			"Removed the Lock / cancel chain key bind from Zealot / Martyrdom (auto-killsteal and damage label keep working)",
+			"Fixed persuasion toasts: clean display names instead of raw IDs (ogre_mauler -> Ogre Bruiser), balanced left/right rounded icons",
+			"Fixed duplicate stacked toasts (dedup by kind/title/sub within 3s), clean sky-blue accent for info toasts, and text truncation",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.3",
+			ru = {
+				"Фикс отображения уведомлений: имена крипов, выравнивание иконок, цвет и защита от дублей",
+			},
+			en = {
+				"Fixed toast display: pretty creep names, icon alignment, accent color, and dedup",
+			},
+		},
 		{
 			ver = "v1.1.2",
 			ru = {
@@ -2276,23 +2287,56 @@ function H.can_drag_hud()
 	return true
 end
 
-function H.push_toast(kind, title, sub, pos, hero_uname, icon_path, dur, now)
+function H.pretty_unit_name(un)
+	if not un or un == "" then return "Unit" end
+	local map = {
+		npc_dota_neutral_centaur_khan = "Centaur Conqueror",
+		npc_dota_neutral_dark_troll_warlord = "Dark Troll Summoner",
+		npc_dota_neutral_satyr_hellcaller = "Satyr Tormenter",
+		npc_dota_neutral_polar_furbolg_ursa_warrior = "Hellbear Smasher",
+		npc_dota_neutral_enraged_wildkin = "Wildwing Ripper",
+		npc_dota_neutral_alpha_wolf = "Alpha Wolf",
+		npc_dota_neutral_mud_golem = "Mud Golem",
+		npc_dota_neutral_ogre_mauler = "Ogre Bruiser",
+		npc_dota_neutral_ogre_magi = "Ogre Frostmage",
+		npc_dota_neutral_harpy_storm = "Harpy Stormcrafter",
+		npc_dota_neutral_harpy_scout = "Harpy Scout",
+		npc_dota_neutral_forest_troll_high_priest = "Hill Troll Priest",
+		npc_dota_neutral_satyr_trickster = "Satyr Banisher",
+		npc_dota_neutral_ghost = "Ghost",
+		npc_dota_neutral_ancient_frog = "Ancient Frog",
+		npc_dota_neutral_warpine_raider = "Warpine Raider",
+		npc_dota_neutral_black_dragon = "Black Dragon",
+		npc_dota_neutral_big_thunder_lizard = "Thunderhide",
+		npc_dota_neutral_granite_golem = "Granite Golem",
+		npc_dota_neutral_prowler_shaman = "Prowler Shaman",
+		npc_dota_neutral_ice_shaman = "Ice Shaman",
+	}
+	if map[un] then return map[un] end
+	local s = un:gsub("^npc_dota_neutral_", ""):gsub("^npc_dota_hero_", ""):gsub("^npc_dota_", ""):gsub("_", " ")
+	return (s:gsub("(%a)([%w']*)", function(a, b) return a:upper() .. b end))
+end
+
+function H.push_toast(kind, title, sub, pos, hero_uname, icon_path, dur, now, left_icon)
 	if not (ui.toasts and ui.toasts:Get()) then return end
 	local t_now = now or H.now()
 	local list = S.toasts
 	for i = #list, 1, -1 do
 		local cur = list[i]
-		if cur.kind == kind and cur.hero_uname == hero_uname and (t_now - cur.at) < 1.2 then
+		local same_ent = (hero_uname ~= nil and cur.hero_uname == hero_uname) or (hero_uname == nil and cur.sub == sub)
+		if cur.kind == kind and cur.title == title and same_ent and (t_now - cur.at) < 3.0 then
 			cur.expire_at = t_now + (dur or 4.0)
 			cur.sub = sub or cur.sub
 			if pos then cur.pos = pos end
+			if icon_path then cur.icon_path = icon_path end
+			if left_icon then cur.left_icon = left_icon end
 			return
 		end
 	end
 	if #list >= 3 then table.remove(list, 1) end
 	list[#list + 1] = {
 		kind = kind, title = title or "", sub = sub or "", pos = pos,
-		hero_uname = hero_uname, icon_path = icon_path,
+		hero_uname = hero_uname, icon_path = icon_path, left_icon = left_icon,
 		at = t_now, dur = dur or 4.0, expire_at = t_now + (dur or 4.0), rect = nil,
 	}
 end
@@ -2337,7 +2381,7 @@ function H.draw_toasts(scr, now)
 	H.ensure_render()
 	local theme = H.panel_theme()
 	local ac = theme.primary
-	local tw, th = 224, 48
+	local tw, th = 236, 50
 	local base_x = math.max(12, math.floor(scr.x - tw - 16))
 	local base_y = math.floor(scr.y * 0.28)
 	for i = 1, #list do
@@ -2348,26 +2392,33 @@ function H.draw_toasts(scr, now)
 		local fade = H.clamp(rem / 0.25, 0, 1)
 		local hov = Input.IsCursorInRect(base_x, ty, tw, th)
 		t.rect = { x = base_x, y = ty, w = tw, h = th }
-		H.panel_frame(base_x, ty, tw, th, theme, theme.main_background, 6, fade * 0.94, false, true)
+		H.panel_frame(base_x, ty, tw, th, theme, theme.main_background, 7, fade * 0.94, false, true)
 		if hov then
-			Render.Rect(Vec2(base_x, ty), Vec2(base_x + tw, ty + th), H.panel_alpha(ac, fade * 0.95), 6, Enum.DrawFlags.RoundCornersAll, 1.5)
+			Render.Rect(Vec2(base_x, ty), Vec2(base_x + tw, ty + th), H.panel_alpha(ac, fade * 0.95), 7, Enum.DrawFlags.RoundCornersAll, 1.5)
 		end
 		local a_fg = math.floor(255 * fade + 0.5)
-		local cx = base_x + 8
-		local hi = t.hero_uname and H.img("panorama/images/heroes/icons/" .. tostring(t.hero_uname) .. "_png.vtex_c") or nil
-		if hi then
-			Render.Image(hi, Vec2(cx, ty + 9), Vec2(28, 28), Color(255, 255, 255, a_fg), 4, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-			cx = cx + 34
+		local col_k = (t.kind == "kill") and Color(255, 110, 120, 255)
+			or ((t.kind == "save") and Color(94, 224, 140, 255)
+			or Color(90, 200, 250, 255))
+		local cx = base_x + 10
+		local left_path = t.left_icon or (t.hero_uname and ("panorama/images/heroes/icons/" .. tostring(t.hero_uname) .. "_png.vtex_c")) or t.icon_path
+		local li = left_path and H.img(left_path) or nil
+		if li then
+			local ly = math.floor(ty + (th - 30) * 0.5) - 1
+			Render.Image(li, Vec2(cx, ly), Vec2(30, 30), Color(255, 255, 255, a_fg), 6, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+			cx = cx + 38
 		end
-		local col_k = (t.kind == "kill") and Color(255, 110, 120, 255) or ((t.kind == "save") and Color(94, 224, 140, 255) or ac)
-		Render.Text(R.font_b, 12, t.title, Vec2(cx, ty + 7), H.panel_alpha(theme.active_widgets_text, fade))
-		Render.Text(R.font_n, 11, t.sub, Vec2(cx, ty + 24), H.panel_alpha(col_k, fade))
-		local ab_ic = t.icon_path and H.img(t.icon_path) or nil
+		local ab_ic = (t.icon_path and t.icon_path ~= left_path) and H.img(t.icon_path) or nil
 		if ab_ic then
-			Render.Image(ab_ic, Vec2(base_x + tw - 28, ty + 11), Vec2(20, 20), Color(255, 255, 255, a_fg), 4, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+			local ry = math.floor(ty + (th - 26) * 0.5) - 1
+			Render.Image(ab_ic, Vec2(base_x + tw - 36, ry), Vec2(26, 26), Color(255, 255, 255, a_fg), 6, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
 		end
-		local bw = math.max(2, math.floor((tw - 12) * pct + 0.5))
-		H.panel_fill(base_x + 6, ty + th - 4, bw, 2, H.panel_alpha(col_k, fade * 0.85), 1)
+		local title_txt = H.utf8_trunc(tostring(t.title or ""), ab_ic and 18 or 22)
+		local sub_txt = H.utf8_trunc(tostring(t.sub or ""), ab_ic and 20 or 24)
+		Render.Text(R.font_b, 12, title_txt, Vec2(cx, ty + 8), H.panel_alpha(theme.active_widgets_text, fade))
+		Render.Text(R.font_n, 11, sub_txt, Vec2(cx, ty + 25), H.panel_alpha(col_k, fade))
+		local bw = math.max(2, math.floor((tw - 16) * pct + 0.5))
+		H.panel_fill(base_x + 8, ty + th - 5, bw, 2, H.panel_alpha(col_k, fade * 0.85), 1)
 	end
 end
 
@@ -3558,7 +3609,10 @@ function H.run_persuade(me, now, force_key)
 	end
 	if best and H.cast_hero(me, "persuasion", best, Entity.GetAbsOrigin(best)) then
 		S.pers_cd[H.idx(best)] = now + 2.2
-		H.push_toast("info", L("chn_toast_pers"), (NPC.GetUnitName(best) or ""):gsub("^npc_dota_neutral_", ""), Entity.GetAbsOrigin(best), nil, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c", 3.0, now)
+		local bun = NPC.GetUnitName(best) or ""
+		local pi_t = K.PERS_BY_UNIT[bun]
+		local creep_ic = pi_t and pi_t.rec and pi_t.rec.icon or nil
+		H.push_toast("info", L("chn_toast_pers"), H.pretty_unit_name(bun), Entity.GetAbsOrigin(best), nil, creep_ic, 3.0, now, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
 		return true
 	end
 	return false

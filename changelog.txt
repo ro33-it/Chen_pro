@@ -1,3 +1,11 @@
+[v1.1.3]
+ru:
+- Исправлены уведомления (toasts) при приручении крипов: человекочитаемые имена вместо сырых ID (ogre_mauler -> Ogre Bruiser), иконки слева и справа с ровным центрированием
+- Убрано дублирование одинаковых уведомлений (дедупликация по kind/title/sub в окне 3с), спокойный голубой акцент для info-уведомлений вместо красного и защита текста от наезда на иконку
+en:
+- Fixed persuasion toasts: clean display names instead of raw IDs (ogre_mauler -> Ogre Bruiser), balanced left/right rounded icons
+- Fixed duplicate stacked toasts (dedup by kind/title/sub within 3s), clean sky-blue accent for info toasts, and text truncation
+
 [v1.1.2]
 ru:
 - Удалена клавиша «Фиксировать / отменить цепочку» из раздела Фанатик / Martyrdom (авто-киллстил и метка урона работают без изменений)
