@@ -1,0 +1,13 @@
+[v1.0.0]
+ru:
+- Релиз Chen Pro v1.0.0 для Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)
+- Глобальный предиктор спасения Hand of God: расчёт летальных снарядов, пороги HP союзников и Chen, защита от Ice Blast, учёт таланта на развеивание и защита 6с канала Аганима
+- Чейн-контроль прирученных крипов без наложения (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy вижн/харасс, бафы Огра/Ящера/Жреца и бодиблок
+- Авто-приручение приоритетных крипов (учёт уровня Persuasion, Shard и лимита древних с Аганимом), авто-сейв/отзыв раненых крипов, авто-стак лесных лагерей и пуш линии
+- Полная синергия саппорт/контроль предметов (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), компактный HUD крипов и автообновление (ro33-it/Chen_pro)
+en:
+- Initial release of Chen Pro v1.0.0 for Umbrella v2.0 (Heroes -> Hero List -> Chen Pro)
+- Global Hand of God save predictor: lethal projectile impact math, ally & self HP thresholds, Ice Blast guard, Lvl 25 purge talent awareness, and 6s Scepter channel protection
+- Zero-overlap neutral creep chain-CC (Centaur Stomp -> Dark Troll Ensnare -> Mud Boulder -> Frog Stun -> Ogre Smash), Wildwing Hurricane, Satyr Purge, Harpy flying vision/harass, auto buffs/heals, and creep bodyblock
+- Auto Persuade priority engine (Persuasion level cap, Shard upgrade, Scepter ancient limits), auto creep rescue/recall, auto jungle camp stacker, and lane wave push
+- Full support & offensive item synergy (Mekansm/Greaves, Drums/Bearing, Pipe, Crimson, Solar/Pavise, Glimmer, Force/Pike, Lotus, Hex, Atos/Gleipnir, Orchid/Bloodthorn, Holy Locket), compact Creep Status HUD, and GitHub auto-updater (ro33-it/Chen_pro)
