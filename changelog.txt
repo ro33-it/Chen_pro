@@ -1,3 +1,9 @@
+[v1.1.1]
+ru:
+- Убрана подпись (7.42a) из заголовка «Фанатик / Martyrdom» и пункта «Авто-воскрешение Zealot»
+en:
+- Removed the (7.42a) label from Zealot / Martyrdom header and Auto Zealot resurrect option
+
 [v1.1.0]
 ru:
 - Holy Persuasion перенесён во вкладку «Основные»

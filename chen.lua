@@ -1,4 +1,4 @@
--- Chen Pro v1.1.0 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.1 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -275,7 +275,7 @@ local localization = qLocalization.new({
 		chn_tab_panels = "Panels",
 		chn_tab_extra = "Additional",
 		chn_group_core = "Core & Combat",
-		chn_group_zealot = "Zealot / Martyrdom (7.42a)",
+		chn_group_zealot = "Zealot / Martyrdom",
 		chn_group_items = "Item Settings",
 		chn_group_upd = "Auto Update",
 		chn_group_hog = "Hand of God & Saves",
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.0 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.1 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -341,7 +341,7 @@ local localization = qLocalization.new({
 		chn_gear_z_lbl = "Label settings",
 		chn_z_autokill = "Martyrdom auto-killsteal",
 		chn_z_autokill_tip = "Auto-sacrifice creep chain when lethal (counts talent HP, amp, armor/MR & barriers).",
-		chn_z_resurrect = "Auto Zealot resurrect (7.42a)",
+		chn_z_resurrect = "Auto Zealot resurrect",
 		chn_z_resurrect_tip = "Cast active Zealot resurrect when off cooldown and no live zealot is up.",
 		chn_z_key = "Lock / cancel chain key",
 		chn_z_key_tip = "First press locks cursor enemy and waits for lethal damage; second press cancels.",
@@ -390,7 +390,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.0",
+		chn_upd_status_lbl = "v1.1.1",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -544,7 +544,7 @@ local localization = qLocalization.new({
 		chn_tab_panels = "Панели",
 		chn_tab_extra = "Дополнительно",
 		chn_group_core = "Ядро и Комбо",
-		chn_group_zealot = "Фанатик / Martyrdom (7.42a)",
+		chn_group_zealot = "Фанатик / Martyrdom",
 		chn_group_items = "Настройки предметов",
 		chn_group_upd = "Автообновление",
 		chn_group_hog = "Hand of God и Сейвы",
@@ -558,7 +558,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.0 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.1 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -610,7 +610,7 @@ local localization = qLocalization.new({
 		chn_gear_z_lbl = "Настройки метки",
 		chn_z_autokill = "Авто-киллстил Martyrdom",
 		chn_z_autokill_tip = "Автоматически жертвует цепочку крипов при летальном уроне (талант HP, амплификатор, броня/резист и барьеры).",
-		chn_z_resurrect = "Авто-воскрешение Zealot (7.42a)",
+		chn_z_resurrect = "Авто-воскрешение Zealot",
 		chn_z_resurrect_tip = "Использует активку Zealot при откате, если живого фанатика нет.",
 		chn_z_key = "Фиксировать / отменить цепочку",
 		chn_z_key_tip = "Первое нажатие фиксирует врага под курсором и ждёт летальный урон; повторное отменяет.",
@@ -659,7 +659,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.0",
+		chn_upd_status_lbl = "v1.1.1",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -820,8 +820,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.0",
-	DUP_GUARD_MIN_VER = { 1, 1, 0 },
+	VERSION = "v1.1.1",
+	DUP_GUARD_MIN_VER = { 1, 1, 1 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -838,17 +838,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Holy Persuasion перенесён во вкладку «Основные»",
-			"Убраны настройки и вкладка «Юниты» (Автопуш, Стак и Фарм) — управление режимами юнитов теперь только через панель «ЮНИТЫ ЧЕНА» с готовыми параметрами по умолчанию",
-			"«Индикаторы и Визуалы» перенесены во вкладку «Панели» (рядом с HUD и Панелью юнитов)",
+			"Убрана подпись (7.42a) из заголовка «Фанатик / Martyrdom» и пункта «Авто-воскрешение Zealot»",
 		},
 		en = {
-			"Moved Holy Persuasion into the Main tab",
-			"Removed Auto-Push / Stack / Farm settings and the Units tab — unit mode control is now exclusively via the Chen Units panel using clean defaults",
-			"Moved Indicators & Visuals into the Panels tab (alongside HUD & Unit Panel)",
+			"Removed the (7.42a) label from Zealot / Martyrdom header and Auto Zealot resurrect option",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.1",
+			ru = {
+				"Убрана подпись (7.42a) в разделе Фанатик / Martyrdom",
+			},
+			en = {
+				"Removed (7.42a) label in Zealot / Martyrdom section",
+			},
+		},
 		{
 			ver = "v1.1.0",
 			ru = {
