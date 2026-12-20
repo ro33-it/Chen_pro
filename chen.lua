@@ -1,7 +1,7 @@
--- Chen Pro v1.0.1 (Patch 7.42a / Umbrella API v2.0)
--- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, farm map, CHN1 profiles, inv badges)
+-- Chen Pro v1.0.2 (Patch 7.42a / Umbrella API v2.0)
+-- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
+-- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
--- Chen engines: Chen Creeps (Humanizer controller, modes, smart spells) + Anoint/Martyrdom 7.42a Chain + HoG Predictor + Push/Stack/Farm
 
 local qLocalization = (function()
 	local lib = {}
@@ -269,29 +269,28 @@ end)()
 
 local localization = qLocalization.new({
 	en = {
-		-- Tabs & Groups
+		-- Tabs & Groups (4 tabs, Additional Settings mirrors invoker_pro.lua)
 		chn_tab_main = "Main",
 		chn_tab_saves = "Saves",
 		chn_tab_units = "Units",
-		chn_tab_vis = "HUD & Map",
-		chn_tab_cfg = "Configs",
+		chn_tab_extra = "Additional",
 		chn_group_core = "Core & Combat",
 		chn_group_zealot = "Zealot / Martyrdom (7.42a)",
 		chn_group_items = "Items",
 		chn_group_upd = "Auto Update",
 		chn_group_hog = "Hand of God & Saves",
 		chn_group_auto = "Interrupt & Killsteal",
-		chn_group_uc = "Creep Controller",
-		chn_group_modes = "Modes & Push / Farm / Stack",
 		chn_group_pers = "Holy Persuasion (7.42a)",
-		chn_group_hud = "HUD & Panels",
-		chn_group_map = "Tactical Jungle Map",
-		chn_group_world = "World Visuals",
-		chn_group_cfg = "Profile Manager",
+		chn_group_uc = "Creep Controller",
+		chn_group_modes = "Auto Push / Stack / Farm",
+		chn_group_target = "Target Selection",
+		chn_group_hitrun = "Hit and Run",
+		chn_group_hud = "HUD & Unit Panel",
+		chn_group_ind = "Indicators & Visuals",
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.1 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.2 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -309,17 +308,21 @@ local localization = qLocalization.new({
 		chn_pen_first_tip = "Cast Penitence (60/120/180/240 pure) before item burst & creep swings.",
 		chn_df_combo = "Divine Favor in combo",
 		chn_df_combo_tip = "Cast Divine Favor on Chen or threatened nearby ally during combo.",
-		chn_hitrun = "Hit & Run",
-		chn_keep_dist = "Keep distance %",
+
+		-- Target Selection & Hit and Run (Additional Settings)
 		chn_target_rad = "Target search radius",
+		chn_vis_target = "Target circle & line",
+		chn_hitrun = "Hit & Run",
 		chn_move_mode = "Combo movement",
 		chn_mv_target = "To target",
 		chn_mv_cursor = "To cursor",
 		chn_mv_none = "Stand still",
+		chn_keep_dist = "Keep distance %",
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Show chain damage label",
 		chn_z_show_tip = "Display exact Anoint + Martyrdom sacrifice damage above visible enemy heroes.",
+		chn_gear_z_lbl = "Label settings",
 		chn_z_autokill = "Martyrdom auto-killsteal",
 		chn_z_autokill_tip = "Auto-sacrifice creep chain when lethal (counts talent HP, amp, armor/MR & barriers).",
 		chn_z_resurrect = "Auto Zealot resurrect (7.42a)",
@@ -338,6 +341,7 @@ local localization = qLocalization.new({
 		chn_neu_off = "Offensive neutrals",
 		chn_neu_def = "Defensive neutrals",
 		chn_wand_auto = "Auto Wand / Stick / Faerie",
+		chn_gear_wand = "Wand settings",
 		chn_wand_hp = "Wand HP%",
 
 		-- Updater (puck_pro parity)
@@ -346,7 +350,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.1",
+		chn_upd_status_lbl = "v1.0.2",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -382,6 +386,7 @@ local localization = qLocalization.new({
 
 		-- Saves & Auto
 		chn_hog_on = "Hand of God auto save",
+		chn_gear_hog = "Hand of God settings",
 		chn_hog_ally_hp = "Ally save HP%",
 		chn_hog_self_hp = "Self save HP%",
 		chn_hog_proj = "Predict lethal projectiles",
@@ -389,26 +394,32 @@ local localization = qLocalization.new({
 		chn_hog_purge = "Purge talent save (Lvl 25)",
 		chn_hog_mek_first = "Prefer Mek/Greaves nearby",
 		chn_df_auto = "Auto Divine Favor (in danger)",
+		chn_gear_df = "Divine Favor settings",
 		chn_df_hp = "Divine Favor HP%",
 		chn_sup_allies = "Save allies with items",
+		chn_gear_sup = "Support item thresholds",
 		chn_sup_heal_hp = "Heal / aura HP%",
 		chn_sup_save_hp = "Shield / Glimmer HP%",
 		chn_sup_aoe_min = "Pipe / Crimson min enemies",
 		chn_int_on = "Auto interrupt (Chen + creeps)",
+		chn_gear_int = "Interrupt settings",
 		chn_int_tp = "Interrupt teleports",
-		chn_int_chan = "Interrupt channels",
+		chn_int_chan = "Interrupt channeled spells",
+		chn_int_chan_tip = "Cancels enemy channeled abilities (Black Hole, Freezing Field, Death Ward, Fiend's Grip, Shackles, etc.).",
 		chn_int_tools = "Interrupt tools",
 		chn_ks_on = "Auto killsteal (Penitence + creeps)",
 		chn_ks_tools = "Killsteal tools",
 
-		-- Unit Control (Chen Creeps + 7.42a)
+		-- Unit Control (compact outside, detailed inside Gears)
 		chn_uc_guard = "Keep selection clean",
 		chn_uc_guard_tip = "Removes script-driven creeps from selection when Chen is selected.",
+		chn_gear_uc = "Order budget",
 		chn_uc_block_clicks = "Ignore my clicks on driven creeps",
 		chn_uc_block_clicks_tip = "Drops manual orders issued strictly to script-driven creeps.",
 		chn_uc_rate = "Order rate (orders/s)",
 		chn_uc_rate_tip = "Global order budget respecting Humanizer ticks.",
 		chn_uc_fight = "Fight with Chen",
+		chn_gear_fight = "Fight settings",
 		chn_uc_focus = "Focus priority",
 		chn_uc_foc_hero = "Your target",
 		chn_uc_foc_low = "Lowest HP",
@@ -417,8 +428,10 @@ local localization = qLocalization.new({
 		chn_uc_mytarget = "Attack my target",
 		chn_uc_mytarget_tip = "Creeps assist whatever Chen right-clicks (including creeps & neutrals).",
 		chn_uc_follow = "Escort Chen (formation)",
+		chn_gear_follow = "Formation settings",
 		chn_uc_spread = "Formation spread",
 		chn_uc_spells = "Use creep spells",
+		chn_gear_spells = "Spell settings",
 		chn_uc_spells_enemy = "Spells on target",
 		chn_uc_spells_ally = "Heals / buffs on allies",
 		chn_uc_spells_ally_hp = "Ally HP%",
@@ -432,33 +445,10 @@ local localization = qLocalization.new({
 		chn_uc_purge_tip = "Dispel Ghost/Windrun/Surge/Ion Shell on enemies or slows/silences on allies.",
 		chn_uc_skeletons = "Auto Troll skeletons",
 
-		-- Modes, Push, Stack, Farm
-		chn_key_attack = "Attack cursor key",
-		chn_key_attack_tip = "Creeps focus enemy under cursor and cast spells on it.",
-		chn_key_block = "Block target key",
-		chn_key_block_tip = "Wall ahead of target or closed ring around it.",
-		chn_block_mode = "Block shape",
-		chn_bm_wall = "Wall ahead",
-		chn_bm_ring = "Ring around",
-		chn_block_dist = "Wall distance",
-		chn_block_ring_r = "Ring radius",
-		chn_block_hold = "Hold position in block",
-		chn_key_dance = "Carousel key",
-		chn_key_dance_tip = "Creeps run in a circle continuously.",
-		chn_dance_center = "Carousel center",
-		chn_dc_hero = "Chen",
-		chn_dc_cursor = "Cursor",
-		chn_dc_target = "Target",
-		chn_dance_r = "Carousel radius",
-		chn_dance_speed = "Carousel speed %",
-		chn_dance_dir = "Direction",
-		chn_dd_cw = "Clockwise",
-		chn_dd_ccw = "Counter-clockwise",
-		chn_key_hold = "Hold position key",
-		chn_key_recall = "Recall to Chen key",
-
+		-- Automation: Auto-Push, Auto-Stack, Auto-Farm ONLY
 		chn_key_push = "Auto-push ALL key (1 press)",
 		chn_key_push_tip = "Press once to send ALL creeps down a lane; press again to stop.",
+		chn_gear_push = "Push settings",
 		chn_push_lane = "Push lane choice",
 		chn_pl_near = "Nearest lane",
 		chn_pl_max = "Most pushed / weakest tower",
@@ -472,9 +462,12 @@ local localization = qLocalization.new({
 		chn_push_flee_hp = "Retreat creep HP% on push",
 
 		chn_stack_on = "Auto-stack jungle",
+		chn_gear_stack = "Stack settings",
 		chn_stack_key = "Stack ALL key (toggle)",
 		chn_stack_sec = "Pull second",
+
 		chn_farm_on = "Auto-farm jungle",
+		chn_gear_farm = "Farm settings",
 		chn_farm_key = "Farm ALL key (toggle)",
 		chn_farm_hp = "Farm retreat HP%",
 		chn_farm_spells = "Use spells when farming",
@@ -488,9 +481,10 @@ local localization = qLocalization.new({
 		chn_pm_fill = "Fill any & upgrade",
 		chn_pers_list = "Creep priority (drag)",
 		chn_pers_recall = "Safe auto-recall (7.42a self-TP)",
+		chn_gear_recall = "Recall settings",
 		chn_pers_recall_hp = "Recall creep HP%",
 
-		-- HUD, Map & Visuals (tinker_pro style)
+		-- HUD & Indicators (Additional Settings)
 		chn_ui_style = "UI Style",
 		chn_st_min = "Minimal",
 		chn_st_cls = "Classic",
@@ -502,22 +496,11 @@ local localization = qLocalization.new({
 		chn_toasts = "Event toasts (LMB camera)",
 		chn_status_hud = "Show Status Pill",
 		chn_pnl_on = "Show Unit Control Panel",
+		chn_gear_pnl = "Panel settings",
 		chn_pnl_compact = "Compact panel rows",
-		chn_map_on = "Show Tactical Jungle Map",
-		chn_map_key = "Toggle Jungle Map key",
-		chn_map_style = "Map style",
-		chn_ms_tac = "Tactical",
-		chn_ms_acc = "Accent",
-		chn_ms_vec = "Vector",
-		chn_map_towers = "Show towers & outposts",
-		chn_map_enemies = "Show enemy fog memory",
-		chn_map_units = "Show driven units on map",
-		chn_map_tips = "Show camp tooltips",
-		chn_map_reset = "Reset camp filters",
 		chn_vis_on = "Show world visuals",
 		chn_vis_camps = "Stack / farm camp lines",
-		chn_vis_ranges = "Penitence range ring on hold",
-		chn_vis_target = "Target circle & line",
+		chn_vis_ranges = "Penitence range ring",
 		chn_vis_hog = "Hand of God alert pill",
 		chn_inv_badges = "Inventory ON/OFF badges",
 		chn_badge_on = "ON",
@@ -525,15 +508,11 @@ local localization = qLocalization.new({
 
 		-- HUD Strings
 		chn_pill_units = "UNITS",
-		chn_pill_map = "MAP",
 		chn_pill_idle = "Escort",
 		chn_pill_push = "Push",
+		chn_pill_push_max = "Push+",
 		chn_pill_stack = "Stack",
 		chn_pill_farm = "Farm",
-		chn_pill_block = "Block",
-		chn_pill_dance = "Carousel",
-		chn_pill_hold = "Hold",
-		chn_pill_atk = "Attack",
 		chn_pnl_title = "CHEN UNITS",
 		chn_pnl_all = "ALL",
 		chn_pnl_fol = "FOL",
@@ -541,23 +520,10 @@ local localization = qLocalization.new({
 		chn_pnl_max = "MAX",
 		chn_pnl_stk = "STK",
 		chn_pnl_frm = "FRM",
-		chn_pnl_hld = "HLD",
 		chn_pnl_empty = "No controlled units",
-		chn_map_title = "Jungle & Unit Map",
-		chn_map_all = "ALL",
-		chn_map_top = "TOP",
-		chn_map_mid = "MID",
-		chn_map_bot = "BOT",
-		chn_map_anc = "ANC",
-		chn_map_safe = "SAFE",
-		chn_map_risk = "RISK",
-		chn_map_dark = "DARK",
-		chn_map_cleared = "Cleared",
-		chn_map_disabled = "Disabled (LMB)",
-		chn_map_tier0 = "Small",
-		chn_map_tier1 = "Medium",
-		chn_map_tier2 = "Large",
-		chn_map_tier3 = "Ancient",
+		chn_thr_safe = "SAFE",
+		chn_thr_risk = "RISK",
+		chn_thr_dark = "DARK",
 		chn_lbl_kill = "KILL",
 		chn_lbl_stack = "STACK",
 		chn_lbl_farm = "FARM",
@@ -569,50 +535,30 @@ local localization = qLocalization.new({
 		chn_warn_title = "DISABLE BUILT-IN CHEN SCRIPT",
 		chn_warn_sub = "Both scripts are sending conflicting orders.",
 		chn_warn_path = "Turn off: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
-
-		-- Config Profiles (CHN1)
-		chn_cfg_list = "Profile",
-		chn_cfg_name = "Name",
-		chn_cfg_load = "Load",
-		chn_cfg_save = "Save",
-		chn_cfg_rename = "Rename",
-		chn_cfg_del = "Delete",
-		chn_cfg_export = "Export to clipboard",
-		chn_cfg_import = "Import from clipboard",
-		chn_cfg_code = "Config code",
-		chn_cfg_status = "Standard",
-		chn_cfg_std = "Standard",
-		chn_cfg_s_loaded = "Loaded: %s",
-		chn_cfg_s_saved = "Saved: %s",
-		chn_cfg_s_del = "Deleted: %s",
-		chn_cfg_s_exp = "Exported %d bytes",
-		chn_cfg_s_imp = "Imported: %s",
-		chn_cfg_s_err = "Invalid CHN1 code",
 	},
 	ru = {
-		-- Tabs & Groups
+		-- Tabs & Groups (4 вкладки, Дополнительно как в invoker_pro.lua)
 		chn_tab_main = "Основные",
 		chn_tab_saves = "Сейвы",
 		chn_tab_units = "Юниты",
-		chn_tab_vis = "HUD / Карта",
-		chn_tab_cfg = "Профили",
+		chn_tab_extra = "Дополнительно",
 		chn_group_core = "Ядро и Комбо",
 		chn_group_zealot = "Фанатик / Martyrdom (7.42a)",
 		chn_group_items = "Предметы",
 		chn_group_upd = "Автообновление",
 		chn_group_hog = "Hand of God и Сейвы",
 		chn_group_auto = "Сбив и Киллстил",
-		chn_group_uc = "Контроллер крипов",
-		chn_group_modes = "Режимы, Пуш, Фарм и Стак",
 		chn_group_pers = "Holy Persuasion (7.42a)",
-		chn_group_hud = "HUD и Панели",
-		chn_group_map = "Тактическая карта леса",
-		chn_group_world = "Визуалы в мире",
-		chn_group_cfg = "Управление профилями",
+		chn_group_uc = "Контроллер крипов",
+		chn_group_modes = "Автопуш, Стак и Фарм",
+		chn_group_target = "Выбор цели",
+		chn_group_hitrun = "Атака и движение",
+		chn_group_hud = "HUD и Панель юнитов",
+		chn_group_ind = "Индикаторы и Визуалы",
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.1 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.2 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -630,17 +576,21 @@ local localization = qLocalization.new({
 		chn_pen_first_tip = "Сначала накладывать Penitence (60/120/180/240 чистый) перед уроном и крипами.",
 		chn_df_combo = "Divine Favor в комбо",
 		chn_df_combo_tip = "Давать Divine Favor на Чена или раненого союзника рядом в комбо.",
-		chn_hitrun = "Hit & Run",
-		chn_keep_dist = "Дистанция %",
+
+		-- Target Selection & Hit and Run (Additional Settings)
 		chn_target_rad = "Радиус поиска цели",
+		chn_vis_target = "Круг и линия до цели",
+		chn_hitrun = "Hit & Run",
 		chn_move_mode = "Движение в комбо",
 		chn_mv_target = "К цели",
 		chn_mv_cursor = "К курсору",
 		chn_mv_none = "Стоять",
+		chn_keep_dist = "Дистанция %",
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Показывать урон цепочки",
 		chn_z_show_tip = "Метка точного урона Anoint + Martyrdom над видимыми врагами.",
+		chn_gear_z_lbl = "Настройки метки",
 		chn_z_autokill = "Авто-киллстил Martyrdom",
 		chn_z_autokill_tip = "Автоматически жертвует цепочку крипов при летальном уроне (талант HP, амплификатор, броня/резист и барьеры).",
 		chn_z_resurrect = "Авто-воскрешение Zealot (7.42a)",
@@ -659,6 +609,7 @@ local localization = qLocalization.new({
 		chn_neu_off = "Атакующие нейтралки",
 		chn_neu_def = "Защитные нейтралки",
 		chn_wand_auto = "Авто Wand / Stick / Faerie",
+		chn_gear_wand = "Настройки Wand",
 		chn_wand_hp = "Порог HP Wand %",
 
 		-- Updater (puck_pro parity)
@@ -667,7 +618,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.1",
+		chn_upd_status_lbl = "v1.0.2",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -703,6 +654,7 @@ local localization = qLocalization.new({
 
 		-- Saves & Auto
 		chn_hog_on = "Авто-сейв Hand of God",
+		chn_gear_hog = "Настройки Hand of God",
 		chn_hog_ally_hp = "HP% союзника",
 		chn_hog_self_hp = "HP% себя",
 		chn_hog_proj = "Учитывать летящие тычки/спеллы",
@@ -710,26 +662,32 @@ local localization = qLocalization.new({
 		chn_hog_purge = "Сейв талантом диспела (25 ур.)",
 		chn_hog_mek_first = "Сначала Mek/Greaves рядом",
 		chn_df_auto = "Авто Divine Favor (в опасности)",
+		chn_gear_df = "Настройки Divine Favor",
 		chn_df_hp = "Порог HP Divine Favor %",
 		chn_sup_allies = "Сейвить союзников предметами",
+		chn_gear_sup = "Пороги предметов",
 		chn_sup_heal_hp = "HP% для хила / аур",
 		chn_sup_save_hp = "HP% для щитов / Glimmer",
 		chn_sup_aoe_min = "Мин. врагов для Pipe / Crimson",
 		chn_int_on = "Авто-сбив (Чен + крипы)",
+		chn_gear_int = "Настройки сбива",
 		chn_int_tp = "Сбивать телепорты",
-		chn_int_chan = "Сбивать каналы",
+		chn_int_chan = "Сбивать каналы (прерываемые спеллы)",
+		chn_int_chan_tip = "Сбивает вражеские поддерживаемые способности (Black Hole, Freezing Field, Death Ward, Fiend's Grip, Shackles и др.).",
 		chn_int_tools = "Инструменты сбива",
 		chn_ks_on = "Авто-киллстил (Penitence + крипы)",
 		chn_ks_tools = "Инструменты добивания",
 
-		-- Unit Control (Chen Creeps + 7.42a)
+		-- Unit Control (аккуратное меню, детали внутри шестерёнок)
 		chn_uc_guard = "Чистое выделение",
 		chn_uc_guard_tip = "Убирает ведомых крипов из выделения, когда выбран Чен.",
+		chn_gear_uc = "Бюджет приказов",
 		chn_uc_block_clicks = "Игнорировать мои клики по крипам",
 		chn_uc_block_clicks_tip = "Гасит ручные приказы, отданные строго ведомым крипам.",
 		chn_uc_rate = "Темп приказов (в сек)",
 		chn_uc_rate_tip = "Общий бюджет приказов с учётом тиков Humanizer.",
 		chn_uc_fight = "Бить вместе с Ченом",
+		chn_gear_fight = "Настройки боя",
 		chn_uc_focus = "Приоритет фокуса",
 		chn_uc_foc_hero = "Цель героя",
 		chn_uc_foc_low = "Меньше HP",
@@ -738,8 +696,10 @@ local localization = qLocalization.new({
 		chn_uc_mytarget = "Бить мою цель",
 		chn_uc_mytarget_tip = "Крипы подхватывают всё, что атакует Чен (включая крипов и нейтралов).",
 		chn_uc_follow = "Строй вокруг Чена",
+		chn_gear_follow = "Настройки строя",
 		chn_uc_spread = "Разброс строя",
 		chn_uc_spells = "Жать способности крипов",
+		chn_gear_spells = "Настройки спеллов",
 		chn_uc_spells_enemy = "Спеллы по цели",
 		chn_uc_spells_ally = "Хилы / бафы союзникам",
 		chn_uc_spells_ally_hp = "HP% союзника",
@@ -753,33 +713,10 @@ local localization = qLocalization.new({
 		chn_uc_purge_tip = "Снимает Ghost/Windrun/Surge/Ion Shell с врагов или замедления/сало с союзников.",
 		chn_uc_skeletons = "Авто-скелеты Тролля",
 
-		-- Modes, Push, Stack, Farm
-		chn_key_attack = "Клавиша атаки курсора",
-		chn_key_attack_tip = "Крипы фокусят юнита под курсором и жмут в него спеллы.",
-		chn_key_block = "Клавиша блока цели",
-		chn_key_block_tip = "Стенка спереди от цели или закрытое кольцо вокруг.",
-		chn_block_mode = "Форма блока",
-		chn_bm_wall = "Стенка спереди",
-		chn_bm_ring = "Кольцо вокруг",
-		chn_block_dist = "Вынос стенки",
-		chn_block_ring_r = "Радиус кольца",
-		chn_block_hold = "Hold Position в блоке",
-		chn_key_dance = "Клавиша хоровода",
-		chn_key_dance_tip = "Крипы непрерывно бегают по кругу.",
-		chn_dance_center = "Центр хоровода",
-		chn_dc_hero = "Чен",
-		chn_dc_cursor = "Курсор",
-		chn_dc_target = "Цель",
-		chn_dance_r = "Радиус хоровода",
-		chn_dance_speed = "Скорость %",
-		chn_dance_dir = "Направление",
-		chn_dd_cw = "По часовой",
-		chn_dd_ccw = "Против часовой",
-		chn_key_hold = "Клавиша стоять (Hold)",
-		chn_key_recall = "Клавиша сбора к Чену",
-
+		-- Автопуш, Авто-стак, Авто-фарм (только нужные)
 		chn_key_push = "Автопуш ВСЕХ (1 нажатие)",
 		chn_key_push_tip = "Нажал один раз — все крипы пошли пушить линию; повторное отменяет.",
+		chn_gear_push = "Настройки пуша",
 		chn_push_lane = "Линия для пуша",
 		chn_pl_near = "Ближайшая",
 		chn_pl_max = "Самая пропушенная (без backdoor)",
@@ -793,9 +730,12 @@ local localization = qLocalization.new({
 		chn_push_flee_hp = "Отход крипа на пуше HP%",
 
 		chn_stack_on = "Авто-стак леса",
+		chn_gear_stack = "Настройки стака",
 		chn_stack_key = "Стакать ВСЕМИ (вкл/выкл)",
 		chn_stack_sec = "Секунда отвода",
+
 		chn_farm_on = "Авто-фарм леса",
+		chn_gear_farm = "Настройки фарма",
 		chn_farm_key = "Фармить ВСЕМИ (вкл/выкл)",
 		chn_farm_hp = "Отход при фарме HP%",
 		chn_farm_spells = "Спеллы при фарме",
@@ -809,9 +749,10 @@ local localization = qLocalization.new({
 		chn_pm_fill = "Заполнять и улучшать",
 		chn_pers_list = "Приоритет крипов",
 		chn_pers_recall = "Безопасный отзыв (7.42a self-TP)",
+		chn_gear_recall = "Настройки отзыва",
 		chn_pers_recall_hp = "Отзывать при HP% крипа",
 
-		-- HUD, Map & Visuals
+		-- HUD и Индикаторы (Дополнительные настройки)
 		chn_ui_style = "Стиль интерфейса",
 		chn_st_min = "Минимал",
 		chn_st_cls = "Классик",
@@ -823,22 +764,11 @@ local localization = qLocalization.new({
 		chn_toasts = "Уведомления (ЛКМ — камера)",
 		chn_status_hud = "Показывать статус-бар",
 		chn_pnl_on = "Показывать панель юнитов",
+		chn_gear_pnl = "Настройки панели",
 		chn_pnl_compact = "Компактные строки",
-		chn_map_on = "Показывать карту леса",
-		chn_map_key = "Клавиша карты леса",
-		chn_map_style = "Стиль карты",
-		chn_ms_tac = "Тактика",
-		chn_ms_acc = "Акцент",
-		chn_ms_vec = "Вектор",
-		chn_map_towers = "Вышки и аванпосты",
-		chn_map_enemies = "Память врагов в тумане",
-		chn_map_units = "Подконтрольные юниты",
-		chn_map_tips = "Подсказки лагерей",
-		chn_map_reset = "Сбросить фильтры кемпов",
 		chn_vis_on = "Визуалы в мире",
 		chn_vis_camps = "Линии стака / фарма",
 		chn_vis_ranges = "Радиус Penitence",
-		chn_vis_target = "Круг и линия до цели",
 		chn_vis_hog = "Плашка Hand of God",
 		chn_inv_badges = "Бейджи ВКЛ/ВЫКЛ в инвентаре",
 		chn_badge_on = "ВКЛ",
@@ -846,15 +776,11 @@ local localization = qLocalization.new({
 
 		-- HUD Strings
 		chn_pill_units = "ЮНИТЫ",
-		chn_pill_map = "КАРТА",
 		chn_pill_idle = "Строй",
 		chn_pill_push = "Пуш",
+		chn_pill_push_max = "Пуш+",
 		chn_pill_stack = "Стак",
 		chn_pill_farm = "Фарм",
-		chn_pill_block = "Блок",
-		chn_pill_dance = "Хоровод",
-		chn_pill_hold = "Hold",
-		chn_pill_atk = "Атака",
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
 		chn_pnl_all = "ВСЕ",
 		chn_pnl_fol = "СТР",
@@ -862,23 +788,10 @@ local localization = qLocalization.new({
 		chn_pnl_max = "МКС",
 		chn_pnl_stk = "СТК",
 		chn_pnl_frm = "ФРМ",
-		chn_pnl_hld = "СТП",
 		chn_pnl_empty = "Нет подконтрольных юнитов",
-		chn_map_title = "Карта леса и юнитов",
-		chn_map_all = "ВСЕ",
-		chn_map_top = "ТОП",
-		chn_map_mid = "МИД",
-		chn_map_bot = "БОТ",
-		chn_map_anc = "ЭНШ",
-		chn_map_safe = "ТИХО",
-		chn_map_risk = "РИСК",
-		chn_map_dark = "ТЬМА",
-		chn_map_cleared = "Зачищен",
-		chn_map_disabled = "Выключен (ЛКМ)",
-		chn_map_tier0 = "Мелкий",
-		chn_map_tier1 = "Средний",
-		chn_map_tier2 = "Крупный",
-		chn_map_tier3 = "Древний",
+		chn_thr_safe = "ТИХО",
+		chn_thr_risk = "РИСК",
+		chn_thr_dark = "ТЬМА",
 		chn_lbl_kill = "УБЬЁТ",
 		chn_lbl_stack = "СТАК",
 		chn_lbl_farm = "ФАРМ",
@@ -890,25 +803,6 @@ local localization = qLocalization.new({
 		chn_warn_title = "ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ CHEN!",
 		chn_warn_sub = "Оба скрипта отдают конфликтующие приказы.",
 		chn_warn_path = "Отключи: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
-
-		-- Config Profiles (CHN1)
-		chn_cfg_list = "Профиль",
-		chn_cfg_name = "Имя",
-		chn_cfg_load = "Загрузить",
-		chn_cfg_save = "Сохранить",
-		chn_cfg_rename = "Переименовать",
-		chn_cfg_del = "Удалить",
-		chn_cfg_export = "Экспорт в буфер",
-		chn_cfg_import = "Импорт из буфера",
-		chn_cfg_code = "Код профиля",
-		chn_cfg_status = "Стандартный",
-		chn_cfg_std = "Стандартный",
-		chn_cfg_s_loaded = "Загружен: %s",
-		chn_cfg_s_saved = "Сохранён: %s",
-		chn_cfg_s_del = "Удалён: %s",
-		chn_cfg_s_exp = "Экспортировано %d байт",
-		chn_cfg_s_imp = "Импортирован: %s",
-		chn_cfg_s_err = "Неверный код CHN1",
 	},
 })
 
@@ -924,8 +818,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.1",
-	DUP_GUARD_MIN_VER = { 1, 0, 1 },
+	VERSION = "v1.0.2",
+	DUP_GUARD_MIN_VER = { 1, 0, 2 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -936,24 +830,38 @@ local K = {
 	UPD_FILE = "chen.lua",
 	UPD_MIN_BYTES = 45000,
 	UPD_CHECK_SEC = 300,
-	CFG_PREFIX = "CHN1",
-	CFG_FILE = "chen_pro_presets.txt",
-	MAP_IMG = "panorama/images/minimap/dota_minimap_png.vtex_c",
-	MAP_WORLD_MIN = -8288,
-	MAP_WORLD_MAX = 8288,
 	SLOTS = 8,
 	MY_TARGET_RANGE = 1600,
 	FOUNTAIN_RAD = Vector(-7150, -6600, 392),
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Начальный релиз Chen Pro v1.0.1 (патч 7.42a / Umbrella API v2.0)",
+			"Исправлен краш debug.log в load_camps (50k+ ошибок attempt to index userdata value 'c') — переведено на Entity.GetAbsOrigin(ec) + Camp.GetType(ec)",
+			"Исправлено отображение панели «Юниты Чена»: убрана обрезка кириллицы (:sub(1,3)), кнопки увеличены и выровнены по центру, добавлен % HP",
+			"Переработан Status HUD: убрана кнопка карты, исправлено выравнивание и работа с панелью юнитов",
+			"Полностью удалены вкладка «Профили», тактическая карта леса и лишние режимы (Атака курсора, Блок, Хоровод, Hold, Сбор)",
+			"Контроллер крипов и Автопуш/Стак/Фарм сделаны аккуратнее (детали убраны в шестерёнки); вкладка «Дополнительно» перестроена по образцу invoker_pro.lua",
 		},
 		en = {
-			"Initial release of Chen Pro v1.0.1 (Patch 7.42a / Umbrella API v2.0)",
+			"Fixed debug.log crash in load_camps (attempt to index userdata value 'c') — switched to Entity.GetAbsOrigin(ec) + Camp.GetType(ec)",
+			"Fixed Unit Panel rendering: removed broken UTF-8 :sub(1,3) slicing, widened & centered buttons, added HP% readout",
+			"Rebuilt Status Pill: removed map button, improved alignment and panel toggle",
+			"Removed Config Profiles, Tactical Jungle Map, and extra modes (Attack cursor, Block, Carousel, Hold, Recall)",
+			"Cleaned Creep Controller and Auto-Push/Stack/Farm menus into Gears; reorganized Additional Settings to match invoker_pro.lua",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.2",
+			ru = {
+				"Фикс краша load_camps (userdata), фикс панели юнитов и HUD",
+				"Удалены профили, карта леса и лишние режимы; чистый раздел «Дополнительно» как в invoker_pro.lua",
+			},
+			en = {
+				"Fixed load_camps userdata crash, Unit Panel UTF-8 truncation, and Status HUD",
+				"Removed profiles, jungle map, and extra modes; invoker_pro.lua-style Additional Settings",
+			},
+		},
 		{
 			ver = "v1.0.1",
 			ru = {
@@ -1272,14 +1180,9 @@ local S = {
 	slot = {},
 	spells = {},
 	cast_cd = {},
-	unit_mode = {}, -- per-unit override: "follow"|"push_near"|"push_max"|"stack"|"farm"|"hold"
+	unit_mode = {}, -- per-unit override: "follow"|"push"|"push_max"|"stack"|"farm"
 	unit_camp = {},
-	mode = nil,     -- global mode: "attack"|"block"|"dance"|"hold"|"push"|"stack"|"farm"|nil
-	cmd_target = nil,
-	dance_center = nil,
-	dance_t0 = 0,
-	recall_until = 0,
-	hold_stop = false,
+	mode = nil,     -- global mode: "push"|"push_max"|"stack"|"farm"|nil
 	dir_x = 1,
 	dir_y = 0,
 	rr = 0,
@@ -1291,19 +1194,14 @@ local S = {
 	guard_t = 0,
 	goal_t = 0,
 	goal_cache = {},
-	-- Jungle & Tactical Map
+	-- Jungle Camps (for Auto-Stack / Auto-Farm)
 	camps = {},
 	camps_loaded = false,
-	camp_disabled = {},
 	camp_cleared = {},
 	last_min = -1,
-	towers = {},
-	outposts = {},
-	towers_t = 0,
 	enemies = {},
 	allies = {},
 	projs = {},
-	enemy_mem = {},
 	threat_state = "SAFE",
 	vis_alive = 0,
 	tot_alive = 0,
@@ -1327,26 +1225,14 @@ local S = {
 		status_folded = false,
 		status_rect = nil,
 		status_btns = {},
-		pnl_pos = { x = 22, y = 310 },
+		pnl_pos = { x = 22, y = 308 },
 		pnl_rect = nil,
 		pnl_btns = {},
 		pnl_open = true,
-		map_pos = { x = 360, y = 140 },
-		map_rect = nil,
-		map_btns = {},
-		map_open = false,
-		hover_camp = nil,
 		drag_target = nil,
 		drag_ox = 0,
 		drag_oy = 0,
 		prefs_loaded = false,
-	},
-	-- Config Store (CHN1)
-	cfg = {
-		loaded = false,
-		entries = {},
-		names = {},
-		active = nil,
 	},
 	-- GitHub Auto-Updater (puck_pro parity)
 	upd = {
@@ -1411,8 +1297,6 @@ local R = {
 	inv_swallow_up = false,
 	inv_last_at = 0,
 	inv_last_w = nil,
-	map_tex = nil,
-	map_tex_tried = false,
 }
 
 local H = {}
@@ -1420,7 +1304,7 @@ local Z = {}
 local ui = {}
 
 -- ============================================================================
--- Menu Construction (tinker_pro.lua 5-tab layout via qLocalization)
+-- Menu Construction (4 tabs; Additional Settings mirrors invoker_pro.lua)
 -- ============================================================================
 do
 	local tab = UI.Create("Heroes", "Hero List", K.TAB_NAME)
@@ -1433,10 +1317,9 @@ do
 	local p_main = tab:Create(L("chn_tab_main"))
 	local p_saves = tab:Create(L("chn_tab_saves"))
 	local p_units = tab:Create(L("chn_tab_units"))
-	local p_vis = tab:Create(L("chn_tab_vis"))
-	local p_cfg = tab:Create(L("chn_tab_cfg"))
+	local p_extra = tab:Create(L("chn_tab_extra"))
 
-	-- Tab 1: Main Settings
+	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Items, Auto-Update)
 	local g_core = p_main:Create(K.FINGERPRINT_KEY, Enum.GroupSide.Left)
 	local g_zealot = p_main:Create("chn_group_zealot", Enum.GroupSide.Left)
 	local g_items = p_main:Create("chn_group_items", Enum.GroupSide.Right)
@@ -1462,22 +1345,19 @@ do
 	ui.pen_first:ToolTip("chn_pen_first_tip")
 	ui.df_combo = g_core:Switch("chn_df_combo", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
 	ui.df_combo:ToolTip("chn_df_combo_tip")
-	ui.hitrun = g_core:Switch("chn_hitrun", true, "\u{f70c}")
-	ui.keep_dist = g_core:Slider("chn_keep_dist", 40, 100, 82, "%d%%")
-	ui.target_rad = g_core:Slider("chn_target_rad", 500, 1800, 1100, "%d")
-	ui.move_mode = g_core:Combo("chn_move_mode", { "chn_mv_target", "chn_mv_cursor", "chn_mv_none" }, 0)
 
 	ui.z_show = g_zealot:Switch("chn_z_show", true, "panorama/images/spellicons/chen_martyrdom_png.vtex_c")
 	ui.z_show:ToolTip("chn_z_show_tip")
+	local g_z_lbl = ui.z_show:Gear("chn_gear_z_lbl")
+	ui.z_ox = g_z_lbl:Slider("chn_z_ox", -250, 250, 0, "%d")
+	ui.z_oy = g_z_lbl:Slider("chn_z_oy", -150, 300, 92, "%d")
+	ui.z_scale = g_z_lbl:Slider("chn_z_scale", 50, 220, 100, "%d%%")
 	ui.z_autokill = g_zealot:Switch("chn_z_autokill", false, "\u{f54c}")
 	ui.z_autokill:ToolTip("chn_z_autokill_tip")
 	ui.z_resurrect = g_zealot:Switch("chn_z_resurrect", false, "panorama/images/spellicons/chen_zealot_png.vtex_c")
 	ui.z_resurrect:ToolTip("chn_z_resurrect_tip")
 	ui.z_key = g_zealot:Bind("chn_z_key", Enum.ButtonCode.KEY_NONE, "\u{f05b}")
 	ui.z_key:ToolTip("chn_z_key_tip")
-	ui.z_ox = g_zealot:Slider("chn_z_ox", -250, 250, 0, "%d")
-	ui.z_oy = g_zealot:Slider("chn_z_oy", -150, 300, 92, "%d")
-	ui.z_scale = g_zealot:Slider("chn_z_scale", 50, 220, 100, "%d%%")
 
 	local function build_item_list(ids)
 		local list = {}
@@ -1497,7 +1377,8 @@ do
 	ui.neu_off = g_items:MultiSelect("chn_neu_off", build_item_list(K.NEU_OFF), true)
 	ui.neu_def = g_items:MultiSelect("chn_neu_def", build_item_list(K.NEU_DEF), true)
 	ui.wand_auto = g_items:Switch("chn_wand_auto", true, "panorama/images/items/magic_wand_png.vtex_c")
-	ui.wand_hp = g_items:Slider("chn_wand_hp", 10, 65, 32, "%d%%")
+	local g_wand = ui.wand_auto:Gear("chn_gear_wand")
+	ui.wand_hp = g_wand:Slider("chn_wand_hp", 10, 65, 32, "%d%%")
 
 	ui.upd_mode = g_upd:Combo("chn_upd_mode", { "chn_upd_m_ask", "chn_upd_m_auto", "chn_upd_m_off" }, 0)
 	ui.upd_mode:Icon("\u{f021}")
@@ -1514,99 +1395,41 @@ do
 	ui.upd_reload:ToolTip("chn_upd_reload_tip")
 	ui.upd_reload:Visible(false)
 
-	-- Tab 2: Saves & Auto
+	-- Tab 2: Saves (Hand of God, Divine Favor, Support Items, Interrupt, KS, Persuasion)
 	local g_hog = p_saves:Create("chn_group_hog", Enum.GroupSide.Left)
 	local g_auto = p_saves:Create("chn_group_auto", Enum.GroupSide.Right)
+	local g_pers = p_saves:Create("chn_group_pers", Enum.GroupSide.Left)
 
 	ui.hog_on = g_hog:Switch("chn_hog_on", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
-	ui.hog_ally_hp = g_hog:Slider("chn_hog_ally_hp", 10, 60, 28, "%d%%")
-	ui.hog_self_hp = g_hog:Slider("chn_hog_self_hp", 10, 65, 32, "%d%%")
-	ui.hog_proj = g_hog:Switch("chn_hog_proj", true, "\u{f0e7}")
-	ui.hog_min_allies = g_hog:Slider("chn_hog_min_allies", 2, 5, 3, "%d")
-	ui.hog_purge = g_hog:Switch("chn_hog_purge", true, "\u{f132}")
-	ui.hog_mek_first = g_hog:Switch("chn_hog_mek_first", true, "panorama/images/items/guardian_greaves_png.vtex_c")
+	local g_hog_cfg = ui.hog_on:Gear("chn_gear_hog")
+	ui.hog_ally_hp = g_hog_cfg:Slider("chn_hog_ally_hp", 10, 60, 28, "%d%%")
+	ui.hog_self_hp = g_hog_cfg:Slider("chn_hog_self_hp", 10, 65, 32, "%d%%")
+	ui.hog_proj = g_hog_cfg:Switch("chn_hog_proj", true, "\u{f0e7}")
+	ui.hog_min_allies = g_hog_cfg:Slider("chn_hog_min_allies", 2, 5, 3, "%d")
+	ui.hog_purge = g_hog_cfg:Switch("chn_hog_purge", true, "\u{f132}")
+	ui.hog_mek_first = g_hog_cfg:Switch("chn_hog_mek_first", true, "panorama/images/items/guardian_greaves_png.vtex_c")
+
 	ui.df_auto = g_hog:Switch("chn_df_auto", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
-	ui.df_hp = g_hog:Slider("chn_df_hp", 20, 90, 62, "%d%%")
+	local g_df_cfg = ui.df_auto:Gear("chn_gear_df")
+	ui.df_hp = g_df_cfg:Slider("chn_df_hp", 20, 90, 62, "%d%%")
+
 	ui.sup_allies = g_hog:Switch("chn_sup_allies", true, "\u{f004}")
-	ui.sup_heal_hp = g_hog:Slider("chn_sup_heal_hp", 25, 90, 60, "%d%%")
-	ui.sup_save_hp = g_hog:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
-	ui.sup_aoe_min = g_hog:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
+	local g_sup_cfg = ui.sup_allies:Gear("chn_gear_sup")
+	ui.sup_heal_hp = g_sup_cfg:Slider("chn_sup_heal_hp", 25, 90, 60, "%d%%")
+	ui.sup_save_hp = g_sup_cfg:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
+	ui.sup_aoe_min = g_sup_cfg:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
 
 	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
-	ui.int_tp = g_auto:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
-	ui.int_chan = g_auto:Switch("chn_int_chan", true, "\u{f017}")
+	local g_int_cfg = ui.int_on:Gear("chn_gear_int")
+	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
+	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
+	ui.int_chan:ToolTip("chn_int_chan_tip")
 	ui.int_tools = g_auto:MultiSelect("chn_int_tools", build_item_list(K.INT_ITEMS), true)
 	ui.ks_on = g_auto:Switch("chn_ks_on", true, "\u{f54c}")
 	ui.ks_tools = g_auto:MultiSelect("chn_ks_tools", {
 		{ K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true },
 		{ K.ITEMS.dagon.menu, K.ITEMS.dagon.icon, true },
 	}, true)
-
-	-- Tab 3: Unit Control
-	local g_uc = p_units:Create("chn_group_uc", Enum.GroupSide.Left)
-	local g_modes = p_units:Create("chn_group_modes", Enum.GroupSide.Right)
-	local g_pers = p_units:Create("chn_group_pers", Enum.GroupSide.Left)
-
-	ui.uc_guard = g_uc:Switch("chn_uc_guard", true, "\u{f245}")
-	ui.uc_guard:ToolTip("chn_uc_guard_tip")
-	ui.uc_block_clicks = g_uc:Switch("chn_uc_block_clicks", false, "\u{f05e}")
-	ui.uc_block_clicks:ToolTip("chn_uc_block_clicks_tip")
-	ui.uc_rate = g_uc:Slider("chn_uc_rate", 2, 30, 12, "%d/s")
-	ui.uc_rate:ToolTip("chn_uc_rate_tip")
-	ui.uc_fight = g_uc:Switch("chn_uc_fight", true, "\u{f71c}")
-	ui.uc_focus = g_uc:Combo("chn_uc_focus", { "chn_uc_foc_hero", "chn_uc_foc_low", "chn_uc_foc_near" }, 0)
-	ui.uc_fight_rad = g_uc:Slider("chn_uc_fight_rad", 600, 2000, 1100, "%d")
-	ui.uc_mytarget = g_uc:Switch("chn_uc_mytarget", true, "\u{f140}")
-	ui.uc_mytarget:ToolTip("chn_uc_mytarget_tip")
-	ui.uc_follow = g_uc:Switch("chn_uc_follow", true, "\u{f4d7}")
-	ui.uc_spread = g_uc:Slider("chn_uc_spread", 120, 700, 260, "%d")
-	ui.uc_spells = g_uc:Switch("chn_uc_spells", true, "\u{f0e7}")
-	ui.uc_spells_enemy = g_uc:Switch("chn_uc_spells_enemy", true, "\u{f05b}")
-	ui.uc_spells_ally = g_uc:Switch("chn_uc_spells_ally", true, "\u{f004}")
-	ui.uc_spells_ally_hp = g_uc:Slider("chn_uc_spells_ally_hp", 20, 95, 72, "%d%%")
-	ui.uc_spells_rad = g_uc:Slider("chn_uc_spells_rad", 200, 900, 420, "%d")
-	ui.uc_spells_gap = g_uc:Slider("chn_uc_spells_gap", 0.1, 2.0, 0.35, "%.2f s")
-	ui.uc_spells_save = g_uc:Switch("chn_uc_spells_save", true, "\u{f3ed}")
-	ui.uc_harpy = g_uc:Switch("chn_uc_harpy", true, "panorama/images/spellicons/harpy_scout_take_off_png.vtex_c")
-	ui.uc_hurricane = g_uc:Switch("chn_uc_hurricane", true, "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c")
-	ui.uc_hurricane:ToolTip("chn_uc_hurricane_tip")
-	ui.uc_purge = g_uc:Switch("chn_uc_purge", true, "panorama/images/spellicons/satyr_trickster_purge_png.vtex_c")
-	ui.uc_purge:ToolTip("chn_uc_purge_tip")
-	ui.uc_skeletons = g_uc:Switch("chn_uc_skeletons", true, "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c")
-
-	ui.key_attack = g_modes:Bind("chn_key_attack", Enum.ButtonCode.KEY_NONE, "\u{f71c}")
-	ui.key_attack:ToolTip("chn_key_attack_tip")
-	ui.key_block = g_modes:Bind("chn_key_block", Enum.ButtonCode.KEY_NONE, "\u{f05e}")
-	ui.key_block:ToolTip("chn_key_block_tip")
-	ui.block_mode = g_modes:Combo("chn_block_mode", { "chn_bm_wall", "chn_bm_ring" }, 0)
-	ui.block_dist = g_modes:Slider("chn_block_dist", 80, 400, 160, "%d")
-	ui.block_ring_r = g_modes:Slider("chn_block_ring_r", 90, 350, 150, "%d")
-	ui.block_hold = g_modes:Switch("chn_block_hold", true, "\u{f256}")
-	ui.key_dance = g_modes:Bind("chn_key_dance", Enum.ButtonCode.KEY_NONE, "\u{f0e2}")
-	ui.key_dance:ToolTip("chn_key_dance_tip")
-	ui.dance_center = g_modes:Combo("chn_dance_center", { "chn_dc_hero", "chn_dc_cursor", "chn_dc_target" }, 0)
-	ui.dance_r = g_modes:Slider("chn_dance_r", 120, 700, 260, "%d")
-	ui.dance_speed = g_modes:Slider("chn_dance_speed", 10, 200, 75, "%d%%")
-	ui.dance_dir = g_modes:Combo("chn_dance_dir", { "chn_dd_cw", "chn_dd_ccw" }, 0)
-	ui.key_hold = g_modes:Bind("chn_key_hold", Enum.ButtonCode.KEY_NONE, "\u{f256}")
-	ui.key_recall = g_modes:Bind("chn_key_recall", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
-
-	ui.key_push = g_modes:Bind("chn_key_push", Enum.ButtonCode.KEY_NONE, "\u{f447}")
-	ui.key_push:ToolTip("chn_key_push_tip")
-	ui.push_lane = g_modes:Combo("chn_push_lane", { "chn_pl_near", "chn_pl_max", "chn_pl_top", "chn_pl_mid", "chn_pl_bot" }, 1)
-	ui.push_rad = g_modes:Slider("chn_push_rad", 450, 1600, 950, "%d")
-	ui.push_lasthit = g_modes:Switch("chn_push_lasthit", true, "\u{f004}")
-	ui.push_tower = g_modes:Switch("chn_push_tower", true, "\u{f447}")
-	ui.push_spells = g_modes:Switch("chn_push_spells", true, "\u{f0e7}")
-	ui.push_flee_hp = g_modes:Slider("chn_push_flee_hp", 0, 50, 18, "%d%%")
-
-	ui.stack_on = g_modes:Switch("chn_stack_on", true, "\u{f5fd}")
-	ui.stack_key = g_modes:Bind("chn_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
-	ui.stack_sec = g_modes:Slider("chn_stack_sec", 48, 56, 53, "%d s")
-	ui.farm_on = g_modes:Switch("chn_farm_on", true, "\u{f1bb}")
-	ui.farm_key = g_modes:Bind("chn_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
-	ui.farm_hp = g_modes:Slider("chn_farm_hp", 0, 60, 22, "%d%%")
-	ui.farm_spells = g_modes:Switch("chn_farm_spells", true, "\u{f0e7}")
 
 	ui.pers_auto = g_pers:Switch("chn_pers_auto", false, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
 	ui.pers_key = g_pers:Bind("chn_pers_key", Enum.ButtonCode.KEY_NONE, "\u{f05b}")
@@ -1618,12 +1441,78 @@ do
 	ui.pers_list = g_pers:MultiSelect("chn_pers_list", p_items, true)
 	ui.pers_list:DragAllowed(true)
 	ui.pers_recall = g_pers:Switch("chn_pers_recall", false, "\u{f015}")
-	ui.pers_recall_hp = g_pers:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
+	local g_rec = ui.pers_recall:Gear("chn_gear_recall")
+	ui.pers_recall_hp = g_rec:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
 
-	-- Tab 4: HUD & Map
-	local g_hud = p_vis:Create("chn_group_hud", Enum.GroupSide.Left)
-	local g_map = p_vis:Create("chn_group_map", Enum.GroupSide.Right)
-	local g_world = p_vis:Create("chn_group_world", Enum.GroupSide.Left)
+	-- Tab 3: Units (Compact Creep Controller + Auto-Push / Auto-Stack / Auto-Farm ONLY)
+	local g_uc = p_units:Create("chn_group_uc", Enum.GroupSide.Left)
+	local g_modes = p_units:Create("chn_group_modes", Enum.GroupSide.Right)
+
+	ui.uc_guard = g_uc:Switch("chn_uc_guard", true, "\u{f245}")
+	ui.uc_guard:ToolTip("chn_uc_guard_tip")
+	local g_uc_cfg = ui.uc_guard:Gear("chn_gear_uc")
+	ui.uc_rate = g_uc_cfg:Slider("chn_uc_rate", 2, 30, 12, "%d/s")
+	ui.uc_rate:ToolTip("chn_uc_rate_tip")
+	ui.uc_block_clicks = g_uc:Switch("chn_uc_block_clicks", false, "\u{f05e}")
+	ui.uc_block_clicks:ToolTip("chn_uc_block_clicks_tip")
+	ui.uc_fight = g_uc:Switch("chn_uc_fight", true, "\u{f71c}")
+	local g_fight = ui.uc_fight:Gear("chn_gear_fight")
+	ui.uc_focus = g_fight:Combo("chn_uc_focus", { "chn_uc_foc_hero", "chn_uc_foc_low", "chn_uc_foc_near" }, 0)
+	ui.uc_fight_rad = g_fight:Slider("chn_uc_fight_rad", 600, 2000, 1100, "%d")
+	ui.uc_mytarget = g_uc:Switch("chn_uc_mytarget", true, "\u{f140}")
+	ui.uc_mytarget:ToolTip("chn_uc_mytarget_tip")
+	ui.uc_follow = g_uc:Switch("chn_uc_follow", true, "\u{f4d7}")
+	local g_follow = ui.uc_follow:Gear("chn_gear_follow")
+	ui.uc_spread = g_follow:Slider("chn_uc_spread", 120, 700, 260, "%d")
+	ui.uc_spells = g_uc:Switch("chn_uc_spells", true, "\u{f0e7}")
+	local g_sp = ui.uc_spells:Gear("chn_gear_spells")
+	ui.uc_spells_enemy = g_sp:Switch("chn_uc_spells_enemy", true, "\u{f05b}")
+	ui.uc_spells_ally = g_sp:Switch("chn_uc_spells_ally", true, "\u{f004}")
+	ui.uc_spells_ally_hp = g_sp:Slider("chn_uc_spells_ally_hp", 20, 95, 72, "%d%%")
+	ui.uc_spells_rad = g_sp:Slider("chn_uc_spells_rad", 200, 900, 420, "%d")
+	ui.uc_spells_gap = g_sp:Slider("chn_uc_spells_gap", 0.1, 2.0, 0.35, "%.2f s")
+	ui.uc_spells_save = g_sp:Switch("chn_uc_spells_save", true, "\u{f3ed}")
+	ui.uc_harpy = g_sp:Switch("chn_uc_harpy", true, "panorama/images/spellicons/harpy_scout_take_off_png.vtex_c")
+	ui.uc_hurricane = g_sp:Switch("chn_uc_hurricane", true, "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c")
+	ui.uc_hurricane:ToolTip("chn_uc_hurricane_tip")
+	ui.uc_purge = g_sp:Switch("chn_uc_purge", true, "panorama/images/spellicons/satyr_trickster_purge_png.vtex_c")
+	ui.uc_purge:ToolTip("chn_uc_purge_tip")
+	ui.uc_skeletons = g_sp:Switch("chn_uc_skeletons", true, "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c")
+
+	-- ONLY Auto-Push, Auto-Stack, Auto-Farm
+	ui.key_push = g_modes:Bind("chn_key_push", Enum.ButtonCode.KEY_NONE, "\u{f447}")
+	ui.key_push:ToolTip("chn_key_push_tip")
+	local g_push = ui.key_push:Gear("chn_gear_push")
+	ui.push_lane = g_push:Combo("chn_push_lane", { "chn_pl_near", "chn_pl_max", "chn_pl_top", "chn_pl_mid", "chn_pl_bot" }, 1)
+	ui.push_rad = g_push:Slider("chn_push_rad", 450, 1600, 950, "%d")
+	ui.push_lasthit = g_push:Switch("chn_push_lasthit", true, "\u{f004}")
+	ui.push_tower = g_push:Switch("chn_push_tower", true, "\u{f447}")
+	ui.push_spells = g_push:Switch("chn_push_spells", true, "\u{f0e7}")
+	ui.push_flee_hp = g_push:Slider("chn_push_flee_hp", 0, 50, 18, "%d%%")
+
+	ui.stack_on = g_modes:Switch("chn_stack_on", true, "\u{f5fd}")
+	local g_stk = ui.stack_on:Gear("chn_gear_stack")
+	ui.stack_sec = g_stk:Slider("chn_stack_sec", 48, 56, 53, "%d s")
+	ui.stack_key = g_modes:Bind("chn_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
+
+	ui.farm_on = g_modes:Switch("chn_farm_on", true, "\u{f1bb}")
+	local g_frm = ui.farm_on:Gear("chn_gear_farm")
+	ui.farm_hp = g_frm:Slider("chn_farm_hp", 0, 60, 22, "%d%%")
+	ui.farm_spells = g_frm:Switch("chn_farm_spells", true, "\u{f0e7}")
+	ui.farm_key = g_modes:Bind("chn_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
+
+	-- Tab 4: Additional Settings (mirrors invoker_pro.lua!)
+	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
+	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
+	local g_hud = p_extra:Create("chn_group_hud", Enum.GroupSide.Left)
+	local g_ind = p_extra:Create("chn_group_ind", Enum.GroupSide.Right)
+
+	ui.target_rad = g_tgt:Slider("chn_target_rad", 500, 1800, 1100, "%d")
+	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f05b}")
+
+	ui.hitrun = g_hr:Switch("chn_hitrun", true, "\u{f70c}")
+	ui.move_mode = g_hr:Combo("chn_move_mode", { "chn_mv_target", "chn_mv_cursor", "chn_mv_none" }, 0)
+	ui.keep_dist = g_hr:Slider("chn_keep_dist", 40, 100, 82, "%d%%")
 
 	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
 	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
@@ -1632,36 +1521,14 @@ do
 	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
 	ui.status_hud = g_hud:Switch("chn_status_hud", true, "\u{f2bb}")
 	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
-	ui.pnl_compact = g_hud:Switch("chn_pnl_compact", false, "\u{f066}")
+	local g_pnl_cfg = ui.pnl_on:Gear("chn_gear_pnl")
+	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
 
-	ui.map_on = g_map:Switch("chn_map_on", true, "\u{f279}")
-	ui.map_key = g_map:Bind("chn_map_key", Enum.ButtonCode.KEY_NONE, "\u{f279}")
-	ui.map_style = g_map:Combo("chn_map_style", { "chn_ms_tac", "chn_ms_acc", "chn_ms_vec" }, 0)
-	ui.map_towers = g_map:Switch("chn_map_towers", true, "\u{f447}")
-	ui.map_enemies = g_map:Switch("chn_map_enemies", true, "\u{f06e}")
-	ui.map_units = g_map:Switch("chn_map_units", true, "\u{f0c0}")
-	ui.map_tips = g_map:Switch("chn_map_tips", true, "\u{f05a}")
-	ui.map_reset = g_map:Button("chn_map_reset", function() end)
-
-	ui.vis_on = g_world:Switch("chn_vis_on", true, "\u{f06e}")
-	ui.vis_camps = g_world:Switch("chn_vis_camps", true, "\u{f5fd}")
-	ui.vis_ranges = g_world:Switch("chn_vis_ranges", false, "\u{f1ce}")
-	ui.vis_target = g_world:Switch("chn_vis_target", true, "\u{f05b}")
-	ui.vis_hog = g_world:Switch("chn_vis_hog", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
-	ui.inv_badges = g_world:Switch("chn_inv_badges", true, "\u{f205}")
-
-	-- Tab 5: Configs (CHN1)
-	local g_cfg = p_cfg:Create("chn_group_cfg", Enum.GroupSide.Left)
-	ui.cfg_list = g_cfg:Combo("chn_cfg_list", { "chn_cfg_std" }, 0)
-	ui.cfg_name = g_cfg:Input("chn_cfg_name", "")
-	ui.cfg_load = g_cfg:Button("chn_cfg_load", function() end)
-	ui.cfg_save = g_cfg:Button("chn_cfg_save", function() end)
-	ui.cfg_rename = g_cfg:Button("chn_cfg_rename", function() end)
-	ui.cfg_del = g_cfg:Button("chn_cfg_del", function() end)
-	ui.cfg_export = g_cfg:Button("chn_cfg_export", function() end)
-	ui.cfg_import = g_cfg:Button("chn_cfg_import", function() end)
-	ui.cfg_code = g_cfg:Input("chn_cfg_code", "")
-	ui.cfg_status = g_cfg:Label("chn_cfg_status", "\u{f05a}")
+	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
+	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
+	ui.vis_camps = g_ind:Switch("chn_vis_camps", true, "\u{f5fd}")
+	ui.vis_ranges = g_ind:Switch("chn_vis_ranges", false, "\u{f1ce}")
+	ui.vis_hog = g_ind:Switch("chn_vis_hog", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
 end
 
 local function refresh_disabled()
@@ -1671,11 +1538,9 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key", "z_key", "key_attack", "key_block", "key_dance", "key_hold", "key_recall", "key_push", "stack_key", "farm_key", "pers_key", "map_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "z_key", "key_push", "stack_key", "farm_key", "pers_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
-	if ui.block_dist then ui.block_dist:Disabled(not on or ui.block_mode:Get() ~= 0) end
-	if ui.block_ring_r then ui.block_ring_r:Disabled(not on or ui.block_mode:Get() ~= 1) end
 	if ui.uc_spells_ally_hp then ui.uc_spells_ally_hp:Disabled(not on or not ui.uc_spells:Get() or not ui.uc_spells_ally:Get()) end
 	if ui.uc_focus then ui.uc_focus:Disabled(not on or not ui.uc_fight:Get()) end
 	if ui.uc_fight_rad then ui.uc_fight_rad:Disabled(not on or not ui.uc_fight:Get()) end
@@ -1689,7 +1554,6 @@ local function refresh_disabled()
 end
 
 ui.enable:SetCallback(refresh_disabled, true)
-ui.block_mode:SetCallback(refresh_disabled)
 ui.uc_spells:SetCallback(refresh_disabled)
 ui.uc_spells_ally:SetCallback(refresh_disabled)
 ui.uc_fight:SetCallback(refresh_disabled)
@@ -1698,11 +1562,6 @@ ui.wand_auto:SetCallback(refresh_disabled)
 ui.df_auto:SetCallback(refresh_disabled)
 ui.z_show:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
-ui.map_reset:SetCallback(function()
-	S.camp_disabled = {}
-	S.camp_cleared = {}
-	H.save_hud_prefs()
-end)
 
 -- ============================================================================
 -- Core Helpers, Safety, Humanizer Gate & Mitigation
@@ -2059,6 +1918,17 @@ function H.text_size(font, sz, txt)
 	return Render.TextSize(font, sz, tostring(txt or ""))
 end
 
+function H.utf8_trunc(s, max_chars)
+	s = tostring(s or "")
+	if utf8 and type(utf8.offset) == "function" then
+		local off = utf8.offset(s, max_chars + 1)
+		if off then return s:sub(1, off - 1) end
+	elseif #s > max_chars then
+		return s:sub(1, max_chars)
+	end
+	return s
+end
+
 function H.panel_style()
 	return (ui.ui_style and ui.ui_style:Get()) or 1
 end
@@ -2294,17 +2164,6 @@ function H.load_hud_prefs()
 		local px = tonumber(Config.ReadString(K.DB_KEY, "pnl_x", ""))
 		local py = tonumber(Config.ReadString(K.DB_KEY, "pnl_y", ""))
 		if px and py then h.pnl_pos.x, h.pnl_pos.y = px, py end
-		local mx = tonumber(Config.ReadString(K.DB_KEY, "map_x", ""))
-		local my = tonumber(Config.ReadString(K.DB_KEY, "map_y", ""))
-		if mx and my then h.map_pos.x, h.map_pos.y = mx, my end
-		local dis = Config.ReadString(K.DB_KEY, "camps_off", "")
-		if type(dis) == "string" and dis ~= "" then
-			S.camp_disabled = {}
-			for id_s in dis:gmatch("[^,]+") do
-				local id = tonumber(id_s)
-				if id then S.camp_disabled[id] = true end
-			end
-		end
 	end
 end
 
@@ -2317,11 +2176,6 @@ function H.save_hud_prefs()
 	Config.WriteString(K.DB_KEY, "hud_sf", h.status_folded and "1" or "0")
 	Config.WriteString(K.DB_KEY, "pnl_x", tostring(math.floor(h.pnl_pos.x)))
 	Config.WriteString(K.DB_KEY, "pnl_y", tostring(math.floor(h.pnl_pos.y)))
-	Config.WriteString(K.DB_KEY, "map_x", tostring(math.floor(h.map_pos.x)))
-	Config.WriteString(K.DB_KEY, "map_y", tostring(math.floor(h.map_pos.y)))
-	local parts = {}
-	for id, v in pairs(S.camp_disabled) do if v then parts[#parts + 1] = tostring(id) end end
-	Config.WriteString(K.DB_KEY, "camps_off", table.concat(parts, ","))
 end
 
 -- ============================================================================
@@ -2660,73 +2514,10 @@ function H.push_units(me, list, now, lane_override)
 	return pack_t
 end
 
-function H.block_target(list, t)
-	local tp, tag = Entity.GetAbsOrigin(t), "b" .. H.idx(t)
-	table.sort(list, function(a, b) return H.slot_of(a) < H.slot_of(b) end)
-	local n = #list
-	if ui.block_mode:Get() == 1 then
-		local r = ui.block_ring_r:Get()
-		for k, u in ipairs(list) do
-			local ang = ((k - 0.5) / n) * math.pi * 2
-			local p = Vector(tp.x + math.cos(ang) * r, tp.y + math.sin(ang) * r, tp.z)
-			if H.dist2d(Entity.GetAbsOrigin(u), p) > 80 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, p, "g" .. tag .. k .. H.cell(p), 0.75, nil, true)
-			elseif ui.block_hold:Get() then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, p, "gh" .. tag .. k, 2.5, nil, true)
-			else
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, tp, tag, 2.0, t)
-			end
-		end
-	else
-		local fx, fy = H.forward_of(t)
-		local px, py = -fy, fx
-		local d = ui.block_dist:Get()
-		for k, u in ipairs(list) do
-			local off = (k - (n + 1) / 2) * 90
-			local p = Vector(tp.x + fx * d + px * off, tp.y + fy * d + py * off, tp.z)
-			if H.dist2d(Entity.GetAbsOrigin(u), p) > 70 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, p, "w" .. tag .. k .. H.cell(p), 0.35, nil, true)
-			elseif ui.block_hold:Get() then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, p, "wh" .. tag .. k, 2.5, nil, true)
-			end
-		end
-	end
-end
-
-function H.carousel(list, now)
-	local c = S.dance_center
-	if not c then return end
-	local r = ui.dance_r:Get()
-	local w = ui.dance_speed:Get() / 100
-	local dir = (ui.dance_dir:Get() == 0) and -1 or 1
-	table.sort(list, function(a, b) return H.slot_of(a) < H.slot_of(b) end)
-	local n = #list
-	local base = (now - S.dance_t0) * w * dir
-	for k, u in ipairs(list) do
-		local ang = base + ((k - 1) / n) * math.pi * 2 + 0.8 * dir
-		local p = Vector(c.x + math.cos(ang) * r, c.y + math.sin(ang) * r, c.z)
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, p, "d" .. k, 0.1, nil, true)
-	end
-end
-
 function H.attack_all(list, t)
 	local tp, tag = Entity.GetAbsOrigin(t), "t" .. H.idx(t)
 	for _, u in ipairs(list) do
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, tp, tag, 2.2, t)
-	end
-end
-
-function H.hold_all(list, pos)
-	if S.hold_stop then
-		S.hold_stop = false
-		S.sent = {}
-		for _, u in ipairs(list) do
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_STOP, pos, "stop", 0.5, nil, true)
-		end
-		return
-	end
-	for _, u in ipairs(list) do
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, pos, "hold", 2.5, nil, true)
 	end
 end
 
@@ -2755,17 +2546,27 @@ function H.load_camps()
 	if Camps and type(Camps.GetAll) == "function" then
 		local ok, raw = pcall(Camps.GetAll)
 		if ok and type(raw) == "table" and #raw > 0 then
-			for i, c in ipairs(raw) do
-				local pos = (type(c) == "table" and c.pos) or (Camp and Camp.GetCampBox and nil) or nil
-				if not pos and c and type(c.GetOrigin) == "function" then pos = H.try(c.GetOrigin, c) end
-				if not pos and c and type(Entity.GetAbsOrigin) == "function" then pos = H.try(Entity.GetAbsOrigin, c) end
-				if pos then
-					local tier = (type(c) == "table" and c.tier) or (NPC and 1) or 1
-					if c.GetCampType then
-						local ct = H.try(c.GetCampType, c)
-						if type(ct) == "number" then tier = H.clamp(ct, 0, 3) end
+			for i = 1, #raw do
+				local ec = raw[i]
+				if ec then
+					local pos = nil
+					local tier = 1
+					if type(ec) == "table" then
+						pos = ec.pos
+						if type(ec.tier) == "number" then tier = H.clamp(ec.tier, 0, 3) end
+					else
+						if Entity and type(Entity.GetAbsOrigin) == "function" then
+							local ok_p, p = pcall(Entity.GetAbsOrigin, ec)
+							if ok_p and p then pos = p end
+						end
+						if Camp and type(Camp.GetType) == "function" then
+							local ok_t, ct = pcall(Camp.GetType, ec)
+							if ok_t and type(ct) == "number" then tier = H.clamp(ct, 0, 3) end
+						end
 					end
-					out[#out + 1] = { id = i, pos = pos, tier = tier }
+					if pos then
+						out[#out + 1] = { id = i, pos = pos, tier = tier }
+					end
 				end
 			end
 		end
@@ -2794,7 +2595,7 @@ function H.pick_camp(pos, used, for_farm, cur_min)
 	H.load_camps()
 	local best, bsc = nil, math.huge
 	for _, c in ipairs(S.camps) do
-		if not S.camp_disabled[c.id] and not used[c.id] then
+		if not used[c.id] then
 			if for_farm and S.camp_cleared[c.id] == cur_min then goto next_c end
 			local d = H.dist2d(pos, c.pos)
 			local en = H.count_enemies(c.pos, 900)
@@ -2829,7 +2630,7 @@ function H.run_stack_unit(u, used, cur_min)
 		return
 	end
 	local camp = S.unit_camp[idx]
-	if (not camp) or S.camp_disabled[camp.id] or used[camp.id] then
+	if (not camp) or used[camp.id] then
 		camp = H.pick_camp(up, used, false, cur_min)
 		S.unit_camp[idx] = camp
 	end
@@ -2868,7 +2669,7 @@ function H.run_farm_unit(me, u, used, now, cur_min)
 		return
 	end
 	local camp = S.unit_camp[idx]
-	if (not camp) or S.camp_disabled[camp.id] or used[camp.id] or S.camp_cleared[camp.id] == cur_min then
+	if (not camp) or used[camp.id] or S.camp_cleared[camp.id] == cur_min then
 		camp = H.pick_camp(up, used, true, cur_min)
 		S.unit_camp[idx] = camp
 	end
@@ -3126,7 +2927,6 @@ function H.update_trackers(me, now)
 					tot_a = tot_a + 1
 					if rec.vis and pos then
 						vis_a = vis_a + 1
-						S.enemy_mem[id] = { uname = NPC.GetUnitName(h) or "", pos = pos, seen_at = now }
 					end
 				end
 			end
@@ -3141,26 +2941,6 @@ function H.update_trackers(me, now)
 
 	for k, p in pairs(S.projs) do
 		if now > (p.impact_at or 0) + 0.3 then S.projs[k] = nil end
-	end
-
-	-- Update cached towers & outposts for Tactical Map
-	if now >= S.towers_t then
-		S.towers_t = now + 2.5
-		local tws, ops = {}, {}
-		for _, u in ipairs(NPCs.GetAll() or {}) do
-			if H.alive_npc(u) and NPC.IsStructure(u) then
-				local un = NPC.GetUnitName(u) or ""
-				local p = Entity.GetAbsOrigin(u)
-				if p then
-					if un:find("tower", 1, true) then
-						tws[#tws + 1] = { pos = p, is_ally = Entity.IsSameTeam(u, me) }
-					elseif un:find("watch_tower", 1, true) then
-						ops[#ops + 1] = { pos = p, is_ally = Entity.IsSameTeam(u, me) }
-					end
-				end
-			end
-		end
-		S.towers, S.outposts = tws, ops
 	end
 end
 
@@ -3584,8 +3364,6 @@ end
 
 function H.set_all_mode(mode)
 	S.mode = (mode == "follow") and nil or mode
-	S.cmd_target = nil
-	if mode == "hold" then S.hold_stop = true end
 	for _, u in ipairs(S.units) do
 		local id = H.idx(u)
 		S.unit_mode[id] = nil
@@ -3617,7 +3395,7 @@ function H.tick_creeps(me, now)
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
 		local um = S.unit_mode[id]
-		if um == "push_near" then
+		if um == "push" then
 			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0))
 		elseif um == "push_max" then
 			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1))
@@ -3625,26 +3403,17 @@ function H.tick_creeps(me, now)
 			H.run_stack_unit(u, used_camps, cur_min)
 		elseif um == "farm" and ui.farm_on:Get() then
 			H.run_farm_unit(me, u, used_camps, now, cur_min)
-		elseif um == "hold" then
-			H.hold_all({ u }, Entity.GetAbsOrigin(u))
 		else
 			auto_list[#auto_list + 1] = u
 		end
 	end
 	if #auto_list == 0 then return end
-	if S.mode == "dance" then
-		S.active_target = nil
-		if ui.dance_center:Get() == 0 then S.dance_center = Entity.GetAbsOrigin(me) end
-		if ui.dance_center:Get() == 2 and H.attackable(S.cmd_target) then S.dance_center = Entity.GetAbsOrigin(S.cmd_target) end
-		return H.carousel(auto_list, now)
-	end
-	if S.mode == "hold" then
-		S.active_target = nil
-		return H.hold_all(auto_list, Entity.GetAbsOrigin(me))
-	end
 	if S.mode == "push" then
-		local pt = H.push_units(me, auto_list, now, nil)
-		S.active_target = pt
+		S.active_target = H.push_units(me, auto_list, now, nil)
+		return
+	end
+	if S.mode == "push_max" then
+		S.active_target = H.push_units(me, auto_list, now, H.pick_lane(me, Entity.GetAbsOrigin(me), 1))
 		return
 	end
 	if S.mode == "stack" then
@@ -3654,26 +3423,6 @@ function H.tick_creeps(me, now)
 	if S.mode == "farm" then
 		for _, u in ipairs(auto_list) do H.run_farm_unit(me, u, used_camps, now, cur_min) end
 		return
-	end
-	if S.mode == "block" then
-		if H.attackable(S.cmd_target) then
-			S.active_target = S.cmd_target
-			H.block_target(auto_list, S.cmd_target)
-			return H.cast_creep_spells(me, auto_list, S.cmd_target, now, false)
-		end
-		S.mode, S.cmd_target = nil, nil
-	end
-	if S.mode == "attack" then
-		if H.attackable(S.cmd_target) then
-			S.active_target = S.cmd_target
-			H.attack_all(auto_list, S.cmd_target)
-			return H.cast_creep_spells(me, auto_list, S.cmd_target, now, false)
-		end
-		S.mode, S.cmd_target = nil, nil
-	end
-	if now < S.recall_until then
-		S.active_target = nil
-		return H.formation(me, auto_list, 180)
 	end
 	local mp = Entity.GetAbsOrigin(me)
 	if ui.uc_mytarget:Get() and H.attackable(S.hero_target) and not Entity.IsSameTeam(S.hero_target, me)
@@ -3695,14 +3444,8 @@ function H.tick_creeps(me, now)
 end
 
 -- ============================================================================
--- Visuals: Status Pill, Unit Panel, Tactical Jungle Map, Badges & Conflict
+-- Visuals: Status Pill, Unit Control Panel, Badges & Conflict Banner
 -- ============================================================================
-function H.map_w2s(wx, wy, mx, my, mw, mh)
-	local nx = (wx - K.MAP_WORLD_MIN) / (K.MAP_WORLD_MAX - K.MAP_WORLD_MIN)
-	local ny = 1.0 - (wy - K.MAP_WORLD_MIN) / (K.MAP_WORLD_MAX - K.MAP_WORLD_MIN)
-	return mx + H.clamp(nx, 0, 1) * mw, my + H.clamp(ny, 0, 1) * mh
-end
-
 function H.draw_status_hud(scr)
 	local h = S.hud
 	if not (ui.status_hud and ui.status_hud:Get()) then h.status_rect = nil; h.status_btns = {}; return end
@@ -3710,28 +3453,27 @@ function H.draw_status_hud(scr)
 	H.ensure_render()
 	local th = H.panel_theme()
 	local ac = th.primary
-	local m_lbl = L("chn_pill_idle")
-	local m_col = Color(111, 214, 111, 255)
+
+	local m_lbl, m_col = L("chn_pill_idle"), Color(111, 214, 111, 255)
 	if S.mode == "push" then m_lbl, m_col = L("chn_pill_push"), Color(255, 195, 70, 255)
+	elseif S.mode == "push_max" then m_lbl, m_col = L("chn_pill_push_max"), Color(255, 160, 60, 255)
 	elseif S.mode == "stack" then m_lbl, m_col = L("chn_pill_stack"), Color(90, 215, 255, 255)
-	elseif S.mode == "farm" then m_lbl, m_col = L("chn_pill_farm"), Color(135, 230, 115, 255)
-	elseif S.mode == "block" then m_lbl, m_col = L("chn_pill_block"), Color(255, 130, 90, 255)
-	elseif S.mode == "dance" then m_lbl, m_col = L("chn_pill_dance"), Color(205, 145, 255, 255)
-	elseif S.mode == "hold" then m_lbl, m_col = L("chn_pill_hold"), Color(185, 190, 200, 255)
-	elseif S.mode == "attack" then m_lbl, m_col = L("chn_pill_atk"), Color(255, 95, 95, 255) end
+	elseif S.mode == "farm" then m_lbl, m_col = L("chn_pill_farm"), Color(135, 230, 115, 255) end
 
 	local status_txt = m_lbl .. " • " .. tostring(#S.units)
-	local thr_lbl = (S.threat_state == "DARK") and L("chn_map_dark") or ((S.threat_state == "RISK") and L("chn_map_risk") or L("chn_map_safe"))
+	local thr_lbl = (S.threat_state == "DARK") and L("chn_thr_dark") or ((S.threat_state == "RISK") and L("chn_thr_risk") or L("chn_thr_safe"))
 	local thr_col = (S.threat_state == "DARK") and Color(235, 95, 90, 255) or ((S.threat_state == "RISK") and Color(255, 195, 70, 255) or Color(111, 214, 111, 255))
 	local thr_txt = thr_lbl .. " " .. tostring(S.vis_alive) .. "/" .. tostring(S.tot_alive)
 
-	local u_lbl, map_lbl = L("chn_pill_units"), L("chn_pill_map")
-	local u_bw = H.text_size(R.font_b, 11, u_lbl).x + 18
-	local map_bw = H.text_size(R.font_b, 11, map_lbl).x + 18
-	local st_w = math.max(96, H.text_size(R.font_b, 12, status_txt).x + 14)
-	local th_w = H.text_size(R.font_b, 11, thr_txt).x + 14
+	local u_lbl = L("chn_pill_units")
+	local st_sz = H.text_size(R.font_b, 12, status_txt)
+	local th_sz = H.text_size(R.font_b, 11, thr_txt)
+	local u_sz = H.text_size(R.font_b, 11, u_lbl)
+	local u_bw = math.max(58, math.floor(u_sz.x + 20))
+	local st_w = math.max(82, math.floor(st_sz.x + 14))
+	local th_w = math.floor(th_sz.x + 14)
 	local hh = 34
-	local full_w = 38 + st_w + th_w + u_bw + map_bw + 18
+	local full_w = 38 + st_w + th_w + u_bw + 10
 	local edge_dock = (ui.edge_dock and ui.edge_dock:Get() == true)
 	local x, py, right_side, docked
 	if edge_dock then
@@ -3749,12 +3491,11 @@ function H.draw_status_hud(scr)
 		x = math.floor(H.clamp(h.status_pos.x, 6, math.max(6, scr.x - full_w - 6)))
 		py = math.floor(H.clamp(h.status_pos.y, 6, scr.y - hh - 6))
 		h.status_pos.x, h.status_pos.y = x, py
-		right_side, docked = false, false
-		h.status_folded = false
+		right_side, docked, h.status_folded = false, false, false
 	end
 
 	local open = edge_dock and (1 - H.hud_motion("chn_st_fold", h.status_folded, 0.22)) or 1
-	local body_w = math.floor(82 + (full_w - 82) * open + 0.5)
+	local body_w = math.floor(72 + (full_w - 72) * open + 0.5)
 	local px = (edge_dock and right_side) and (x + full_w - body_w) or x
 	h.status_rect = { x = px, y = py, w = body_w, h = hh }
 	h.status_btns = {}
@@ -3766,25 +3507,20 @@ function H.draw_status_hud(scr)
 	end
 	if open > 0.72 then
 		local cx = px + 36
-		Render.Text(R.font_b, 12, status_txt, Vec2(cx, py + 9), m_col)
+		Render.Text(R.font_b, 12, status_txt, Vec2(cx, math.floor(py + (hh - st_sz.y) * 0.5)), m_col)
 		cx = cx + st_w
-		Render.Text(R.font_b, 11, thr_txt, Vec2(cx, py + 10), thr_col)
-		cx = cx + th_w
+		Render.FilledRect(Vec2(cx - 5, py + 9), Vec2(cx - 4, py + hh - 9), Color(255, 255, 255, 26), 1)
+		Render.Text(R.font_b, 11, thr_txt, Vec2(cx + 2, math.floor(py + (hh - th_sz.y) * 0.5)), thr_col)
+		cx = cx + th_w + 2
+		local uon = (ui.pnl_on and ui.pnl_on:Get() and h.pnl_open)
 		local uhov = Input.IsCursorInRect(cx, py + 5, u_bw, 24)
-		local uon = h.pnl_open
-		H.panel_fill(cx, py + 5, u_bw, 24, H.panel_alpha(uon and ac or th.button_background, uhov and 0.95 or (uon and 0.35 or 0.75)), 6)
-		Render.Rect(Vec2(cx, py + 5), Vec2(cx + u_bw, py + 29), uon and ac or th.outline, 6, Enum.DrawFlags.RoundCornersAll, 1)
-		Render.Text(R.font_b, 11, u_lbl, Vec2(cx + 9, py + 10), uon and Color(255, 255, 255, 255) or th.primary_widgets_text)
+		H.panel_fill(cx, py + 5, u_bw, 24, H.panel_alpha(uon and ac or th.button_background, uhov and 0.95 or (uon and 0.40 or 0.78)), 12)
+		Render.Rect(Vec2(cx, py + 5), Vec2(cx + u_bw, py + 29), uon and ac or th.outline, 12, Enum.DrawFlags.RoundCornersAll, 1)
+		Render.Text(R.font_b, 11, u_lbl, Vec2(math.floor(cx + (u_bw - u_sz.x) * 0.5), math.floor(py + 5 + (24 - u_sz.y) * 0.5)), uon and Color(255, 255, 255, 255) or th.active_widgets_text)
 		h.status_btns[#h.status_btns + 1] = { id = "toggle_pnl", x = cx, y = py + 5, w = u_bw, h = 24 }
-		cx = cx + u_bw + 6
-		local mhov = Input.IsCursorInRect(cx, py + 5, map_bw, 24)
-		local mon = h.map_open
-		H.panel_fill(cx, py + 5, map_bw, 24, H.panel_alpha(mon and ac or th.button_background, mhov and 0.95 or (mon and 0.35 or 0.75)), 6)
-		Render.Rect(Vec2(cx, py + 5), Vec2(cx + map_bw, py + 29), mon and ac or th.outline, 6, Enum.DrawFlags.RoundCornersAll, 1)
-		Render.Text(R.font_b, 11, map_lbl, Vec2(cx + 9, py + 10), mon and Color(255, 255, 255, 255) or th.primary_widgets_text)
-		h.status_btns[#h.status_btns + 1] = { id = "toggle_map", x = cx, y = py + 5, w = map_bw, h = 24 }
 	elseif docked then
-		Render.Text(R.font_b, 11, tostring(#S.units), Vec2(px + 38, py + 10), m_col)
+		local csz = H.text_size(R.font_b, 12, tostring(#S.units))
+		Render.Text(R.font_b, 12, tostring(#S.units), Vec2(px + 38, math.floor(py + (hh - csz.y) * 0.5)), m_col)
 	end
 end
 
@@ -3794,201 +3530,102 @@ function H.draw_unit_panel(scr)
 	H.ensure_render()
 	local th = H.panel_theme()
 	local ac = th.primary
-	local row_h = (ui.pnl_compact and ui.pnl_compact:Get()) and 22 or 26
-	local w = 312
+	local compact = (ui.pnl_compact and ui.pnl_compact:Get() == true)
+	local row_h = compact and 26 or 30
+	local btn_w = 40
+	local btn_gap = 4
+	local modes = {
+		{ k = "follow", lbl = L("chn_pnl_fol") },
+		{ k = "push", lbl = L("chn_pnl_psh") },
+		{ k = "push_max", lbl = L("chn_pnl_max") },
+		{ k = "stack", lbl = L("chn_pnl_stk") },
+		{ k = "farm", lbl = L("chn_pnl_frm") },
+	}
+	local left_col = 136
+	local w = left_col + (#modes * btn_w) + ((#modes - 1) * btn_gap) + 12
 	local n_rows = math.max(1, math.min(8, #S.units))
-	local hh = 58 + n_rows * row_h + 8
+	local hh = 64 + n_rows * row_h + 10
 	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - w - 6)))
 	local py = math.floor(H.clamp(h.pnl_pos.y, 6, math.max(6, scr.y - hh - 6)))
 	h.pnl_pos.x, h.pnl_pos.y = px, py
 	h.pnl_rect = { x = px, y = py, w = w, h = hh }
 	h.pnl_btns = {}
-	H.panel_frame(px, py, w, hh, th, th.main_background, 10, 0.94, false)
+	H.panel_frame(px, py, w, hh, th, th.main_background, 10, 0.95, false)
 
-	Render.Text(R.font_b, 12, L("chn_pnl_title") .. " (" .. #S.units .. ")", Vec2(px + 12, py + 8), th.active_widgets_text)
-	local cx_x = px + w - 24
-	h.pnl_btns[#h.pnl_btns + 1] = { id = "close_pnl", x = cx_x, y = py + 6, w = 18, h = 18 }
-	Render.Text(R.font_b, 12, "×", Vec2(cx_x + 4, py + 6), Input.IsCursorInRect(cx_x, py + 6, 18, 18) and ac or th.primary_widgets_text)
+	-- Header
+	local title_txt = L("chn_pnl_title") .. " (" .. tostring(#S.units) .. ")"
+	local t_sz = H.text_size(R.font_b, 12, title_txt)
+	Render.Text(R.font_b, 12, title_txt, Vec2(px + 12, math.floor(py + (28 - t_sz.y) * 0.5)), th.active_widgets_text)
+	local cx_x, cx_y = px + w - 26, py + 5
+	local xhov = Input.IsCursorInRect(cx_x, cx_y, 18, 18)
+	local xsz = H.text_size(R.font_b, 11, "X")
+	H.panel_fill(cx_x, cx_y, 18, 18, Color(255, 255, 255, xhov and 34 or 12), 4)
+	Render.Text(R.font_b, 11, "X", Vec2(math.floor(cx_x + (18 - xsz.x) * 0.5), math.floor(cx_y + (18 - xsz.y) * 0.5)), xhov and ac or th.primary_widgets_text)
+	h.pnl_btns[#h.pnl_btns + 1] = { id = "close_pnl", x = cx_x, y = cx_y, w = 18, h = 18 }
 
-	-- ALL buttons row
-	local modes = {
-		{ k = "follow", lbl = L("chn_pnl_fol") },
-		{ k = "push_near", lbl = L("chn_pnl_psh") },
-		{ k = "push_max", lbl = L("chn_pnl_max") },
-		{ k = "stack", lbl = L("chn_pnl_stk") },
-		{ k = "farm", lbl = L("chn_pnl_frm") },
-		{ k = "hold", lbl = L("chn_pnl_hld") },
-	}
-	Render.Text(R.font_b, 10, L("chn_pnl_all"), Vec2(px + 12, py + 31), th.section_group_text)
-	local bx0 = px + 56
-	local bw = 38
+	-- Divider
+	Render.FilledRect(Vec2(px + 10, py + 29), Vec2(px + w - 10, py + 30), Color(255, 255, 255, 16))
+
+	-- ALL row
+	local all_y = py + 35
+	local all_sz = H.text_size(R.font_b, 10, L("chn_pnl_all"))
+	Render.Text(R.font_b, 10, L("chn_pnl_all"), Vec2(px + 12, math.floor(all_y + (20 - all_sz.y) * 0.5)), th.section_group_text)
 	for i, m in ipairs(modes) do
-		local bx = bx0 + (i - 1) * (bw + 3)
-		local by = py + 28
-		local hov = Input.IsCursorInRect(bx, by, bw, 19)
-		local act = (m.k == "follow" and S.mode == nil) or (m.k == "push_near" and S.mode == "push") or (m.k == S.mode)
-		H.panel_fill(bx, by, bw, 19, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.42 or 0.72)), 4)
-		Render.Text(R.font_b, 10, m.lbl, Vec2(bx + 7, by + 3), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
-		h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = by, w = bw, h = 19 }
+		local bx = px + left_col + (i - 1) * (btn_w + btn_gap)
+		local by = all_y
+		local act = (m.k == "follow" and S.mode == nil) or (S.mode == m.k)
+		local hov = Input.IsCursorInRect(bx, by, btn_w, 20)
+		H.panel_fill(bx, by, btn_w, 20, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.45 or 0.72)), 5)
+		Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + 20), act and ac or th.outline, 5, Enum.DrawFlags.RoundCornersAll, 1)
+		local lsz = H.text_size(R.font_b, 10, m.lbl)
+		Render.Text(R.font_b, 10, m.lbl, Vec2(math.floor(bx + (btn_w - lsz.x) * 0.5), math.floor(by + (20 - lsz.y) * 0.5)), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
+		h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = by, w = btn_w, h = 20 }
 	end
 
+	-- Empty state
 	if #S.units == 0 then
-		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(px + 12, py + 58), th.primary_widgets_text)
+		local esz = H.text_size(R.font_n, 11, L("chn_pnl_empty"))
+		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), py + 66), th.primary_widgets_text)
 		return
 	end
+
+	-- Unit rows (UTF-8 safe names, full short labels, exact centering)
+	local bh = row_h - 8
 	for i = 1, math.min(8, #S.units) do
 		local u = S.units[i]
 		local uid = H.idx(u)
-		local ry = py + 54 + (i - 1) * row_h
-		local nm = (NPC.GetUnitName(u) or "unit"):gsub("^npc_dota_neutral_", ""):gsub("^npc_dota_", "")
-		if #nm > 13 then nm = nm:sub(1, 13) end
+		local ry = py + 62 + (i - 1) * row_h
+		local nm = (NPC.GetUnitName(u) or "unit"):gsub("^npc_dota_neutral_", ""):gsub("^npc_dota_", ""):gsub("_", " ")
+		nm = H.utf8_trunc(nm, 12)
 		local hp_p = H.hp_pct(u)
 		local hc = (hp_p > 55) and Color(110, 224, 135, 255) or ((hp_p > 28) and Color(255, 200, 75, 255) or Color(240, 88, 88, 255))
-		Render.Text(R.font_b, 10, nm, Vec2(px + 12, ry + 3), th.active_widgets_text)
-		Render.FilledRect(Vec2(px + 12, ry + row_h - 5), Vec2(px + 12 + 88, ry + row_h - 2), Color(255, 255, 255, 22), 1)
-		Render.FilledRect(Vec2(px + 12, ry + row_h - 5), Vec2(px + 12 + math.floor(88 * H.clamp(hp_p / 100, 0, 1)), ry + row_h - 2), hc, 1)
-		local cur_m = S.unit_mode[uid] or "follow"
+		local bar_w = 114
+
+		Render.FilledCircle(Vec2(px + 15, ry + 8), 2.8, hc)
+		Render.Text(R.font_b, 10, nm, Vec2(px + 22, ry + 2), th.active_widgets_text)
+		local hp_txt = string.format("%.0f%%", hp_p)
+		local hsz = H.text_size(R.font_n, 9, hp_txt)
+		Render.Text(R.font_n, 9, hp_txt, Vec2(px + 12 + bar_w - hsz.x, ry + 3), hc)
+
+		local bar_y = ry + row_h - 9
+		Render.FilledRect(Vec2(px + 12, bar_y), Vec2(px + 12 + bar_w, bar_y + 4), Color(255, 255, 255, 22), 2)
+		Render.FilledRect(Vec2(px + 12, bar_y), Vec2(px + 12 + math.max(2, math.floor(bar_w * H.clamp(hp_p / 100, 0, 1))), bar_y + 4), hc, 2)
+
+		local cur_m = S.unit_mode[uid] or S.mode or "follow"
 		for j, m in ipairs(modes) do
-			local bx = px + 108 + (j - 1) * 32
-			local by = ry + 1
+			local bx = px + left_col + (j - 1) * (btn_w + btn_gap)
+			local by = ry + 3
 			local act = (cur_m == m.k)
-			local hov = Input.IsCursorInRect(bx, by, 29, row_h - 6)
-			H.panel_fill(bx, by, 29, row_h - 6, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.48 or 0.55)), 4)
-			Render.Text(R.font_b, 9, m.lbl:sub(1, 3), Vec2(bx + 4, by + 2), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
-			h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = 29, h = row_h - 6 }
-		end
-	end
-end
-
-function H.draw_farm_map(scr, now)
-	local h = S.hud
-	if not (ui.map_on and ui.map_on:Get()) or not h.map_open then h.map_rect = nil; h.map_btns = {}; h.hover_camp = nil; return end
-	H.load_hud_prefs()
-	H.load_camps()
-	H.ensure_render()
-	local th = H.panel_theme()
-	local ac = th.primary
-	local w, hh = 380, 424
-	local px = math.floor(H.clamp(h.map_pos.x, 6, math.max(6, scr.x - w - 6)))
-	local py = math.floor(H.clamp(h.map_pos.y, 6, math.max(6, scr.y - hh - 6)))
-	h.map_pos.x, h.map_pos.y = px, py
-	h.map_rect = { x = px, y = py, w = w, h = hh }
-	h.map_btns = {}
-	h.hover_camp = nil
-	H.panel_frame(px, py, w, hh, th, th.main_background, 10, 0.96, false)
-
-	Render.Text(R.font_b, 13, L("chn_map_title"), Vec2(px + 12, py + 9), th.active_widgets_text)
-	local cx_btn = px + w - 24
-	h.map_btns[#h.map_btns + 1] = { id = "close_map", x = cx_btn, y = py + 7, w = 18, h = 18 }
-	Render.Text(R.font_b, 13, "×", Vec2(cx_btn + 4, py + 7), Input.IsCursorInRect(cx_btn, py + 7, 18, 18) and ac or th.primary_widgets_text)
-
-	local mx, my, mw, mh = px + 10, py + 32, w - 20, 356
-	local mstyle = ui.map_style and ui.map_style:Get() or 0
-	if not R.map_tex_tried then
-		R.map_tex_tried = true
-		R.map_tex = H.img(K.MAP_IMG)
-	end
-	if R.map_tex then
-		Render.Image(R.map_tex, Vec2(mx, my), Vec2(mw, mh), (mstyle == 2) and Color(210, 218, 226, 255) or Color(155, 178, 192, 255), 6, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), (mstyle == 2) and 0 or 0.65)
-		Render.FilledRect(Vec2(mx, my), Vec2(mx + mw, my + mh), Color(8, 12, 18, 78), 6, Enum.DrawFlags.RoundCornersAll)
-	else
-		Render.FilledRect(Vec2(mx, my), Vec2(mx + mw, my + mh), Color(18, 23, 28, 255), 6, Enum.DrawFlags.RoundCornersAll)
-		local rx1, ry1 = H.map_w2s(-7200, 4800, mx, my, mw, mh)
-		local rx2, ry2 = H.map_w2s(7200, -4800, mx, my, mw, mh)
-		Render.Line(Vec2(rx1, ry1), Vec2(rx2, ry2), Color(42, 92, 128, 165), 8.0)
-	end
-	Render.Rect(Vec2(mx, my), Vec2(mx + mw, my + mh), Color(255, 255, 255, 26), 6, Enum.DrawFlags.RoundCornersAll, 1)
-
-	-- Towers & Outposts
-	if ui.map_towers:Get() then
-		for _, tw in ipairs(S.towers) do
-			local tx, ty = H.map_w2s(tw.pos.x, tw.pos.y, mx, my, mw, mh)
-			Render.FilledRect(Vec2(tx - 2.5, ty - 2.5), Vec2(tx + 2.5, ty + 2.5), tw.is_ally and Color(90, 220, 120, 230) or Color(235, 90, 85, 230), 1)
-		end
-		for _, op in ipairs(S.outposts) do
-			local ox, oy = H.map_w2s(op.pos.x, op.pos.y, mx, my, mw, mh)
-			Render.FilledCircle(Vec2(ox, oy), 2.8, op.is_ally and Color(80, 210, 255, 235) or Color(255, 160, 60, 235))
-		end
-	end
-
-	-- Camps (click to toggle)
-	local cur_min = math.floor(H.dota_time() / 60)
-	local cmx, cmy = Input.GetCursorPos()
-	for _, c in ipairs(S.camps) do
-		local sx, sy = H.map_w2s(c.pos.x, c.pos.y, mx, my, mw, mh)
-		local dis = (S.camp_disabled[c.id] == true)
-		local clr = (S.camp_cleared[c.id] == cur_min)
-		local r = (c.tier == 3) and 7.0 or ((c.tier == 2) and 5.6 or 4.6)
-		local col = dis and Color(90, 94, 102, 185) or (clr and Color(115, 122, 134, 195) or ((mstyle == 1) and ac or Color(118, 224, 118, 240)))
-		Render.FilledCircle(Vec2(sx, sy), r + 1.5, Color(10, 12, 16, 225))
-		if c.tier == 3 and not dis then Render.Circle(Vec2(sx, sy), r + 2.2, Color(255, 205, 75, 230), 1.4) end
-		Render.FilledCircle(Vec2(sx, sy), r, col)
-		if dis then
-			Render.Line(Vec2(sx - 3, sy - 3), Vec2(sx + 3, sy + 3), Color(235, 92, 86, 225), 1.4)
-			Render.Line(Vec2(sx + 3, sy - 3), Vec2(sx - 3, sy + 3), Color(235, 92, 86, 225), 1.4)
-		end
-		if math.abs(cmx - sx) <= 9 and math.abs(cmy - sy) <= 9 then
-			h.hover_camp = { camp = c, sx = sx, sy = sy, dis = dis, clr = clr }
-			Render.Circle(Vec2(sx, sy), r + 3.5, Color(255, 255, 255, 240), 1.2)
-		end
-		h.map_btns[#h.map_btns + 1] = { id = "camp", cid = c.id, x = sx - 9, y = sy - 9, w = 18, h = 18 }
-	end
-
-	-- Enemy fog memory
-	if ui.map_enemies:Get() then
-		for _, m in pairs(S.enemy_mem) do
-			if m.pos and (now - (m.seen_at or 0)) <= 20 then
-				local ex, ey = H.map_w2s(m.pos.x, m.pos.y, mx, my, mw, mh)
-				local hi = m.uname ~= "" and H.img("panorama/images/heroes/icons/" .. m.uname .. "_png.vtex_c") or nil
-				if hi then
-					Render.Image(hi, Vec2(ex - 7, ey - 7), Vec2(14, 14), Color(255, 255, 255, 210), 7, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-				else
-					Render.FilledCircle(Vec2(ex, ey), 4.0, Color(235, 85, 85, 220))
-				end
+			local hov = Input.IsCursorInRect(bx, by, btn_w, bh)
+			H.panel_fill(bx, by, btn_w, bh, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.48 or 0.58)), 4)
+			if act then
+				Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + bh), ac, 4, Enum.DrawFlags.RoundCornersAll, 1)
 			end
+			local lsz = H.text_size(R.font_b, 10, m.lbl)
+			Render.Text(R.font_b, 10, m.lbl, Vec2(math.floor(bx + (btn_w - lsz.x) * 0.5), math.floor(by + (bh - lsz.y) * 0.5)), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
+			h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
 		end
 	end
-
-	-- Controlled units on map
-	if ui.map_units:Get() then
-		for _, u in ipairs(S.units) do
-			if H.alive_npc(u) then
-				local up = Entity.GetAbsOrigin(u)
-				local ux, uy = H.map_w2s(up.x, up.y, mx, my, mw, mh)
-				local cmp = S.unit_camp[H.idx(u)]
-				if cmp and cmp.pos then
-					local tx, ty = H.map_w2s(cmp.pos.x, cmp.pos.y, mx, my, mw, mh)
-					Render.Line(Vec2(ux, uy), Vec2(tx, ty), Color(90, 215, 255, 165), 1.3)
-				end
-				Render.FilledCircle(Vec2(ux, uy), 4.2, Color(10, 12, 16, 230))
-				Render.FilledCircle(Vec2(ux, uy), 3.0, Color(80, 215, 255, 255))
-			end
-		end
-	end
-
-	if h.hover_camp and ui.map_tips:Get() then
-		local hc = h.hover_camp
-		local tl = L("chn_map_tier" .. tostring(hc.camp.tier or 1))
-		local st = hc.dis and L("chn_map_disabled") or (hc.clr and L("chn_map_cleared") or tl)
-		local tw = H.text_size(R.font_b, 11, st).x + 12
-		H.panel_fill(hc.sx + 8, hc.sy - 12, tw, 20, Color(12, 14, 18, 235), 4)
-		Render.Text(R.font_b, 11, st, Vec2(hc.sx + 14, hc.sy - 8), th.active_widgets_text)
-	end
-
-	-- Quick bar: Reset / Toggle Push
-	local by = my + mh + 8
-	local b1 = { id = "reset_camps", x = mx, y = by, w = 110, h = 22 }
-	h.map_btns[#h.map_btns + 1] = b1
-	H.panel_fill(b1.x, b1.y, b1.w, b1.h, H.panel_alpha(th.button_background, 0.85), 5)
-	Render.Text(R.font_b, 10, L("chn_map_all"), Vec2(b1.x + 42, b1.y + 5), th.active_widgets_text)
-	local b2 = { id = "push_all", x = mx + 118, y = by, w = 110, h = 22 }
-	h.map_btns[#h.map_btns + 1] = b2
-	H.panel_fill(b2.x, b2.y, b2.w, b2.h, H.panel_alpha((S.mode == "push") and ac or th.button_background, 0.85), 5)
-	Render.Text(R.font_b, 10, L("chn_pill_push"), Vec2(b2.x + 40, b2.y + 5), (S.mode == "push") and Color(255, 255, 255, 255) or th.active_widgets_text)
-	local b3 = { id = "stack_all", x = mx + 236, y = by, w = 110, h = 22 }
-	h.map_btns[#h.map_btns + 1] = b3
-	H.panel_fill(b3.x, b3.y, b3.w, b3.h, H.panel_alpha((S.mode == "stack") and ac or th.button_background, 0.85), 5)
-	Render.Text(R.font_b, 10, L("chn_pill_stack"), Vec2(b3.x + 40, b3.y + 5), (S.mode == "stack") and Color(255, 255, 255, 255) or th.active_widgets_text)
 end
 
 function H.hud_on_key(data)
@@ -4002,8 +3639,10 @@ function H.hud_on_key(data)
 	if is_down then
 		for _, b in ipairs(h.status_btns or {}) do
 			if in_rect(b) then
-				if b.id == "toggle_pnl" then h.pnl_open = not h.pnl_open
-				elseif b.id == "toggle_map" then h.map_open = not h.map_open end
+				if b.id == "toggle_pnl" then
+					if ui.pnl_on and not ui.pnl_on:Get() then ui.pnl_on:Set(true) end
+					h.pnl_open = not h.pnl_open
+				end
 				return false
 			end
 		end
@@ -4015,20 +3654,9 @@ function H.hud_on_key(data)
 				return false
 			end
 		end
-		for _, b in ipairs(h.map_btns or {}) do
-			if in_rect(b) then
-				if b.id == "close_map" then h.map_open = false
-				elseif b.id == "camp" then S.camp_disabled[b.cid] = not S.camp_disabled[b.cid] or nil; H.save_hud_prefs()
-				elseif b.id == "reset_camps" then S.camp_disabled = {}; S.camp_cleared = {}; H.save_hud_prefs()
-				elseif b.id == "push_all" then H.set_all_mode(S.mode == "push" and "follow" or "push")
-				elseif b.id == "stack_all" then H.set_all_mode(S.mode == "stack" and "follow" or "stack") end
-				return false
-			end
-		end
 		if H.can_drag_hud() then
 			if in_rect(h.status_rect) then h.drag_target = "status"; h.drag_ox = mx - h.status_pos.x; h.drag_oy = my - h.status_pos.y; return false end
 			if in_rect(h.pnl_rect) then h.drag_target = "pnl"; h.drag_ox = mx - h.pnl_pos.x; h.drag_oy = my - h.pnl_pos.y; return false end
-			if in_rect(h.map_rect) then h.drag_target = "map"; h.drag_ox = mx - h.map_pos.x; h.drag_oy = my - h.map_pos.y; return false end
 		end
 	elseif is_up and h.drag_target then
 		h.drag_target = nil
@@ -4046,8 +3674,7 @@ function H.hud_update_drag()
 	end
 	local mx, my = Input.GetCursorPos()
 	if h.drag_target == "status" then h.status_pos.x = mx - h.drag_ox; h.status_pos.y = my - h.drag_oy
-	elseif h.drag_target == "pnl" then h.pnl_pos.x = mx - h.drag_ox; h.pnl_pos.y = my - h.drag_oy
-	elseif h.drag_target == "map" then h.map_pos.x = mx - h.drag_ox; h.map_pos.y = my - h.drag_oy end
+	elseif h.drag_target == "pnl" then h.pnl_pos.x = mx - h.drag_ox; h.pnl_pos.y = my - h.drag_oy end
 end
 
 function H.draw_world(me, scr, now)
@@ -4263,199 +3890,6 @@ function H.check_conflict()
 	end
 	S.builtin_conflict = act
 end
-
--- ============================================================================
--- Config Profiles (tinker_pro.lua CHN1 with CRC16)
--- ============================================================================
-function H.cfg_schema()
-	return {
-		{ k = "pf", w = "pen_first" }, { k = "dc", w = "df_combo" }, { k = "hr", w = "hitrun" },
-		{ k = "kd", w = "keep_dist" }, { k = "tr", w = "target_rad" }, { k = "mm", w = "move_mode" },
-		{ k = "zs", w = "z_show" }, { k = "za", w = "z_autokill" }, { k = "zr", w = "z_resurrect" },
-		{ k = "ho", w = "hog_on" }, { k = "ha", w = "hog_ally_hp" }, { k = "hs", w = "hog_self_hp" },
-		{ k = "hp", w = "hog_proj" }, { k = "hm", w = "hog_min_allies" }, { k = "da", w = "df_auto" },
-		{ k = "dh", w = "df_hp" }, { k = "ug", w = "uc_guard" }, { k = "ub", w = "uc_block_clicks" },
-		{ k = "ur", w = "uc_rate" }, { k = "uf", w = "uc_fight" }, { k = "uc", w = "uc_focus" },
-		{ k = "us", w = "uc_spells" }, { k = "uh", w = "uc_harpy" }, { k = "hw", w = "uc_hurricane" },
-		{ k = "pg", w = "uc_purge" }, { k = "sk", w = "uc_skeletons" }, { k = "pl", w = "push_lane" },
-		{ k = "pr", w = "push_rad" }, { k = "lh", w = "push_lasthit" }, { k = "pt", w = "push_tower" },
-		{ k = "ss", w = "stack_sec" }, { k = "fh", w = "farm_hp" }, { k = "pa", w = "pers_auto" },
-		{ k = "pm", w = "pers_mode" }, { k = "rc", w = "pers_recall" }, { k = "ui", w = "ui_style" },
-	}
-end
-
-function H.cfg_crc16(s)
-	local crc = 0xFFFF
-	for i = 1, #s do
-		crc = crc ~ string.byte(s, i)
-		for _ = 1, 8 do
-			if (crc & 1) ~= 0 then crc = (crc >> 1) ~ 0xA001 else crc = crc >> 1 end
-		end
-	end
-	return string.format("%04X", crc & 0xFFFF)
-end
-
-function H.cfg_clean_name(n)
-	local s = tostring(n or ""):gsub("[\r\n:;=%|]", ""):gsub("^%s+", ""):gsub("%s+$", "")
-	if #s > 28 then s = s:sub(1, 28) end
-	return s
-end
-
-function H.cfg_status(txt)
-	if ui.cfg_status then
-		local s = tostring(txt or "")
-		ui.cfg_status:ForceLocalization(s)
-		ui.cfg_status:Name(s)
-	end
-end
-
-function H.cfg_capture()
-	local snap = {}
-	for _, e in ipairs(H.cfg_schema()) do
-		local w = ui[e.w]
-		if w then snap[e.k] = w:Get() end
-	end
-	return snap
-end
-
-function H.cfg_apply(snap)
-	if type(snap) ~= "table" then return end
-	for _, e in ipairs(H.cfg_schema()) do
-		local w = ui[e.w]
-		local v = snap[e.k]
-		if w and v ~= nil then pcall(w.Set, w, v) end
-	end
-	refresh_disabled()
-end
-
-function H.cfg_encode(name, snap)
-	local parts = {}
-	for _, e in ipairs(H.cfg_schema()) do
-		local v = snap[e.k]
-		if v ~= nil then
-			local sv = (type(v) == "boolean") and (v and "1" or "0") or tostring(v)
-			parts[#parts + 1] = e.k .. "=" .. sv
-		end
-	end
-	local body = H.cfg_clean_name(name) .. ";" .. table.concat(parts, ",")
-	return K.CFG_PREFIX .. ":" .. H.cfg_crc16(body) .. ":" .. body
-end
-
-function H.cfg_decode(code)
-	local s = tostring(code or ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local pfx, crc, body = s:match("^([^:]+):([0-9A-Fa-f]+):(.+)$")
-	if pfx ~= K.CFG_PREFIX or not body then return nil, nil end
-	if H.cfg_crc16(body) ~= crc:upper() then return nil, nil end
-	local nm, kv = body:match("^([^;]*);(.*)$")
-	if not kv then return nil, nil end
-	local snap = {}
-	local sch_map = {}
-	for _, e in ipairs(H.cfg_schema()) do sch_map[e.k] = ui[e.w] end
-	for k, v in kv:gmatch("([a-z]+)=([^,]+)") do
-		local w = sch_map[k]
-		if w then
-			local cur = w:Get()
-			if type(cur) == "boolean" then snap[k] = (v == "1")
-			elseif type(cur) == "number" then snap[k] = tonumber(v) end
-		end
-	end
-	return H.cfg_clean_name(nm), snap
-end
-
-function H.cfg_refresh_dd(sel)
-	local list = { L("chn_cfg_std") }
-	for _, n in ipairs(S.cfg.names) do list[#list + 1] = n end
-	ui.cfg_list:Update(list)
-	local idx = 0
-	if sel then
-		for i, n in ipairs(S.cfg.names) do if n == sel then idx = i; break end end
-	end
-	ui.cfg_list:Set(idx)
-end
-
-function H.cfg_save_store()
-	local lines = {}
-	for _, n in ipairs(S.cfg.names) do
-		if S.cfg.entries[n] then lines[#lines + 1] = H.cfg_encode(n, S.cfg.entries[n]) end
-	end
-	if Config and type(Config.WriteString) == "function" then
-		Config.WriteString(K.DB_KEY, "presets_v1", table.concat(lines, "\n"))
-	end
-end
-
-function H.cfg_load_store()
-	if S.cfg.loaded then return end
-	S.cfg.loaded = true
-	if Config and type(Config.ReadString) == "function" then
-		local raw = Config.ReadString(K.DB_KEY, "presets_v1", "")
-		if type(raw) == "string" and raw ~= "" then
-			for ln in raw:gmatch("[^\r\n]+") do
-				local nm, snap = H.cfg_decode(ln)
-				if nm and nm ~= "" and snap then
-					if not S.cfg.entries[nm] then S.cfg.names[#S.cfg.names + 1] = nm end
-					S.cfg.entries[nm] = snap
-				end
-			end
-		end
-	end
-	H.cfg_refresh_dd()
-end
-
-ui.cfg_load:SetCallback(function()
-	H.cfg_load_store()
-	local idx = ui.cfg_list:Get()
-	if idx == 0 then H.cfg_status(L("chn_cfg_std")); return end
-	local nm = S.cfg.names[idx]
-	if nm and S.cfg.entries[nm] then H.cfg_apply(S.cfg.entries[nm]); H.cfg_status(string.format(L("chn_cfg_s_loaded"), nm)) end
-end)
-ui.cfg_save:SetCallback(function()
-	H.cfg_load_store()
-	local nm = H.cfg_clean_name(ui.cfg_name:Get())
-	if nm == "" then nm = S.cfg.names[ui.cfg_list:Get()] or "Preset" end
-	if not S.cfg.entries[nm] then S.cfg.names[#S.cfg.names + 1] = nm end
-	S.cfg.entries[nm] = H.cfg_capture()
-	H.cfg_save_store()
-	H.cfg_refresh_dd(nm)
-	H.cfg_status(string.format(L("chn_cfg_s_saved"), nm))
-end)
-ui.cfg_rename:SetCallback(function()
-	H.cfg_load_store()
-	local idx = ui.cfg_list:Get()
-	local old = S.cfg.names[idx]
-	local nm = H.cfg_clean_name(ui.cfg_name:Get())
-	if not old or nm == "" or old == nm then return end
-	S.cfg.entries[nm] = S.cfg.entries[old]; S.cfg.entries[old] = nil
-	S.cfg.names[idx] = nm
-	H.cfg_save_store(); H.cfg_refresh_dd(nm)
-end)
-ui.cfg_del:SetCallback(function()
-	H.cfg_load_store()
-	local idx = ui.cfg_list:Get()
-	local old = S.cfg.names[idx]
-	if not old then return end
-	S.cfg.entries[old] = nil
-	table.remove(S.cfg.names, idx)
-	H.cfg_save_store(); H.cfg_refresh_dd()
-	H.cfg_status(string.format(L("chn_cfg_s_del"), old))
-end)
-ui.cfg_export:SetCallback(function()
-	local nm = H.cfg_clean_name(ui.cfg_name:Get())
-	if nm == "" then nm = "ChenPro" end
-	local code = H.cfg_encode(nm, H.cfg_capture())
-	if ui.cfg_code then ui.cfg_code:Set(code) end
-	H.cfg_status(string.format(L("chn_cfg_s_exp"), #code))
-end)
-ui.cfg_import:SetCallback(function()
-	local raw = ui.cfg_code and ui.cfg_code:Get() or ""
-	local nm, snap = H.cfg_decode(raw)
-	if not nm or not snap then H.cfg_status(L("chn_cfg_s_err")); return end
-	H.cfg_load_store()
-	if not S.cfg.entries[nm] then S.cfg.names[#S.cfg.names + 1] = nm end
-	S.cfg.entries[nm] = snap
-	H.cfg_apply(snap)
-	H.cfg_save_store(); H.cfg_refresh_dd(nm)
-	H.cfg_status(string.format(L("chn_cfg_s_imp"), nm))
-end)
 
 -- ============================================================================
 -- GitHub Auto-Updater (puck_pro.lua exact + tinker_pro cross-script stacking)
@@ -5254,7 +4688,6 @@ local script = {}
 function script.OnScriptsLoaded()
 	H.upd_dedup_on_load()
 	H.upd_refresh_ui()
-	H.cfg_load_store()
 	refresh_disabled()
 end
 
@@ -5368,29 +4801,11 @@ function script.OnUpdate()
 	H.tick_pending_vec(now)
 	H.update_trackers(me, now)
 
-	-- Mode hotkeys
+	-- Automation hotkeys (Auto-Push, Auto-Stack, Auto-Farm, Persuade)
 	if not Input.IsInputCaptured() then
-		local cur_t = Input.GetNearestHeroToCursor and Input.GetNearestHeroToCursor(S.team, Enum.TeamType.TEAM_ENEMY)
-			or (Input.GetNearestUnitToCursor and Input.GetNearestUnitToCursor(S.team, Enum.TeamType.TEAM_ENEMY))
-		if ui.map_key:IsPressed() then S.hud.map_open = not S.hud.map_open end
-		if ui.key_attack:IsPressed() and H.attackable(cur_t) then S.mode, S.cmd_target = "attack", cur_t end
-		if ui.key_block:IsPressed() and H.attackable(cur_t) then S.mode, S.cmd_target = "block", cur_t end
-		if ui.key_dance:IsPressed() then
-			if S.mode == "dance" then S.mode = nil
-			else
-				S.mode, S.dance_t0, S.cmd_target = "dance", now, H.attackable(cur_t) and cur_t or nil
-				S.dance_center = (ui.dance_center:Get() == 1 and Input.GetWorldCursorPos())
-					or (ui.dance_center:Get() == 2 and S.cmd_target and Entity.GetAbsOrigin(S.cmd_target))
-					or Entity.GetAbsOrigin(me)
-			end
-		end
 		if ui.key_push:IsPressed() then S.mode = (S.mode == "push") and nil or "push" end
 		if ui.stack_key:IsPressed() then S.mode = (S.mode == "stack") and nil or "stack" end
 		if ui.farm_key:IsPressed() then S.mode = (S.mode == "farm") and nil or "farm" end
-		if ui.key_hold:IsPressed() then
-			if S.mode == "hold" then S.mode = nil else S.mode, S.hold_stop = "hold", true end
-		end
-		if ui.key_recall:IsPressed() then S.mode = nil; S.recall_until = now + 4.0 end
 		if ui.pers_key:IsPressed() then H.run_persuade(me, now, true) end
 	end
 
@@ -5436,7 +4851,6 @@ function script.OnDraw()
 	H.draw_world(me, scr, now)
 	H.draw_status_hud(scr)
 	H.draw_unit_panel(scr)
-	H.draw_farm_map(scr, now)
 	H.draw_inv_badges(me)
 	H.draw_toasts(scr, now)
 	H.draw_conflict(scr)
@@ -5445,8 +4859,8 @@ end
 function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared = {}, {}, {}
-	S.mode, S.cmd_target, S.active_target, S.hero_target, S.dance_center = nil, nil, nil, nil, nil
-	S.pending_vec, S.hog_alert, S.toasts, S.projs, S.enemy_mem = nil, nil, {}, {}, {}
+	S.mode, S.active_target, S.hero_target = nil, nil, nil
+	S.pending_vec, S.hog_alert, S.toasts, S.projs = nil, nil, {}, {}
 	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0 }
 	S.last_game_time = nil
 end

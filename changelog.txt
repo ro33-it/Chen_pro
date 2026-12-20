@@ -1,3 +1,17 @@
+[v1.0.2]
+ru:
+- Исправлен краш debug.log в load_camps (50k+ ошибок attempt to index userdata value 'c') — переведено на Entity.GetAbsOrigin(ec) + Camp.GetType(ec)
+- Исправлено отображение панели «Юниты Чена»: убрана обрезка кириллицы (:sub(1,3)), кнопки увеличены и выровнены по центру, добавлен % HP
+- Переработан Status HUD: убрана кнопка карты, исправлено выравнивание и работа с панелью юнитов
+- Полностью удалены вкладка «Профили», тактическая карта леса и лишние режимы (Атака курсора, Блок, Хоровод, Hold, Сбор)
+- Контроллер крипов и Автопуш/Стак/Фарм сделаны аккуратнее (детали убраны в шестерёнки); вкладка «Дополнительно» перестроена по образцу invoker_pro.lua
+en:
+- Fixed debug.log crash in load_camps (attempt to index userdata value 'c') — switched to Entity.GetAbsOrigin(ec) + Camp.GetType(ec)
+- Fixed Unit Panel rendering: removed broken UTF-8 :sub(1,3) slicing, widened & centered buttons, added HP% readout
+- Rebuilt Status Pill: removed map button, improved alignment and panel toggle
+- Removed Config Profiles, Tactical Jungle Map, and extra modes (Attack cursor, Block, Carousel, Hold, Recall)
+- Cleaned Creep Controller and Auto-Push/Stack/Farm menus into Gears; reorganized Additional Settings to match invoker_pro.lua
+
 [v1.0.1]
 ru:
 - Начальный релиз Chen Pro v1.0.1 (патч 7.42a / Umbrella API v2.0)
