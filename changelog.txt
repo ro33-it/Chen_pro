@@ -1,3 +1,15 @@
+[v1.0.5]
+ru:
+- Переработана панель «Настройки предметов» в 4 компактные строки с выпадающими окнами: Использование предметов, Командные предметы, Условия предметов, Сбитие Линки
+- В «Использование предметов» добавлены 5 развёрнутых категорий (73 проверенных предмета: Важные, Полу-важные, Другие, Дополнительные и Нейтральные 7.42a)
+- В «Сбитие Линки» добавлены Penitence + 18 предметов с перетаскиванием приоритета
+- В «Приоритет крипов» возвращён развёрнутый список и 3 крипа из v3.0.0 (Ghost, Ancient Frog, Warpine Raider — всего 21)
+en:
+- Rebuilt Item Settings into 4 compact popup rows: Item Usage, Team Items, Item Conditions, Linken Breaker
+- Added 5 expanded item categories inside Item Usage (73 verified items: Important, Semi-important, Other, Additional, and 7.42a Neutrals)
+- Expanded Linken Breaker to Penitence + 18 targetable items with drag priority
+- Restored expanded Creep Priority list and 3 creeps from v3.0.0 (Ghost, Ancient Frog, Warpine Raider — 21 total)
+
 [v1.0.4]
 ru:
 - HUD и панель юнитов вынесены в отдельную вкладку «Панели»

@@ -1,4 +1,4 @@
--- Chen Pro v1.0.4 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.5 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -277,7 +277,7 @@ local localization = qLocalization.new({
 		chn_tab_extra = "Additional",
 		chn_group_core = "Core & Combat",
 		chn_group_zealot = "Zealot / Martyrdom (7.42a)",
-		chn_group_items = "Items",
+		chn_group_items = "Item Settings",
 		chn_group_upd = "Auto Update",
 		chn_group_hog = "Hand of God & Saves",
 		chn_group_auto = "Interrupt & Killsteal",
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.4 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.5 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -351,16 +351,37 @@ local localization = qLocalization.new({
 		chn_z_oy = "Label height (px)",
 		chn_z_scale = "Label scale (%)",
 
-		-- Items
+		-- Items (4-row panel matching invoker_pro / Umbrella style)
+		chn_item_use_lbl = "Item Usage",
+		chn_item_team_lbl = "Team Items",
+		chn_item_cond_lbl = "Item Conditions",
 		chn_items_on = "Use items",
-		chn_off_items = "Offensive & control",
-		chn_sup_items = "Save & aura items",
-		chn_linken_items = "Linken breakers",
-		chn_neu_off = "Offensive neutrals",
-		chn_neu_def = "Defensive neutrals",
-		chn_wand_auto = "Auto Wand / Stick / Faerie",
-		chn_gear_wand = "Wand settings",
-		chn_wand_hp = "Wand HP%",
+		chn_items_imp = "Important items",
+		chn_items_semi = "Semi-important items",
+		chn_items_other = "Other items",
+		chn_items_add = "Additional items",
+		chn_items_neu = "Neutral items",
+		chn_blink_dist = "Blink distance from target",
+		chn_pike_mode = "Hurricane Pike mode",
+		chn_pike_push = "Push away",
+		chn_pike_off = "Disabled",
+		chn_team_greaves = "If allies",
+		chn_team_mek = "If allies",
+		chn_team_bearing = "If allies",
+		chn_team_drum = "If allies",
+		chn_team_pipe = "If allies",
+		chn_team_crimson = "If allies",
+		chn_team_fmt = "%d nearby",
+		chn_bkb_enemies = "BKB: min enemies",
+		chn_bkb_hp = "BKB: if HP below",
+		chn_use_in_stun = "Use on stunned",
+		chn_bloodstone_hp = "If HP below",
+		chn_wand_hp = "If HP below",
+		chn_soul_ring_hp = "If HP above",
+		chn_neu_save_hp = "Defensive neutrals HP%",
+		chn_hex_no_overlap = "Don't overlap Hex / stun",
+		chn_root_in_hex = "Use Root in Hex",
+		chn_linken_items = "Linken Breaker",
 
 		-- Updater (puck_pro parity)
 		chn_upd_mode = "Mode",
@@ -368,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.4",
+		chn_upd_status_lbl = "v1.0.5",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -562,7 +583,7 @@ local localization = qLocalization.new({
 		chn_tab_extra = "Дополнительно",
 		chn_group_core = "Ядро и Комбо",
 		chn_group_zealot = "Фанатик / Martyrdom (7.42a)",
-		chn_group_items = "Предметы",
+		chn_group_items = "Настройки предметов",
 		chn_group_upd = "Автообновление",
 		chn_group_hog = "Hand of God и Сейвы",
 		chn_group_auto = "Сбив и Киллстил",
@@ -576,7 +597,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.4 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.5 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -636,16 +657,37 @@ local localization = qLocalization.new({
 		chn_z_oy = "Высота над врагом (пкс)",
 		chn_z_scale = "Размер метки (%)",
 
-		-- Items
+		-- Предметы (4 строки как в invoker_pro / Umbrella)
+		chn_item_use_lbl = "Использование предметов",
+		chn_item_team_lbl = "Командные предметы",
+		chn_item_cond_lbl = "Условия предметов",
 		chn_items_on = "Использовать предметы",
-		chn_off_items = "Атакующие и контроль",
-		chn_sup_items = "Сейв и ауры",
-		chn_linken_items = "Сбив Linken's",
-		chn_neu_off = "Атакующие нейтралки",
-		chn_neu_def = "Защитные нейтралки",
-		chn_wand_auto = "Авто Wand / Stick / Faerie",
-		chn_gear_wand = "Настройки Wand",
-		chn_wand_hp = "Порог HP Wand %",
+		chn_items_imp = "Важные предметы",
+		chn_items_semi = "Полу-важные предметы",
+		chn_items_other = "Другие предметы",
+		chn_items_add = "Дополнительные предметы",
+		chn_items_neu = "Нейтральные предметы",
+		chn_blink_dist = "Расстояние Blink от цели",
+		chn_pike_mode = "Режим Hurricane Pike",
+		chn_pike_push = "Оттолкнуть",
+		chn_pike_off = "Выкл",
+		chn_team_greaves = "Если союзников",
+		chn_team_mek = "Если союзников",
+		chn_team_bearing = "Если союзников",
+		chn_team_drum = "Если союзников",
+		chn_team_pipe = "Если союзников",
+		chn_team_crimson = "Если союзников",
+		chn_team_fmt = "%d рядом",
+		chn_bkb_enemies = "BKB: мин. врагов",
+		chn_bkb_hp = "BKB: если HP меньше",
+		chn_use_in_stun = "Использовать в станы",
+		chn_bloodstone_hp = "Если HP меньше чем",
+		chn_wand_hp = "Если HP меньше чем",
+		chn_soul_ring_hp = "Если HP больше чем",
+		chn_neu_save_hp = "Защитные нейтралки HP%",
+		chn_hex_no_overlap = "Не перекрывать Hex / стан",
+		chn_root_in_hex = "Использовать Root в Hex",
+		chn_linken_items = "Сбитие Линки",
 
 		-- Updater (puck_pro parity)
 		chn_upd_mode = "Режим",
@@ -653,7 +695,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.4",
+		chn_upd_status_lbl = "v1.0.5",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -852,8 +894,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.4",
-	DUP_GUARD_MIN_VER = { 1, 0, 4 },
+	VERSION = "v1.0.5",
+	DUP_GUARD_MIN_VER = { 1, 0, 5 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -870,21 +912,30 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"HUD и панель юнитов вынесены в отдельную вкладку «Панели»",
-			"Контроллер крипов перенесён во вкладку «Дополнительно»",
-			"Holy Persuasion перенесён во вкладку «Юниты», из названия убрана подпись (7.42a)",
-			"Панель «Предметы» сделана компактной как в invoker_pro.lua: списки предметов и спеллов свёрнуты в выпадающие меню",
-			"Раздел «Сбив и Киллстил» перенесён во вкладку «Основные»",
+			"Переработана панель «Настройки предметов» в 4 компактные строки с выпадающими окнами: Использование предметов, Командные предметы, Условия предметов, Сбитие Линки",
+			"В «Использование предметов» добавлены 5 развёрнутых категорий (73 проверенных предмета: Важные, Полу-важные, Другие, Дополнительные и Нейтральные 7.42a)",
+			"В «Сбитие Линки» добавлены Penitence + 18 предметов с перетаскиванием приоритета",
+			"В «Приоритет крипов» возвращён развёрнутый список и 3 крипа из v3.0.0 (Ghost, Ancient Frog, Warpine Raider — всего 21)",
 		},
 		en = {
-			"Moved HUD & Unit Panel into a dedicated Panels tab",
-			"Moved Creep Controller into the Additional tab",
-			"Moved Holy Persuasion into the Units tab and removed the (7.42a) label",
-			"Cleaned up the Items panel to match invoker_pro.lua: item and tool lists are collapsed inside MultiSelect popups",
-			"Moved Interrupt & Killsteal into the Main tab",
+			"Rebuilt Item Settings into 4 compact popup rows: Item Usage, Team Items, Item Conditions, Linken Breaker",
+			"Added 5 expanded item categories inside Item Usage (73 verified items: Important, Semi-important, Other, Additional, and 7.42a Neutrals)",
+			"Expanded Linken Breaker to Penitence + 18 targetable items with drag priority",
+			"Restored expanded Creep Priority list and 3 creeps from v3.0.0 (Ghost, Ancient Frog, Warpine Raider — 21 total)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.5",
+			ru = {
+				"4-строчная панель «Настройки предметов» (73 предмета в 5 категориях, пороги командных предметов, условия, сбитие Линки на 19 слотов)",
+				"Развёрнутый «Приоритет крипов» (21 крип, возвращены Ghost, Ancient Frog, Warpine Raider)",
+			},
+			en = {
+				"4-row Item Settings panel (73 items in 5 categories, team item sliders, conditions, 19-slot Linken Breaker)",
+				"Expanded Creep Priority list (21 creeps, restored Ghost, Ancient Frog, Warpine Raider)",
+			},
+		},
 		{
 			ver = "v1.0.4",
 			ru = {
@@ -936,51 +987,109 @@ local K = {
 		zealot = { name = "chen_zealot", menu = "chen_zealot", range = 0, cast_pt = 0.0, target = "none" },
 	},
 	ITEMS = {
+		-- Important
+		bkb = { name = "item_black_king_bar", menu = "item_black_king_bar", icon = "panorama/images/items/black_king_bar_png.vtex_c", range = 0, target = "none", def = false },
 		hex = { name = "item_sheepstick", menu = "item_sheepstick", icon = "panorama/images/items/sheepstick_png.vtex_c", range = 800, target = "unit", int = true, linken = true },
+		nullifier = { name = "item_nullifier", menu = "item_nullifier", icon = "panorama/images/items/nullifier_png.vtex_c", range = 900, target = "unit", linken = true },
+		abyssal = { name = "item_abyssal_blade", menu = "item_abyssal_blade", icon = "panorama/images/items/abyssal_blade_png.vtex_c", range = 160, target = "unit", int = true, linken = true },
 		orchid = { name = "item_orchid", menu = "item_orchid", icon = "panorama/images/items/orchid_png.vtex_c", range = 900, target = "unit", linken = true },
 		bloodthorn = { name = "item_bloodthorn", menu = "item_bloodthorn", icon = "panorama/images/items/bloodthorn_png.vtex_c", range = 900, target = "unit", linken = true },
+		blink = { name = "item_blink", aliases = { "item_arcane_blink", "item_swift_blink", "item_overwhelming_blink", "item_blink" }, menu = "item_blink", icon = "panorama/images/items/blink_png.vtex_c", range = 1200, target = "pos", def = false },
+		refresher = { name = "item_refresher", aliases = { "item_refresher", "item_refresher_shard" }, menu = "item_refresher", icon = "panorama/images/items/refresher_png.vtex_c", range = 0, target = "none", def = false },
+		-- Semi-important
 		atos = { name = "item_rod_of_atos", menu = "item_rod_of_atos", icon = "panorama/images/items/rod_of_atos_png.vtex_c", range = 1100, target = "unit", linken = true },
 		gungnir = { name = "item_gungir", menu = "item_gungir", icon = "panorama/images/items/gungir_png.vtex_c", range = 1100, target = "pos" },
+		halberd = { name = "item_heavens_halberd", menu = "item_heavens_halberd", icon = "panorama/images/items/heavens_halberd_png.vtex_c", range = 500, target = "unit", linken = true },
+		harpoon = { name = "item_harpoon", menu = "item_harpoon", icon = "panorama/images/items/harpoon_png.vtex_c", range = 700, target = "unit", linken = true },
+		diffusal = { name = "item_diffusal_blade", menu = "item_diffusal_blade", icon = "panorama/images/items/diffusal_blade_png.vtex_c", range = 600, target = "unit", linken = true },
+		disperser = { name = "item_disperser", menu = "item_disperser", icon = "panorama/images/items/disperser_png.vtex_c", range = 600, target = "unit", linken = true },
+		ethereal = { name = "item_ethereal_blade", menu = "item_ethereal_blade", icon = "panorama/images/items/ethereal_blade_png.vtex_c", range = 800, target = "unit", linken = true },
+		dagon = { name = "item_dagon_5", aliases = { "item_dagon", "item_dagon_2", "item_dagon_3", "item_dagon_4", "item_dagon_5" }, menu = "item_dagon_5", icon = "panorama/images/items/dagon_5_png.vtex_c", range = 700, target = "unit", ks = true, linken = true },
+		shiva = { name = "item_shivas_guard", menu = "item_shivas_guard", icon = "panorama/images/items/shivas_guard_png.vtex_c", range = 900, target = "none" },
+		veil = { name = "item_veil_of_discord", menu = "item_veil_of_discord", icon = "panorama/images/items/veil_of_discord_png.vtex_c", range = 1000, target = "pos" },
+		hurricane_pike = { name = "item_hurricane_pike", menu = "item_hurricane_pike", icon = "panorama/images/items/hurricane_pike_png.vtex_c", range = 650, target = "unit", linken = true },
+		force = { name = "item_force_staff", menu = "item_force_staff", icon = "panorama/images/items/force_staff_png.vtex_c", range = 750, target = "unit", linken = true },
+		-- Other
 		eul = { name = "item_cyclone", menu = "item_cyclone", icon = "panorama/images/items/cyclone_png.vtex_c", range = 550, target = "unit", int = true, linken = true },
 		wind_waker = { name = "item_wind_waker", menu = "item_wind_waker", icon = "panorama/images/items/wind_waker_png.vtex_c", range = 550, target = "unit", int = true, save = true, linken = true },
-		nullifier = { name = "item_nullifier", menu = "item_nullifier", icon = "panorama/images/items/nullifier_png.vtex_c", range = 900, target = "unit", linken = true },
-		solar_crest = { name = "item_solar_crest", menu = "item_solar_crest", icon = "panorama/images/items/solar_crest_png.vtex_c", range = 1000, target = "ally", save = true },
-		pavise = { name = "item_pavise", menu = "item_pavise", icon = "panorama/images/items/pavise_png.vtex_c", range = 1000, target = "ally", save = true },
-		glimmer = { name = "item_glimmer_cape", menu = "item_glimmer_cape", icon = "panorama/images/items/glimmer_cape_png.vtex_c", range = 600, target = "ally", save = true },
-		lotus = { name = "item_lotus_orb", menu = "item_lotus_orb", icon = "panorama/images/items/lotus_orb_png.vtex_c", range = 900, target = "ally", save = true },
-		mekansm = { name = "item_mekansm", menu = "item_mekansm", icon = "panorama/images/items/mekansm_png.vtex_c", range = 1200, target = "none", heal = true },
-		greaves = { name = "item_guardian_greaves", menu = "item_guardian_greaves", icon = "panorama/images/items/guardian_greaves_png.vtex_c", range = 1200, target = "none", heal = true },
-		pipe = { name = "item_pipe", menu = "item_pipe", icon = "panorama/images/items/pipe_png.vtex_c", range = 1200, target = "none", aoe = true },
-		crimson = { name = "item_crimson_guard", menu = "item_crimson_guard", icon = "panorama/images/items/crimson_guard_png.vtex_c", range = 1200, target = "none", aoe = true },
-		drum = { name = "item_ancient_janggo", menu = "item_ancient_janggo", icon = "panorama/images/items/ancient_janggo_png.vtex_c", range = 1200, target = "none" },
-		bearing = { name = "item_boots_of_bearing", menu = "item_boots_of_bearing", icon = "panorama/images/items/boots_of_bearing_png.vtex_c", range = 1200, target = "none" },
-		locket = { name = "item_holy_locket", menu = "item_holy_locket", icon = "panorama/images/items/holy_locket_png.vtex_c", range = 500, target = "ally", heal = true },
-		force = { name = "item_force_staff", menu = "item_force_staff", icon = "panorama/images/items/force_staff_png.vtex_c", range = 750, target = "unit", linken = true },
-		dagon = { name = "item_dagon_5", aliases = { "item_dagon", "item_dagon_2", "item_dagon_3", "item_dagon_4", "item_dagon_5" }, menu = "item_dagon_5", icon = "panorama/images/items/dagon_5_png.vtex_c", range = 700, target = "unit", ks = true, linken = true },
 		vessel = { name = "item_spirit_vessel", menu = "item_spirit_vessel", icon = "panorama/images/items/spirit_vessel_png.vtex_c", range = 950, target = "unit" },
 		urn = { name = "item_urn_of_shadows", menu = "item_urn_of_shadows", icon = "panorama/images/items/urn_of_shadows_png.vtex_c", range = 950, target = "unit" },
-		veil = { name = "item_veil_of_discord", menu = "item_veil_of_discord", icon = "panorama/images/items/veil_of_discord_png.vtex_c", range = 1000, target = "pos" },
-		shiva = { name = "item_shivas_guard", menu = "item_shivas_guard", icon = "panorama/images/items/shivas_guard_png.vtex_c", range = 900, target = "none" },
+		essence_distiller = { name = "item_essence_distiller", menu = "item_essence_distiller", icon = "panorama/images/items/essence_distiller_png.vtex_c", range = 850, target = "unit" },
+		crellas_crozier = { name = "item_crellas_crozier", menu = "item_crellas_crozier", icon = "panorama/images/items/crellas_crozier_png.vtex_c", range = 850, target = "none" },
+		bloodslinger = { name = "item_bloodslinger", menu = "item_bloodslinger", icon = "panorama/images/items/bloodslinger_png.vtex_c", range = 1200, target = "pos" },
+		blood_grenade = { name = "item_blood_grenade", menu = "item_blood_grenade", icon = "panorama/images/items/blood_grenade_png.vtex_c", range = 900, target = "pos" },
+		meteor_hammer = { name = "item_meteor_hammer", menu = "item_meteor_hammer", icon = "panorama/images/items/meteor_hammer_png.vtex_c", range = 600, target = "pos", def = false },
+		starforge = { name = "item_starforge", menu = "item_starforge", icon = "panorama/images/items/starforge_png.vtex_c", range = 600, target = "pos", def = false },
+		skypiercer = { name = "item_skypiercer", menu = "item_skypiercer", icon = "panorama/images/items/skypiercer_png.vtex_c", range = 500, target = "unit", linken = true },
+		caduceus = { name = "item_caduceus", menu = "item_caduceus", icon = "panorama/images/items/caduceus_png.vtex_c", range = 850, target = "unit", linken = true },
+		bloodstone = { name = "item_bloodstone", menu = "item_bloodstone", icon = "panorama/images/items/bloodstone_png.vtex_c", range = 0, target = "none", def = false },
+		blade_mail = { name = "item_blade_mail", menu = "item_blade_mail", icon = "panorama/images/items/blade_mail_png.vtex_c", range = 0, target = "none", def = false },
+		manta = { name = "item_manta", menu = "item_manta", icon = "panorama/images/items/manta_png.vtex_c", range = 0, target = "none", def = false },
+		mjollnir = { name = "item_mjollnir", menu = "item_mjollnir", icon = "panorama/images/items/mjollnir_png.vtex_c", range = 900, target = "ally", def = false },
+		ghost = { name = "item_ghost", menu = "item_ghost", icon = "panorama/images/items/ghost_png.vtex_c", range = 0, target = "none", def = false },
+		-- Additional (support / aura / utility / consumables)
+		greaves = { name = "item_guardian_greaves", menu = "item_guardian_greaves", icon = "panorama/images/items/guardian_greaves_png.vtex_c", range = 1200, target = "none", heal = true, team = "team_greaves_n" },
+		mekansm = { name = "item_mekansm", menu = "item_mekansm", icon = "panorama/images/items/mekansm_png.vtex_c", range = 1200, target = "none", heal = true, team = "team_mek_n" },
+		locket = { name = "item_holy_locket", menu = "item_holy_locket", icon = "panorama/images/items/holy_locket_png.vtex_c", range = 500, target = "ally", heal = true },
+		glimmer = { name = "item_glimmer_cape", menu = "item_glimmer_cape", icon = "panorama/images/items/glimmer_cape_png.vtex_c", range = 600, target = "ally", save = true },
+		lotus = { name = "item_lotus_orb", menu = "item_lotus_orb", icon = "panorama/images/items/lotus_orb_png.vtex_c", range = 900, target = "ally", save = true },
+		solar_crest = { name = "item_solar_crest", menu = "item_solar_crest", icon = "panorama/images/items/solar_crest_png.vtex_c", range = 1000, target = "ally", save = true },
+		pavise = { name = "item_pavise", menu = "item_pavise", icon = "panorama/images/items/pavise_png.vtex_c", range = 1000, target = "ally", save = true },
+		pipe = { name = "item_pipe", menu = "item_pipe", icon = "panorama/images/items/pipe_png.vtex_c", range = 1200, target = "none", aoe = true, team = "team_pipe_n" },
+		crimson = { name = "item_crimson_guard", menu = "item_crimson_guard", icon = "panorama/images/items/crimson_guard_png.vtex_c", range = 1200, target = "none", aoe = true, team = "team_crimson_n" },
+		drum = { name = "item_ancient_janggo", menu = "item_ancient_janggo", icon = "panorama/images/items/ancient_janggo_png.vtex_c", range = 1200, target = "none", team = "team_drum_n" },
+		bearing = { name = "item_boots_of_bearing", menu = "item_boots_of_bearing", icon = "panorama/images/items/boots_of_bearing_png.vtex_c", range = 1200, target = "none", team = "team_bearing_n" },
+		soul_ring = { name = "item_soul_ring", menu = "item_soul_ring", icon = "panorama/images/items/soul_ring_png.vtex_c", range = 0, target = "none" },
+		phase_boots = { name = "item_phase_boots", menu = "item_phase_boots", icon = "panorama/images/items/phase_boots_png.vtex_c", range = 0, target = "none" },
 		wand = { name = "item_magic_wand", aliases = { "item_magic_stick", "item_magic_wand" }, menu = "item_magic_wand", icon = "panorama/images/items/magic_wand_png.vtex_c", range = 0, target = "none" },
 		faerie = { name = "item_faerie_fire", menu = "item_faerie_fire", icon = "panorama/images/items/faerie_fire_png.vtex_c", range = 0, target = "none" },
 		-- Neutral Items (verified 7.42a/7.38+)
-		n_seeds = { name = "item_seeds_of_serenity", menu = "item_seeds_of_serenity", icon = "panorama/images/items/seeds_of_serenity_png.vtex_c", range = 350, target = "pos", neutral = true, heal = true },
+		n_jidi = { name = "item_jidi_pollen_bag", menu = "item_jidi_pollen_bag", icon = "panorama/images/items/jidi_pollen_bag_png.vtex_c", range = 850, target = "none", neutral = true },
+		n_crip = { name = "item_crippling_crossbow", menu = "item_crippling_crossbow", icon = "panorama/images/items/crippling_crossbow_png.vtex_c", range = 700, target = "unit", neutral = true },
+		n_fallen = { name = "item_fallen_sky", menu = "item_fallen_sky", icon = "panorama/images/items/fallen_sky_png.vtex_c", range = 1200, target = "pos", neutral = true, def = false },
+		n_brick = { name = "item_brick", menu = "item_brick", icon = "panorama/images/items/brick_png.vtex_c", range = 600, target = "unit", neutral = true },
+		n_heavy = { name = "item_heavy_blade", menu = "item_heavy_blade", icon = "panorama/images/items/heavy_blade_png.vtex_c", range = 700, target = "pos", neutral = true },
+		n_demon = { name = "item_demonicon", menu = "item_demonicon", icon = "panorama/images/items/demonicon_png.vtex_c", range = 900, target = "none", neutral = true },
+		n_rift = { name = "item_riftshadow_prism", menu = "item_riftshadow_prism", icon = "panorama/images/items/riftshadow_prism_png.vtex_c", range = 900, target = "none", neutral = true },
+		n_kobold = { name = "item_kobold_cup", menu = "item_kobold_cup", icon = "panorama/images/items/kobold_cup_png.vtex_c", range = 1000, target = "none", neutral = true },
 		n_ash = { name = "item_ash_legion_shield", menu = "item_ash_legion_shield", icon = "panorama/images/items/ash_legion_shield_png.vtex_c", range = 800, target = "none", neutral = true, save = true },
+		n_seeds = { name = "item_seeds_of_serenity", menu = "item_seeds_of_serenity", icon = "panorama/images/items/seeds_of_serenity_png.vtex_c", range = 350, target = "pos", neutral = true, heal = true },
 		n_polly = { name = "item_polliwog_charm", menu = "item_polliwog_charm", icon = "panorama/images/items/polliwog_charm_png.vtex_c", range = 1000, target = "ally", neutral = true, heal = true },
 		n_safety = { name = "item_safety_bubble", menu = "item_safety_bubble", icon = "panorama/images/items/safety_bubble_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
 		n_ess = { name = "item_essence_ring", menu = "item_essence_ring", icon = "panorama/images/items/essence_ring_png.vtex_c", range = 0, target = "none", neutral = true, heal = true },
-		n_asc = { name = "item_ascetic_cap", menu = "item_ascetic_cap", icon = "panorama/images/items/ascetic_cap_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
 		n_mana = { name = "item_mana_draught", menu = "item_mana_draught", icon = "panorama/images/items/mana_draught_png.vtex_c", range = 0, target = "none", neutral = true },
-		n_crip = { name = "item_crippling_crossbow", menu = "item_crippling_crossbow", icon = "panorama/images/items/crippling_crossbow_png.vtex_c", range = 600, target = "unit", neutral = true },
+		n_mino = { name = "item_minotaur_horn", menu = "item_minotaur_horn", icon = "panorama/images/items/minotaur_horn_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
+		n_psychic = { name = "item_psychic_headband", menu = "item_psychic_headband", icon = "panorama/images/items/psychic_headband_png.vtex_c", range = 650, target = "unit", neutral = true },
+		n_idol = { name = "item_idol_of_screeauk", menu = "item_idol_of_screeauk", icon = "panorama/images/items/idol_of_screeauk_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
+		n_mandible = { name = "item_metamorphic_mandible", menu = "item_metamorphic_mandible", icon = "panorama/images/items/metamorphic_mandible_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
+		n_flicker = { name = "item_flicker", menu = "item_flicker", icon = "panorama/images/items/flicker_png.vtex_c", range = 0, target = "none", neutral = true, save = true, def = false },
+		n_asc = { name = "item_ascetic_cap", menu = "item_ascetic_cap", icon = "panorama/images/items/ascetic_cap_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
 		n_dazz = { name = "item_dandelion_amulet", menu = "item_dandelion_amulet", icon = "panorama/images/items/dandelion_amulet_png.vtex_c", range = 0, target = "none", neutral = true, save = true },
 	},
-	OFF_ITEMS = { "hex", "orchid", "bloodthorn", "atos", "gungnir", "nullifier", "vessel", "urn", "veil", "shiva", "dagon", "drum", "bearing" },
+	ITEMS_IMP = { "bkb", "hex", "nullifier", "abyssal", "orchid", "bloodthorn", "blink", "refresher" },
+	ITEMS_SEMI = { "atos", "gungnir", "halberd", "harpoon", "diffusal", "disperser", "ethereal", "dagon", "shiva", "veil", "hurricane_pike", "force" },
+	ITEMS_OTHER = { "eul", "wind_waker", "vessel", "urn", "essence_distiller", "crellas_crozier", "bloodslinger", "blood_grenade", "meteor_hammer", "starforge", "skypiercer", "caduceus", "bloodstone", "blade_mail", "manta", "mjollnir", "ghost" },
+	ITEMS_ADD = { "greaves", "mekansm", "locket", "glimmer", "lotus", "solar_crest", "pavise", "pipe", "crimson", "drum", "bearing", "soul_ring", "phase_boots", "wand", "faerie" },
+	ITEMS_NEU = { "n_jidi", "n_crip", "n_fallen", "n_brick", "n_heavy", "n_demon", "n_rift", "n_kobold", "n_ash", "n_seeds", "n_polly", "n_safety", "n_ess", "n_mana", "n_mino", "n_psychic", "n_idol", "n_mandible", "n_flicker", "n_asc", "n_dazz" },
+	OFF_ITEMS = {
+		"hex", "abyssal", "bloodthorn", "orchid", "nullifier", "shiva", "veil",
+		"ethereal", "dagon", "gungnir", "atos", "eul", "wind_waker",
+		"vessel", "urn", "essence_distiller", "crellas_crozier", "bloodslinger", "blood_grenade",
+		"meteor_hammer", "starforge", "skypiercer", "caduceus", "diffusal", "disperser",
+		"halberd", "harpoon", "hurricane_pike", "drum", "bearing", "soul_ring", "phase_boots",
+		"bkb", "blink", "bloodstone", "blade_mail", "manta", "mjollnir", "ghost", "refresher",
+	},
 	SUP_ITEMS = { "greaves", "mekansm", "locket", "glimmer", "lotus", "solar_crest", "pavise", "pipe", "crimson", "wind_waker" },
-	LINKEN_ITEMS = { "force", "eul", "atos", "orchid", "nullifier", "hex" },
-	INT_ITEMS = { "hex", "eul", "wind_waker" },
+	LINKEN_ITEMS = {
+		"force", "hurricane_pike", "caduceus", "atos", "eul", "wind_waker",
+		"nullifier", "diffusal", "disperser", "halberd", "harpoon", "skypiercer",
+		"orchid", "bloodthorn", "abyssal", "ethereal", "dagon", "hex",
+	},
+	INT_ITEMS = { "hex", "eul", "wind_waker", "abyssal" },
 	KS_ITEMS = { "dagon" },
-	NEU_OFF = { "n_crip" },
-	NEU_DEF = { "n_ash", "n_seeds", "n_polly", "n_safety", "n_ess", "n_mana" },
+	NEU_OFF = { "n_jidi", "n_crip", "n_fallen", "n_brick", "n_heavy", "n_demon", "n_rift", "n_kobold", "n_psychic" },
+	NEU_DEF = { "n_ash", "n_seeds", "n_polly", "n_safety", "n_ess", "n_mana", "n_mino", "n_idol", "n_mandible", "n_flicker", "n_asc", "n_dazz" },
+	USE_IN_STUN_ITEMS = { "orchid", "bloodthorn", "hex", "nullifier" },
 	BAD_STATES = {
 		Enum.ModifierState.MODIFIER_STATE_INVULNERABLE,
 		Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE,
@@ -1149,6 +1258,9 @@ local K = {
 		{ unit = "npc_dota_neutral_harpy_scout", menu = "harpy_scout", lvl = 2, anc = false, icon = "panorama/images/spellicons/harpy_scout_take_off_png.vtex_c" },
 		{ unit = "npc_dota_neutral_forest_troll_high_priest", menu = "troll_priest", lvl = 3, anc = false, icon = "panorama/images/spellicons/forest_troll_high_priest_heal_png.vtex_c" },
 		{ unit = "npc_dota_neutral_satyr_trickster", menu = "satyr_trickster", lvl = 3, anc = false, icon = "panorama/images/spellicons/satyr_trickster_purge_png.vtex_c" },
+		{ unit = "npc_dota_neutral_ghost", menu = "ghost", lvl = 3, anc = false, icon = "panorama/images/spellicons/ghost_frost_attack_png.vtex_c" },
+		{ unit = "npc_dota_neutral_ancient_frog", menu = "ancient_frog", lvl = 5, anc = false, icon = "panorama/images/spellicons/frogmen_congregation_of_the_deep_png.vtex_c" },
+		{ unit = "npc_dota_neutral_warpine_raider", menu = "warpine_raider", lvl = 5, anc = false, icon = "panorama/images/spellicons/warpine_raider_seed_shot_png.vtex_c" },
 		{ unit = "npc_dota_neutral_black_dragon", menu = "black_dragon", lvl = 6, anc = true, icon = "panorama/images/spellicons/black_dragon_fireball_png.vtex_c" },
 		{ unit = "npc_dota_neutral_big_thunder_lizard", menu = "thunder_lizard", lvl = 6, anc = true, icon = "panorama/images/spellicons/big_thunder_lizard_frenzy_png.vtex_c" },
 		{ unit = "npc_dota_neutral_granite_golem", menu = "granite_golem", lvl = 6, anc = true, icon = "panorama/images/spellicons/granite_golem_hp_aura_png.vtex_c" },
@@ -1424,29 +1536,74 @@ do
 		local list = {}
 		for _, id in ipairs(ids) do
 			local d = K.ITEMS[id]
-			if d then list[#list + 1] = { d.menu, d.icon, true } end
+			if d then list[#list + 1] = { d.menu, d.icon, d.def ~= false } end
 		end
 		return list
 	end
-	ui.items_on = g_items:Switch("chn_items_on", true, "\u{f290}")
-	ui.off_items = g_items:MultiSelect("chn_off_items", build_item_list(K.OFF_ITEMS), false)
-	ui.off_items:Icon("\u{f009}")
-	ui.off_items:DragAllowed(true)
-	ui.sup_items = g_items:MultiSelect("chn_sup_items", build_item_list(K.SUP_ITEMS), false)
-	ui.sup_items:Icon("\u{f3ed}")
-	ui.sup_items:DragAllowed(true)
-	ui.linken_items = g_items:MultiSelect("chn_linken_items", build_item_list(K.LINKEN_ITEMS), false)
+	local team_fmt = L("chn_team_fmt")
+	-- 4 compact rows matching invoker_pro / Umbrella style
+	local l_item_use = g_items:Label("chn_item_use_lbl", "\u{f009}")
+	local g_item_use = l_item_use:Gear("chn_gear_item_use")
+	ui.items_imp = g_item_use:MultiSelect("chn_items_imp", build_item_list(K.ITEMS_IMP), true)
+	ui.items_imp:DragAllowed(true)
+	ui.items_semi = g_item_use:MultiSelect("chn_items_semi", build_item_list(K.ITEMS_SEMI), true)
+	ui.items_semi:DragAllowed(true)
+	ui.items_other = g_item_use:MultiSelect("chn_items_other", build_item_list(K.ITEMS_OTHER), true)
+	ui.items_other:DragAllowed(true)
+	ui.items_add = g_item_use:MultiSelect("chn_items_add", build_item_list(K.ITEMS_ADD), true)
+	ui.items_add:DragAllowed(true)
+	ui.items_neu = g_item_use:MultiSelect("chn_items_neu", build_item_list(K.ITEMS_NEU), true)
+	ui.items_neu:DragAllowed(true)
+	ui.blink_dist = g_item_use:Slider("chn_blink_dist", 100, 900, 450, "%d")
+	ui.blink_dist:Image(K.ITEMS.blink.icon)
+	ui.pike_mode = g_item_use:Combo("chn_pike_mode", { "chn_pike_push", "chn_pike_off" }, 0)
+	ui.pike_mode:Image(K.ITEMS.hurricane_pike.icon)
+
+	local l_item_team = g_items:Label("chn_item_team_lbl", "\u{f4c2}")
+	local g_item_team = l_item_team:Gear("chn_gear_team_items")
+	ui.team_greaves_n = g_item_team:Slider("chn_team_greaves", 1, 5, 2, team_fmt)
+	ui.team_greaves_n:Image(K.ITEMS.greaves.icon)
+	ui.team_mek_n = g_item_team:Slider("chn_team_mek", 1, 5, 2, team_fmt)
+	ui.team_mek_n:Image(K.ITEMS.mekansm.icon)
+	ui.team_bearing_n = g_item_team:Slider("chn_team_bearing", 1, 5, 2, team_fmt)
+	ui.team_bearing_n:Image(K.ITEMS.bearing.icon)
+	ui.team_drum_n = g_item_team:Slider("chn_team_drum", 1, 5, 2, team_fmt)
+	ui.team_drum_n:Image(K.ITEMS.drum.icon)
+	ui.team_pipe_n = g_item_team:Slider("chn_team_pipe", 1, 5, 2, team_fmt)
+	ui.team_pipe_n:Image(K.ITEMS.pipe.icon)
+	ui.team_crimson_n = g_item_team:Slider("chn_team_crimson", 1, 5, 2, team_fmt)
+	ui.team_crimson_n:Image(K.ITEMS.crimson.icon)
+
+	local l_item_cond = g_items:Label("chn_item_cond_lbl", "\u{f1de}")
+	local g_item_cond = l_item_cond:Gear("chn_gear_item_cond")
+	ui.items_on = g_item_cond:Switch("chn_items_on", true, "\u{f290}")
+	ui.bkb_enemies = g_item_cond:Slider("chn_bkb_enemies", 1, 5, 2, "%d")
+	ui.bkb_enemies:Image(K.ITEMS.bkb.icon)
+	ui.bkb_hp = g_item_cond:Slider("chn_bkb_hp", 10, 90, 45, "%d%%")
+	ui.bkb_hp:Image(K.ITEMS.bkb.icon)
+	ui.use_in_stun = g_item_cond:MultiSelect("chn_use_in_stun", build_item_list(K.USE_IN_STUN_ITEMS), true)
+	ui.use_in_stun:Icon("\u{f556}")
+	ui.bloodstone_hp = g_item_cond:Slider("chn_bloodstone_hp", 10, 80, 35, "%d%%")
+	ui.bloodstone_hp:Image(K.ITEMS.bloodstone.icon)
+	ui.wand_hp = g_item_cond:Slider("chn_wand_hp", 10, 70, 32, "%d%%")
+	ui.wand_hp:Image(K.ITEMS.wand.icon)
+	ui.soul_ring_hp = g_item_cond:Slider("chn_soul_ring_hp", 15, 85, 30, "%d%%")
+	ui.soul_ring_hp:Image(K.ITEMS.soul_ring.icon)
+	ui.neu_save_hp = g_item_cond:Slider("chn_neu_save_hp", 15, 85, 45, "%d%%")
+	ui.neu_save_hp:Icon("\u{f132}")
+	ui.hex_no_overlap = g_item_cond:Switch("chn_hex_no_overlap", true, "\u{f017}")
+	ui.root_in_hex = g_item_cond:Switch("chn_root_in_hex", false, K.ITEMS.atos.icon)
+
+	local linken_list = {
+		{ K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true },
+	}
+	for _, id in ipairs(K.LINKEN_ITEMS) do
+		local d = K.ITEMS[id]
+		if d then linken_list[#linken_list + 1] = { d.menu, d.icon, true } end
+	end
+	ui.linken_items = g_items:MultiSelect("chn_linken_items", linken_list, false)
 	ui.linken_items:Image("panorama/images/items/sphere_png.vtex_c")
 	ui.linken_items:DragAllowed(true)
-	ui.neu_off = g_items:MultiSelect("chn_neu_off", build_item_list(K.NEU_OFF), false)
-	ui.neu_off:Icon("\u{f0e7}")
-	ui.neu_off:DragAllowed(true)
-	ui.neu_def = g_items:MultiSelect("chn_neu_def", build_item_list(K.NEU_DEF), false)
-	ui.neu_def:Icon("\u{f132}")
-	ui.neu_def:DragAllowed(true)
-	ui.wand_auto = g_items:Switch("chn_wand_auto", true, "panorama/images/items/magic_wand_png.vtex_c")
-	local g_wand = ui.wand_auto:Gear("chn_gear_wand")
-	ui.wand_hp = g_wand:Slider("chn_wand_hp", 10, 65, 32, "%d%%")
 
 	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
 	local g_int_cfg = ui.int_on:Gear("chn_gear_int")
@@ -1509,7 +1666,7 @@ do
 	for _, r in ipairs(K.PERS_LIST) do
 		p_items[#p_items + 1] = { r.menu, r.icon, true }
 	end
-	ui.pers_list = g_pers:MultiSelect("chn_pers_list", p_items, false)
+	ui.pers_list = g_pers:MultiSelect("chn_pers_list", p_items, true)
 	ui.pers_list:Icon("\u{f0c0}")
 	ui.pers_list:DragAllowed(true)
 	ui.pers_recall = g_pers:Switch("chn_pers_recall", false, "\u{f015}")
@@ -1640,7 +1797,6 @@ local function refresh_disabled()
 	if ui.uc_focus then ui.uc_focus:Disabled(not on or not ui.uc_fight:Get()) end
 	if ui.uc_fight_rad then ui.uc_fight_rad:Disabled(not on or not ui.uc_fight:Get()) end
 	if ui.uc_spread then ui.uc_spread:Disabled(not on or not ui.uc_follow:Get()) end
-	if ui.wand_hp then ui.wand_hp:Disabled(not on or not ui.wand_auto:Get()) end
 	if ui.df_hp then ui.df_hp:Disabled(not on or not ui.df_auto:Get()) end
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
@@ -1653,7 +1809,6 @@ ui.uc_spells:SetCallback(refresh_disabled)
 ui.uc_spells_ally:SetCallback(refresh_disabled)
 ui.uc_fight:SetCallback(refresh_disabled)
 ui.uc_follow:SetCallback(refresh_disabled)
-ui.wand_auto:SetCallback(refresh_disabled)
 ui.df_auto:SetCallback(refresh_disabled)
 ui.z_show:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
@@ -3158,6 +3313,40 @@ function H.incoming_dmg(ai, now, win)
 	return tot
 end
 
+function H.item_widget_for(id)
+	for _, grp in ipairs({
+		{ "items_imp", K.ITEMS_IMP },
+		{ "items_semi", K.ITEMS_SEMI },
+		{ "items_other", K.ITEMS_OTHER },
+		{ "items_add", K.ITEMS_ADD },
+		{ "items_neu", K.ITEMS_NEU },
+	}) do
+		for _, k in ipairs(grp[2]) do
+			if k == id then return grp[1] end
+		end
+	end
+	return nil
+end
+
+function H.item_enabled(id)
+	local def = K.ITEMS[id]
+	if not def then return false end
+	local wk = H.item_widget_for(id)
+	local w = wk and ui[wk]
+	return (w ~= nil) and w:Get(def.menu) or false
+end
+
+function H.team_count_allies(pos, rad)
+	local cnt = 0
+	if not pos then return 0 end
+	for _, atr in pairs(S.allies) do
+		if atr.alive and atr.pos and H.dist2d(pos, atr.pos) <= rad then
+			cnt = cnt + 1
+		end
+	end
+	return cnt
+end
+
 function H.run_hog_save(me, now)
 	if not (ui.hog_on and ui.hog_on:Get()) then S.hog_alert = nil; return false end
 	local ok, hog = H.can_cast(me, "hand_of_god", false)
@@ -3182,7 +3371,7 @@ function H.run_hog_save(me, now)
 			if save then
 				if ui.hog_mek_first:Get() and not lethal and atr.hp_pct > 15 and H.dist2d(mp, atr.pos) <= 1150 then
 					for _, mid in ipairs({ "greaves", "mekansm" }) do
-						if ui.items_on:Get() and ui.sup_items:Get(K.ITEMS[mid].menu) and H.cast_hero(me, mid) then return true end
+						if ui.items_on:Get() and H.item_enabled(mid) and H.cast_hero(me, mid) then return true end
 					end
 				end
 				tgt, rsn = atr, r; break
@@ -3223,18 +3412,23 @@ function H.run_support_items(me, now)
 	if not (ui.items_on:Get() and ui.sup_allies:Get()) or (now - S.last_sup_t) < 0.25 then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	local heal_hp, save_hp, aoe_min = ui.sup_heal_hp:Get(), ui.sup_save_hp:Get(), ui.sup_aoe_min:Get()
+	local neu_hp = (ui.neu_save_hp and ui.neu_save_hp:Get()) or save_hp
+	local allies_n = H.team_count_allies(mp, 1200)
 	for _, id in ipairs(K.SUP_ITEMS) do
 		local def = K.ITEMS[id]
-		if def and ui.sup_items:Get(def.menu) then
+		if def and H.item_enabled(id) then
 			local ok, ent = H.can_cast(me, id, false)
 			if ok and ent then
 				local cr = H.cast_range(me, ent, def)
+				local req_team = (def.team and ui[def.team] and ui[def.team]:Get()) or 1
 				if def.aoe then
-					if H.count_enemies(mp, 950) >= aoe_min and H.cast_hero(me, id) then S.last_sup_t = now; return true end
+					if H.count_enemies(mp, 950) >= aoe_min and allies_n >= req_team and H.cast_hero(me, id) then S.last_sup_t = now; return true end
 				elseif def.heal and def.target == "none" then
-					for _, atr in pairs(S.allies) do
-						if atr.alive and atr.pos and H.dist2d(mp, atr.pos) <= 1150 and atr.hp_pct <= heal_hp and H.count_enemies(atr.pos, 950) > 0 then
-							if H.cast_hero(me, id) then S.last_sup_t = now; return true end
+					if allies_n >= req_team then
+						for _, atr in pairs(S.allies) do
+							if atr.alive and atr.pos and H.dist2d(mp, atr.pos) <= 1150 and atr.hp_pct <= heal_hp and H.count_enemies(atr.pos, 950) > 0 then
+								if H.cast_hero(me, id) then S.last_sup_t = now; return true end
+							end
 						end
 					end
 				elseif def.target == "ally" then
@@ -3253,16 +3447,16 @@ function H.run_support_items(me, now)
 	-- Defensive neutrals
 	for _, id in ipairs(K.NEU_DEF) do
 		local def = K.ITEMS[id]
-		if def and ui.neu_def:Get(def.menu) then
+		if def and H.item_enabled(id) then
 			local ok, ent = H.can_cast(me, id, false)
 			if ok and ent then
 				if id == "n_mana" and (NPC.GetMana(me) * 100 / math.max(1, NPC.GetMaxMana(me))) <= 35 then
 					if H.cast_hero(me, id) then S.last_sup_t = now; return true end
-				elseif def.target == "none" and H.hp_pct(me) <= save_hp and H.count_enemies(mp, 900) > 0 then
+				elseif def.target == "none" and H.hp_pct(me) <= neu_hp and H.count_enemies(mp, 900) > 0 then
 					if H.cast_hero(me, id) then S.last_sup_t = now; return true end
-				elseif def.target == "ally" and H.hp_pct(me) <= heal_hp and H.count_enemies(mp, 900) > 0 then
+				elseif def.target == "ally" and H.hp_pct(me) <= math.max(neu_hp, heal_hp) and H.count_enemies(mp, 900) > 0 then
 					if H.cast_hero(me, id, me, mp) then S.last_sup_t = now; return true end
-				elseif def.target == "pos" and H.hp_pct(me) <= heal_hp and H.count_enemies(mp, 900) > 0 then
+				elseif def.target == "pos" and H.hp_pct(me) <= math.max(neu_hp, heal_hp) and H.count_enemies(mp, 900) > 0 then
 					if H.cast_hero(me, id, nil, mp) then S.last_sup_t = now; return true end
 				end
 			end
@@ -3272,13 +3466,15 @@ function H.run_support_items(me, now)
 end
 
 function H.run_wand(me, now)
-	if not ui.wand_auto:Get() or (now - S.last_wand_t) < 0.35 then return false end
+	if not ui.items_on:Get() or (now - S.last_wand_t) < 0.35 then return false end
 	if H.hp_pct(me) > ui.wand_hp:Get() or H.count_enemies(Entity.GetAbsOrigin(me), 1000) == 0 then return false end
 	for _, id in ipairs({ "wand", "faerie" }) do
-		local ok, ent = H.can_cast(me, id, false)
-		if ok and ent then
-			local chg = (id == "faerie") or ((Ability.GetCurrentCharges and Ability.GetCurrentCharges(ent) or 0) > 0)
-			if chg and H.cast_hero(me, id) then S.last_wand_t = now; return true end
+		if H.item_enabled(id) then
+			local ok, ent = H.can_cast(me, id, false)
+			if ok and ent then
+				local chg = (id == "faerie") or ((Ability.GetCurrentCharges and Ability.GetCurrentCharges(ent) or 0) > 0)
+				if chg and H.cast_hero(me, id) then S.last_wand_t = now; return true end
+			end
 		end
 	end
 	return false
@@ -3507,12 +3703,18 @@ end
 function H.run_combo(me, t, now, harass)
 	if not H.attackable(t) then return end
 	local mp, tp = Entity.GetAbsOrigin(me), Entity.GetAbsOrigin(t)
-	-- Linken breaker
+	-- Linken breaker (respects drag priority, includes Penitence + 18 items)
 	if (not harass) and ui.items_on:Get() and NPC.IsLinkensProtected and NPC.IsLinkensProtected(t) then
+		local link_by_menu = { [K.SPELLS.penitence.menu] = "penitence" }
 		for _, id in ipairs(K.LINKEN_ITEMS) do
-			if ui.linken_items:Get(K.ITEMS[id].menu) then
+			if K.ITEMS[id] then link_by_menu[K.ITEMS[id].menu] = id end
+		end
+		for _, mname in ipairs(ui.linken_items:ListEnabled() or {}) do
+			local id = link_by_menu[mname]
+			local def = id and (id == "penitence" and K.SPELLS.penitence or K.ITEMS[id])
+			if id and def and (id ~= "hurricane_pike" or not ui.pike_mode or ui.pike_mode:Get() == 0) then
 				local ok, ent = H.can_cast(me, id, false)
-				if ok and ent and H.dist2d(mp, tp) <= H.cast_range(me, ent, K.ITEMS[id]) then
+				if ok and ent and H.dist2d(mp, tp) <= H.cast_range(me, ent, def) then
 					if H.cast_hero(me, id, t, tp) then return end
 				end
 			end
@@ -3528,20 +3730,67 @@ function H.run_combo(me, t, now, harass)
 		if H.run_divine_favor(me, now, true) then return end
 	end
 	if (not harass) and ui.items_on:Get() then
+		local dist_t = H.dist2d(mp, tp)
+		local my_hp = H.hp_pct(me)
+		local my_mp = NPC.GetMana(me) * 100 / math.max(1, NPC.GetMaxMana(me))
+		local n_en = H.count_enemies(mp, 950)
+		local n_al = H.team_count_allies(mp, 1200)
+		local t_stun = NPC.HasState and (NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_STUNNED) or NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_HEXED))
+		local t_hex = NPC.HasState and NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_HEXED)
+		local no_ov = ui.hex_no_overlap and ui.hex_no_overlap:Get()
 		for _, id in ipairs(K.OFF_ITEMS) do
 			local def = K.ITEMS[id]
-			if def and ui.off_items:Get(def.menu) then
-				local ok, ent = H.can_cast(me, id, false)
-				if ok and ent and H.dist2d(mp, tp) <= H.cast_range(me, ent, def) then
-					if H.cast_hero(me, id, t, tp) then return end
+			if def and H.item_enabled(id) then
+				local skip = false
+				if id == "bkb" then
+					skip = (n_en < ui.bkb_enemies:Get()) and (my_hp > ui.bkb_hp:Get())
+				elseif id == "blink" then
+					local bd = ui.blink_dist:Get()
+					skip = dist_t <= (bd + 220)
+				elseif id == "hurricane_pike" then
+					skip = ui.pike_mode and ui.pike_mode:Get() ~= 0
+				elseif id == "soul_ring" then
+					skip = (my_hp < ui.soul_ring_hp:Get()) or (my_mp >= 75)
+				elseif id == "bloodstone" or id == "ghost" or id == "blade_mail" or id == "manta" then
+					skip = (my_hp > ui.bloodstone_hp:Get()) or (n_en == 0)
+				elseif id == "phase_boots" then
+					skip = not (NPC.IsRunning and NPC.IsRunning(me))
+				elseif id == "refresher" then
+					local ok_h, hog = H.get_action(me, "hand_of_god")
+					local hcd = (ok_h and Ability.GetCooldownTimeRemaining) and Ability.GetCooldownTimeRemaining(ok_h) or 0
+					skip = (hcd < 20) or (n_en == 0)
+				elseif def.team and ui[def.team] then
+					skip = n_al < ui[def.team]:Get()
+				elseif (id == "hex" or id == "abyssal") and no_ov and t_stun then
+					skip = not (id == "abyssal" and ui.use_in_stun and ui.use_in_stun:Get(def.menu))
+				elseif (id == "orchid" or id == "bloodthorn" or id == "nullifier") and t_stun then
+					skip = not (ui.use_in_stun and ui.use_in_stun:Get(def.menu))
+				elseif (id == "atos" or id == "gungnir") and t_hex then
+					skip = not (ui.root_in_hex and ui.root_in_hex:Get())
+				end
+				if not skip then
+					local ok, ent = H.can_cast(me, id, false)
+					if ok and ent then
+						local cr = H.cast_range(me, ent, def)
+						if (def.target == "none" and (def.range or 0) == 0) or dist_t <= cr then
+							if id == "blink" then
+								local bp = H.extend2d(tp, mp, ui.blink_dist:Get())
+								if H.cast_hero(me, id, nil, bp) then return end
+							elseif id == "mjollnir" then
+								if H.cast_hero(me, id, me, mp) then return end
+							else
+								if H.cast_hero(me, id, t, tp) then return end
+							end
+						end
+					end
 				end
 			end
 		end
 		for _, id in ipairs(K.NEU_OFF) do
 			local def = K.ITEMS[id]
-			if def and ui.neu_off:Get(def.menu) then
+			if def and H.item_enabled(id) then
 				local ok, ent = H.can_cast(me, id, false)
-				if ok and ent and H.dist2d(mp, tp) <= H.cast_range(me, ent, def) then
+				if ok and ent and ((def.target == "none" and (def.range or 0) == 0) or dist_t <= H.cast_range(me, ent, def)) then
 					if H.cast_hero(me, id, t, tp) then return end
 				end
 			end
@@ -4019,13 +4268,24 @@ function H.draw_inv_badges(me)
 	local th = H.panel_theme()
 	local ac = th.primary
 	local item_map = {}
-	for _, id in ipairs(K.OFF_ITEMS) do local d = K.ITEMS[id]; if d then item_map[d.name] = { w = "off_items", item = d.menu } end end
-	for _, id in ipairs(K.SUP_ITEMS) do local d = K.ITEMS[id]; if d then item_map[d.name] = { w = "sup_items", item = d.menu } end end
-	for _, id in ipairs(K.NEU_DEF) do local d = K.ITEMS[id]; if d then item_map[d.name] = { w = "neu_def", item = d.menu } end end
-	for _, id in ipairs(K.NEU_OFF) do local d = K.ITEMS[id]; if d then item_map[d.name] = { w = "neu_off", item = d.menu } end end
-	item_map["item_magic_wand"] = { w = "wand_auto" }
-	item_map["item_magic_stick"] = { w = "wand_auto" }
-	item_map["item_faerie_fire"] = { w = "wand_auto" }
+	for _, grp in ipairs({
+		{ "items_imp", K.ITEMS_IMP },
+		{ "items_semi", K.ITEMS_SEMI },
+		{ "items_other", K.ITEMS_OTHER },
+		{ "items_add", K.ITEMS_ADD },
+		{ "items_neu", K.ITEMS_NEU },
+	}) do
+		for _, id in ipairs(grp[2]) do
+			local d = K.ITEMS[id]
+			if d then
+				local entry = { w = grp[1], item = d.menu }
+				item_map[d.name] = entry
+				if d.aliases then
+					for _, al in ipairs(d.aliases) do item_map[al] = entry end
+				end
+			end
+		end
+	end
 	local clk = os.clock()
 	if clk - (R.inv_badge_cache_at or -1) > 0.35 then
 		R.inv_badge_cache_at = clk
