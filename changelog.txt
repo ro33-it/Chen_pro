@@ -1,3 +1,17 @@
+[v1.0.4]
+ru:
+- HUD и панель юнитов вынесены в отдельную вкладку «Панели»
+- Контроллер крипов перенесён во вкладку «Дополнительно»
+- Holy Persuasion перенесён во вкладку «Юниты», из названия убрана подпись (7.42a)
+- Панель «Предметы» сделана компактной как в invoker_pro.lua: списки предметов и спеллов свёрнуты в выпадающие меню
+- Раздел «Сбив и Киллстил» перенесён во вкладку «Основные»
+en:
+- Moved HUD & Unit Panel into a dedicated Panels tab
+- Moved Creep Controller into the Additional tab
+- Moved Holy Persuasion into the Units tab and removed the (7.42a) label
+- Cleaned up the Items panel to match invoker_pro.lua: item and tool lists are collapsed inside MultiSelect popups
+- Moved Interrupt & Killsteal into the Main tab
+
 [v1.0.3]
 ru:
 - Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull — крипы не бьют кемп заранее и гарантированно уводят его наружу

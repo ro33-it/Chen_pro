@@ -1,4 +1,4 @@
--- Chen Pro v1.0.3 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.4 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -269,10 +269,11 @@ end)()
 
 local localization = qLocalization.new({
 	en = {
-		-- Tabs & Groups (4 tabs, Additional Settings mirrors invoker_pro.lua)
+		-- Tabs & Groups (5 tabs; Additional Settings mirrors invoker_pro.lua)
 		chn_tab_main = "Main",
 		chn_tab_saves = "Saves",
 		chn_tab_units = "Units",
+		chn_tab_panels = "Panels",
 		chn_tab_extra = "Additional",
 		chn_group_core = "Core & Combat",
 		chn_group_zealot = "Zealot / Martyrdom (7.42a)",
@@ -280,7 +281,7 @@ local localization = qLocalization.new({
 		chn_group_upd = "Auto Update",
 		chn_group_hog = "Hand of God & Saves",
 		chn_group_auto = "Interrupt & Killsteal",
-		chn_group_pers = "Holy Persuasion (7.42a)",
+		chn_group_pers = "Holy Persuasion",
 		chn_group_uc = "Creep Controller",
 		chn_group_modes = "Auto Push / Stack / Farm",
 		chn_group_target = "Target Selection",
@@ -290,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.3 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.4 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -367,7 +368,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.3",
+		chn_upd_status_lbl = "v1.0.4",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -553,10 +554,11 @@ local localization = qLocalization.new({
 		chn_warn_path = "Turn off: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
 	},
 	ru = {
-		-- Tabs & Groups (4 вкладки, Дополнительно как в invoker_pro.lua)
+		-- Tabs & Groups (5 вкладок, Дополнительно как в invoker_pro.lua)
 		chn_tab_main = "Основные",
 		chn_tab_saves = "Сейвы",
 		chn_tab_units = "Юниты",
+		chn_tab_panels = "Панели",
 		chn_tab_extra = "Дополнительно",
 		chn_group_core = "Ядро и Комбо",
 		chn_group_zealot = "Фанатик / Martyrdom (7.42a)",
@@ -564,7 +566,7 @@ local localization = qLocalization.new({
 		chn_group_upd = "Автообновление",
 		chn_group_hog = "Hand of God и Сейвы",
 		chn_group_auto = "Сбив и Киллстил",
-		chn_group_pers = "Holy Persuasion (7.42a)",
+		chn_group_pers = "Holy Persuasion",
 		chn_group_uc = "Контроллер крипов",
 		chn_group_modes = "Автопуш, Стак и Фарм",
 		chn_group_target = "Выбор цели",
@@ -574,7 +576,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.3 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.4 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -651,7 +653,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.3",
+		chn_upd_status_lbl = "v1.0.4",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -850,8 +852,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.3",
-	DUP_GUARD_MIN_VER = { 1, 0, 3 },
+	VERSION = "v1.0.4",
+	DUP_GUARD_MIN_VER = { 1, 0, 4 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -868,19 +870,32 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull — крипы не бьют кемп заранее и гарантированно уводят его наружу",
-			"Исправлено переключение всех юнитов на Пуш (и через панель, и через хоткеи): сброс per-unit режимов, S.sent, S.stack_st и моментальная форс-отправка приказов",
-			"Расширена вкладка «Дополнительно» по образцу invoker_pro.lua: режим фиксации цели, настройки индикатора/линии, типы целей, Hit & Run + Attack in combo + Kiting",
-			"Удалён ручной призыв под курсором и убрана подпись 7.42a у функции безопасного отзыва крипов",
+			"HUD и панель юнитов вынесены в отдельную вкладку «Панели»",
+			"Контроллер крипов перенесён во вкладку «Дополнительно»",
+			"Holy Persuasion перенесён во вкладку «Юниты», из названия убрана подпись (7.42a)",
+			"Панель «Предметы» сделана компактной как в invoker_pro.lua: списки предметов и спеллов свёрнуты в выпадающие меню",
+			"Раздел «Сбив и Киллстил» перенесён во вкладку «Основные»",
 		},
 		en = {
-			"Rebuilt camp stacking: real outside-box stand & pull points (Camp.GetCampBox + FALLBACK_CAMPS + GridNav) and 3-phase wait/aggro/pull FSM so creeps stop fighting camps early",
-			"Fixed switching all units to Push (both panel & hotkeys): clears per-unit overrides, S.sent, S.stack_st, and dispatches immediate forced orders",
-			"Expanded Additional Settings to full invoker_pro.lua parity: target lock mode, indicator size/alpha/color, tracer, target types, attack in combo, and kiting",
-			"Removed manual cursor persuade bind and cleaned the safe auto-recall label",
+			"Moved HUD & Unit Panel into a dedicated Panels tab",
+			"Moved Creep Controller into the Additional tab",
+			"Moved Holy Persuasion into the Units tab and removed the (7.42a) label",
+			"Cleaned up the Items panel to match invoker_pro.lua: item and tool lists are collapsed inside MultiSelect popups",
+			"Moved Interrupt & Killsteal into the Main tab",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.4",
+			ru = {
+				"5-вкладочная структура меню: Основные, Сейвы, Юниты, Панели, Дополнительно",
+				"Компактная панель «Предметы» (свёрнутые списки как в invoker_pro.lua), перенос Сбива/Киллстила, Holy Persuasion и Контроллера крипов",
+			},
+			en = {
+				"5-tab menu layout: Main, Saves, Units, Panels, Additional",
+				"Compact invoker_pro.lua-style Items panel (collapsed lists), relocated Interrupt/KS, Holy Persuasion, and Creep Controller",
+			},
+		},
 		{
 			ver = "v1.0.3",
 			ru = {
@@ -1348,7 +1363,7 @@ local Z = {}
 local ui = {}
 
 -- ============================================================================
--- Menu Construction (4 tabs; Additional Settings mirrors invoker_pro.lua)
+-- Menu Construction (5 tabs; Additional Settings mirrors invoker_pro.lua)
 -- ============================================================================
 do
 	local tab = UI.Create("Heroes", "Hero List", K.TAB_NAME)
@@ -1361,12 +1376,14 @@ do
 	local p_main = tab:Create(L("chn_tab_main"))
 	local p_saves = tab:Create(L("chn_tab_saves"))
 	local p_units = tab:Create(L("chn_tab_units"))
+	local p_panels = tab:Create(L("chn_tab_panels"))
 	local p_extra = tab:Create(L("chn_tab_extra"))
 
-	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Items, Auto-Update)
+	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Items, Interrupt & KS, Auto-Update)
 	local g_core = p_main:Create(K.FINGERPRINT_KEY, Enum.GroupSide.Left)
 	local g_zealot = p_main:Create("chn_group_zealot", Enum.GroupSide.Left)
 	local g_items = p_main:Create("chn_group_items", Enum.GroupSide.Right)
+	local g_auto = p_main:Create("chn_group_auto", Enum.GroupSide.Right)
 	local g_upd = p_main:Create("chn_group_upd", Enum.GroupSide.Right)
 
 	ui.enable = g_core:Switch("chn_enable", true, "\u{f00c}")
@@ -1412,17 +1429,38 @@ do
 		return list
 	end
 	ui.items_on = g_items:Switch("chn_items_on", true, "\u{f290}")
-	ui.off_items = g_items:MultiSelect("chn_off_items", build_item_list(K.OFF_ITEMS), true)
+	ui.off_items = g_items:MultiSelect("chn_off_items", build_item_list(K.OFF_ITEMS), false)
+	ui.off_items:Icon("\u{f009}")
 	ui.off_items:DragAllowed(true)
-	ui.sup_items = g_items:MultiSelect("chn_sup_items", build_item_list(K.SUP_ITEMS), true)
+	ui.sup_items = g_items:MultiSelect("chn_sup_items", build_item_list(K.SUP_ITEMS), false)
+	ui.sup_items:Icon("\u{f3ed}")
 	ui.sup_items:DragAllowed(true)
-	ui.linken_items = g_items:MultiSelect("chn_linken_items", build_item_list(K.LINKEN_ITEMS), true)
+	ui.linken_items = g_items:MultiSelect("chn_linken_items", build_item_list(K.LINKEN_ITEMS), false)
+	ui.linken_items:Image("panorama/images/items/sphere_png.vtex_c")
 	ui.linken_items:DragAllowed(true)
-	ui.neu_off = g_items:MultiSelect("chn_neu_off", build_item_list(K.NEU_OFF), true)
-	ui.neu_def = g_items:MultiSelect("chn_neu_def", build_item_list(K.NEU_DEF), true)
+	ui.neu_off = g_items:MultiSelect("chn_neu_off", build_item_list(K.NEU_OFF), false)
+	ui.neu_off:Icon("\u{f0e7}")
+	ui.neu_off:DragAllowed(true)
+	ui.neu_def = g_items:MultiSelect("chn_neu_def", build_item_list(K.NEU_DEF), false)
+	ui.neu_def:Icon("\u{f132}")
+	ui.neu_def:DragAllowed(true)
 	ui.wand_auto = g_items:Switch("chn_wand_auto", true, "panorama/images/items/magic_wand_png.vtex_c")
 	local g_wand = ui.wand_auto:Gear("chn_gear_wand")
 	ui.wand_hp = g_wand:Slider("chn_wand_hp", 10, 65, 32, "%d%%")
+
+	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
+	local g_int_cfg = ui.int_on:Gear("chn_gear_int")
+	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
+	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
+	ui.int_chan:ToolTip("chn_int_chan_tip")
+	ui.int_tools = g_auto:MultiSelect("chn_int_tools", build_item_list(K.INT_ITEMS), false)
+	ui.int_tools:Icon("\u{f05e}")
+	ui.ks_on = g_auto:Switch("chn_ks_on", true, "\u{f54c}")
+	ui.ks_tools = g_auto:MultiSelect("chn_ks_tools", {
+		{ K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true },
+		{ K.ITEMS.dagon.menu, K.ITEMS.dagon.icon, true },
+	}, false)
+	ui.ks_tools:Icon("\u{f54c}")
 
 	ui.upd_mode = g_upd:Combo("chn_upd_mode", { "chn_upd_m_ask", "chn_upd_m_auto", "chn_upd_m_off" }, 0)
 	ui.upd_mode:Icon("\u{f021}")
@@ -1439,10 +1477,8 @@ do
 	ui.upd_reload:ToolTip("chn_upd_reload_tip")
 	ui.upd_reload:Visible(false)
 
-	-- Tab 2: Saves (Hand of God, Divine Favor, Support Items, Interrupt, KS, Persuasion)
+	-- Tab 2: Saves (Hand of God, Divine Favor, Support Items)
 	local g_hog = p_saves:Create("chn_group_hog", Enum.GroupSide.Left)
-	local g_auto = p_saves:Create("chn_group_auto", Enum.GroupSide.Right)
-	local g_pers = p_saves:Create("chn_group_pers", Enum.GroupSide.Left)
 
 	ui.hog_on = g_hog:Switch("chn_hog_on", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
 	local g_hog_cfg = ui.hog_on:Gear("chn_gear_hog")
@@ -1463,17 +1499,9 @@ do
 	ui.sup_save_hp = g_sup_cfg:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
 	ui.sup_aoe_min = g_sup_cfg:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
 
-	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
-	local g_int_cfg = ui.int_on:Gear("chn_gear_int")
-	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
-	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
-	ui.int_chan:ToolTip("chn_int_chan_tip")
-	ui.int_tools = g_auto:MultiSelect("chn_int_tools", build_item_list(K.INT_ITEMS), true)
-	ui.ks_on = g_auto:Switch("chn_ks_on", true, "\u{f54c}")
-	ui.ks_tools = g_auto:MultiSelect("chn_ks_tools", {
-		{ K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true },
-		{ K.ITEMS.dagon.menu, K.ITEMS.dagon.icon, true },
-	}, true)
+	-- Tab 3: Units (Holy Persuasion + Auto-Push / Auto-Stack / Auto-Farm)
+	local g_pers = p_units:Create("chn_group_pers", Enum.GroupSide.Left)
+	local g_modes = p_units:Create("chn_group_modes", Enum.GroupSide.Right)
 
 	ui.pers_auto = g_pers:Switch("chn_pers_auto", false, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
 	ui.pers_mode = g_pers:Combo("chn_pers_mode", { "chn_pm_off", "chn_pm_prio", "chn_pm_fill" }, 2)
@@ -1481,15 +1509,73 @@ do
 	for _, r in ipairs(K.PERS_LIST) do
 		p_items[#p_items + 1] = { r.menu, r.icon, true }
 	end
-	ui.pers_list = g_pers:MultiSelect("chn_pers_list", p_items, true)
+	ui.pers_list = g_pers:MultiSelect("chn_pers_list", p_items, false)
+	ui.pers_list:Icon("\u{f0c0}")
 	ui.pers_list:DragAllowed(true)
 	ui.pers_recall = g_pers:Switch("chn_pers_recall", false, "\u{f015}")
 	local g_rec = ui.pers_recall:Gear("chn_gear_recall")
 	ui.pers_recall_hp = g_rec:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
 
-	-- Tab 3: Units (Compact Creep Controller + Auto-Push / Auto-Stack / Auto-Farm ONLY)
-	local g_uc = p_units:Create("chn_group_uc", Enum.GroupSide.Left)
-	local g_modes = p_units:Create("chn_group_modes", Enum.GroupSide.Right)
+	-- ONLY Auto-Push, Auto-Stack, Auto-Farm
+	ui.key_push = g_modes:Bind("chn_key_push", Enum.ButtonCode.KEY_NONE, "\u{f447}")
+	ui.key_push:ToolTip("chn_key_push_tip")
+	local g_push = ui.key_push:Gear("chn_gear_push")
+	ui.push_lane = g_push:Combo("chn_push_lane", { "chn_pl_near", "chn_pl_max", "chn_pl_top", "chn_pl_mid", "chn_pl_bot" }, 1)
+	ui.push_rad = g_push:Slider("chn_push_rad", 450, 1600, 950, "%d")
+	ui.push_lasthit = g_push:Switch("chn_push_lasthit", true, "\u{f004}")
+	ui.push_tower = g_push:Switch("chn_push_tower", true, "\u{f447}")
+	ui.push_spells = g_push:Switch("chn_push_spells", true, "\u{f0e7}")
+	ui.push_flee_hp = g_push:Slider("chn_push_flee_hp", 0, 50, 18, "%d%%")
+
+	ui.stack_on = g_modes:Switch("chn_stack_on", true, "\u{f5fd}")
+	local g_stk = ui.stack_on:Gear("chn_gear_stack")
+	ui.stack_sec = g_stk:Slider("chn_stack_sec", 48, 56, 53, "%d s")
+	ui.stack_key = g_modes:Bind("chn_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
+
+	ui.farm_on = g_modes:Switch("chn_farm_on", true, "\u{f1bb}")
+	local g_frm = ui.farm_on:Gear("chn_gear_farm")
+	ui.farm_hp = g_frm:Slider("chn_farm_hp", 0, 60, 22, "%d%%")
+	ui.farm_spells = g_frm:Switch("chn_farm_spells", true, "\u{f0e7}")
+	ui.farm_key = g_modes:Bind("chn_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
+
+	-- Tab 4: Panels (Dedicated HUD & Unit Panel tab)
+	local g_hud = p_panels:Create("chn_group_hud", Enum.GroupSide.Left)
+
+	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
+	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
+	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
+	ui.edge_dock = g_hud:Switch("chn_edge_dock", true, "\u{f0c1}")
+	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
+	ui.status_hud = g_hud:Switch("chn_status_hud", true, "\u{f2bb}")
+	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
+	local g_pnl_cfg = ui.pnl_on:Gear("chn_gear_pnl")
+	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
+
+	-- Tab 5: Additional Settings (mirrors invoker_pro.lua + Creep Controller)
+	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
+	local g_uc = p_extra:Create("chn_group_uc", Enum.GroupSide.Left)
+	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
+	local g_ind = p_extra:Create("chn_group_ind", Enum.GroupSide.Right)
+
+	ui.target_style = g_tgt:Combo("chn_target_style", { "chn_ts_locked", "chn_ts_free" }, 0)
+	ui.target_style:Icon("\u{f05b}")
+	ui.target_style:ToolTip("chn_target_style_tip")
+	ui.target_rad = g_tgt:Slider("chn_target_rad", 500, 1800, 1100, "%d")
+	ui.target_rad:Icon("\u{f1ce}")
+	ui.target_rad:ToolTip("chn_target_rad_tip")
+	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f06e}")
+	local g_t_ind = ui.vis_target:Gear("chn_gear_tgt_ind")
+	ui.tgt_ind_size = g_t_ind:Slider("chn_tgt_ind_size", 12, 44, 22, "%d")
+	ui.tgt_ind_alpha = g_t_ind:Slider("chn_tgt_ind_alpha", 25, 100, 95, "%d%%")
+	ui.tgt_ind_color = g_t_ind:ColorPicker("chn_tgt_ind_color", Color(235, 92, 86, 225), "\u{f53f}")
+	ui.target_tracer = g_tgt:Switch("chn_target_tracer", true, "\u{f124}")
+	ui.target_tracer:ToolTip("chn_target_tracer_tip")
+	ui.target_works_on = g_tgt:MultiSelect("chn_target_works_on", {
+		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
+		{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
+		{ "Spirit Bear", "panorama/images/spellicons/lone_druid_spirit_bear_png.vtex_c", true },
+	}, false)
+	ui.target_works_on:Icon("\u{f0c0}")
 
 	ui.uc_guard = g_uc:Switch("chn_uc_guard", true, "\u{f245}")
 	ui.uc_guard:ToolTip("chn_uc_guard_tip")
@@ -1522,53 +1608,6 @@ do
 	ui.uc_purge:ToolTip("chn_uc_purge_tip")
 	ui.uc_skeletons = g_sp:Switch("chn_uc_skeletons", true, "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c")
 
-	-- ONLY Auto-Push, Auto-Stack, Auto-Farm
-	ui.key_push = g_modes:Bind("chn_key_push", Enum.ButtonCode.KEY_NONE, "\u{f447}")
-	ui.key_push:ToolTip("chn_key_push_tip")
-	local g_push = ui.key_push:Gear("chn_gear_push")
-	ui.push_lane = g_push:Combo("chn_push_lane", { "chn_pl_near", "chn_pl_max", "chn_pl_top", "chn_pl_mid", "chn_pl_bot" }, 1)
-	ui.push_rad = g_push:Slider("chn_push_rad", 450, 1600, 950, "%d")
-	ui.push_lasthit = g_push:Switch("chn_push_lasthit", true, "\u{f004}")
-	ui.push_tower = g_push:Switch("chn_push_tower", true, "\u{f447}")
-	ui.push_spells = g_push:Switch("chn_push_spells", true, "\u{f0e7}")
-	ui.push_flee_hp = g_push:Slider("chn_push_flee_hp", 0, 50, 18, "%d%%")
-
-	ui.stack_on = g_modes:Switch("chn_stack_on", true, "\u{f5fd}")
-	local g_stk = ui.stack_on:Gear("chn_gear_stack")
-	ui.stack_sec = g_stk:Slider("chn_stack_sec", 48, 56, 53, "%d s")
-	ui.stack_key = g_modes:Bind("chn_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
-
-	ui.farm_on = g_modes:Switch("chn_farm_on", true, "\u{f1bb}")
-	local g_frm = ui.farm_on:Gear("chn_gear_farm")
-	ui.farm_hp = g_frm:Slider("chn_farm_hp", 0, 60, 22, "%d%%")
-	ui.farm_spells = g_frm:Switch("chn_farm_spells", true, "\u{f0e7}")
-	ui.farm_key = g_modes:Bind("chn_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
-
-	-- Tab 4: Additional Settings (mirrors invoker_pro.lua!)
-	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
-	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
-	local g_hud = p_extra:Create("chn_group_hud", Enum.GroupSide.Left)
-	local g_ind = p_extra:Create("chn_group_ind", Enum.GroupSide.Right)
-
-	ui.target_style = g_tgt:Combo("chn_target_style", { "chn_ts_locked", "chn_ts_free" }, 0)
-	ui.target_style:Icon("\u{f05b}")
-	ui.target_style:ToolTip("chn_target_style_tip")
-	ui.target_rad = g_tgt:Slider("chn_target_rad", 500, 1800, 1100, "%d")
-	ui.target_rad:Icon("\u{f1ce}")
-	ui.target_rad:ToolTip("chn_target_rad_tip")
-	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f06e}")
-	local g_t_ind = ui.vis_target:Gear("chn_gear_tgt_ind")
-	ui.tgt_ind_size = g_t_ind:Slider("chn_tgt_ind_size", 12, 44, 22, "%d")
-	ui.tgt_ind_alpha = g_t_ind:Slider("chn_tgt_ind_alpha", 25, 100, 95, "%d%%")
-	ui.tgt_ind_color = g_t_ind:ColorPicker("chn_tgt_ind_color", Color(235, 92, 86, 225), "\u{f53f}")
-	ui.target_tracer = g_tgt:Switch("chn_target_tracer", true, "\u{f124}")
-	ui.target_tracer:ToolTip("chn_target_tracer_tip")
-	ui.target_works_on = g_tgt:MultiSelect("chn_target_works_on", {
-		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
-		{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
-		{ "Spirit Bear", "panorama/images/spellicons/lone_druid_spirit_bear_png.vtex_c", true },
-	}, true)
-
 	ui.hitrun = g_hr:Switch("chn_hitrun", true, "\u{f70c}")
 	ui.hitrun:ToolTip("chn_hitrun_tip")
 	ui.attack_in_combo = g_hr:Switch("chn_attack_in_combo", true, "\u{f0e7}")
@@ -1579,16 +1618,6 @@ do
 	ui.keep_dist:Icon("\u{f337}")
 	ui.kiting = g_hr:Switch("chn_kiting", false, "\u{f70c}")
 	ui.kiting:ToolTip("chn_kiting_tip")
-
-	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
-	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
-	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
-	ui.edge_dock = g_hud:Switch("chn_edge_dock", true, "\u{f0c1}")
-	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
-	ui.status_hud = g_hud:Switch("chn_status_hud", true, "\u{f2bb}")
-	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
-	local g_pnl_cfg = ui.pnl_on:Gear("chn_gear_pnl")
-	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
 
 	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
 	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
