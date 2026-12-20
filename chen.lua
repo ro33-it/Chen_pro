@@ -1,4 +1,4 @@
--- Chen Pro v1.2.2 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.2.3 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.2.2 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.2.3 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.2.2",
+		chn_upd_status_lbl = "v1.2.3",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -559,7 +559,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.2.2 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.2.3 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.2.2",
+		chn_upd_status_lbl = "v1.2.3",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -822,8 +822,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.2.2",
-	DUP_GUARD_MIN_VER = { 1, 2, 2 },
+	VERSION = "v1.2.3",
+	DUP_GUARD_MIN_VER = { 1, 2, 3 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,15 +840,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлено наложение строки «ВСЕ» на первую строку юнита в панели «ЮНИТЫ ЧЕНА» (координата list_y считалась без смещения py) и убрана пустая область снизу",
-			"Полный редизайн панели «ЮНИТЫ ЧЕНА»: иконка героя и бейдж счётчика в шапке, векторный крестик закрытия, выделенная панель «ВСЕ», карточки юнитов с иконками, цветные акценты режимов (Строй/Пуш/Макс/Стак/Фарм), точная обрезка имён по ширине и аккуратный уголок ресайза",
+			"Плавное перетягивание и ресайз панели «ЮНИТЫ ЧЕНА» прямо в OnDraw (60–240 FPS, работает даже на паузе)",
+			"Кнопки режимов и закрытия больше не нажимаются случайно при перетягивании: действие срабатывает только при отпускании ЛКМ (если мышь сдвинута < 5 пкс), а зажатый Ctrl или сдвиг ≥ 5 пкс плавно тянут панель из любой точки",
+			"Убрано мигание подсветки кнопок во время перетаскивания и исправлено смещение панели при ресайзе у края экрана",
 		},
 		en = {
-			"Fixed ALL bar overlapping unit row 1 in the Chen Units panel (list_y was missing py offset) and removed empty bottom space",
-			"Full redesign of Chen Units panel: hero icon and count badge in header, vector close icon, recessed ALL bar, rounded unit cards with icons, color-coded mode pills (Follow/Push/Max/Stack/Farm), pixel-accurate name fitting, and clean resize grip",
+			"Moved Chen Units panel dragging/resizing to OnDraw for silky 60–240 FPS response (works even when paused)",
+			"Buttons no longer trigger accidentally while dragging: actions fire on mouse-up only if moved < 5px; holding Ctrl or dragging >= 5px smoothly drags from anywhere on the panel",
+			"Suppressed button hover flicker during drag/resize and fixed edge clamping when resizing near screen border",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.3",
+			ru = {
+				"Плавное перетягивание в OnDraw + защита от случайных кликов по кнопкам",
+			},
+			en = {
+				"Smooth OnDraw dragging + drag-threshold click protection on buttons",
+			},
+		},
 		{
 			ver = "v1.2.2",
 			ru = {
@@ -1500,6 +1511,11 @@ local S = {
 		drag_target = nil,
 		drag_ox = 0,
 		drag_oy = 0,
+		pending_btn = nil,
+		press_x0 = 0,
+		press_y0 = 0,
+		press_ox = 0,
+		press_oy = 0,
 		rs_x0 = 0,
 		rs_y0 = 0,
 		rs_w0 = 560,
@@ -4295,9 +4311,14 @@ end
 -- ============================================================================
 function H.draw_unit_panel(scr)
 	local h = S.hud
-	if not (ui.pnl_on and ui.pnl_on:Get()) then h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}; return end
+	if not (ui.pnl_on and ui.pnl_on:Get()) then
+		h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}; h.drag_target = nil; h.pending_btn = nil
+		return
+	end
 	H.load_hud_prefs()
+	H.hud_update_drag(scr)
 	H.ensure_render()
+	local allow_hov = (h.drag_target == nil)
 	local th = H.panel_theme()
 	local ac = th.primary
 	local compact = (ui.pnl_compact and ui.pnl_compact:Get() == true)
@@ -4393,7 +4414,7 @@ function H.draw_unit_panel(scr)
 	-- Vector close button
 	local cb_sz = 20
 	local cx_x, cx_y = px + w - pad_x - cb_sz, py + math.floor((hdr_h - cb_sz) * 0.5)
-	local xhov = Input.IsCursorInRect(cx_x, cx_y, cb_sz, cb_sz)
+	local xhov = allow_hov and Input.IsCursorInRect(cx_x, cx_y, cb_sz, cb_sz)
 	H.panel_fill(cx_x, cx_y, cb_sz, cb_sz, xhov and Color(242, 96, 98, 52) or Color(255, 255, 255, 10), 5)
 	Render.Rect(Vec2(cx_x, cx_y), Vec2(cx_x + cb_sz, cx_y + cb_sz), xhov and Color(242, 96, 98, 170) or Color(255, 255, 255, 24), 5, Enum.DrawFlags.RoundCornersAll, 1)
 	local ccx, ccy = cx_x + cb_sz * 0.5, cx_y + cb_sz * 0.5
@@ -4429,7 +4450,7 @@ function H.draw_unit_panel(scr)
 	for i, m in ipairs(modes) do
 		local bx = px + btn_x0 + (i - 1) * (btn_w + btn_gap)
 		local act = (m.k == "follow" and S.mode == nil) or (S.mode == m.k)
-		local hov = Input.IsCursorInRect(bx, all_y, btn_w, all_h)
+		local hov = allow_hov and Input.IsCursorInRect(bx, all_y, btn_w, all_h)
 		draw_mode_btn(bx, all_y, btn_w, all_h, m.lbl, m.col, act, hov)
 		h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = all_y, w = btn_w, h = all_h }
 	end
@@ -4514,7 +4535,7 @@ function H.draw_unit_panel(scr)
 			local bx = px + btn_x0 + (j - 1) * (btn_w + btn_gap)
 			local by = ry + math.floor((row_h - bh) * 0.5)
 			local act = (cur_m == m.k)
-			local hov = Input.IsCursorInRect(bx, by, btn_w, bh)
+			local hov = allow_hov and Input.IsCursorInRect(bx, by, btn_w, bh)
 			draw_mode_btn(bx, by, btn_w, bh, m.lbl, m.col, act, hov)
 			h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
 		end
@@ -4525,51 +4546,104 @@ end
 function H.hud_on_key(data)
 	if not data then return true end
 	local h = S.hud
+	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 	local mx, my = Input.GetCursorPos()
 	local is_down = (data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
 	local is_up = (data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP)
-	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 	local function in_rect(r) return r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h end
 	if is_down then
+		if h.drag_target or h.pending_btn then return false end
 		if in_rect(h.pnl_grip) then
+			h.pending_btn = nil
 			h.drag_target = "pnl_resize"
 			h.rs_x0, h.rs_y0 = mx, my
 			h.rs_w0 = h.pnl_rect and h.pnl_rect.w or (h.pnl_w or 560)
 			h.rs_rh0 = h.pnl_row_h or 40
 			return false
 		end
+		-- Holding Ctrl always prioritizes smooth panel dragging over buttons
+		if H.ctrl_held() and in_rect(h.pnl_rect) then
+			h.pending_btn = nil
+			h.drag_target = "pnl"
+			h.drag_ox = mx - h.pnl_pos.x
+			h.drag_oy = my - h.pnl_pos.y
+			return false
+		end
+		-- Defer button click until MOUSE1 UP so dragging from anywhere never misclicks
 		for _, b in ipairs(h.pnl_btns or {}) do
 			if in_rect(b) then
+				h.pending_btn = b
+				h.press_x0, h.press_y0 = mx, my
+				h.press_ox = mx - h.pnl_pos.x
+				h.press_oy = my - h.pnl_pos.y
+				return false
+			end
+		end
+		if H.can_drag_hud() and in_rect(h.pnl_rect) then
+			h.pending_btn = nil
+			h.drag_target = "pnl"
+			h.drag_ox = mx - h.pnl_pos.x
+			h.drag_oy = my - h.pnl_pos.y
+			return false
+		end
+	elseif is_up then
+		if h.drag_target then
+			h.drag_target = nil
+			h.pending_btn = nil
+			H.save_hud_prefs()
+			return false
+		end
+		if h.pending_btn then
+			local b = h.pending_btn
+			h.pending_btn = nil
+			local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
+			if (dx * dx + dy * dy) < 25 then
 				if b.id == "close_pnl" then
 					if ui.pnl_on then ui.pnl_on:Set(false) end
 				elseif b.id == "all" then H.set_all_mode(b.mode)
 				elseif b.id == "one" then H.set_one_mode(b.uid, b.mode) end
-				return false
 			end
+			return false
 		end
-		if H.can_drag_hud() then
-			if in_rect(h.pnl_rect) then h.drag_target = "pnl"; h.drag_ox = mx - h.pnl_pos.x; h.drag_oy = my - h.pnl_pos.y; return false end
-		end
-	elseif is_up and h.drag_target then
-		h.drag_target = nil
-		H.save_hud_prefs()
-		return false
 	end
 	return true
 end
 
-function H.hud_update_drag()
+function H.hud_update_drag(scr)
 	local h = S.hud
-	if not h.drag_target then return end
+	if not h.drag_target and not h.pending_btn then return end
 	if not Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) then
-		h.drag_target = nil; H.save_hud_prefs(); return
+		local was_drag = (h.drag_target ~= nil)
+		h.drag_target = nil
+		h.pending_btn = nil
+		if was_drag then H.save_hud_prefs() end
+		return
 	end
 	local mx, my = Input.GetCursorPos()
+	if h.pending_btn and H.can_drag_hud() then
+		local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
+		if (dx * dx + dy * dy) >= 25 then
+			h.pending_btn = nil
+			h.drag_target = "pnl"
+			h.drag_ox = h.press_ox or (mx - h.pnl_pos.x)
+			h.drag_oy = h.press_oy or (my - h.pnl_pos.y)
+		else
+			return
+		end
+	end
 	if h.drag_target == "pnl" then
-		h.pnl_pos.x = mx - h.drag_ox
-		h.pnl_pos.y = my - h.drag_oy
+		local nx = mx - h.drag_ox
+		local ny = my - h.drag_oy
+		if scr and h.pnl_rect then
+			nx = H.clamp(nx, 6, math.max(6, scr.x - h.pnl_rect.w - 6))
+			ny = H.clamp(ny, 6, math.max(6, scr.y - h.pnl_rect.h - 6))
+		end
+		h.pnl_pos.x = nx
+		h.pnl_pos.y = ny
 	elseif h.drag_target == "pnl_resize" then
-		h.pnl_w = H.clamp((h.rs_w0 or 560) + (mx - (h.rs_x0 or mx)), h.rs_min_w or 480, 980)
+		local min_w = h.rs_min_w or 480
+		local max_w = scr and math.max(min_w, math.min(980, scr.x - h.pnl_pos.x - 6)) or 980
+		h.pnl_w = H.clamp((h.rs_w0 or 560) + (mx - (h.rs_x0 or mx)), min_w, max_w)
 		local rows = math.max(1, h.rs_rows or 1)
 		h.pnl_row_h = H.clamp((h.rs_rh0 or 40) + (my - (h.rs_y0 or my)) / rows, 30, 56)
 	end
@@ -5710,6 +5784,7 @@ end
 function script.OnKeyEvent(data)
 	if not H.upd_on_key(data) then return false end
 	if not S.is_hero_active then return true end
+	if (S.hud.drag_target or S.hud.pending_btn) and not H.hud_on_key(data) then return false end
 	if not H.inv_badges_on_key(data) then return false end
 	if not H.toasts_on_key(data) then return false end
 	if not H.hud_on_key(data) then return false end
@@ -5736,7 +5811,7 @@ function script.OnUpdate()
 	S.team = Entity.GetTeamNum(me)
 	S.pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or 0
 
-	H.hud_update_drag()
+	H.hud_update_drag(Render.ScreenSize())
 	H.tick_pending_vec(now)
 	H.update_trackers(me, now)
 

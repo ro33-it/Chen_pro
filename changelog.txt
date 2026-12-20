@@ -1,3 +1,13 @@
+[v1.2.3]
+ru:
+- Плавное перетягивание и ресайз панели «ЮНИТЫ ЧЕНА» прямо в OnDraw (60–240 FPS, работает даже на паузе)
+- Кнопки режимов и закрытия больше не нажимаются случайно при перетягивании: действие срабатывает только при отпускании ЛКМ (если мышь сдвинута < 5 пкс), а зажатый Ctrl или сдвиг ≥ 5 пкс плавно тянут панель из любой точки
+- Убрано мигание подсветки кнопок во время перетаскивания и исправлено смещение панели при ресайзе у края экрана
+en:
+- Moved Chen Units panel dragging/resizing to OnDraw for silky 60–240 FPS response (works even when paused)
+- Buttons no longer trigger accidentally while dragging: actions fire on mouse-up only if moved < 5px; holding Ctrl or dragging >= 5px smoothly drags from anywhere on the panel
+- Suppressed button hover flicker during drag/resize and fixed edge clamping when resizing near screen border
+
 [v1.2.2]
 ru:
 - Исправлено наложение строки «ВСЕ» на первую строку юнита в панели «ЮНИТЫ ЧЕНА» (координата list_y считалась без смещения py) и убрана пустая область снизу
