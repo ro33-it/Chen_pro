@@ -1,4 +1,4 @@
--- Chen Pro v1.1.3 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.4 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.3 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.4 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.3",
+		chn_upd_status_lbl = "v1.1.4",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -491,8 +491,11 @@ local localization = qLocalization.new({
 		chn_pm_fill = "Fill any & upgrade",
 		chn_pers_list = "Creep priority (drag)",
 		chn_pers_recall = "Safe auto-recall",
+		chn_pers_recall_tip = "Self-casts Holy Persuasion on Chen to teleport dying persuaded creeps (>700u away, under threat from heroes/creeps/neutrals/towers) back to safety when no enemy hero is within 600u of Chen.",
 		chn_gear_recall = "Recall settings",
 		chn_pers_recall_hp = "Recall creep HP%",
+		chn_pers_recall_hp_tip = "Recall when a persuaded creep drops to or below this HP%.",
+		chn_toast_recall = "Recall",
 
 		-- HUD & Indicators (Additional Settings)
 		chn_ui_style = "UI Style",
@@ -556,7 +559,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.3 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.4 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -655,7 +658,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.3",
+		chn_upd_status_lbl = "v1.1.4",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -758,8 +761,11 @@ local localization = qLocalization.new({
 		chn_pm_fill = "Заполнять и улучшать",
 		chn_pers_list = "Приоритет крипов",
 		chn_pers_recall = "Безопасный отзыв крипов",
+		chn_pers_recall_tip = "Автоматически применяет Holy Persuasion на Чена, чтобы телепортировать прирученного крипа к себе, если у него мало HP, он далеко (>700), рядом угроза (вражеские герои, крипы, нейтралы или вышка), а возле Чена нет врагов (в радиусе 600).",
 		chn_gear_recall = "Настройки отзыва",
 		chn_pers_recall_hp = "Отзывать при HP% крипа",
+		chn_pers_recall_hp_tip = "Порог здоровья крипа, при котором он будет отозван к Чену.",
+		chn_toast_recall = "Отзыв крипа",
 
 		-- HUD и Индикаторы (Дополнительные настройки)
 		chn_ui_style = "Стиль интерфейса",
@@ -816,8 +822,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.3",
-	DUP_GUARD_MIN_VER = { 1, 1, 3 },
+	VERSION = "v1.1.4",
+	DUP_GUARD_MIN_VER = { 1, 1, 4 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -834,15 +840,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлены уведомления (toasts) при приручении крипов: человекочитаемые имена вместо сырых ID (ogre_mauler -> Ogre Bruiser), иконки слева и справа с ровным центрированием",
-			"Убрано дублирование одинаковых уведомлений (дедупликация по kind/title/sub в окне 3с), спокойный голубой акцент для info-уведомлений вместо красного и защита текста от наезда на иконку",
+			"Исправлена функция «Безопасный отзыв крипов»: теперь учитывает угрозу не только от вражеских героев (1100), но и от крипов/нейтралов/вышек (750), снижены дистанции (от крипа >700, безопасно вокруг Чена 600), добавлен откат 2.5с и уведомление",
+			"Добавлено подробное описание (ToolTip) к функции «Безопасный отзыв крипов» и её порогу HP%",
 		},
 		en = {
-			"Fixed persuasion toasts: clean display names instead of raw IDs (ogre_mauler -> Ogre Bruiser), balanced left/right rounded icons",
-			"Fixed duplicate stacked toasts (dedup by kind/title/sub within 3s), clean sky-blue accent for info toasts, and text truncation",
+			"Fixed Safe auto-recall: now detects threats from creeps/neutrals/towers (750u) as well as enemy heroes (1100u), lowered distance gates (>700u from creep, 600u safe around Chen), added 2.5s CD and toast feedback",
+			"Added ToolTip explanations for Safe auto-recall and its HP% threshold",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.4",
+			ru = {
+				"Фикс «Безопасный отзыв крипов» + подробные подсказки",
+			},
+			en = {
+				"Fixed Safe auto-recall + added tooltips",
+			},
+		},
 		{
 			ver = "v1.1.3",
 			ru = {
@@ -1318,6 +1333,7 @@ local S = {
 	last_hog_t = 0,
 	last_df_t = 0,
 	last_pers_t = 0,
+	last_recall_t = 0,
 	last_zealot_t = 0,
 	last_int_t = 0,
 	last_ks_t = 0,
@@ -1680,8 +1696,10 @@ do
 	ui.pers_list:Icon("\u{f0c0}")
 	ui.pers_list:DragAllowed(true)
 	ui.pers_recall = g_pers:Switch("chn_pers_recall", false, "\u{f015}")
+	ui.pers_recall:ToolTip("chn_pers_recall_tip")
 	local g_rec = ui.pers_recall:Gear(L("chn_gear_recall"))
 	ui.pers_recall_hp = g_rec:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
+	ui.pers_recall_hp:ToolTip("chn_pers_recall_hp_tip")
 
 	ui.target_style = g_tgt:Combo("chn_target_style", { "chn_ts_locked", "chn_ts_free" }, 0)
 	ui.target_style:Icon("\u{f05b}")
@@ -3620,14 +3638,41 @@ end
 
 function H.run_recall_742a(me, now)
 	if not ui.pers_recall:Get() or H.hog_channel(me) then return false end
+	if (now - (S.last_recall_t or 0)) < 2.5 then return false end
 	local mp = Entity.GetAbsOrigin(me)
-	if H.count_enemies(mp, 850) > 0 then return false end
+	if not mp then return false end
+	if H.count_enemies(mp, 600) > 0 then return false end
 	local ok, p = H.can_cast(me, "persuasion", false)
 	if not ok or not p then return false end
+	local thr = ui.pers_recall_hp:Get()
 	for _, u in ipairs(S.units) do
-		if NPC.HasModifier(u, "modifier_chen_holy_persuasion") and H.hp_pct(u) <= ui.pers_recall_hp:Get()
-			and H.dist2d(mp, Entity.GetAbsOrigin(u)) > 1050 and H.count_enemies(Entity.GetAbsOrigin(u), 900) > 0 then
-			return H.cast_hero(me, "persuasion", me, mp)
+		if H.alive_npc(u) then
+			local un = NPC.GetUnitName(u) or ""
+			local is_pers = NPC.HasModifier(u, "modifier_chen_holy_persuasion")
+				or (NPC.IsNeutral and NPC.IsNeutral(u))
+				or (un:find("^npc_dota_neutral_") ~= nil)
+			if is_pers and H.hp_pct(u) <= thr then
+				local up = Entity.GetAbsOrigin(u)
+				if up and H.dist2d(mp, up) > 700 then
+					local danger = H.count_enemies(up, 1100) > 0
+					if not danger and NPCs and NPCs.InRadius then
+						for _, n in ipairs(NPCs.InRadius(up, 750, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+							if H.alive_npc(n) and not NPC.IsWard(n) and not NPC.IsCourier(n) then
+								danger = true; break
+							end
+						end
+					end
+					if danger and H.cast_hero(me, "persuasion", me, mp) then
+						S.last_recall_t = now
+						local pi_t = K.PERS_BY_UNIT[un]
+						local creep_ic = pi_t and pi_t.rec and pi_t.rec.icon or nil
+						local pname = H.pretty_unit_name(un)
+						H.log("recall -> " .. pname .. string.format(" (%.0f%% HP)", H.hp_pct(u)))
+						H.push_toast("info", L("chn_toast_recall"), pname, up, nil, creep_ic, 3.0, now, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
+						return true
+					end
+				end
+			end
 		end
 	end
 	return false

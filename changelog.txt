@@ -1,3 +1,11 @@
+[v1.1.4]
+ru:
+- Исправлена функция «Безопасный отзыв крипов»: теперь учитывает угрозу не только от вражеских героев (1100), но и от крипов/нейтралов/вышек (750), снижены дистанции (от крипа >700, безопасно вокруг Чена 600), добавлен откат 2.5с и уведомление
+- Добавлено подробное описание (ToolTip) к функции «Безопасный отзыв крипов» и её порогу HP%
+en:
+- Fixed Safe auto-recall: now detects threats from creeps/neutrals/towers (750u) as well as enemy heroes (1100u), lowered distance gates (>700u from creep, 600u safe around Chen), added 2.5s CD and toast feedback
+- Added ToolTip explanations for Safe auto-recall and its HP% threshold
+
 [v1.1.3]
 ru:
 - Исправлены уведомления (toasts) при приручении крипов: человекочитаемые имена вместо сырых ID (ogre_mauler -> Ogre Bruiser), иконки слева и справа с ровным центрированием
