@@ -1,4 +1,4 @@
--- Chen Pro v1.0.7 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.8 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.7 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.8 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -392,7 +392,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.7",
+		chn_upd_status_lbl = "v1.0.8",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -589,7 +589,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.7 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.8 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -690,7 +690,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.7",
+		chn_upd_status_lbl = "v1.0.8",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -878,8 +878,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.7",
-	DUP_GUARD_MIN_VER = { 1, 0, 7 },
+	VERSION = "v1.0.8",
+	DUP_GUARD_MIN_VER = { 1, 0, 8 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -896,15 +896,28 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Полностью удалён статус-бар (плавающая полоска режимов/угроз), вместе с настройками «Показывать статус-бар» и «Прилипание к краю»",
-			"Панель «Юниты Чена» работает автономно: кнопка закрытия (X) напрямую выключает «Показывать панель юнитов»",
+			"Полностью переписаны «Атака и движение» / Hit & Run / Кайт по архитектуре puck_pro.lua с синхронизацией по вылету тычки (OnProjectile)",
+			"Устранён спам 30 приказов/сек (в debug.log было 840 MOVE + 1290 ATTACK), отмена собственной анимации атаки и дёрганье при кайте",
+			"Исправлен инвертированный режим «К цели» (раньше отбегал от цели вместо сближения); добавлена проверка проходимости GridNav и гистерезис 45 ед.",
 		},
 		en = {
-			"Completely removed the floating Status Bar along with its Show Status Pill and Magnetic Edge Dock settings",
-			"Unit Control Panel now works standalone: clicking X toggles Show Unit Control Panel off cleanly",
+			"Rebuilt Hit & Run, Attack in Combo, and Kiting on puck_pro.lua's OnProjectile-synced orbwalker",
+			"Fixed 30 orders/sec spam (debug.log showed 840 MOVE + 1290 ATTACK), cancelled windups, and kiting stutter",
+			"Fixed inverted To Target movement mode and added GridNav traversability checks plus 45u hysteresis deadzone",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.8",
+			ru = {
+				"Плавный Hit & Run и кайт с синхронизацией OnProjectile, без спама приказов и отмены тычек",
+				"Исправлен режим «К цели» + добавлены проверки проходимости GridNav",
+			},
+			en = {
+				"Smooth OnProjectile-synced Hit & Run and kiting with zero order spam or cancelled swings",
+				"Fixed To Target mode and added GridNav traversability checks",
+			},
+		},
 		{
 			ver = "v1.0.7",
 			ru = {
@@ -1330,6 +1343,11 @@ local S = {
 	last_wand_t = 0,
 	last_sup_t = 0,
 	last_cast_t = 0,
+	last_atk_at = 0,
+	last_atk_launch_at = 0,
+	last_atk_target = nil,
+	last_move_at = 0,
+	last_move_pos = nil,
 	pers_cd = {},
 	hog_alert = nil,
 	active_target = nil,
@@ -1912,6 +1930,21 @@ function H.extend2d(a, b, d)
 	return Vector(a.x + dx * d, a.y + dy * d, b.z or a.z or 128)
 end
 
+function H.clamp_traversable(origin, dst)
+	if not origin or not dst then return dst or origin end
+	if not (GridNav and type(GridNav.IsTraversable) == "function") then return dst end
+	local ok, trav = pcall(GridNav.IsTraversable, dst)
+	if ok and trav then return dst end
+	local dx, dy = dst.x - origin.x, dst.y - origin.y
+	for i = 4, 1, -1 do
+		local f = i / 5
+		local p = Vector(origin.x + dx * f, origin.y + dy * f, origin.z)
+		local ok2, t2 = pcall(GridNav.IsTraversable, p)
+		if ok2 and t2 then return p end
+	end
+	return origin
+end
+
 function H.forward_of(n)
 	local f = Entity.GetRotation(n):GetForward()
 	local l = math.sqrt(f.x * f.x + f.y * f.y)
@@ -2129,6 +2162,7 @@ function H.cast_hero(me, id, tgt, pos)
 		Ability.CastTarget(ent, tgt)
 	end
 	S.last_cast_t = now
+	S.last_atk_target = nil
 	if id == "hand_of_god" then S.last_hog_t = now
 	elseif id == "divine_favor" then S.last_df_t = now
 	elseif id == "persuasion" then S.last_pers_t = now
@@ -3665,21 +3699,146 @@ end
 function H.hitrun(me, t, now)
 	if not H.attackable(t) then return end
 	local mp, tp = Entity.GetAbsOrigin(me), Entity.GetAbsOrigin(t)
-	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(me) or 600) + 60
-	local keep = atk_r * (ui.keep_dist:Get() / 100)
+	if not mp or not tp then return end
+	local pl = Players.GetLocal()
+	if not pl then return end
+
+	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus and NPC.GetAttackRangeBonus(me) or 0)
+	local hr_on = (ui.hitrun and ui.hitrun:Get() == true)
+	local kite_on = hr_on and (ui.kiting and ui.kiting:Get() == true)
+	local keep_pct = (ui.keep_dist and ui.keep_dist:Get()) or 82
+	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100.0))
+	local mv = (ui.move_mode and ui.move_mode:Get()) or 0 -- 0=To target, 1=To cursor, 2=Stand still
 	local d = H.dist2d(mp, tp)
-	local kite_now = ui.kiting and ui.kiting:Get() and d < keep
-	if ui.hitrun:Get() and (NPC.IsAttacking(me) or kite_now) and d < keep then
-		local mv = ui.move_mode:Get()
-		if mv == 1 then
-			local cur = Input.GetWorldCursorPos()
-			if cur then Player.PrepareUnitOrders(Players.GetLocal(), ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, cur, nil, ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false) end
-		elseif mv == 0 then
-			local away = H.extend2d(tp, mp, keep + 60)
-			Player.PrepareUnitOrders(Players.GetLocal(), ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, away, nil, ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
+
+	local function do_move(dst, min_gap)
+		if not dst then return end
+		if (now - (S.last_move_at or 0)) < (min_gap or 0.14) then return end
+		dst = H.clamp_traversable(mp, dst)
+		if H.dist2d(mp, dst) < 28 then return end
+		if S.last_move_pos and H.dist2d(dst, S.last_move_pos) < 35 and (now - (S.last_move_at or 0)) < 0.40 then return end
+		Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, dst, nil,
+			ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
+		S.last_move_at = now
+		S.last_move_pos = Vector(dst.x, dst.y, dst.z)
+	end
+
+	local function move_step()
+		if mv == 2 then return end -- Stand still
+		-- 1. True Hit -> Step Away -> Hit -> Step Away Kiting
+		if kite_on then
+			if d <= atk_r + 65 then
+				local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+				if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
+				local nx, ny = ax, ay
+				if mv == 1 then
+					local cp = Input.GetWorldCursorPos()
+					if cp then
+						local cx, cy, cl = H.norm2d(cp.x - mp.x, cp.y - mp.y)
+						if cl > 45 and (cx * ax + cy * ay) > 0.15 then
+							nx, ny = cx, cy
+						end
+					end
+				end
+				local step_d = H.clamp(220 + math.max(0, atk_r - d) * 0.30, 220, 320)
+				local away = H.clamp_traversable(mp, Vector(mp.x + nx * step_d, mp.y + ny * step_d, mp.z))
+				if H.dist2d(mp, away) < 70 then
+					local c45, s45 = 0.70710678, 0.70710678
+					local a1 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 - ny * s45) * step_d, mp.y + (nx * s45 + ny * c45) * step_d, mp.z))
+					local a2 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 + ny * s45) * step_d, mp.y + (-nx * s45 + ny * c45) * step_d, mp.z))
+					away = (H.dist2d(a1, tp) >= H.dist2d(a2, tp)) and a1 or a2
+				end
+				do_move(away, 0.14)
+				return
+			end
+			if mv == 0 and d > atk_r + 95 then
+				local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+				local edge_r = math.max(120, atk_r - 55)
+				local dst = (math.abs(ax) >= 0.01 or math.abs(ay) >= 0.01)
+					and Vector(tp.x + ax * edge_r, tp.y + ay * edge_r, tp.z) or tp
+				do_move(dst, 0.14)
+				return
+			end
+			if mv == 1 then
+				do_move(Input.GetWorldCursorPos(), 0.14)
+			end
+			return
 		end
-	elseif (not ui.attack_in_combo or ui.attack_in_combo:Get()) and (now - (S.last_cast_t or 0)) > 0.12 then
-		Player.PrepareUnitOrders(Players.GetLocal(), ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, t, tp, nil, ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
+
+		-- 2. Move to cursor
+		if mv == 1 then
+			do_move(Input.GetWorldCursorPos(), 0.14)
+			return
+		end
+
+		-- 3. Move to target (respects Keep Distance % with 45u hysteresis — ZERO oscillation!)
+		local stop_r = hr_on and math.min(atk_r - 25, math.max(eff_keep, 100)) or math.min(atk_r - 35, 510)
+		if hr_on and eff_keep > 90 and d < (eff_keep - 45) then
+			local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+			if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
+			do_move(Vector(tp.x + ax * stop_r, tp.y + ay * stop_r, tp.z), 0.16)
+			return
+		end
+		local chase_r = math.max(stop_r + 25, atk_r - 20)
+		if d > chase_r then
+			local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+			local dst = (stop_r > 60 and (math.abs(ax) >= 0.01 or math.abs(ay) >= 0.01))
+				and Vector(tp.x + ax * stop_r, tp.y + ay * stop_r, tp.z) or tp
+			do_move(dst, 0.16)
+		end
+	end
+
+	-- Strict OnProjectile-Synced Attack / Move FSM (zero cancelled swings, zero order spam!)
+	local can_atk = (not ui.attack_in_combo or ui.attack_in_combo:Get())
+		and not (NPC.HasState and NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE))
+		and not (NPC.HasState and NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED))
+	local chase_atk_r = (mv == 0) and (atk_r + 200) or (atk_r + 45)
+	if (not can_atk) or d > chase_atk_r then
+		move_step()
+		return
+	end
+
+	local atk_cd = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false)) or 0.90
+	local since_launch = now - (S.last_atk_launch_at or 0)
+	local since_cmd = now - (S.last_atk_at or 0)
+	local target_changed = (S.last_atk_target ~= t)
+	local attacking_now = (NPC.IsAttacking and NPC.IsAttacking(me) == true)
+
+	if hr_on then
+		local atk_pt = H.clamp(atk_cd * 0.28, 0.14, 0.34)
+		local ready = since_launch >= math.max(0.16, atk_cd - atk_pt)
+		local atk_pending = (S.last_atk_at or 0) > (S.last_atk_launch_at or 0)
+		local swing_wait = H.clamp(atk_cd * 0.60 + 0.35, 0.55, 1.35)
+
+		-- RULE #1: NEVER move/kite while attack swing is pending or hero is mid-animation!
+		if atk_pending and (not target_changed) then
+			if attacking_now or since_cmd < swing_wait then
+				return
+			end
+		end
+
+		-- RULE #2: Attack cooldown ready -> issue AttackTarget ONCE and wait for OnProjectile launch!
+		if ready and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= 0.14 then
+			Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, t, tp, nil,
+				ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
+			S.last_atk_at = now
+			S.last_atk_target = t
+			S.last_move_pos = nil
+			return
+		end
+
+		-- RULE #3: Projectile launched and attack on cooldown -> cancel backswing & kite smoothly!
+		if (not ready) and (not atk_pending) and since_launch >= 0.02 then
+			move_step()
+		end
+	else
+		if (not attacking_now or target_changed) and since_cmd >= 0.25 then
+			Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, t, tp, nil,
+				ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
+			S.last_atk_at = now
+			S.last_atk_target = t
+			S.last_move_pos = nil
+		end
 	end
 end
 
@@ -5111,14 +5270,20 @@ function script.OnUnitInventoryUpdated()
 end
 
 function script.OnProjectile(proj)
-	if not proj or not proj.target then return end
+	if not proj then return end
+	local now = H.now()
+	-- Track Chen's own attack projectile launch for exact Hit & Run / Kite backswing cancelling
+	local me = H.local_chen()
+	if me and proj.source and H.same(proj.source, me) and (proj.isAttack == true or (proj.isAttack == nil and proj.ability == nil)) then
+		S.last_atk_launch_at = now
+	end
+	if not proj.target then return end
 	local tid = H.idx(proj.target)
 	if tid >= 0 and S.allies[tid] then
 		local src = proj.source
 		local dmg = (src and H.alive_npc(src) and NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(src)) or 60
 		local sp = proj.moveSpeed or 900
 		local d = (proj.origin and S.allies[tid].pos) and H.dist2d(proj.origin, S.allies[tid].pos) or 400
-		local now = H.now()
 		S.projs[tostring(tid) .. ":" .. tostring(math.floor(now * 100))] = {
 			tgt_idx = tid, dmg = H.mitigate(proj.target, dmg, "phys"), impact_at = now + d / math.max(200, sp),
 		}
@@ -5229,6 +5394,9 @@ function script.OnUpdate()
 		if combo_dn or harass_dn then
 			local t = H.combo_target(me)
 			if t then H.run_combo(me, t, now, harass_dn and not combo_dn) end
+		else
+			S.combo_locked = nil
+			S.last_atk_target = nil
 		end
 	end
 
@@ -5255,6 +5423,8 @@ function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st = {}, {}, {}, {}
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
+	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
+	S.last_move_at, S.last_move_pos = 0, nil
 	S.force_mode_tick = false
 	S.pending_vec, S.hog_alert, S.toasts, S.projs = nil, nil, {}, {}
 	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0 }

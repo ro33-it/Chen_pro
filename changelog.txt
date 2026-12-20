@@ -1,3 +1,13 @@
+[v1.0.8]
+ru:
+- Полностью переписаны «Атака и движение» / Hit & Run / Кайт по архитектуре puck_pro.lua с синхронизацией по вылету тычки (OnProjectile)
+- Устранён спам 30 приказов/сек (в debug.log было 840 MOVE + 1290 ATTACK), отмена собственной анимации атаки и дёрганье при кайте
+- Исправлен инвертированный режим «К цели» (раньше отбегал от цели вместо сближения); добавлена проверка проходимости GridNav и гистерезис 45 ед.
+en:
+- Rebuilt Hit & Run, Attack in Combo, and Kiting on puck_pro.lua's OnProjectile-synced orbwalker
+- Fixed 30 orders/sec spam (debug.log showed 840 MOVE + 1290 ATTACK), cancelled windups, and kiting stutter
+- Fixed inverted To Target movement mode and added GridNav traversability checks plus 45u hysteresis deadzone
+
 [v1.0.7]
 ru:
 - Полностью удалён статус-бар (плавающая полоска режимов/угроз), вместе с настройками «Показывать статус-бар» и «Прилипание к краю»
