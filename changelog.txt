@@ -1,3 +1,11 @@
+[v1.0.7]
+ru:
+- Полностью удалён статус-бар (плавающая полоска режимов/угроз), вместе с настройками «Показывать статус-бар» и «Прилипание к краю»
+- Панель «Юниты Чена» работает автономно: кнопка закрытия (X) напрямую выключает «Показывать панель юнитов»
+en:
+- Completely removed the floating Status Bar along with its Show Status Pill and Magnetic Edge Dock settings
+- Unit Control Panel now works standalone: clicking X toggles Show Unit Control Panel off cleanly
+
 [v1.0.6]
 ru:
 - Исправлены сырые ключи заголовков окон chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (добавлены в EN/RU и передаются через L())

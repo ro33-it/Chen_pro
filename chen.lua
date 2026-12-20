@@ -1,4 +1,4 @@
--- Chen Pro v1.0.6 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.7 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.6 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.7 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -392,7 +392,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.6",
+		chn_upd_status_lbl = "v1.0.7",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -533,9 +533,7 @@ local localization = qLocalization.new({
 		chn_st_cyb = "Cyber",
 		chn_hide_menu = "Hide HUD when menu open",
 		chn_ctrl_drag = "Hold Ctrl to drag HUD",
-		chn_edge_dock = "Magnetic edge dock",
 		chn_toasts = "Event toasts (LMB camera)",
-		chn_status_hud = "Show Status Pill",
 		chn_pnl_on = "Show Unit Control Panel",
 		chn_gear_pnl = "Panel settings",
 		chn_pnl_compact = "Compact panel rows",
@@ -548,12 +546,6 @@ local localization = qLocalization.new({
 		chn_badge_off = "OFF",
 
 		-- HUD Strings
-		chn_pill_units = "UNITS",
-		chn_pill_idle = "Escort",
-		chn_pill_push = "Push",
-		chn_pill_push_max = "Push+",
-		chn_pill_stack = "Stack",
-		chn_pill_farm = "Farm",
 		chn_pnl_title = "CHEN UNITS",
 		chn_pnl_all = "ALL",
 		chn_pnl_fol = "FOL",
@@ -562,9 +554,6 @@ local localization = qLocalization.new({
 		chn_pnl_stk = "STK",
 		chn_pnl_frm = "FRM",
 		chn_pnl_empty = "No controlled units",
-		chn_thr_safe = "SAFE",
-		chn_thr_risk = "RISK",
-		chn_thr_dark = "DARK",
 		chn_lbl_kill = "KILL",
 		chn_lbl_stack = "STACK",
 		chn_lbl_farm = "FARM",
@@ -600,7 +589,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.6 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.7 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -701,7 +690,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.6",
+		chn_upd_status_lbl = "v1.0.7",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -842,9 +831,7 @@ local localization = qLocalization.new({
 		chn_st_cyb = "Кибер",
 		chn_hide_menu = "Скрывать HUD в меню",
 		chn_ctrl_drag = "Тянуть HUD с Ctrl",
-		chn_edge_dock = "Прилипание к краю",
 		chn_toasts = "Уведомления (ЛКМ — камера)",
-		chn_status_hud = "Показывать статус-бар",
 		chn_pnl_on = "Показывать панель юнитов",
 		chn_gear_pnl = "Настройки панели",
 		chn_pnl_compact = "Компактные строки",
@@ -857,12 +844,6 @@ local localization = qLocalization.new({
 		chn_badge_off = "ВЫКЛ",
 
 		-- HUD Strings
-		chn_pill_units = "ЮНИТЫ",
-		chn_pill_idle = "Строй",
-		chn_pill_push = "Пуш",
-		chn_pill_push_max = "Пуш+",
-		chn_pill_stack = "Стак",
-		chn_pill_farm = "Фарм",
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
 		chn_pnl_all = "ВСЕ",
 		chn_pnl_fol = "СТР",
@@ -871,9 +852,6 @@ local localization = qLocalization.new({
 		chn_pnl_stk = "СТК",
 		chn_pnl_frm = "ФРМ",
 		chn_pnl_empty = "Нет подконтрольных юнитов",
-		chn_thr_safe = "ТИХО",
-		chn_thr_risk = "РИСК",
-		chn_thr_dark = "ТЬМА",
 		chn_lbl_kill = "УБЬЁТ",
 		chn_lbl_stack = "СТАК",
 		chn_lbl_farm = "ФАРМ",
@@ -900,8 +878,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.6",
-	DUP_GUARD_MIN_VER = { 1, 0, 6 },
+	VERSION = "v1.0.7",
+	DUP_GUARD_MIN_VER = { 1, 0, 7 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -918,17 +896,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлены сырые ключи заголовков окон chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (добавлены в EN/RU и передаются через L())",
-			"Строки «Использование предметов», «Командные предметы» и «Условия предметов» переведены через L() напрямую для гарантированного отображения",
-			"Укорочены длинные русские подписи в настройках предметов, сбива и HUD, чтобы текст не обрезался",
+			"Полностью удалён статус-бар (плавающая полоска режимов/угроз), вместе с настройками «Показывать статус-бар» и «Прилипание к краю»",
+			"Панель «Юниты Чена» работает автономно: кнопка закрытия (X) напрямую выключает «Показывать панель юнитов»",
 		},
 		en = {
-			"Fixed raw Gear popup title keys chn_gear_item_use / chn_gear_team_items / chn_gear_item_cond (added to EN/RU and passed via L())",
-			"Passed Item Settings row labels directly via L() to guarantee clean display in Umbrella",
-			"Shortened long Russian labels in Items, Interrupt, and HUD groups to prevent truncation",
+			"Completely removed the floating Status Bar along with its Show Status Pill and Magnetic Edge Dock settings",
+			"Unit Control Panel now works standalone: clicking X toggles Show Unit Control Panel off cleanly",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.7",
+			ru = {
+				"Удалён статус-бар и прилипание к краю; панель юнитов работает независимо",
+			},
+			en = {
+				"Removed Status Bar and edge dock; Unit Control Panel works standalone",
+			},
+		},
 		{
 			ver = "v1.0.6",
 			ru = {
@@ -1406,15 +1391,9 @@ local S = {
 	-- HUD / Toasts / Drag
 	toasts = {},
 	hud = {
-		status_pos = { x = 22, y = 260 },
-		status_right = false,
-		status_folded = false,
-		status_rect = nil,
-		status_btns = {},
-		pnl_pos = { x = 22, y = 308 },
+		pnl_pos = { x = 22, y = 260 },
 		pnl_rect = nil,
 		pnl_btns = {},
-		pnl_open = true,
 		drag_target = nil,
 		drag_ox = 0,
 		drag_oy = 0,
@@ -1716,9 +1695,7 @@ do
 	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
 	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
 	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
-	ui.edge_dock = g_hud:Switch("chn_edge_dock", true, "\u{f0c1}")
 	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
-	ui.status_hud = g_hud:Switch("chn_status_hud", true, "\u{f2bb}")
 	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
@@ -2423,11 +2400,6 @@ function H.load_hud_prefs()
 	if h.prefs_loaded then return end
 	h.prefs_loaded = true
 	if Config and type(Config.ReadString) == "function" then
-		local sx = tonumber(Config.ReadString(K.DB_KEY, "hud_sx", ""))
-		local sy = tonumber(Config.ReadString(K.DB_KEY, "hud_sy", ""))
-		if sx and sy then h.status_pos.x, h.status_pos.y = sx, sy end
-		h.status_right = (Config.ReadString(K.DB_KEY, "hud_sr", "0") == "1")
-		h.status_folded = (Config.ReadString(K.DB_KEY, "hud_sf", "0") == "1")
 		local px = tonumber(Config.ReadString(K.DB_KEY, "pnl_x", ""))
 		local py = tonumber(Config.ReadString(K.DB_KEY, "pnl_y", ""))
 		if px and py then h.pnl_pos.x, h.pnl_pos.y = px, py end
@@ -2437,10 +2409,6 @@ end
 function H.save_hud_prefs()
 	if not (Config and type(Config.WriteString) == "function") then return end
 	local h = S.hud
-	Config.WriteString(K.DB_KEY, "hud_sx", tostring(math.floor(h.status_pos.x)))
-	Config.WriteString(K.DB_KEY, "hud_sy", tostring(math.floor(h.status_pos.y)))
-	Config.WriteString(K.DB_KEY, "hud_sr", h.status_right and "1" or "0")
-	Config.WriteString(K.DB_KEY, "hud_sf", h.status_folded and "1" or "0")
 	Config.WriteString(K.DB_KEY, "pnl_x", tostring(math.floor(h.pnl_pos.x)))
 	Config.WriteString(K.DB_KEY, "pnl_y", tostring(math.floor(h.pnl_pos.y)))
 end
@@ -3925,89 +3893,12 @@ function H.tick_creeps(me, now)
 end
 
 -- ============================================================================
--- Visuals: Status Pill, Unit Control Panel, Badges & Conflict Banner
+-- Visuals: Unit Control Panel, Badges & Conflict Banner
 -- ============================================================================
-function H.draw_status_hud(scr)
-	local h = S.hud
-	if not (ui.status_hud and ui.status_hud:Get()) then h.status_rect = nil; h.status_btns = {}; return end
-	H.load_hud_prefs()
-	H.ensure_render()
-	local th = H.panel_theme()
-	local ac = th.primary
-
-	local m_lbl, m_col = L("chn_pill_idle"), Color(111, 214, 111, 255)
-	if S.mode == "push" then m_lbl, m_col = L("chn_pill_push"), Color(255, 195, 70, 255)
-	elseif S.mode == "push_max" then m_lbl, m_col = L("chn_pill_push_max"), Color(255, 160, 60, 255)
-	elseif S.mode == "stack" then m_lbl, m_col = L("chn_pill_stack"), Color(90, 215, 255, 255)
-	elseif S.mode == "farm" then m_lbl, m_col = L("chn_pill_farm"), Color(135, 230, 115, 255) end
-
-	local status_txt = m_lbl .. " • " .. tostring(#S.units)
-	local thr_lbl = (S.threat_state == "DARK") and L("chn_thr_dark") or ((S.threat_state == "RISK") and L("chn_thr_risk") or L("chn_thr_safe"))
-	local thr_col = (S.threat_state == "DARK") and Color(235, 95, 90, 255) or ((S.threat_state == "RISK") and Color(255, 195, 70, 255) or Color(111, 214, 111, 255))
-	local thr_txt = thr_lbl .. " " .. tostring(S.vis_alive) .. "/" .. tostring(S.tot_alive)
-
-	local u_lbl = L("chn_pill_units")
-	local st_sz = H.text_size(R.font_b, 12, status_txt)
-	local th_sz = H.text_size(R.font_b, 11, thr_txt)
-	local u_sz = H.text_size(R.font_b, 11, u_lbl)
-	local u_bw = math.max(58, math.floor(u_sz.x + 20))
-	local st_w = math.max(82, math.floor(st_sz.x + 14))
-	local th_w = math.floor(th_sz.x + 14)
-	local hh = 34
-	local full_w = 38 + st_w + th_w + u_bw + 10
-	local edge_dock = (ui.edge_dock and ui.edge_dock:Get() == true)
-	local x, py, right_side, docked
-	if edge_dock then
-		local lim = math.max(0, scr.x - full_w)
-		x = math.floor(H.clamp(h.status_pos.x, 0, lim))
-		if h.status_right and h.drag_target ~= "status" then x = lim end
-		if x <= 6 then x = 0 elseif x >= lim - 6 then x = lim end
-		py = math.floor(H.clamp(h.status_pos.y, 6, scr.y - hh - 6))
-		right_side = x > lim * 0.5
-		docked = (x == 0 or x == lim)
-		h.status_pos.x, h.status_pos.y = x, py
-		h.status_right = (x == lim)
-		if not docked then h.status_folded = false end
-	else
-		x = math.floor(H.clamp(h.status_pos.x, 6, math.max(6, scr.x - full_w - 6)))
-		py = math.floor(H.clamp(h.status_pos.y, 6, scr.y - hh - 6))
-		h.status_pos.x, h.status_pos.y = x, py
-		right_side, docked, h.status_folded = false, false, false
-	end
-
-	local open = edge_dock and (1 - H.hud_motion("chn_st_fold", h.status_folded, 0.22)) or 1
-	local body_w = math.floor(72 + (full_w - 72) * open + 0.5)
-	local px = (edge_dock and right_side) and (x + full_w - body_w) or x
-	h.status_rect = { x = px, y = py, w = body_w, h = hh }
-	h.status_btns = {}
-	H.panel_frame(px, py, body_w, hh, th, th.main_background, 17, 0.94, false)
-
-	local hi = H.img(K.HERO_ICON)
-	if hi then
-		Render.Image(hi, Vec2(px + 5, py + 5), Vec2(24, 24), Color(255, 255, 255, 255), 12, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-	end
-	if open > 0.72 then
-		local cx = px + 36
-		Render.Text(R.font_b, 12, status_txt, Vec2(cx, math.floor(py + (hh - st_sz.y) * 0.5)), m_col)
-		cx = cx + st_w
-		Render.FilledRect(Vec2(cx - 5, py + 9), Vec2(cx - 4, py + hh - 9), Color(255, 255, 255, 26), 1)
-		Render.Text(R.font_b, 11, thr_txt, Vec2(cx + 2, math.floor(py + (hh - th_sz.y) * 0.5)), thr_col)
-		cx = cx + th_w + 2
-		local uon = (ui.pnl_on and ui.pnl_on:Get() and h.pnl_open)
-		local uhov = Input.IsCursorInRect(cx, py + 5, u_bw, 24)
-		H.panel_fill(cx, py + 5, u_bw, 24, H.panel_alpha(uon and ac or th.button_background, uhov and 0.95 or (uon and 0.40 or 0.78)), 12)
-		Render.Rect(Vec2(cx, py + 5), Vec2(cx + u_bw, py + 29), uon and ac or th.outline, 12, Enum.DrawFlags.RoundCornersAll, 1)
-		Render.Text(R.font_b, 11, u_lbl, Vec2(math.floor(cx + (u_bw - u_sz.x) * 0.5), math.floor(py + 5 + (24 - u_sz.y) * 0.5)), uon and Color(255, 255, 255, 255) or th.active_widgets_text)
-		h.status_btns[#h.status_btns + 1] = { id = "toggle_pnl", x = cx, y = py + 5, w = u_bw, h = 24 }
-	elseif docked then
-		local csz = H.text_size(R.font_b, 12, tostring(#S.units))
-		Render.Text(R.font_b, 12, tostring(#S.units), Vec2(px + 38, math.floor(py + (hh - csz.y) * 0.5)), m_col)
-	end
-end
-
 function H.draw_unit_panel(scr)
 	local h = S.hud
-	if not (ui.pnl_on and ui.pnl_on:Get()) or not h.pnl_open then h.pnl_rect = nil; h.pnl_btns = {}; return end
+	if not (ui.pnl_on and ui.pnl_on:Get()) then h.pnl_rect = nil; h.pnl_btns = {}; return end
+	H.load_hud_prefs()
 	H.ensure_render()
 	local th = H.panel_theme()
 	local ac = th.primary
@@ -4118,25 +4009,16 @@ function H.hud_on_key(data)
 	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 	local function in_rect(r) return r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h end
 	if is_down then
-		for _, b in ipairs(h.status_btns or {}) do
-			if in_rect(b) then
-				if b.id == "toggle_pnl" then
-					if ui.pnl_on and not ui.pnl_on:Get() then ui.pnl_on:Set(true) end
-					h.pnl_open = not h.pnl_open
-				end
-				return false
-			end
-		end
 		for _, b in ipairs(h.pnl_btns or {}) do
 			if in_rect(b) then
-				if b.id == "close_pnl" then h.pnl_open = false
+				if b.id == "close_pnl" then
+					if ui.pnl_on then ui.pnl_on:Set(false) end
 				elseif b.id == "all" then H.set_all_mode(b.mode)
 				elseif b.id == "one" then H.set_one_mode(b.uid, b.mode) end
 				return false
 			end
 		end
 		if H.can_drag_hud() then
-			if in_rect(h.status_rect) then h.drag_target = "status"; h.drag_ox = mx - h.status_pos.x; h.drag_oy = my - h.status_pos.y; return false end
 			if in_rect(h.pnl_rect) then h.drag_target = "pnl"; h.drag_ox = mx - h.pnl_pos.x; h.drag_oy = my - h.pnl_pos.y; return false end
 		end
 	elseif is_up and h.drag_target then
@@ -4154,8 +4036,7 @@ function H.hud_update_drag()
 		h.drag_target = nil; H.save_hud_prefs(); return
 	end
 	local mx, my = Input.GetCursorPos()
-	if h.drag_target == "status" then h.status_pos.x = mx - h.drag_ox; h.status_pos.y = my - h.drag_oy
-	elseif h.drag_target == "pnl" then h.pnl_pos.x = mx - h.drag_ox; h.pnl_pos.y = my - h.drag_oy end
+	if h.drag_target == "pnl" then h.pnl_pos.x = mx - h.drag_ox; h.pnl_pos.y = my - h.drag_oy end
 end
 
 function H.draw_world(me, scr, now)
@@ -5364,7 +5245,6 @@ function script.OnDraw()
 	local scr = Render.ScreenSize()
 	local now = H.now()
 	H.draw_world(me, scr, now)
-	H.draw_status_hud(scr)
 	H.draw_unit_panel(scr)
 	H.draw_inv_badges(me)
 	H.draw_toasts(scr, now)
