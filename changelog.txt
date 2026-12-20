@@ -1,3 +1,11 @@
+[v1.0.9]
+ru:
+- Исправлен цикл бега туда-обратно при кайтинге на 100% дистанции: кайт теперь строго ограничен кольцом eff_keep (с шагом clamp(target_ring - d, 65, 220)) вместо перелёта на 220-320 ед. за радиус атаки
+- Добавлена мёртвая зона [target_ring - 25, max(target_ring + 45, atk_r)]: достигнув выбранного расстояния, Чен удерживает позицию и атакует без метаний
+en:
+- Fixed kiting back-and-forth loop at 100% Keep Distance: steps back strictly to eff_keep (clamp(target_ring - d, 65, 220)) instead of overshooting 220-320u past attack range
+- Added deadzone [target_ring - 25, max(target_ring + 45, atk_r)] so Chen holds range cleanly once reached and keeps attacking
+
 [v1.0.8]
 ru:
 - Полностью переписаны «Атака и движение» / Hit & Run / Кайт по архитектуре puck_pro.lua с синхронизацией по вылету тычки (OnProjectile)
