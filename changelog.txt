@@ -1,3 +1,15 @@
+[v1.3.0]
+ru:
+- Адаптивная контрастная палитра (WCAG 4.5:1 под светлую и тёмную тему Umbrella), кэш TextSize (до 512), точная UTF-8 обрезка fit_text, пропорциональные иконки hud_image и плавные анимации HUD (smoothstep, сглаженные HP-бары, fade появления)
+- Панель «ЮНИТЫ ЧЕНА» и новая опциональная «Панель клавиш» (бинды Chen Pro, клавиши способностей Dota 2, бинды Umbrella) работают вне окна открытого меню + режим «Расставить панели» (X/Y в % с отложенной записью), дебаунс кликов 0.08с и отложенные подсказки (0.45с)
+- 13 стилей колец на карте (кэш геометрии + обрезка за экраном) и спиральное анти-перекрытие плашек/меток (Martyrdom, Стак, Фарм)
+- Профили и экспорт/импорт CHP1 (с CRC16 и списками MultiSelect) + кольцевой буфер логов на 500 строк с сохранением в scripts/chen_pro_debug.log
+en:
+- Adaptive WCAG 4.5:1 contrast palette (light/dark Umbrella themes), cached TextSize (up to 512), accurate UTF-8 fit_text, aspect-preserving hud_image icons, and smooth HUD animations (smoothstep, damped HP bars, fade-in/out)
+- Chen Units panel and new optional Hotkey Panel (Chen Pro binds, Dota 2 ability keys, Umbrella shortcuts) now work outside the open menu window + Arrange panels (X/Y % with deferred DB writes), 0.08s click debounce, and 0.45s hover hints
+- 13 world ring styles (cached geometry + screen clipping) and spiral anti-overlap placement for world labels (Martyrdom, Stack, Farm)
+- Profiles & CHP1 export/import (CRC16 + MultiSelect lists) + 500-entry ring log buffer dumping to scripts/chen_pro_debug.log
+
 [v1.2.3]
 ru:
 - Плавное перетягивание и ресайз панели «ЮНИТЫ ЧЕНА» прямо в OnDraw (60–240 FPS, работает даже на паузе)

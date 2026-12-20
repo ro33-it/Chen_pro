@@ -1,4 +1,4 @@
--- Chen Pro v1.2.3 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.3.0 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.2.3 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.3.0 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.2.3",
+		chn_upd_status_lbl = "v1.3.0",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -537,6 +537,92 @@ local localization = qLocalization.new({
 		chn_warn_title = "DISABLE BUILT-IN CHEN SCRIPT",
 		chn_warn_sub = "Both scripts are sending conflicting orders.",
 		chn_warn_path = "Turn off: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
+
+		-- Arc Pro HUD, Keybinds, Ring FX, Profiles & Debug Buffer (v1.3.0)
+		chn_group_cfg = "Profiles & Logs",
+		chn_hud_hints = "HUD hover hints",
+		chn_hud_hints_tip = "Show subtle tooltip after hovering 0.45s over HUD elements.",
+		chn_hud_edit = "Arrange panels",
+		chn_hud_edit_tip = "Drag panels outside the menu or set X/Y coordinates in %.",
+		chn_gear_place = "Panel positions",
+		chn_hud_px = "Units Panel X",
+		chn_hud_py = "Units Panel Y",
+		chn_hud_bx = "Hotkeys X",
+		chn_hud_by = "Hotkeys Y",
+		chn_kb_panel = "Show Hotkey Panel",
+		chn_gear_kb = "Hotkey panel options",
+		chn_kb_only_active = "Active only",
+		chn_kb_spells = "Dota 2 ability keys",
+		chn_kb_umbrella = "Umbrella shortcuts",
+		chn_kb_icons = "Action icons",
+		chn_kb_modes = "Input modes",
+		chn_kb_scale = "Scale",
+		chn_kb_hdr = "HOTKEYS",
+		chn_kb_empty = "No hotkeys set",
+		chn_kb_more = "+%d more",
+		chn_kb_sec_chen = "CHEN PRO",
+		chn_kb_sec_spells = "DOTA 2",
+		chn_kb_sec_umb = "UMBRELLA",
+		chn_kb_m_hold = "Hold",
+		chn_kb_m_toggle = "Toggle",
+		chn_k_combo = "Combo",
+		chn_k_harass = "Harass",
+		chn_kb_u_aggro = "Creep Aggro",
+		chn_kb_u_deaggro = "Creep Deaggro",
+		chn_kb_u_block = "Creep Blocker",
+		chn_kb_u_lasthit = "Last Hit Helper",
+		chn_kb_u_stack = "Auto Stack",
+		chn_kb_u_dodger = "Dodger panel",
+		chn_kb_u_ks = "Kill Stealer panel",
+		chn_hint_drag = "Drag to move the panel",
+		chn_hint_ctrl = "Ctrl + drag to move the panel",
+		chn_hint_close = "Close unit panel",
+		chn_hint_resize = "Drag corner to resize panel",
+		chn_hint_all = "Apply mode to all units",
+		chn_hint_unit = "Set mode for this unit",
+		chn_hint_hold = "Hold to activate",
+		chn_hint_toggle = "Press to toggle",
+		chn_hint_spell = "Ability key set in Dota 2",
+		chn_vis_ring_fx = "Radius Effect",
+		chn_rfx_thin = "Thin Line",
+		chn_rfx_glow = "Glow",
+		chn_rfx_dash = "Dashed",
+		chn_rfx_dbl = "Double",
+		chn_rfx_part = "Selection",
+		chn_rfx_n0 = "Solid",
+		chn_rfx_n1 = "Solid Glow",
+		chn_rfx_n2 = "Dotted",
+		chn_rfx_n3 = "Fade",
+		chn_rfx_n4 = "Shimmer",
+		chn_rfx_n5 = "Dust",
+		chn_rfx_n6 = "Fog",
+		chn_rfx_n7 = "Classic",
+		chn_cfg_profile = "Profile",
+		chn_pre_std = "Standard",
+		chn_cfg_load = "Load Profile",
+		chn_cfg_save = "Save to Selected",
+		chn_cfg_name = "New Profile Name",
+		chn_cfg_save_as = "Save As New",
+		chn_cfg_delete = "Delete Profile",
+		chn_cfg_reset = "Reset to Standard",
+		chn_cfg_status_lbl = "Ready",
+		chn_cfg_code = "Share Code (CHP1)",
+		chn_cfg_export = "Export Code",
+		chn_cfg_import = "Import Code",
+		chn_cfg_st_loaded = "Loaded: %s",
+		chn_cfg_st_saved = "Saved: %s",
+		chn_cfg_st_deleted = "Deleted: %s",
+		chn_cfg_st_protected = "Built-in preset is read-only",
+		chn_cfg_st_bad_name = "Enter a valid profile name",
+		chn_cfg_st_exported = "Exported (%d chars)",
+		chn_cfg_st_imported = "Imported: %s",
+		chn_cfg_st_bad_code = "Invalid or corrupted share code",
+		chn_cfg_st_write_fail = "Failed to save profile",
+		chn_dbg_dump = "Save debug log",
+		chn_dbg_dump_tip = "Saves up to 500 buffered log entries to scripts/chen_pro_debug.log.",
+		chn_dump_empty = "Debug buffer is empty",
+		chn_dump_saved = "Saved: chen_pro_debug.log",
+		chn_dump_fail = "Failed to save debug log",
 	},
 	ru = {
 		-- Tabs & Groups (4 вкладки, Дополнительно как в invoker_pro.lua)
@@ -559,7 +645,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.2.3 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.3.0 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -658,7 +744,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.2.3",
+		chn_upd_status_lbl = "v1.3.0",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -807,6 +893,92 @@ local localization = qLocalization.new({
 		chn_warn_title = "ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ CHEN!",
 		chn_warn_sub = "Оба скрипта отдают конфликтующие приказы.",
 		chn_warn_path = "Отключи: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
+
+		-- Arc Pro HUD, Панель клавиш, Кольца, Профили и Буфер логов (v1.3.0)
+		chn_group_cfg = "Профили и Логи",
+		chn_hud_hints = "Подсказки при наведении",
+		chn_hud_hints_tip = "Показывает подсказку через 0,45 с при наведении на элементы HUD.",
+		chn_hud_edit = "Расставить панели",
+		chn_hud_edit_tip = "Двигайте панели вне меню или задайте координаты X/Y в %.",
+		chn_gear_place = "Позиции панелей",
+		chn_hud_px = "Панель юнитов X",
+		chn_hud_py = "Панель юнитов Y",
+		chn_hud_bx = "Панель клавиш X",
+		chn_hud_by = "Панель клавиш Y",
+		chn_kb_panel = "Панель клавиш",
+		chn_gear_kb = "Настройки панели клавиш",
+		chn_kb_only_active = "Только активные",
+		chn_kb_spells = "Клавиши способностей Dota 2",
+		chn_kb_umbrella = "Клавиши Umbrella",
+		chn_kb_icons = "Иконки действий",
+		chn_kb_modes = "Режимы клавиш",
+		chn_kb_scale = "Масштаб",
+		chn_kb_hdr = "КЛАВИШИ",
+		chn_kb_empty = "Нет назначенных клавиш",
+		chn_kb_more = "ещё %d",
+		chn_kb_sec_chen = "CHEN PRO",
+		chn_kb_sec_spells = "DOTA 2",
+		chn_kb_sec_umb = "UMBRELLA",
+		chn_kb_m_hold = "Держать",
+		chn_kb_m_toggle = "Вкл/выкл",
+		chn_k_combo = "Комбо",
+		chn_k_harass = "Харасс",
+		chn_kb_u_aggro = "Агр крипов",
+		chn_kb_u_deaggro = "Деагр крипов",
+		chn_kb_u_block = "Блок крипов",
+		chn_kb_u_lasthit = "Ластхит хелпер",
+		chn_kb_u_stack = "Авто-стак",
+		chn_kb_u_dodger = "Панель доджера",
+		chn_kb_u_ks = "Панель Килл-стилера",
+		chn_hint_drag = "Зажмите ЛКМ для переноса",
+		chn_hint_ctrl = "Ctrl + ЛКМ для переноса",
+		chn_hint_close = "Скрыть панель юнитов",
+		chn_hint_resize = "Тяните угол для размера",
+		chn_hint_all = "Применить ко всем юнитам",
+		chn_hint_unit = "Задать режим юниту",
+		chn_hint_hold = "Работает при удержании",
+		chn_hint_toggle = "Нажатие переключает",
+		chn_hint_spell = "Клавиша из настроек Dota 2",
+		chn_vis_ring_fx = "Эффект радиуса",
+		chn_rfx_thin = "Тонкая линия",
+		chn_rfx_glow = "Свечение",
+		chn_rfx_dash = "Пунктир",
+		chn_rfx_dbl = "Двойное",
+		chn_rfx_part = "Выделение",
+		chn_rfx_n0 = "Сплошная",
+		chn_rfx_n1 = "Сияние",
+		chn_rfx_n2 = "Точки",
+		chn_rfx_n3 = "Затухание",
+		chn_rfx_n4 = "Перелив",
+		chn_rfx_n5 = "Пыль",
+		chn_rfx_n6 = "Туман",
+		chn_rfx_n7 = "Классика",
+		chn_cfg_profile = "Профиль",
+		chn_pre_std = "Стандарт",
+		chn_cfg_load = "Загрузить профиль",
+		chn_cfg_save = "Сохранить в выбранный",
+		chn_cfg_name = "Имя нового профиля",
+		chn_cfg_save_as = "Сохранить как новый",
+		chn_cfg_delete = "Удалить профиль",
+		chn_cfg_reset = "Сброс на Стандарт",
+		chn_cfg_status_lbl = "Готово",
+		chn_cfg_code = "Код профиля (CHP1)",
+		chn_cfg_export = "Экспорт кода",
+		chn_cfg_import = "Импорт кода",
+		chn_cfg_st_loaded = "Загружен: %s",
+		chn_cfg_st_saved = "Сохранён: %s",
+		chn_cfg_st_deleted = "Удалён: %s",
+		chn_cfg_st_protected = "Встроенный пресет защищён",
+		chn_cfg_st_bad_name = "Введите корректное имя",
+		chn_cfg_st_exported = "Экспортирован (%d симв.)",
+		chn_cfg_st_imported = "Импортирован: %s",
+		chn_cfg_st_bad_code = "Неверный или битый код",
+		chn_cfg_st_write_fail = "Ошибка записи профиля",
+		chn_dbg_dump = "Сохранить журнал",
+		chn_dbg_dump_tip = "Сохраняет до 500 последних событий в scripts/chen_pro_debug.log.",
+		chn_dump_empty = "Буфер журнала пуст",
+		chn_dump_saved = "Сохранено: chen_pro_debug.log",
+		chn_dump_fail = "Ошибка записи журнала",
 	},
 })
 
@@ -822,8 +994,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.2.3",
-	DUP_GUARD_MIN_VER = { 1, 2, 3 },
+	VERSION = "v1.3.0",
+	DUP_GUARD_MIN_VER = { 1, 3, 0 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,17 +1012,28 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Плавное перетягивание и ресайз панели «ЮНИТЫ ЧЕНА» прямо в OnDraw (60–240 FPS, работает даже на паузе)",
-			"Кнопки режимов и закрытия больше не нажимаются случайно при перетягивании: действие срабатывает только при отпускании ЛКМ (если мышь сдвинута < 5 пкс), а зажатый Ctrl или сдвиг ≥ 5 пкс плавно тянут панель из любой точки",
-			"Убрано мигание подсветки кнопок во время перетаскивания и исправлено смещение панели при ресайзе у края экрана",
+			"Адаптивная контрастная палитра (под светлую/тёмную тему Umbrella), кэш TextSize, точная UTF-8 обрезка, пропорциональные иконки и плавные анимации HUD (smoothstep, сглаженные HP-бары, fade появления)",
+			"Панель «ЮНИТЫ ЧЕНА» и новая опциональная «Панель клавиш» (бинды Chen Pro, клавиши Dota 2, Umbrella) работают прямо при открытом меню вне его окна + режим «Расставить панели» (X/Y в % с отложенной записью) и отложенные подсказки при наведении (0,45 с)",
+			"13 стилей колец на карте (кэш геометрии + обрезка за экраном) и анти-перекрытие плашек/таймеров по спирали",
+			"Профили и экспорт/импорт CHP1 (с CRC16 и списками MultiSelect) + кольцевой буфер логов на 500 строк с дампом в scripts/chen_pro_debug.log",
 		},
 		en = {
-			"Moved Chen Units panel dragging/resizing to OnDraw for silky 60–240 FPS response (works even when paused)",
-			"Buttons no longer trigger accidentally while dragging: actions fire on mouse-up only if moved < 5px; holding Ctrl or dragging >= 5px smoothly drags from anywhere on the panel",
-			"Suppressed button hover flicker during drag/resize and fixed edge clamping when resizing near screen border",
+			"Adaptive WCAG contrast palette (light/dark Umbrella themes), cached TextSize, accurate UTF-8 fit_text, aspect-preserving icons, and smooth HUD animations (smoothstep, damped HP bars, fade-in/out)",
+			"Chen Units panel and optional Hotkey Panel (Chen Pro binds, Dota 2 spell keys, Umbrella shortcuts) now work outside the open menu window + Arrange panels (X/Y % with deferred DB writes) and 0.45s hover hints",
+			"13 world ring styles (cached geometry + screen clipping) and spiral anti-overlap placement for world labels/timers",
+			"Profiles & CHP1 export/import (CRC16 + MultiSelect lists) + 500-entry ring log buffer dumping to scripts/chen_pro_debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.3.0",
+			ru = {
+				"Крупный апгрейд из arc_pro: контрастная палитра, анимации, панель клавиш, хоткеи Dota 2, работа при открытом меню, 13 стилей колец, анти-перекрытие меток, профили CHP1 и дамп логов",
+			},
+			en = {
+				"Major arc_pro upgrade: contrast palette, smooth animations, hotkey panel, Dota 2 spell keys, open-menu drag, 13 ring styles, anti-overlap labels, CHP1 profiles, and log buffer dump",
+			},
+		},
 		{
 			ver = "v1.2.3",
 			ru = {
@@ -1499,6 +1682,21 @@ local S = {
 		markers = {},
 		marker_t = 0,
 	},
+	-- Debug Ring Buffer & Profiles
+	dbg = {
+		buf = {},
+		head = 0,
+		count = 0,
+		last_msg = nil,
+		last_at = 0,
+	},
+	dump_message = nil,
+	cfg = {
+		loaded = false,
+		applying = false,
+		user_map = {},
+		names = {},
+	},
 	-- HUD / Toasts / Drag
 	toasts = {},
 	hud = {
@@ -1508,6 +1706,8 @@ local S = {
 		pnl_rect = nil,
 		pnl_grip = nil,
 		pnl_btns = {},
+		pnl_x_percent = nil,
+		pnl_y_percent = nil,
 		drag_target = nil,
 		drag_ox = 0,
 		drag_oy = 0,
@@ -1516,12 +1716,22 @@ local S = {
 		press_y0 = 0,
 		press_ox = 0,
 		press_oy = 0,
+		click_at = 0,
 		rs_x0 = 0,
 		rs_y0 = 0,
 		rs_w0 = 560,
 		rs_rh0 = 40,
 		rs_min_w = 480,
 		rs_rows = 1,
+		kb_x = nil,
+		kb_y = nil,
+		kb_drag = nil,
+		kb_rect = nil,
+		kb_auto_place = false,
+		kb_x_percent = nil,
+		kb_y_percent = nil,
+		menu_lmb = nil,
+		menu_press = nil,
 		prefs_loaded = false,
 	},
 	-- GitHub Auto-Updater (puck_pro parity)
@@ -1572,7 +1782,41 @@ local R = {
 	font_n = nil,
 	font_b = nil,
 	font_fa = nil,
+	clone_hud_font = nil,
+	clone_hud_icons = nil,
 	imgs = {},
+	tsz_cache = {},
+	tsz_count = 0,
+	last_cut = nil,
+	hud_ratios = {},
+	clone_colors = nil,
+	pnl_motion = nil,
+	kb_motion = nil,
+	hint_motion = nil,
+	hover_id = nil,
+	hover_at = 0,
+	pending_axes = nil,
+	kb_anim = {},
+	kb_visible = {},
+	kb_drawn = 0,
+	kb_entries = nil,
+	kb_entries_at = -999,
+	kb_umb_defs = nil,
+	kb_umb_cache = nil,
+	kb_umb_probed_at = -999,
+	kb_lh_cache = nil,
+	kb_lh_probed_at = -999,
+	spell_keys = nil,
+	key_names = nil,
+	ring_steps = {},
+	ring_edges = {},
+	ring_pts = {},
+	ring_world = {},
+	fx_frame = 0,
+	timer_boxes = {},
+	timer_count = 0,
+	scr_w = 1920,
+	scr_h = 1080,
 	panel_theme = nil,
 	panel_theme_at = 0,
 	panel_blur = nil,
@@ -1785,21 +2029,44 @@ do
 	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
 	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
 	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
+	ui.hud_hints = g_hud:Switch("chn_hud_hints", true, "\u{f059}")
+	ui.hud_hints:ToolTip("chn_hud_hints_tip")
+	ui.hud_edit = g_hud:Switch("chn_hud_edit", false, "\u{f0b2}")
+	ui.hud_edit:ToolTip("chn_hud_edit_tip")
+	local g_place = ui.hud_edit:Gear(L("chn_gear_place"))
+	ui.hud_px = g_place:Slider("chn_hud_px", 0, 100, 2, "%d%%")
+	ui.hud_py = g_place:Slider("chn_hud_py", 0, 100, 24, "%d%%")
+	ui.hud_bx = g_place:Slider("chn_hud_bx", 0, 100, 2, "%d%%")
+	ui.hud_by = g_place:Slider("chn_hud_by", 0, 100, 56, "%d%%")
 	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
 	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
+	ui.kb_panel = g_hud:Switch("chn_kb_panel", false, "\u{f11c}")
+	local g_kb = ui.kb_panel:Gear(L("chn_gear_kb"))
+	ui.kb_only_active = g_kb:Switch("chn_kb_only_active", false, "\u{f06e}")
+	ui.kb_spells = g_kb:Switch("chn_kb_spells", true, "\u{f890}")
+	ui.kb_umbrella = g_kb:Switch("chn_kb_umbrella", true, "\u{f0e9}")
+	ui.kb_icons = g_kb:Switch("chn_kb_icons", true, "\u{f03e}")
+	ui.kb_modes = g_kb:Switch("chn_kb_modes", true, "\u{f11c}")
+	ui.kb_scale = g_kb:Slider("chn_kb_scale", 75, 150, 100, "%d%%")
 
 	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
 	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
 	ui.vis_camps = g_ind:Switch("chn_vis_camps", true, "\u{f5fd}")
 	ui.vis_ranges = g_ind:Switch("chn_vis_ranges", false, "\u{f1ce}")
 	ui.vis_hog = g_ind:Switch("chn_vis_hog", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
+	ui.vis_ring_fx = g_ind:Combo("chn_vis_ring_fx", {
+		"chn_rfx_thin", "chn_rfx_glow", "chn_rfx_dash", "chn_rfx_dbl", "chn_rfx_part",
+		"chn_rfx_n0", "chn_rfx_n1", "chn_rfx_n2", "chn_rfx_n3", "chn_rfx_n4", "chn_rfx_n5", "chn_rfx_n6", "chn_rfx_n7",
+	}, 1)
+	ui.vis_ring_fx:Icon("\u{f1ce}")
 
-	-- Tab 4: Additional Settings (mirrors invoker_pro.lua + Creep Controller)
+	-- Tab 4: Additional Settings (mirrors invoker_pro.lua + Creep Controller + Profiles/Logs)
 	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
 	local g_uc = p_extra:Create("chn_group_uc", Enum.GroupSide.Left)
 	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
+	local g_cfg = p_extra:Create("chn_group_cfg", Enum.GroupSide.Right)
 
 	ui.pers_auto = g_pers:Switch("chn_pers_auto", false, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
 	ui.pers_mode = g_pers:Combo("chn_pers_mode", { "chn_pm_off", "chn_pm_prio", "chn_pm_fill" }, 2)
@@ -1877,6 +2144,31 @@ do
 	ui.keep_dist:Icon("\u{f337}")
 	ui.kiting = g_hr:Switch("chn_kiting", false, "\u{f70c}")
 	ui.kiting:ToolTip("chn_kiting_tip")
+
+	ui.cfg_profile = g_cfg:Combo("chn_cfg_profile", { "chn_pre_std" }, 0)
+	ui.cfg_profile:Icon("\u{f07c}")
+	ui.cfg_load = g_cfg:Button("chn_cfg_load", function() end)
+	ui.cfg_load:Icon("\u{f07c}")
+	ui.cfg_save = g_cfg:Button("chn_cfg_save", function() end)
+	ui.cfg_save:Icon("\u{f0c7}")
+	ui.cfg_name = g_cfg:Input("chn_cfg_name", "", "\u{f304}")
+	ui.cfg_save_as = g_cfg:Button("chn_cfg_save_as", function() end)
+	ui.cfg_save_as:Icon("\u{f055}")
+	ui.cfg_delete = g_cfg:Button("chn_cfg_delete", function() end)
+	ui.cfg_delete:Icon("\u{f2ed}")
+	ui.cfg_reset = g_cfg:Button("chn_cfg_reset", function() end)
+	ui.cfg_reset:Icon("\u{f0e2}")
+	ui.cfg_status = g_cfg:Label("chn_cfg_status_lbl", "\u{f05a}")
+	ui.cfg_code = g_cfg:Input("chn_cfg_code", "", "\u{f121}")
+	ui.cfg_export = g_cfg:Button("chn_cfg_export", function() end)
+	ui.cfg_export:Icon("\u{f0c5}")
+	ui.cfg_import = g_cfg:Button("chn_cfg_import", function() end)
+	ui.cfg_import:Icon("\u{f090}")
+	ui.dbg_dump = g_cfg:Button("chn_dbg_dump", function() end)
+	ui.dbg_dump:Icon("\u{f0c7}")
+	ui.dbg_dump:ToolTip("chn_dbg_dump_tip")
+	ui.dbg_status = g_cfg:Label("chn_dump_empty", "\u{f05a}")
+	ui.dbg_status:Visible(false)
 end
 
 local function refresh_disabled()
@@ -1898,6 +2190,23 @@ local function refresh_disabled()
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_scale then ui.z_scale:Disabled(not on or not ui.z_show:Get()) end
 	if ui.keep_dist then ui.keep_dist:Disabled(not on or not ui.hitrun:Get()) end
+	local can_edit = on and ui.hide_menu and (not ui.hide_menu:Get())
+	if (not can_edit) and ui.hud_edit and ui.hud_edit:Get() then ui.hud_edit:Set(false) end
+	if ui.hud_edit then ui.hud_edit:Disabled(not can_edit) end
+	local editing = can_edit and ui.hud_edit and ui.hud_edit:Get()
+	if ui.hud_px then ui.hud_px:Disabled(not (editing and ui.pnl_on and ui.pnl_on:Get())) end
+	if ui.hud_py then ui.hud_py:Disabled(not (editing and ui.pnl_on and ui.pnl_on:Get())) end
+	if ui.hud_bx then ui.hud_bx:Disabled(not (editing and ui.kb_panel and ui.kb_panel:Get())) end
+	if ui.hud_by then ui.hud_by:Disabled(not (editing and ui.kb_panel and ui.kb_panel:Get())) end
+	local kb_on = on and ui.kb_panel and ui.kb_panel:Get()
+	if ui.kb_only_active then ui.kb_only_active:Disabled(not kb_on) end
+	if ui.kb_spells then ui.kb_spells:Disabled(not kb_on) end
+	if ui.kb_umbrella then ui.kb_umbrella:Disabled(not kb_on) end
+	if ui.kb_icons then ui.kb_icons:Disabled(not kb_on) end
+	if ui.kb_modes then ui.kb_modes:Disabled(not kb_on) end
+	if ui.kb_scale then ui.kb_scale:Disabled(not kb_on) end
+	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ((ui.pnl_on and ui.pnl_on:Get()) or (ui.kb_panel and ui.kb_panel:Get())))) end
+	if ui.vis_ring_fx then ui.vis_ring_fx:Disabled(not (on and ui.vis_on and ui.vis_on:Get())) end
 end
 
 ui.enable:SetCallback(refresh_disabled, true)
@@ -1908,14 +2217,67 @@ ui.uc_follow:SetCallback(refresh_disabled)
 ui.df_auto:SetCallback(refresh_disabled)
 ui.z_show:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
+ui.hide_menu:SetCallback(refresh_disabled)
+ui.hud_edit:SetCallback(refresh_disabled)
+ui.pnl_on:SetCallback(refresh_disabled)
+ui.kb_panel:SetCallback(refresh_disabled)
+ui.vis_on:SetCallback(refresh_disabled)
 
 -- ============================================================================
 -- Core Helpers, Safety, Humanizer Gate & Mitigation
 -- ============================================================================
+function H.dbg_push(line)
+	local d = S.dbg
+	local cap = 500
+	local idx = ((d.head or 0) % cap) + 1
+	d.buf[idx] = line
+	d.head = idx
+	local cnt = (d.count or 0) + 1
+	if cnt > cap then cnt = cap end
+	d.count = cnt
+end
+
 function H.log(msg)
-	if ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function" then
-		Log.Write("[Chen Pro] " .. tostring(msg))
+	local dt = math.floor(math.max(0, H.dota_time()))
+	local s_msg = tostring(msg)
+	local d = S.dbg
+	local clk = os.clock()
+	if s_msg ~= d.last_msg or (clk - (d.last_at or 0)) >= 0.8 then
+		d.last_msg, d.last_at = s_msg, clk
+		H.dbg_push(string.format("[%02d:%02d] %s", math.floor(dt / 60), dt % 60, s_msg))
 	end
+	if ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function" then
+		Log.Write("[Chen Pro] " .. s_msg)
+	end
+end
+
+function H.dump_debug_log()
+	local d = S.dbg
+	local cnt = d.count or 0
+	if cnt == 0 then
+		S.dump_message = "chn_dump_empty"
+		ui.dbg_status:ForceLocalization(L(S.dump_message))
+		ui.dbg_status:Visible(true)
+		return
+	end
+	local sdir = H.upd_scripts_dir() or "scripts"
+	local path = sdir .. "/chen_pro_debug.log"
+	local hdr = {
+		"Chen Pro " .. K.VERSION .. " Debug Dump",
+		"Units=" .. tostring(#(S.units or {})) .. " Mode=" .. tostring(S.mode or "follow"),
+		"Events=" .. tostring(cnt),
+		"----------------------------------------",
+	}
+	local cap = 500
+	local start = ((d.head or 0) - cnt) % cap
+	for i = 1, cnt do
+		local line = d.buf[((start + i - 1) % cap) + 1]
+		if line then hdr[#hdr + 1] = line end
+	end
+	local ok = H.upd_write_file(path, table.concat(hdr, "\n") .. "\n")
+	S.dump_message = ok and "chn_dump_saved" or "chn_dump_fail"
+	ui.dbg_status:ForceLocalization(L(S.dump_message))
+	ui.dbg_status:Visible(true)
 end
 
 function H.clamp(v, lo, hi)
@@ -2265,6 +2627,14 @@ function H.ensure_render()
 	R.font_n = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 500)
 	R.font_b = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 700)
 	R.font_fa = Render.LoadFont("Font Awesome 6 Free Solid", Enum.FontCreate.FONTFLAG_ANTIALIAS, 900)
+	local medium = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 500)
+	local icons = Render.LoadFont("FontAwesomeEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 400)
+	R.clone_hud_font = (medium and medium ~= -1) and medium or R.font_n
+	R.clone_hud_icons = (icons and icons ~= -1) and icons or R.font_fa
+end
+
+function H.ensure_clone_hud()
+	H.ensure_render()
 end
 
 function H.img(path)
@@ -2277,9 +2647,232 @@ function H.img(path)
 	return nil
 end
 
+function H.hud_image(tex, pos, size, tint, radius)
+	if not tex or size.x <= 0 or size.y <= 0 then return end
+	local cache = R.hud_ratios
+	if not cache then cache = {}; R.hud_ratios = cache end
+	local ratio = cache[tex]
+	if not ratio and Render.ImageSize then
+		local pixels = Render.ImageSize(tex)
+		if pixels and pixels.x > 0 and pixels.y > 0 then
+			ratio = pixels.x / pixels.y
+			cache[tex] = ratio
+		end
+	end
+	local fit = ratio and (size.x / size.y) / ratio or 1
+	local u = (1 - math.min(1, fit)) * 0.5
+	local v = (1 - math.min(1, 1 / fit)) * 0.5
+	Render.Image(tex, pos, size, tint, radius or 0, Enum.DrawFlags.RoundCornersAll, Vec2(u, v), Vec2(1 - u, 1 - v), 0)
+end
+
 function H.text_size(font, sz, txt)
 	if not font then return Vec2(#tostring(txt or "") * sz * 0.55, sz) end
-	return Render.TextSize(font, sz, tostring(txt or ""))
+	local s = tostring(txt or "")
+	local k = tostring(font) .. ":" .. tostring(sz) .. ":" .. s
+	local cache = R.tsz_cache
+	if cache then
+		local v = cache[k]
+		if v then return v end
+		if (R.tsz_count or 0) > 512 then
+			cache = {}
+			R.tsz_cache = cache
+			R.tsz_count = 0
+		end
+	else
+		cache = {}
+		R.tsz_cache = cache
+		R.tsz_count = 0
+	end
+	local v = Render.TextSize(font, sz, s)
+	cache[k] = v
+	R.tsz_count = (R.tsz_count or 0) + 1
+	return v
+end
+
+function H.fit_text(font, sz, txt, width)
+	txt = tostring(txt or "")
+	if width <= 8 or H.text_size(font, sz, txt).x <= width then return txt end
+	local last = R.last_cut
+	if last and last.txt == txt and last.font == font and last.sz == sz and last.w == width then return last.cut end
+	local suffix = "…"
+	if H.text_size(font, sz, suffix).x > width then return "" end
+	local i = #txt
+	while i > 0 do
+		while i > 1 and txt:byte(i) >= 128 and txt:byte(i) < 192 do i = i - 1 end
+		i = i - 1
+		local cut = txt:sub(1, i) .. suffix
+		if H.text_size(font, sz, cut).x <= width then
+			R.last_cut = { txt = txt, font = font, sz = sz, w = width, cut = cut }
+			return cut
+		end
+	end
+	return suffix
+end
+
+function H.hud_luminance(bg)
+	local function linear(v)
+		v = v / 255
+		if v <= 0.04045 then return v / 12.92 end
+		return ((v + 0.055) / 1.055) ^ 2.4
+	end
+	return linear(bg.r or 0) * 0.2126 + linear(bg.g or 0) * 0.7152 + linear(bg.b or 0) * 0.0722
+end
+
+function H.clone_palette(theme)
+	if R.clone_colors and R.clone_colors.theme == theme then return R.clone_colors end
+	local surface = theme.main_background or Color(14, 16, 21, 240)
+	local bg = Color(surface.r or 14, surface.g or 16, surface.b or 21, 246)
+	local base = H.hud_luminance(bg)
+	local edge = (base >= 0.179) and Color(0, 0, 0, 255) or Color(255, 255, 255, 255)
+	local function readable(ink, lum)
+		local backdrop = (lum or base) + 0.05
+		local original = Color((ink and ink.r) or 255, (ink and ink.g) or 255, (ink and ink.b) or 255, 255)
+		for i = 0, 10 do
+			local c = (i == 0) and original or H.panel_lerp_col(original, edge, i / 10)
+			local fg = H.hud_luminance(c) + 0.05
+			if math.max(fg, backdrop) >= 4.5 * math.min(fg, backdrop) then return c end
+		end
+		return edge
+	end
+	local function wash(ink, amount)
+		local light = (edge.r == 255)
+		for i = 4, 1, -1 do
+			local mixed = H.panel_lerp_col(bg, ink, amount * i / 4)
+			local lum = H.hud_luminance(mixed)
+			if (light and lum <= 0.18) or ((not light) and lum >= 0.175) then return mixed end
+		end
+		return bg
+	end
+	local primary = readable(theme.primary or Color(80, 175, 255, 255))
+	local normal = readable(theme.active_widgets_text or edge)
+	local secondary = theme.primary_widgets_text or normal
+	local good = theme.indication_active or Color(98, 224, 138, 240)
+	local is_dark = (edge.r == 255)
+	local colors = {
+		theme = theme,
+		bg = bg,
+		is_dark = is_dark,
+		text = normal,
+		muted = readable(secondary),
+		accent = primary,
+		rail = H.panel_lerp_col(bg, edge, is_dark and 0.09 or 0.10),
+		card = H.panel_lerp_col(bg, edge, is_dark and 0.045 or 0.05),
+		card_bdr = H.panel_alpha(edge, is_dark and 0.08 or 0.12),
+		strip = H.panel_lerp_col(bg, edge, is_dark and 0.035 or 0.04),
+		btn_idle = H.panel_lerp_col(bg, edge, is_dark and 0.06 or 0.065),
+		btn_hov = H.panel_lerp_col(bg, edge, is_dark and 0.12 or 0.11),
+		btn_bdr = H.panel_alpha(edge, is_dark and 0.10 or 0.14),
+		divider = H.panel_alpha(edge, is_dark and 0.08 or 0.11),
+		hot = wash(primary, 0.19),
+		farm = readable(good),
+		warn = readable(Color(255, 188, 72, 255)),
+		danger = readable(Color(248, 108, 108, 255)),
+		readable = readable,
+		wash = wash,
+	}
+	R.clone_colors = colors
+	return colors
+end
+
+function H.hud_tween(a, key, target, time, duration, initial)
+	local v = a[key]
+	if not v then
+		local x = (initial ~= nil) and initial or target
+		v = { from = x, value = x, goal = target, start = time }
+		a[key] = v
+	end
+	if v.goal ~= target then
+		v.from, v.goal, v.start = v.value, target, time
+	end
+	if v.value ~= target then
+		local p = (time - v.start) / math.max(0.01, duration)
+		if p >= 1 or p < 0 then
+			v.value = target
+		else
+			v.value = v.from + (target - v.from) * (p * p * (3 - 2 * p))
+		end
+	end
+	return v.value
+end
+
+function H.hud_swap(a, key, time, duration)
+	if a.key ~= key then
+		a.change = a.key and time or nil
+		a.key = key
+	end
+	if not a.change then return 1 end
+	local p = (time - a.change) / math.max(0.01, duration)
+	if p >= 1 or p < 0 then a.change = nil; return 1 end
+	return 1 - (1 - p) * (1 - p)
+end
+
+function H.hud_art(a, key, art, x, y, w, h, alpha, time, radius)
+	if a[key] ~= art then
+		a.previous, a.since, a[key] = a[key], time, art
+	end
+	local p = a.previous and H.clamp((time - a.since) / 0.16, 0, 1) or 1
+	local pos, size = Vec2(math.floor(x + 0.5), math.floor(y + 0.5)), Vec2(w, h)
+	if p < 1 and a.previous then
+		H.hud_image(a.previous, pos, size, Color(255, 255, 255, math.floor(255 * alpha * (1 - p))), radius or 0)
+	else
+		a.previous = nil
+	end
+	if art then
+		H.hud_image(art, pos, size, Color(255, 255, 255, math.floor(255 * alpha * p)), radius or 0)
+	end
+end
+
+function H.hud_contains(r, x, y)
+	return r and x >= r.x and x <= r.x + r.w and y >= r.y and y <= r.y + r.h
+end
+
+function H.hud_menu_area(mx, my)
+	if Input.IsInputCaptured() or (Input.IsPopupOpen and Input.IsPopupOpen()) then return false end
+	if not (Menu and Menu.Pos and Menu.Size) then return false end
+	local pos, size = Menu.Pos(), Menu.Size()
+	if not pos or not size or size.x <= 0 or size.y <= 0 then return false end
+	return mx < pos.x or mx > pos.x + size.x or my < pos.y or my > pos.y + size.y
+end
+
+function H.hud_editing()
+	return ui.hud_edit and ui.hud_edit:Get() and (not (ui.hide_menu and ui.hide_menu:Get())) and Menu and Menu.Opened and Menu.Opened()
+end
+
+function H.flush_hud_axes(force)
+	local pending = R.pending_axes
+	if not pending or (not force and Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true)) then return end
+	if Config and type(Config.WriteString) == "function" then
+		for key, coord in pairs(pending) do
+			Config.WriteString(K.DB_KEY, key, tostring(math.floor(coord)))
+		end
+	end
+	R.pending_axes = nil
+end
+
+function H.hud_place_axis(tbl, name, widget, key, span)
+	if not tbl or not widget then return end
+	local cache = name .. "_percent"
+	local p = widget:Get()
+	span = math.max(1, span - 12)
+	local cur_val = (name == "pnl_x") and tbl.pnl_pos.x or ((name == "pnl_y") and tbl.pnl_pos.y or tbl[name])
+	if tbl[cache] == nil or (tbl[cache .. "_span"] ~= span and tbl[cache] == p) then
+		local value = H.clamp(math.floor(((cur_val or 6) - 6) * 100 / span + 0.5), 0, 100)
+		if p ~= value then widget:Set(value) end
+		tbl[cache] = value
+		tbl[cache .. "_span"] = span
+	elseif tbl[cache] ~= p then
+		tbl[cache] = p
+		local nv = 6 + math.floor(span * p / 100 + 0.5)
+		if name == "pnl_x" then tbl.pnl_pos.x = nv
+		elseif name == "pnl_y" then tbl.pnl_pos.y = nv
+		else
+			tbl[name] = nv
+			if name == "kb_x" or name == "kb_y" then tbl.kb_auto_place = false end
+		end
+		tbl[cache .. "_span"] = span
+		R.pending_axes = R.pending_axes or {}
+		R.pending_axes[key] = nv
+	end
 end
 
 function H.utf8_trunc(s, max_chars)
@@ -2351,6 +2944,7 @@ function H.panel_theme()
 		local bval = R.panel_blur and R.panel_blur:Get() or 0
 		R.panel_blur_strength = H.clamp(tonumber(bval) or 0, 0, 1.5)
 		R.panel_theme_at = clk + ((Menu and Menu.Opened and Menu.Opened()) and 0.15 or 1.50)
+		R.clone_colors = nil
 	end
 	return R.panel_theme
 end
@@ -2579,6 +3173,9 @@ function H.load_hud_prefs()
 		local rh = tonumber(Config.ReadString(K.DB_KEY, "pnl_rh", ""))
 		if pw then h.pnl_w = H.clamp(pw, 480, 980) end
 		if rh then h.pnl_row_h = H.clamp(rh, 30, 56) end
+		local kx = tonumber(Config.ReadString(K.DB_KEY, "kb_x", ""))
+		local ky = tonumber(Config.ReadString(K.DB_KEY, "kb_y", ""))
+		if kx and ky then h.kb_x, h.kb_y = kx, ky; h.kb_auto_place = false else h.kb_auto_place = true end
 	end
 end
 
@@ -2589,6 +3186,10 @@ function H.save_hud_prefs()
 	Config.WriteString(K.DB_KEY, "pnl_y", tostring(math.floor(h.pnl_pos.y)))
 	Config.WriteString(K.DB_KEY, "pnl_w", tostring(math.floor(h.pnl_w or 560)))
 	Config.WriteString(K.DB_KEY, "pnl_rh", tostring(math.floor(h.pnl_row_h or 40)))
+	if h.kb_x and h.kb_y then
+		Config.WriteString(K.DB_KEY, "kb_x", tostring(math.floor(h.kb_x)))
+		Config.WriteString(K.DB_KEY, "kb_y", tostring(math.floor(h.kb_y)))
+	end
 end
 
 -- ============================================================================
@@ -4309,18 +4910,36 @@ end
 -- ============================================================================
 -- Visuals: Unit Control Panel, Badges & Conflict Banner
 -- ============================================================================
-function H.draw_unit_panel(scr)
+function H.draw_unit_panel(scr, now_t)
 	local h = S.hud
-	if not (ui.pnl_on and ui.pnl_on:Get()) then
+	local enabled = (ui.pnl_on and ui.pnl_on:Get() == true)
+	if not enabled and not R.pnl_motion then
 		h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}; h.drag_target = nil; h.pending_btn = nil
+		h.pnl_x_percent, h.pnl_y_percent = nil, nil
+		return
+	end
+	local clk = os.clock()
+	local motion = R.pnl_motion or {}
+	R.pnl_motion = motion
+	local presence = H.hud_tween(motion, "presence", enabled and 1 or 0, clk, enabled and 0.18 or 0.14, 0)
+	if presence < 1 then
+		h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}
+	end
+	if presence <= 0 then
+		if not enabled then
+			R.pnl_motion = nil
+			h.drag_target = nil; h.pending_btn = nil
+			h.pnl_x_percent, h.pnl_y_percent = nil, nil
+		end
 		return
 	end
 	H.load_hud_prefs()
 	H.hud_update_drag(scr)
 	H.ensure_render()
-	local allow_hov = (h.drag_target == nil)
+	local allow_hov = (presence >= 1 and h.drag_target == nil and (not (Menu and Menu.Opened and Menu.Opened()) or H.hud_editing()))
 	local th = H.panel_theme()
-	local ac = th.primary
+	local pal = H.clone_palette(th)
+	local ac = pal.accent
 	local compact = (ui.pnl_compact and ui.pnl_compact:Get() == true)
 	local base_rh = H.clamp(math.floor((h.pnl_row_h or 40) + 0.5), 30, 56)
 	local row_h = compact and math.max(30, base_rh - 6) or base_rh
@@ -4360,104 +4979,117 @@ function H.draw_unit_panel(scr)
 	local top_h = hdr_h + 8 + all_h + 10
 	local list_h = n_rows * row_h + math.max(0, n_rows - 1) * row_gap
 	local hh = top_h + list_h + bot_pad
+
+	if H.hud_editing() and h.drag_target ~= "pnl" and h.drag_target ~= "pnl_resize" then
+		H.hud_place_axis(h, "pnl_x", ui.hud_px, "pnl_x", scr.x - w)
+		H.hud_place_axis(h, "pnl_y", ui.hud_py, "pnl_y", scr.y - hh)
+	else
+		h.pnl_x_percent, h.pnl_y_percent = nil, nil
+	end
+
 	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - w - 6)))
 	local py = math.floor(H.clamp(h.pnl_pos.y, 6, math.max(6, scr.y - hh - 6)))
 	h.pnl_pos.x, h.pnl_pos.y = px, py
-	h.pnl_rect = { x = px, y = py, w = w, h = hh }
-	h.pnl_grip = { x = px + w - 20, y = py + hh - 20, w = 20, h = 20 }
+	local vis_h = math.max(1, math.floor(hh * presence + 0.5))
+	if enabled and presence == 1 then
+		h.pnl_rect = { x = px, y = py, w = w, h = hh }
+		h.pnl_grip = { x = px + w - 20, y = py + hh - 20, w = 20, h = 20 }
+	end
 	h.pnl_btns = {}
 	h.rs_rows = n_rows
 
-	-- Pixel-accurate UTF-8 truncation using actual rendered text width
-	local function fit_text(font, sz, txt, max_w)
-		txt = tostring(txt or "")
-		if max_w <= 8 or H.text_size(font, sz, txt).x <= max_w then return txt end
-		local ell = "…"
-		local ell_w = H.text_size(font, sz, ell).x
-		local chars = {}
-		if utf8 and type(utf8.codes) == "function" then
-			for _, cp in utf8.codes(txt) do chars[#chars + 1] = utf8.char(cp) end
-		else
-			for i = 1, #txt do chars[i] = txt:sub(i, i) end
-		end
-		while #chars > 1 do
-			chars[#chars] = nil
-			local cand = table.concat(chars)
-			if H.text_size(font, sz, cand).x + ell_w <= max_w then return cand .. ell end
-		end
-		return ell
+	-- Panel frame with smooth fade & adaptive WCAG contrast palette
+	local bg_col = H.panel_alpha(pal.bg, 0.96 * presence)
+	H.panel_frame(px, py, w, vis_h, th, bg_col, math.min(10, vis_h * 0.5), 0.96 * presence, false, presence < 1)
+	if H.hud_editing() and presence >= 1 then
+		Render.Rect(Vec2(px - 1, py - 1), Vec2(px + w + 1, py + hh + 1), H.panel_alpha(ac, 0.65), 11, Enum.DrawFlags.RoundCornersAll, 1.5)
 	end
-
-	-- Panel frame
-	H.panel_frame(px, py, w, hh, th, Color(13, 16, 22, 240), 10, 0.96, false)
+	if presence < 1 then
+		Render.PushClip(Vec2(px, py), Vec2(px + w, py + vis_h), false)
+	end
 
 	-- Header bar
 	local hx = px + pad_x
 	local h_ic = H.img(K.HERO_ICON)
 	if h_ic then
-		Render.Image(h_ic, Vec2(hx, py + 8), Vec2(18, 18), Color(255, 255, 255, 245), 4, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+		H.hud_image(h_ic, Vec2(hx, py + 8), Vec2(18, 18), Color(255, 255, 255, math.floor(245 * presence)), 4)
 		hx = hx + 25
 	end
 	local title_txt = L("chn_pnl_title")
 	local t_sz = H.text_size(R.font_b, 12, title_txt)
-	Render.Text(R.font_b, 12, title_txt, Vec2(hx, math.floor(py + (hdr_h - t_sz.y) * 0.5)), th.active_widgets_text)
+	Render.Text(R.font_b, 12, title_txt, Vec2(hx, math.floor(py + (hdr_h - t_sz.y) * 0.5)), H.panel_alpha(pal.text, presence))
 	-- Count pill badge
 	local cnt_txt = tostring(#S.units)
 	local c_sz = H.text_size(R.font_b, 10, cnt_txt)
 	local pill_w = math.max(20, math.ceil(c_sz.x + 12))
 	local pill_x = math.floor(hx + t_sz.x + 8)
 	local pill_y = py + math.floor((hdr_h - 17) * 0.5)
-	H.panel_fill(pill_x, pill_y, pill_w, 17, H.panel_alpha(ac, 0.22), 9)
-	Render.Rect(Vec2(pill_x, pill_y), Vec2(pill_x + pill_w, pill_y + 17), H.panel_alpha(ac, 0.60), 9, Enum.DrawFlags.RoundCornersAll, 1)
-	Render.Text(R.font_b, 10, cnt_txt, Vec2(math.floor(pill_x + (pill_w - c_sz.x) * 0.5), math.floor(pill_y + (17 - c_sz.y) * 0.5)), ac)
+	H.panel_fill(pill_x, pill_y, pill_w, 17, H.panel_alpha(pal.wash(ac, 0.25), presence), 9)
+	Render.Rect(Vec2(pill_x, pill_y), Vec2(pill_x + pill_w, pill_y + 17), H.panel_alpha(ac, 0.62 * presence), 9, Enum.DrawFlags.RoundCornersAll, 1)
+	Render.Text(R.font_b, 10, cnt_txt, Vec2(math.floor(pill_x + (pill_w - c_sz.x) * 0.5), math.floor(pill_y + (17 - c_sz.y) * 0.5)), H.panel_alpha(ac, presence))
 
-	-- Vector close button
+	-- Vector close button with smooth hover tween
 	local cb_sz = 20
 	local cx_x, cx_y = px + w - pad_x - cb_sz, py + math.floor((hdr_h - cb_sz) * 0.5)
 	local xhov = allow_hov and Input.IsCursorInRect(cx_x, cx_y, cb_sz, cb_sz)
-	H.panel_fill(cx_x, cx_y, cb_sz, cb_sz, xhov and Color(242, 96, 98, 52) or Color(255, 255, 255, 10), 5)
-	Render.Rect(Vec2(cx_x, cx_y), Vec2(cx_x + cb_sz, cx_y + cb_sz), xhov and Color(242, 96, 98, 170) or Color(255, 255, 255, 24), 5, Enum.DrawFlags.RoundCornersAll, 1)
+	local x_t = H.hud_tween(motion, "hov_close", xhov and 1 or 0, clk, 0.11, 0)
+	local xbg = H.panel_lerp_col(pal.btn_idle, Color(242, 96, 98, 72), x_t)
+	local xbdr = H.panel_lerp_col(pal.btn_bdr, Color(242, 96, 98, 190), x_t)
+	H.panel_fill(cx_x, cx_y, cb_sz, cb_sz, H.panel_alpha(xbg, presence), 5)
+	Render.Rect(Vec2(cx_x, cx_y), Vec2(cx_x + cb_sz, cx_y + cb_sz), H.panel_alpha(xbdr, presence), 5, Enum.DrawFlags.RoundCornersAll, 1)
 	local ccx, ccy = cx_x + cb_sz * 0.5, cx_y + cb_sz * 0.5
-	local xcol = xhov and Color(255, 210, 210, 255) or th.primary_widgets_text
+	local xcol = H.panel_alpha(H.panel_lerp_col(pal.muted, Color(255, 220, 220, 255), x_t), presence)
 	Render.Line(Vec2(ccx - 3.5, ccy - 3.5), Vec2(ccx + 3.5, ccy + 3.5), xcol, 1.5)
 	Render.Line(Vec2(ccx + 3.5, ccy - 3.5), Vec2(ccx - 3.5, ccy + 3.5), xcol, 1.5)
-	h.pnl_btns[#h.pnl_btns + 1] = { id = "close_pnl", x = cx_x, y = cx_y, w = cb_sz, h = cb_sz }
+	if enabled and presence == 1 then
+		h.pnl_btns[#h.pnl_btns + 1] = { id = "close_pnl", x = cx_x, y = cx_y, w = cb_sz, h = cb_sz }
+	end
 
 	-- Divider below header
-	Render.FilledRect(Vec2(px + pad_x, py + hdr_h), Vec2(px + w - pad_x, py + hdr_h + 1), Color(255, 255, 255, 16))
+	Render.FilledRect(Vec2(px + pad_x, py + hdr_h), Vec2(px + w - pad_x, py + hdr_h + 1), H.panel_alpha(pal.divider, presence))
 
-	-- Helper to draw a crisp mode button
-	local function draw_mode_btn(bx, by, bw, bh, lbl, mc, act, hov)
-		if act then
-			H.panel_fill(bx, by, bw, bh, H.panel_alpha(mc, hov and 0.34 or 0.24), 5)
-			Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), H.panel_alpha(mc, hov and 1.0 or 0.85), 5, Enum.DrawFlags.RoundCornersAll, 1)
-		else
-			H.panel_fill(bx, by, bw, bh, hov and Color(255, 255, 255, 22) or Color(255, 255, 255, 9), 5)
-			Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), hov and H.panel_alpha(mc, 0.55) or Color(255, 255, 255, 20), 5, Enum.DrawFlags.RoundCornersAll, 1)
-		end
+	-- Helper to draw a crisp animated mode button
+	local function draw_mode_btn(key_id, bx, by, bw, bh, lbl, mc, act, hov)
+		local ht = H.hud_tween(motion, "hv_" .. key_id, hov and 1 or 0, clk, 0.10, 0)
+		local at = H.hud_tween(motion, "ac_" .. key_id, act and 1 or 0, clk, 0.14, act and 1 or 0)
+		local m_read = pal.readable(mc)
+		local idle_bg = H.panel_lerp_col(pal.btn_idle, pal.btn_hov, ht)
+		local act_bg = H.panel_alpha(mc, 0.24 + 0.12 * ht)
+		local fill_c = H.panel_lerp_col(idle_bg, act_bg, at)
+		local bdr_idle = H.panel_lerp_col(pal.btn_bdr, H.panel_alpha(mc, 0.58), ht)
+		local bdr_act = H.panel_alpha(mc, 0.85 + 0.15 * ht)
+		local bdr_c = H.panel_lerp_col(bdr_idle, bdr_act, at)
+		H.panel_fill(bx, by, bw, bh, H.panel_alpha(fill_c, presence), 5)
+		Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), H.panel_alpha(bdr_c, presence), 5, Enum.DrawFlags.RoundCornersAll, 1)
 		local lsz = H.text_size(R.font_b, fs_btn, lbl)
-		local tc = act and Color(255, 255, 255, 255) or (hov and th.active_widgets_text or th.primary_widgets_text)
+		local tc_idle = H.panel_lerp_col(pal.muted, pal.text, ht)
+		local tc_act = pal.is_dark and Color(255, 255, 255, 255) or m_read
+		local tc = H.panel_alpha(H.panel_lerp_col(tc_idle, tc_act, at), presence)
 		Render.Text(R.font_b, fs_btn, lbl, Vec2(math.floor(bx + (bw - lsz.x) * 0.5), math.floor(by + (bh - lsz.y) * 0.5)), tc)
 	end
 
 	-- Recessed ALL control strip
 	local all_y = py + hdr_h + 8
-	H.panel_fill(px + pad_x - 2, all_y - 3, w - pad_x * 2 + 4, all_h + 6, Color(255, 255, 255, 7), 7)
-	Render.Rect(Vec2(px + pad_x - 2, all_y - 3), Vec2(px + w - pad_x + 2, all_y + all_h + 3), Color(255, 255, 255, 16), 7, Enum.DrawFlags.RoundCornersAll, 1)
+	H.panel_fill(px + pad_x - 2, all_y - 3, w - pad_x * 2 + 4, all_h + 6, H.panel_alpha(pal.strip, presence), 7)
+	Render.Rect(Vec2(px + pad_x - 2, all_y - 3), Vec2(px + w - pad_x + 2, all_y + all_h + 3), H.panel_alpha(pal.card_bdr, presence), 7, Enum.DrawFlags.RoundCornersAll, 1)
 	local all_txt = L("chn_pnl_all")
 	local all_sz = H.text_size(R.font_b, fs_btn, all_txt)
-	Render.Text(R.font_b, fs_btn, all_txt, Vec2(px + pad_x + 8, math.floor(all_y + (all_h - all_sz.y) * 0.5)), th.section_group_text)
+	Render.Text(R.font_b, fs_btn, all_txt, Vec2(px + pad_x + 8, math.floor(all_y + (all_h - all_sz.y) * 0.5)), H.panel_alpha(pal.muted, presence))
 	for i, m in ipairs(modes) do
 		local bx = px + btn_x0 + (i - 1) * (btn_w + btn_gap)
 		local act = (m.k == "follow" and S.mode == nil) or (S.mode == m.k)
 		local hov = allow_hov and Input.IsCursorInRect(bx, all_y, btn_w, all_h)
-		draw_mode_btn(bx, all_y, btn_w, all_h, m.lbl, m.col, act, hov)
-		h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = all_y, w = btn_w, h = all_h }
+		draw_mode_btn("all_" .. m.k, bx, all_y, btn_w, all_h, m.lbl, m.col, act, hov)
+		if enabled and presence == 1 then
+			h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = all_y, w = btn_w, h = all_h }
+		end
 	end
 
 	local function draw_grip()
-		local ghov = (h.drag_target == "pnl_resize") or Input.IsCursorInRect(h.pnl_grip.x, h.pnl_grip.y, h.pnl_grip.w, h.pnl_grip.h)
-		local gcol = ghov and ac or Color(255, 255, 255, 86)
+		if not h.pnl_grip then return end
+		local ghov = (h.drag_target == "pnl_resize") or (allow_hov and Input.IsCursorInRect(h.pnl_grip.x, h.pnl_grip.y, h.pnl_grip.w, h.pnl_grip.h))
+		local gt = H.hud_tween(motion, "hv_grip", ghov and 1 or 0, clk, 0.10, 0)
+		local gcol = H.panel_alpha(H.panel_lerp_col(pal.muted, ac, gt), (0.52 + 0.48 * gt) * presence)
 		local rx, ry = px + w - 5, py + hh - 4
 		Render.Line(Vec2(rx - 9, ry), Vec2(rx, ry - 9), gcol, 1.3)
 		Render.Line(Vec2(rx - 5, ry), Vec2(rx, ry - 5), gcol, 1.3)
@@ -4469,30 +5101,45 @@ function H.draw_unit_panel(scr)
 
 	-- Empty state
 	if #S.units == 0 then
-		H.panel_fill(px + pad_x - 2, list_y, w - pad_x * 2 + 4, row_h, Color(255, 255, 255, 5), 7)
-		Render.Rect(Vec2(px + pad_x - 2, list_y), Vec2(px + w - pad_x + 2, list_y + row_h), Color(255, 255, 255, 12), 7, Enum.DrawFlags.RoundCornersAll, 1)
+		H.panel_fill(px + pad_x - 2, list_y, w - pad_x * 2 + 4, row_h, H.panel_alpha(pal.card, presence), 7)
+		Render.Rect(Vec2(px + pad_x - 2, list_y), Vec2(px + w - pad_x + 2, list_y + row_h), H.panel_alpha(pal.card_bdr, presence), 7, Enum.DrawFlags.RoundCornersAll, 1)
 		local esz = H.text_size(R.font_n, 11, L("chn_pnl_empty"))
-		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), math.floor(list_y + (row_h - esz.y) * 0.5)), th.primary_widgets_text)
+		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), math.floor(list_y + (row_h - esz.y) * 0.5)), H.panel_alpha(pal.muted, presence))
 		draw_grip()
+		if presence < 1 then Render.PopClip() end
 		return
 	end
 
-	-- Unit cards
+	-- Damped HP bars smoothing factor (exponential decay, 1 - exp(-22 * dt))
+	local dt = H.clamp(R.hud_dt or 0.016, 0.001, 0.1)
+	local hp_damp = 1 - math.exp(-22 * dt)
 	local bh = H.clamp(row_h - 12, 22, 34)
 	local ic_sz = H.clamp(row_h - 14, 18, 28)
+	local seen_hp = {}
 	for i = 1, n_rows do
 		local u = S.units[i]
 		local uid = H.idx(u)
+		seen_hp[uid] = true
 		local ry = list_y + (i - 1) * (row_h + row_gap)
 		local un = NPC.GetUnitName(u) or "unit"
-		local hp_p = H.clamp(H.hp_pct(u), 0, 100)
-		local hc = (hp_p > 55) and Color(96, 214, 138, 255) or ((hp_p > 28) and Color(255, 198, 72, 255) or Color(242, 96, 98, 255))
+		local hp_raw = H.clamp(H.hp_pct(u), 0, 100)
+		local hp_key = "hp_" .. tostring(uid)
+		local hp_prev = motion[hp_key]
+		if hp_prev == nil then hp_prev = hp_raw end
+		local hp_p = hp_prev + (hp_raw - hp_prev) * hp_damp
+		if math.abs(hp_raw - hp_p) < 0.05 then hp_p = hp_raw end
+		motion[hp_key] = hp_p
+		local hc_raw = (hp_p > 55) and Color(96, 214, 138, 255) or ((hp_p > 28) and Color(255, 198, 72, 255) or Color(242, 96, 98, 255))
+		local hc = pal.readable(hc_raw)
 
 		-- Row card background
-		H.panel_fill(px + pad_x - 2, ry, w - pad_x * 2 + 4, row_h, Color(255, 255, 255, 8), 7)
-		Render.Rect(Vec2(px + pad_x - 2, ry), Vec2(px + w - pad_x + 2, ry + row_h), Color(255, 255, 255, 16), 7, Enum.DrawFlags.RoundCornersAll, 1)
+		local r_hov = allow_hov and Input.IsCursorInRect(px + pad_x - 2, ry, w - pad_x * 2 + 4, row_h)
+		local r_t = H.hud_tween(motion, "rh_" .. tostring(uid), r_hov and 1 or 0, clk, 0.10, 0)
+		local r_bg = H.panel_lerp_col(pal.card, pal.btn_idle, r_t * 0.55)
+		H.panel_fill(px + pad_x - 2, ry, w - pad_x * 2 + 4, row_h, H.panel_alpha(r_bg, presence), 7)
+		Render.Rect(Vec2(px + pad_x - 2, ry), Vec2(px + w - pad_x + 2, ry + row_h), H.panel_alpha(pal.card_bdr, presence), 7, Enum.DrawFlags.RoundCornersAll, 1)
 
-		-- Left icon
+		-- Left icon (aspect-preserving UV crop via H.hud_image)
 		local ix = px + pad_x + 5
 		local iy = ry + math.floor((row_h - ic_sz) * 0.5)
 		local pi_t = K.PERS_BY_UNIT[un]
@@ -4501,32 +5148,32 @@ function H.draw_unit_panel(scr)
 			or "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c"
 		local ic_img = H.img(ic_path)
 		if ic_img then
-			Render.Image(ic_img, Vec2(ix, iy), Vec2(ic_sz, ic_sz), Color(255, 255, 255, 240), 5, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-			Render.Rect(Vec2(ix, iy), Vec2(ix + ic_sz, iy + ic_sz), H.panel_alpha(hc, 0.45), 5, Enum.DrawFlags.RoundCornersAll, 1)
+			H.hud_image(ic_img, Vec2(ix, iy), Vec2(ic_sz, ic_sz), Color(255, 255, 255, math.floor(242 * presence)), 5)
+			Render.Rect(Vec2(ix, iy), Vec2(ix + ic_sz, iy + ic_sz), H.panel_alpha(hc, 0.52 * presence), 5, Enum.DrawFlags.RoundCornersAll, 1)
 		else
-			H.panel_fill(ix, iy, ic_sz, ic_sz, Color(255, 255, 255, 14), 5)
-			Render.FilledCircle(Vec2(ix + ic_sz * 0.5, iy + ic_sz * 0.5), 3.5, hc)
+			H.panel_fill(ix, iy, ic_sz, ic_sz, H.panel_alpha(pal.btn_idle, presence), 5)
+			Render.FilledCircle(Vec2(ix + ic_sz * 0.5, iy + ic_sz * 0.5), 3.5, H.panel_alpha(hc, presence))
 		end
 
-		-- Name, HP% and bar
+		-- Name, HP% and damped HP bar
 		local tx = ix + ic_sz + 8
 		local tx_end = px + btn_x0 - 12
 		local info_w = math.max(60, tx_end - tx)
-		local hp_txt = string.format("%.0f%%", hp_p)
+		local hp_txt = string.format("%.0f%%", hp_raw)
 		local hsz = H.text_size(R.font_b, fs_hp, hp_txt)
-		local nm = fit_text(R.font_b, fs_name, H.pretty_unit_name(un), info_w - hsz.x - 6)
+		local nm = H.fit_text(R.font_b, fs_name, H.pretty_unit_name(un), info_w - hsz.x - 6)
 		local nsz = H.text_size(R.font_b, fs_name, nm)
 		local bar_h = 4
 		local block_h = nsz.y + 4 + bar_h
 		local line_y = ry + math.floor((row_h - block_h) * 0.5)
-		Render.Text(R.font_b, fs_name, nm, Vec2(tx, line_y), th.active_widgets_text)
-		Render.Text(R.font_b, fs_hp, hp_txt, Vec2(tx_end - hsz.x, line_y + math.max(0, math.floor((nsz.y - hsz.y) * 0.5))), hc)
+		Render.Text(R.font_b, fs_name, nm, Vec2(tx, line_y), H.panel_alpha(pal.text, presence))
+		Render.Text(R.font_b, fs_hp, hp_txt, Vec2(tx_end - hsz.x, line_y + math.max(0, math.floor((nsz.y - hsz.y) * 0.5))), H.panel_alpha(hc, presence))
 
 		local bar_y = line_y + nsz.y + 4
-		H.panel_fill(tx, bar_y, info_w, bar_h, Color(255, 255, 255, 20), 2)
-		if hp_p > 0 then
+		H.panel_fill(tx, bar_y, info_w, bar_h, H.panel_alpha(pal.rail, presence), 2)
+		if hp_p > 0.2 then
 			local fill_w = math.max(3, math.floor(info_w * (hp_p / 100) + 0.5))
-			H.panel_fill(tx, bar_y, fill_w, bar_h, hc, 2)
+			H.panel_fill(tx, bar_y, fill_w, bar_h, H.panel_alpha(hc_raw, presence), 2)
 		end
 
 		-- Mode buttons aligned strictly under ALL bar
@@ -4536,14 +5183,17 @@ function H.draw_unit_panel(scr)
 			local by = ry + math.floor((row_h - bh) * 0.5)
 			local act = (cur_m == m.k)
 			local hov = allow_hov and Input.IsCursorInRect(bx, by, btn_w, bh)
-			draw_mode_btn(bx, by, btn_w, bh, m.lbl, m.col, act, hov)
-			h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
+			draw_mode_btn("u" .. tostring(uid) .. "_" .. m.k, bx, by, btn_w, bh, m.lbl, m.col, act, hov)
+			if enabled and presence == 1 then
+				h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
+			end
 		end
 	end
 	draw_grip()
+	if presence < 1 then Render.PopClip() end
 end
 
-function H.hud_on_key(data)
+function H.hud_on_key(data, in_menu)
 	if not data then return true end
 	local h = S.hud
 	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
@@ -4551,8 +5201,10 @@ function H.hud_on_key(data)
 	local is_down = (data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
 	local is_up = (data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP)
 	local function in_rect(r) return r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h end
+	if in_menu and is_down and not H.hud_menu_area(mx, my) then return true end
 	if is_down then
 		if h.drag_target or h.pending_btn then return false end
+		local clk = os.clock()
 		if in_rect(h.pnl_grip) then
 			h.pending_btn = nil
 			h.drag_target = "pnl_resize"
@@ -4561,8 +5213,8 @@ function H.hud_on_key(data)
 			h.rs_rh0 = h.pnl_row_h or 40
 			return false
 		end
-		-- Holding Ctrl always prioritizes smooth panel dragging over buttons
-		if H.ctrl_held() and in_rect(h.pnl_rect) then
+		-- Holding Ctrl or arranging panels always prioritizes smooth dragging over buttons
+		if (H.ctrl_held() or H.hud_editing()) and in_rect(h.pnl_rect) then
 			h.pending_btn = nil
 			h.drag_target = "pnl"
 			h.drag_ox = mx - h.pnl_pos.x
@@ -4570,16 +5222,19 @@ function H.hud_on_key(data)
 			return false
 		end
 		-- Defer button click until MOUSE1 UP so dragging from anywhere never misclicks
-		for _, b in ipairs(h.pnl_btns or {}) do
-			if in_rect(b) then
-				h.pending_btn = b
-				h.press_x0, h.press_y0 = mx, my
-				h.press_ox = mx - h.pnl_pos.x
-				h.press_oy = my - h.pnl_pos.y
-				return false
+		if not in_menu then
+			for _, b in ipairs(h.pnl_btns or {}) do
+				if in_rect(b) then
+					if (clk - (h.click_at or 0)) < 0.08 then return false end
+					h.pending_btn = b
+					h.press_x0, h.press_y0 = mx, my
+					h.press_ox = mx - h.pnl_pos.x
+					h.press_oy = my - h.pnl_pos.y
+					return false
+				end
 			end
 		end
-		if H.can_drag_hud() and in_rect(h.pnl_rect) then
+		if (H.can_drag_hud() or in_menu) and in_rect(h.pnl_rect) then
 			h.pending_btn = nil
 			h.drag_target = "pnl"
 			h.drag_ox = mx - h.pnl_pos.x
@@ -4598,6 +5253,7 @@ function H.hud_on_key(data)
 			h.pending_btn = nil
 			local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
 			if (dx * dx + dy * dy) < 25 then
+				h.click_at = os.clock()
 				if b.id == "close_pnl" then
 					if ui.pnl_on then ui.pnl_on:Set(false) end
 				elseif b.id == "all" then H.set_all_mode(b.mode)
@@ -4620,7 +5276,7 @@ function H.hud_update_drag(scr)
 		return
 	end
 	local mx, my = Input.GetCursorPos()
-	if h.pending_btn and H.can_drag_hud() then
+	if h.pending_btn and (H.can_drag_hud() or H.hud_editing()) then
 		local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
 		if (dx * dx + dy * dy) >= 25 then
 			h.pending_btn = nil
@@ -4649,9 +5305,979 @@ function H.hud_update_drag(scr)
 	end
 end
 
+function H.hud_menu_drag(data)
+	local h = S.hud
+	if not data or data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
+	if not (Menu and Menu.Opened and Menu.Opened()) then
+		h.menu_press = nil
+		return true
+	end
+	local is_down = (data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
+	local is_up = (data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP)
+	if is_up then
+		h.menu_press = nil
+		if h.kb_drag and h.kb_drag.menu then
+			h.kb_drag = nil
+			H.save_hud_prefs()
+			return false
+		end
+		if h.drag_target then
+			h.drag_target = nil
+			h.pending_btn = nil
+			H.save_hud_prefs()
+			return false
+		end
+		return true
+	end
+	if not is_down then return true end
+	local mx, my = Input.GetCursorPos()
+	if not H.hud_menu_area(mx, my) then return true end
+	h.menu_press = true
+	if H.hud_contains(h.kb_rect, mx, my) then
+		h.kb_auto_place = false
+		h.kb_drag = { ox = mx - (h.kb_x or 0), oy = my - (h.kb_y or 0), editing = H.hud_editing(), menu = true }
+		return false
+	end
+	return H.hud_on_key(data, true)
+end
+
+function H.poll_panel_input(menu_open)
+	local h = S.hud
+	if not menu_open then
+		h.menu_lmb = nil
+		h.menu_press = nil
+		return
+	end
+	local down = Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true)
+	if h.menu_lmb == nil then
+		h.menu_lmb = down
+		return
+	end
+	if down == h.menu_lmb then return end
+	h.menu_lmb = down
+	if not down then
+		h.menu_press = nil
+		if h.kb_drag and h.kb_drag.menu then
+			h.kb_drag = nil
+			H.save_hud_prefs()
+		end
+		if h.drag_target or h.pending_btn then
+			local was_drag = (h.drag_target ~= nil)
+			h.drag_target = nil
+			h.pending_btn = nil
+			if was_drag then H.save_hud_prefs() end
+		end
+		return
+	end
+	local mx, my = Input.GetCursorPos()
+	if not H.hud_menu_area(mx, my) then return end
+	if h.drag_target or h.kb_drag then return end
+	if H.hud_contains(h.kb_rect, mx, my) then
+		h.kb_auto_place = false
+		h.kb_drag = { ox = mx - (h.kb_x or 0), oy = my - (h.kb_y or 0), editing = H.hud_editing(), menu = true }
+	elseif H.hud_contains(h.pnl_grip, mx, my) then
+		h.drag_target = "pnl_resize"
+		h.rs_x0, h.rs_y0 = mx, my
+		h.rs_w0 = h.pnl_rect and h.pnl_rect.w or (h.pnl_w or 560)
+		h.rs_rh0 = h.pnl_row_h or 40
+	elseif H.hud_contains(h.pnl_rect, mx, my) then
+		h.drag_target = "pnl"
+		h.drag_ox = mx - h.pnl_pos.x
+		h.drag_oy = my - h.pnl_pos.y
+	end
+end
+
+-- ============================================================================
+-- Hotkey Panel (Chen Pro binds + Dota 2 spell keys + Umbrella shortcuts)
+-- ============================================================================
+function H.key_code_name(code)
+	if not code or code <= 0 then return nil end
+	if not R.key_names then
+		local map = {}
+		local bc = Enum and Enum.ButtonCode
+		if bc then
+			local chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+			for ci = 1, #chars do
+				local ch = chars:sub(ci, ci)
+				local kv = bc["KEY_" .. ch]
+				if type(kv) == "number" and kv > 0 then map[kv] = ch end
+			end
+			for fi = 1, 24 do
+				local fn = "F" .. tostring(fi)
+				local kv = bc["KEY_" .. fn]
+				if type(kv) == "number" and kv > 0 then map[kv] = fn end
+			end
+			for i = 0, 9 do
+				local kv = bc["KEY_PAD_" .. i]
+				if type(kv) == "number" and kv > 0 then map[kv] = "NUM" .. i end
+			end
+			local custom = {
+				{ bc.KEY_MOUSE1, "LMB" }, { bc.KEY_MOUSE2, "RMB" }, { bc.KEY_MOUSE3, "MMB" },
+				{ bc.KEY_MOUSE4, "M4" }, { bc.KEY_MOUSE5, "M5" },
+				{ bc.KEY_MWHEELUP, "MWU" }, { bc.KEY_MWHEELDOWN, "MWD" },
+				{ bc.KEY_LCONTROL, "LCTRL" }, { bc.KEY_RCONTROL, "RCTRL" },
+				{ bc.KEY_LSHIFT, "LSHFT" }, { bc.KEY_RSHIFT, "RSHFT" },
+				{ bc.KEY_LALT, "LALT" }, { bc.KEY_RALT, "RALT" },
+				{ bc.KEY_SPACE, "SPACE" }, { bc.KEY_TAB, "TAB" }, { bc.KEY_CAPSLOCK, "CAPS" },
+				{ bc.KEY_BACKQUOTE, "~" }, { bc.KEY_MINUS, "-" }, { bc.KEY_EQUAL, "=" },
+				{ bc.KEY_LBRACKET, "[" }, { bc.KEY_RBRACKET, "]" },
+				{ bc.KEY_COMMA, "," }, { bc.KEY_PERIOD, "." }, { bc.KEY_SLASH, "/" },
+				{ bc.KEY_UP, "UP" }, { bc.KEY_DOWN, "DOWN" }, { bc.KEY_LEFT, "LEFT" }, { bc.KEY_RIGHT, "RIGHT" },
+				{ bc.KEY_HOME, "HOME" }, { bc.KEY_END, "END" }, { bc.KEY_PAGEUP, "PGUP" }, { bc.KEY_PAGEDOWN, "PGDN" },
+				{ bc.KEY_INSERT, "INS" }, { bc.KEY_DELETE, "DEL" }, { bc.KEY_BACKSPACE, "BACK" }, { bc.KEY_ENTER, "ENTER" },
+				{ bc.KEY_PAD_PLUS, "NUM+" }, { bc.KEY_PAD_MINUS, "NUM-" }, { bc.KEY_PAD_DIVIDE, "NUM/" }, { bc.KEY_PAD_MULTIPLY, "NUM*" },
+				{ bc.KEY_PAD_DECIMAL, "NUM." }, { bc.KEY_PAD_ENTER, "NUMENT" }, { bc.KEY_NUMLOCK, "NUM" }, { bc.KEY_ESCAPE, "ESC" },
+			}
+			for i = 1, #custom do
+				if type(custom[i][1]) == "number" and custom[i][1] > 0 then
+					map[custom[i][1]] = custom[i][2]
+				end
+			end
+		end
+		R.key_names = map
+	end
+	return R.key_names[code] or ("K" .. tostring(code))
+end
+
+function H.format_bind_keys(w)
+	if not w or type(w.Buttons) ~= "function" then return nil end
+	local b1, b2 = w:Buttons()
+	local k1 = (b1 and b1 > 0) and H.key_code_name(b1) or nil
+	local k2 = (b2 and b2 > 0) and H.key_code_name(b2) or nil
+	if k1 and k2 and b1 ~= b2 then return k1 .. "+" .. k2 end
+	return k1 or k2
+end
+
+function H.spell_key(id, me)
+	if not (Ability and type(Ability.GetKeybind) == "function" and NPC and type(NPC.GetAbility) == "function") then return nil end
+	me = me or (Heroes and Heroes.GetLocal and Heroes.GetLocal())
+	if not me then return nil end
+	local cache = R.spell_keys
+	if not cache or cache.hero ~= me then
+		cache = { hero = me }
+		R.spell_keys = cache
+	end
+	local now, item = os.clock(), cache[id]
+	if item and now >= item.at and now - item.at < 0.25 then return item.key end
+	local ab = NPC.GetAbility(me, id)
+	local key = ab and Ability.GetKeybind(ab)
+	if type(key) == "string" and not key:find("%c") then
+		key = key:match("^%s*(.-)%s*$"):upper():gsub("^KEY_", ""):gsub("^MOUSE_?(%d+)$", "M%1")
+		if key == "" or key == "NONE" or key == "UNBOUND" or key == "UNASSIGNED" or key == "INVALID" or key == "UNKNOWN" or key == "N/A" then key = nil end
+	else
+		key = nil
+	end
+	item = item or {}
+	item.at, item.key = now, key
+	cache[id] = item
+	return key
+end
+
+function H.last_hit_toggle(c)
+	local m = c.mode and type(c.mode.Get) == "function" and c.mode:Get()
+	if c.toggles and c.toggles[m] ~= nil then return c.toggles[m] end
+	return m == 1 or m == true
+end
+
+function H.last_hit_bind(now)
+	local ttl = (Menu and Menu.Opened and Menu.Opened()) and 0.65 or 3.0
+	local dt = now - (R.kb_lh_probed_at or -999)
+	if R.kb_lh_cache ~= nil and dt >= 0 and dt < ttl then return R.kb_lh_cache end
+	R.kb_lh_probed_at, R.kb_lh_cache = now, false
+	if not Menu or type(Menu.Find) ~= "function" then return false end
+	for i = 1, 2 do
+		local name = (i == 1) and "[v2]Last Hit Helper" or "Last Hit Helper"
+		local en = Menu.Find("Creeps", "Main", name, "Main", "Global Settings", "Enable")
+		if not (en and type(en.Get) == "function" and en:Get() == false) then
+			local key = Menu.Find("Creeps", "Main", name, "Main", "Global Settings", "Key")
+			if key and type(key.Buttons) == "function" then
+				local mode = Menu.Find("Creeps", "Main", name, "Main", "Global Settings", "Key", "Key", "Bind Type")
+				if not mode or type(mode.Get) ~= "function" or type(mode.Buttons) == "function" then
+					mode = Menu.Find("Creeps", "Main", name, "Main", "Global Settings", "Bind Type")
+				end
+				local candidate = { en = en, w = key, mode = mode }
+				if mode and type(mode.List) == "function" then
+					local options = mode:List()
+					if type(options) == "table" then
+						candidate.toggles = {}
+						for index, option in ipairs(options) do
+							local label = tostring(option):lower()
+							if label:find("hold", 1, true) or label:find("держ", 1, true) or label:find("заж", 1, true) then
+								candidate.toggles[index - 1] = false
+							elseif label:find("toggle", 1, true) or label:find("switch", 1, true) or label:find("перекл", 1, true) or label:find("нажат", 1, true) then
+								candidate.toggles[index - 1] = true
+							end
+						end
+					end
+				end
+				if H.format_bind_keys(key) or (H.last_hit_toggle(candidate) and type(key.IsToggled) == "function" and key:IsToggled()) then
+					R.kb_lh_cache = candidate
+					break
+				end
+				if not R.kb_lh_cache then R.kb_lh_cache = candidate end
+			end
+		end
+	end
+	return R.kb_lh_cache
+end
+
+function H.is_umbrella_lh_busy(now, c, captured)
+	c = c or H.last_hit_bind(os.clock())
+	if type(c) ~= "table" or not c.w then return false, false end
+	local toggle = H.last_hit_toggle(c)
+	if c.en and type(c.en.Get) == "function" and c.en:Get() == false then return false, toggle end
+	if captured == nil then captured = Input.IsInputCaptured() end
+	if captured then return false, toggle end
+	if toggle then
+		return type(c.w.IsToggled) == "function" and (c.w:IsToggled() == true), true
+	end
+	return type(c.w.IsDown) == "function" and (c.w:IsDown() == true), false
+end
+
+function H.probe_umbrella_binds(now)
+	local ttl = (Menu and Menu.Opened and Menu.Opened()) and 0.65 or 3.0
+	if R.kb_umb_cache and (now - (R.kb_umb_probed_at or -999)) < ttl and now >= (R.kb_umb_probed_at or 0) then
+		return R.kb_umb_cache
+	end
+	R.kb_umb_probed_at = now
+	if not Menu or type(Menu.Find) ~= "function" then
+		R.kb_umb_cache = {}
+		return R.kb_umb_cache
+	end
+	if not R.kb_umb_defs then
+		R.kb_umb_defs = {
+			{ lk = "chn_kb_u_aggro", mode = "hold", p = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Aggro Key" }, en = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Enable" } },
+			{ lk = "chn_kb_u_deaggro", mode = "hold", p = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Deaggro Key" }, en = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Enable" } },
+			{ lk = "chn_kb_u_block", mode = "hold", p = { "Creeps", "Main", "Creep Blocker", "Main", "General", "Key" }, en = { "Creeps", "Main", "Creep Blocker", "Main", "General", "Enable" } },
+			{ lk = "chn_kb_u_lasthit" },
+			{ lk = "chn_kb_u_stack", mode = "hold", p = { "Creeps", "Main", "Auto Stack", "Main", "General", "Stack Key" }, en = { "Creeps", "Main", "Auto Stack", "Main", "General", "Enable" } },
+			{ lk = "chn_kb_u_dodger", mode = "toggle", p = { "General", "Main", "Dodger", "Main", "General", "Panel Key" }, fb = { "General", "Main", "Dodger", "Main", "General", "Open Panel" }, en = { "General", "Main", "Dodger", "Main", "General", "Enable" } },
+			{ lk = "chn_kb_u_ks", mode = "toggle", p = { "General", "Main", "Kill Stealer", "Main", "Panel Settings", "Panel" }, en = { "General", "Main", "Kill Stealer", "Main", "Main Settings", "Enable" } },
+		}
+	end
+	local function f_bind(p)
+		if not p then return nil end
+		local w = Menu.Find(p[1], p[2], p[3], p[4], p[5], p[6])
+		return (w and type(w.Buttons) == "function") and w or nil
+	end
+	local function mod_on(p)
+		if not p then return true end
+		local sw = Menu.Find(p[1], p[2], p[3], p[4], p[5], p[6])
+		return not (sw and type(sw.Get) == "function" and sw:Get() == false)
+	end
+	local out = {}
+	for i = 1, #R.kb_umb_defs do
+		local sp = R.kb_umb_defs[i]
+		local w, m, lh = nil, sp.mode, nil
+		if sp.lk == "chn_kb_u_lasthit" then
+			local c = H.last_hit_bind(now)
+			if c and not (c.en and type(c.en.Get) == "function" and c.en:Get() == false) then
+				w, m, lh = c.w, H.last_hit_toggle(c) and "toggle" or "hold", c
+			end
+		else
+			w = mod_on(sp.en) and f_bind(sp.p) or nil
+			if sp.fb and (not w or not H.format_bind_keys(w)) then
+				local w2 = mod_on(sp.en) and f_bind(sp.fb) or nil
+				if w2 and (not w or H.format_bind_keys(w2)) then w = w2 end
+			end
+		end
+		if w then out[#out + 1] = { id = "u_" .. i, label_key = sp.lk, w = w, mode = m, lh = lh } end
+	end
+	R.kb_umb_cache = out
+	return out
+end
+
+function H.refresh_kb_entries(now)
+	local lang = localization.GetLanguage()
+	local icons = ui.kb_icons and ui.kb_icons:Get()
+	local spells = ui.kb_spells and ui.kb_spells:Get()
+	local ext = ui.kb_umbrella and ui.kb_umbrella:Get()
+	local hero = spells and Heroes and Heroes.GetLocal and Heroes.GetLocal() or nil
+	if R.kb_entries and R.kb_spells == spells and R.kb_spell_hero == hero and R.kb_lang == lang and R.kb_icons == icons and R.kb_ext == ext and (now - (R.kb_entries_at or -999)) < 0.25 and now >= (R.kb_entries_at or 0) then
+		return R.kb_entries
+	end
+	R.kb_entries_at = now
+	R.kb_spells, R.kb_spell_hero, R.kb_lang, R.kb_icons, R.kb_ext = spells, hero, lang, icons, ext
+	local out = {}
+	local chen_binds = {
+		{ id = "b_combo", sec = "chen", w = ui.combo_key, lk = "chn_k_combo", mode = "hold", icon = "panorama/images/spellicons/chen_penitence_png.vtex_c" },
+		{ id = "b_harass", sec = "chen", w = ui.harass_key, lk = "chn_k_harass", mode = "hold", icon = "panorama/images/spellicons/chen_divine_favor_png.vtex_c" },
+	}
+	for _, b in ipairs(chen_binds) do
+		local keys = H.format_bind_keys(b.w)
+		if keys then
+			out[#out + 1] = {
+				id = b.id, sec = "chen", label = L(b.lk), keys = keys, w = b.w, mode = b.mode,
+				hint = L(b.mode == "toggle" and "chn_kb_m_toggle" or "chn_kb_m_hold"),
+				icon = icons and b.icon or nil,
+			}
+		end
+	end
+	if spells and hero then
+		local sp_list = {
+			{ id = "chen_penitence", name = "Penitence", icon = "panorama/images/spellicons/chen_penitence_png.vtex_c" },
+			{ id = "chen_divine_favor", name = "Divine Favor", icon = "panorama/images/spellicons/chen_divine_favor_png.vtex_c" },
+			{ id = "chen_holy_persuasion", name = "Holy Persuasion", icon = "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c" },
+			{ id = "chen_hand_of_god", name = "Hand of God", icon = "panorama/images/spellicons/chen_hand_of_god_png.vtex_c" },
+			{ id = "chen_zealot", name = "Zealot", icon = "panorama/images/spellicons/chen_zealot_png.vtex_c" },
+		}
+		for _, sp in ipairs(sp_list) do
+			local k = H.spell_key(sp.id, hero)
+			if k then
+				out[#out + 1] = {
+					id = "sp_" .. sp.id, sec = "spell", label = sp.name, keys = k, mode = "spell",
+					hint = nil, icon = icons and sp.icon or nil,
+				}
+			end
+		end
+	end
+	if ext then
+		for _, u in ipairs(H.probe_umbrella_binds(now)) do
+			local keys = H.format_bind_keys(u.w)
+			if keys then
+				out[#out + 1] = {
+					id = u.id, sec = "umb", label = L(u.label_key), keys = keys, w = u.w, mode = u.mode, lh = u.lh,
+					hint = L(u.mode == "toggle" and "chn_kb_m_toggle" or "chn_kb_m_hold"),
+				}
+			end
+		end
+	end
+	R.kb_entries = out
+	return out
+end
+
+function H.kb_default_pos(cp, scr, w, h)
+	if cp then
+		local nx = cp.x
+		local ny = cp.y + cp.h + 10
+		if ny + h > scr.y - 12 then ny = math.max(12, cp.y - h - 10) end
+		return H.clamp(nx, 6, math.max(6, scr.x - w - 6)), H.clamp(ny, 6, math.max(6, scr.y - h - 6))
+	end
+	return math.floor(scr.x * 0.02), math.floor(scr.y * 0.56)
+end
+
+function H.draw_keybinds_panel(scr, now)
+	local h = S.hud
+	local enabled = (ui.kb_panel and ui.kb_panel:Get() == true)
+	if not enabled then
+		h.kb_x_percent, h.kb_y_percent = nil, nil
+		h.kb_rect = nil
+		R.kb_drawn = 0
+		if not R.kb_motion then return end
+	end
+	local clk = os.clock()
+	local motion = R.kb_motion or {}
+	R.kb_motion = motion
+	local presence = H.hud_tween(motion, "presence", enabled and 1 or 0, clk, enabled and 0.18 or 0.14, 0)
+	if presence < 1 then h.kb_rect, R.kb_drawn = nil, 0 end
+	if presence <= 0 then
+		if not enabled then R.kb_motion = nil end
+		return
+	end
+	H.load_hud_prefs()
+	H.ensure_render()
+	local entries = H.refresh_kb_entries(clk)
+	local only_active = (not H.hud_editing()) and ui.kb_only_active and ui.kb_only_active:Get()
+	local captured = Input.IsInputCaptured()
+	local dt_r = (R.hud_dt or 0.016) / 0.14
+	local rows, active_cnt, row_n = R.kb_visible or {}, 0, 0
+	R.kb_visible = rows
+	for i = 1, #entries do
+		local e = entries[i]
+		local is_tog = (e.mode == "toggle")
+		local active = false
+		if e.lh then
+			active, is_tog = H.is_umbrella_lh_busy(now, e.lh, captured)
+			local mode = is_tog and "toggle" or "hold"
+			if e.mode ~= mode then
+				e.mode = mode
+				e.hint = L(is_tog and "chn_kb_m_toggle" or "chn_kb_m_hold")
+				e.scale = nil
+			end
+		elseif e.mode == "spell" then
+			active = false
+		elseif is_tog then
+			active = e.w and type(e.w.IsToggled) == "function" and e.w:IsToggled() == true
+		else
+			active = e.w and (not captured) and type(e.w.IsDown) == "function" and e.w:IsDown() == true
+		end
+		if active then active_cnt = active_cnt + 1 end
+		local a = H.clamp((R.kb_anim[e.id] or 0) + (active and dt_r or -dt_r), 0, 1)
+		if e.lh and not active then a = 0 end
+		R.kb_anim[e.id] = a
+		if (not only_active) or active or a > 0.03 then
+			e.anim = a * a * (3 - 2 * a)
+			row_n = row_n + 1
+			rows[row_n] = e
+		end
+	end
+	for i = #rows, row_n + 1, -1 do rows[i] = nil end
+	if only_active and #rows == 0 and not h.kb_drag then
+		h.kb_rect = nil
+		R.kb_drawn = 0
+		return
+	end
+
+	local sc = H.clamp((ui.kb_scale and ui.kb_scale:Get() or 100) * 0.01, 0.75, 1.5)
+	local pad = math.max(5, math.floor(7 * sc))
+	local hdr_h = math.max(20, math.floor(24 * sc))
+	local row_h = math.max(18, math.floor(21 * sc))
+	local row_gap = math.max(2, math.floor(3 * sc))
+	local sec_h = math.max(14, math.floor(16 * sc))
+	local f_ttl = math.max(10, math.floor(12 * sc + 0.5))
+	local f_row = math.max(10, math.floor(11 * sc + 0.5))
+	local f_sm = math.max(8, math.floor(10 * sc + 0.5))
+	local show_secs = #rows > 0 and (rows[1].sec == "spell" or rows[1].sec ~= rows[#rows].sec)
+	local icon_sz = math.max(12, math.floor(14 * sc + 0.5))
+	local gutter = (ui.kb_icons and ui.kb_icons:Get()) and (icon_sz + math.floor(5 * sc)) or 0
+	local max_w = math.min(math.floor(325 * sc + 0.5), math.max(80, scr.x - 12))
+	local req_w = math.floor(215 * sc + 0.5)
+	local show_mode = ui.kb_modes and ui.kb_modes:Get()
+	local hint_pad = math.floor(6 * sc + 0.5)
+	for i = 1, #rows do
+		local r = rows[i]
+		if r.scale ~= sc or r.max_w ~= max_w then
+			r.scale, r.max_w = sc, max_w
+			r.kw = math.min(math.floor(max_w * 0.48), math.max(math.floor(22 * sc), math.ceil(H.text_size(R.font_b, f_sm, r.keys).x) + math.floor(12 * sc)))
+			r.label_width = H.text_size(R.font_n, f_row, r.label).x
+			r.mode_size = r.hint and H.text_size(R.font_n, f_sm, r.hint) or nil
+			r.key_text = H.fit_text(R.font_b, f_sm, r.keys, r.kw - 4)
+			r.key_size = H.text_size(R.font_b, f_sm, r.key_text)
+		end
+		local need = pad * 2 + 17 + (r.sec ~= "umb" and gutter or 0) + r.label_width + r.kw
+		local extra = (show_mode and r.mode_size) and (r.mode_size.x + hint_pad * 2) or 0
+		r.hint_width = (need + extra <= max_w) and extra or 0
+		req_w = math.max(req_w, need + r.hint_width)
+	end
+	local w = math.ceil(math.min(req_w, max_w))
+	local max_body_h = math.max(row_h * 2, scr.y - 24 - hdr_h - pad * 2)
+	local hidden_cnt, visible_n, body_h = 0, #rows, (#rows == 0) and row_h or 0
+	if #rows > 0 then
+		local prev_s, used_h = nil, 0
+		for i = 1, #rows do
+			local add_h = row_h
+			if show_secs and rows[i].sec ~= prev_s then
+				if i > 1 then add_h = add_h + row_gap end
+				add_h = add_h + sec_h + row_gap
+				prev_s = rows[i].sec
+			elseif i > 1 then
+				add_h = add_h + row_gap
+			end
+			if used_h + add_h + (i < #rows and row_gap + row_h or 0) > max_body_h then
+				visible_n = i - 1
+				hidden_cnt = #rows - visible_n
+				used_h = used_h + (visible_n > 0 and row_gap or 0) + row_h
+				break
+			end
+			used_h = used_h + add_h
+		end
+		body_h = used_h
+	end
+	local hh = hdr_h + pad + body_h + pad
+
+	if h.kb_x == nil or h.kb_y == nil then
+		h.kb_x, h.kb_y = H.kb_default_pos(h.pnl_rect, scr, w, hh)
+		h.kb_auto_place = true
+	end
+	if h.kb_auto_place and not h.kb_drag and not H.hud_editing() then
+		h.kb_x, h.kb_y = H.kb_default_pos(h.pnl_rect, scr, w, hh)
+	end
+	if H.hud_editing() and not h.kb_drag then
+		H.hud_place_axis(h, "kb_x", ui.hud_bx, "kb_x", scr.x - w)
+		H.hud_place_axis(h, "kb_y", ui.hud_by, "kb_y", scr.y - hh)
+	else
+		h.kb_x_percent, h.kb_y_percent = nil, nil
+	end
+	if h.kb_drag then
+		h.kb_auto_place = false
+		if (not h.kb_drag.editing or H.hud_editing()) and (not h.kb_drag.menu or (Menu and Menu.Opened and Menu.Opened())) and Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) then
+			local mx, my = Input.GetCursorPos()
+			h.kb_x = H.clamp(mx - h.kb_drag.ox, 6, math.max(6, scr.x - w - 6))
+			h.kb_y = H.clamp(my - h.kb_drag.oy, 6, math.max(6, scr.y - hh - 6))
+		else
+			H.save_hud_prefs()
+			h.kb_drag = nil
+		end
+	end
+
+	local px = math.floor(H.clamp(h.kb_x, 6, math.max(6, scr.x - w - 6)))
+	local py = math.floor(H.clamp(h.kb_y, 6, math.max(6, scr.y - hh - 6)))
+	if enabled and presence == 1 then
+		h.kb_rect = { x = px, y = py, w = w, h = hh }
+		R.kb_drawn = visible_n
+	end
+
+	local th = H.panel_theme()
+	local pal = H.clone_palette(th)
+	local ac = pal.accent
+	local function mid(y0, h0, ch) return math.floor(y0 + (h0 - ch) * 0.5 + 0.5) end
+	local vis_h = math.max(1, math.floor(hh * presence + 0.5))
+	H.panel_frame(px, py, w, vis_h, th, H.panel_alpha(pal.bg, 0.94 * presence), math.min(7, vis_h * 0.5), 0.94 * presence, false, presence < 1)
+	if H.hud_editing() and presence >= 1 then
+		Render.Rect(Vec2(px - 1, py - 1), Vec2(px + w + 1, py + hh + 1), H.panel_alpha(ac, 0.65), 8, Enum.DrawFlags.RoundCornersAll, 1.5)
+	end
+	if presence < 1 then Render.PushClip(Vec2(px, py), Vec2(px + w, py + vis_h), false) end
+	H.panel_fill(px, py, w, hdr_h, H.panel_alpha(pal.rail, presence), 7)
+	local hts = H.text_size(R.font_b, f_ttl, L("chn_kb_hdr"))
+	Render.Text(R.font_b, f_ttl, L("chn_kb_hdr"), Vec2(px + pad, mid(py, hdr_h, hts.y)), H.panel_alpha(pal.text, presence))
+	if active_cnt > 0 then
+		local ct = tostring(active_cnt)
+		local cts = H.text_size(R.font_b, f_sm, ct)
+		local cw = math.max(math.floor(16 * sc), cts.x + 8)
+		local ch = math.max(math.floor(13 * sc), cts.y + 2)
+		local cx = px + w - pad - cw
+		local cy0 = mid(py, hdr_h, ch)
+		H.panel_fill(cx, cy0, cw, ch, H.panel_alpha(pal.wash(ac, 0.25), presence), 4)
+		Render.Text(R.font_b, f_sm, ct, Vec2(mid(cx, cw, cts.x), mid(cy0, ch, cts.y)), H.panel_alpha(ac, presence))
+	end
+
+	local cy = py + hdr_h + pad
+	if #rows == 0 then
+		local empty = H.fit_text(R.font_n, f_row, L("chn_kb_empty"), w - pad * 2)
+		local ets = H.text_size(R.font_n, f_row, empty)
+		Render.Text(R.font_n, f_row, empty, Vec2(mid(px, w, ets.x), mid(cy, row_h, ets.y)), H.panel_alpha(pal.muted, presence))
+		if presence < 1 then Render.PopClip() end
+		return
+	end
+	local prev_s = nil
+	for i = 1, visible_n do
+		local r = rows[i]
+		if show_secs and r.sec ~= prev_s then
+			if i > 1 then cy = cy + row_gap end
+			local sl = (r.sec == "spell") and L("chn_kb_sec_spells") or ((r.sec == "umb") and L("chn_kb_sec_umb") or L("chn_kb_sec_chen"))
+			Render.Text(R.font_b, f_sm, sl, Vec2(px + pad, mid(cy, sec_h, H.text_size(R.font_b, f_sm, sl).y)), H.panel_alpha(pal.muted, presence))
+			cy = cy + sec_h + row_gap
+			prev_s = r.sec
+		elseif i > 1 then
+			cy = cy + row_gap
+		end
+		r.y, r.h = cy, row_h
+		local anim = r.anim or 0
+		if anim > 0.01 then
+			H.panel_fill(px + pad - 2, cy, w - pad * 2 + 4, row_h, H.panel_alpha(pal.hot, anim * presence), 4)
+			H.panel_fill(px + pad - 2, cy + 3, 2, row_h - 6, H.panel_alpha(ac, anim * presence), 1)
+		end
+		local rx = px + pad + 4
+		if r.sec ~= "umb" and gutter > 0 then
+			if r.icon then
+				local ic = H.img(r.icon)
+				if ic then
+					H.hud_image(ic, Vec2(rx, mid(cy, row_h, icon_sz)), Vec2(icon_sz, icon_sz), Color(255, 255, 255, math.floor((220 + 35 * anim) * presence)), 3)
+				end
+			end
+			rx = rx + gutter
+		end
+		local kx = px + w - pad - r.kw
+		local lbl_max = math.max(16, kx - rx - r.hint_width - 6)
+		local lbl_txt = H.fit_text(R.font_n, f_row, r.label, lbl_max)
+		local lsz = H.text_size(R.font_n, f_row, lbl_txt)
+		Render.Text(R.font_n, f_row, lbl_txt, Vec2(rx, mid(cy, row_h, lsz.y)), H.panel_alpha(H.panel_lerp_col(pal.text, ac, anim * 0.45), presence))
+		if r.hint_width > 0 and r.hint and r.mode_size then
+			Render.Text(R.font_n, f_sm, r.hint, Vec2(kx - r.hint_width + hint_pad, mid(cy, row_h, r.mode_size.y)), H.panel_alpha(pal.muted, 0.85 * presence))
+		end
+		H.panel_fill(kx, cy + 2, r.kw, row_h - 4, H.panel_alpha(H.panel_lerp_col(pal.btn_idle, pal.wash(ac, 0.28), anim), presence), 4)
+		Render.Rect(Vec2(kx, cy + 2), Vec2(kx + r.kw, cy + row_h - 2), H.panel_alpha(H.panel_lerp_col(pal.btn_bdr, ac, anim), presence), 4, Enum.DrawFlags.RoundCornersAll, 1)
+		Render.Text(R.font_b, f_sm, r.key_text, Vec2(mid(kx, r.kw, r.key_size.x), mid(cy, row_h, r.key_size.y)), H.panel_alpha(H.panel_lerp_col(pal.text, ac, anim), presence))
+		cy = cy + row_h
+	end
+	if hidden_cnt > 0 then
+		local mt = string.format(L("chn_kb_more"), hidden_cnt)
+		local msz = H.text_size(R.font_n, f_sm, mt)
+		Render.Text(R.font_n, f_sm, mt, Vec2(mid(px, w, msz.x), mid(cy + row_gap, row_h, msz.y)), H.panel_alpha(pal.muted, presence))
+	end
+	if presence < 1 then Render.PopClip() end
+end
+
+function H.kb_panel_on_key(data)
+	local h = S.hud
+	if not data or data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
+	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+		if h.kb_drag then
+			h.kb_drag = nil
+			H.save_hud_prefs()
+			return false
+		end
+		return true
+	end
+	if data.event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN then return true end
+	if not h.kb_rect or not (H.can_drag_hud() or H.hud_editing()) then return true end
+	local mx, my = Input.GetCursorPos()
+	if H.hud_contains(h.kb_rect, mx, my) then
+		h.kb_auto_place = false
+		h.kb_drag = { ox = mx - (h.kb_x or 0), oy = my - (h.kb_y or 0), editing = H.hud_editing(), menu = false }
+		return false
+	end
+	return true
+end
+
+-- ============================================================================
+-- Delayed Hover Hints (0.45s delay, smooth fade, edge-aware)
+-- ============================================================================
+function H.draw_hud_hint(scr, clk)
+	local h = S.hud
+	if not (ui.hud_hints and ui.hud_hints:Get()) or h.kb_drag or h.drag_target
+		or (Menu and Menu.Opened and Menu.Opened())
+		or Input.IsInputCaptured() or (Input.IsPopupOpen and Input.IsPopupOpen()) then
+		R.hover_id, R.hint_motion = nil, nil
+		return
+	end
+	local mx, my = Input.GetCursorPos()
+	local id, line, note
+	if H.hud_contains(h.kb_rect, mx, my) then
+		id = (ui.ctrl_drag and ui.ctrl_drag:Get()) and "chn_hint_ctrl" or "chn_hint_drag"
+		for i = 1, R.kb_drawn or 0 do
+			local row = R.kb_visible[i]
+			if row and row.y and row.h and my >= row.y and my < row.y + row.h then
+				id, line = "kb_" .. tostring(row.id), row.label .. "  ·  " .. row.keys
+				note = (row.mode == "spell") and L("chn_hint_spell") or ((row.mode == "toggle") and L("chn_hint_toggle") or L("chn_hint_hold"))
+				break
+			end
+		end
+	elseif H.hud_contains(h.pnl_grip, mx, my) then
+		id = "chn_hint_resize"
+	elseif H.hud_contains(h.pnl_rect, mx, my) then
+		id = (ui.ctrl_drag and ui.ctrl_drag:Get()) and "chn_hint_ctrl" or "chn_hint_drag"
+		for _, b in ipairs(h.pnl_btns or {}) do
+			if H.hud_contains(b, mx, my) then
+				if b.id == "close_pnl" then id = "chn_hint_close"
+				elseif b.id == "all" then id = "chn_hint_all"
+				elseif b.id == "one" then id = "chn_hint_unit" end
+				break
+			end
+		end
+	end
+	if R.hover_id ~= id or (id and (not R.hover_at or clk < R.hover_at)) then
+		R.hover_id, R.hover_at = id, clk
+	end
+	local visible = id and (clk - R.hover_at >= 0.45)
+	if not visible and not R.hint_motion then return end
+	local a = R.hint_motion or { opacity = { from = 0, value = 0, goal = 1, start = R.hover_at + 0.45 } }
+	R.hint_motion = a
+	local fade = H.hud_tween(a, "opacity", visible and 1 or 0, clk, visible and 0.11 or 0.085, 0)
+	if visible then
+		a.text, a.note, a.mx, a.my = line or L(id), note, mx, my
+	elseif fade <= 0 then
+		R.hint_motion = nil
+		return
+	end
+	line, note, mx, my = a.text, a.note, a.mx, a.my
+	local th = H.panel_theme()
+	local pal = H.clone_palette(th)
+	line = H.fit_text(R.font_b, 11, line, scr.x - 36)
+	if note then note = H.fit_text(R.font_n, 10, note, scr.x - 36) end
+	local w = math.ceil(math.max(H.text_size(R.font_b, 11, line).x, note and H.text_size(R.font_n, 10, note).x or 0)) + 20
+	local hh = note and 40 or 25
+	local x = math.floor(H.clamp(mx + 14, 6, math.max(6, scr.x - w - 6)))
+	local y = (my + hh + 22 < scr.y) and (my + 16) or math.max(6, my - hh - 10)
+	y = math.floor(H.clamp(y + (1 - fade) * 3, 5, math.max(5, scr.y - hh - 5)))
+	H.panel_fill(x, y, w, hh, H.panel_alpha(pal.bg, 0.98 * fade), 5)
+	Render.Rect(Vec2(x, y), Vec2(x + w, y + hh), H.panel_alpha(pal.card_bdr, fade), 5, Enum.DrawFlags.RoundCornersAll, 1)
+	H.panel_fill(x + 2, y + 5, 2, hh - 10, H.panel_alpha(pal.accent, fade), 1)
+	Render.Text(R.font_b, 11, line, Vec2(x + 10, y + 5), H.panel_alpha(pal.text, fade))
+	if note then Render.Text(R.font_n, 10, note, Vec2(x + 10, y + 21), H.panel_alpha(pal.muted, fade)) end
+end
+
+-- ============================================================================
+-- 13-Style World Rings & Spiral Anti-Overlap Label Placement
+-- ============================================================================
+function H.resolve_ring_fx(ov_w)
+	local ov = ov_w and ov_w:Get() or 0
+	if ov > 0 and ov <= 13 then return ov - 1 end
+	local fx = ui.vis_ring_fx and ui.vis_ring_fx:Get() or 1
+	return (fx >= 0 and fx <= 12) and fx or 1
+end
+
+function H.prune_ring_cache(frame_id)
+	if not R.ring_world then return end
+	for k, rec in pairs(R.ring_world) do
+		if rec.seen ~= frame_id then R.ring_world[k] = nil end
+	end
+end
+
+function H.ring_clip(a, b, w, h)
+	local ax, ay, bx, by = a.x, a.y, b.x, b.y
+	if (ax < 0 and bx < 0) or (ay < 0 and by < 0) or (ax > w and bx > w) or (ay > h and by > h) then return nil end
+	local dx, dy = bx - ax, by - ay
+	local lo, hi = 0, 1
+	if dx > 0 then
+		lo, hi = math.max(lo, -ax / dx), math.min(hi, (w - ax) / dx)
+	elseif dx < 0 then
+		lo, hi = math.max(lo, (w - ax) / dx), math.min(hi, -ax / dx)
+	end
+	if dy > 0 then
+		lo, hi = math.max(lo, -ay / dy), math.min(hi, (h - ay) / dy)
+	elseif dy < 0 then
+		lo, hi = math.max(lo, (h - ay) / dy), math.min(hi, -ay / dy)
+	end
+	if hi <= lo then return nil end
+	if lo > 0 then a = Vec2(ax + dx * lo, ay + dy * lo) end
+	if hi < 1 then b = Vec2(ax + dx * hi, ay + dy * hi) end
+	return a, b
+end
+
+function H.ring_boundary(from, to, screen, w, h)
+	local lo, hi = 0, 1
+	for _ = 1, 6 do
+		local t = (lo + hi) * 0.5
+		local v = Vector(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, from.z)
+		local p, vis = Render.WorldToScreen(v)
+		if vis and p and p.x >= 0 and p.x <= w and p.y >= 0 and p.y <= h then
+			screen, lo = p, t
+		else
+			hi = t
+		end
+	end
+	return screen
+end
+
+function H.ring_project(rec, unit, radius, offset)
+	local pts, arcs, n = R.ring_pts, R.ring_edges, #unit
+	local w, h = R.scr_w or 1920, R.scr_h or 1080
+	for i = #pts + 1, n do pts[i] = false end
+	local count, stride, full = 0, math.max(1, math.floor(n / 8)), true
+	local xmin, xmax, ymin, ymax = math.huge, -math.huge, math.huge, -math.huge
+	for pass = 1, 2 do
+		for i = 1, n, (pass == 1) and stride or 1 do
+			if pass == 1 or (i - 1) % stride ~= 0 then
+				local v = rec[offset + i]
+				if not v then
+					local u = unit[i]
+					v = Vector(rec.x + u[1] * radius, rec.y + u[2] * radius, rec.z)
+					rec[offset + i] = v
+				end
+				local s, on = Render.WorldToScreen(v)
+				local x, y = s and s.x, s and s.y
+				local valid = x and y and math.abs(x) < 16 * w and math.abs(y) < 16 * h
+				local inside = valid and x >= 0 and x <= w and y >= 0 and y <= h
+				if valid and (on or (not inside and not (x == -1 and y == -1))) then
+					pts[i] = s
+					if pass == 1 then
+						count = count + 1
+						xmin, xmax = math.min(xmin, x), math.max(xmax, x)
+						ymin, ymax = math.min(ymin, y), math.max(ymax, y)
+					end
+					if not inside then full = false end
+				else
+					pts[i], full = false, false
+				end
+			end
+		end
+		if pass == 1 and count == 8 then
+			local px, py = 16 + (xmax - xmin) * 0.15, 16 + (ymax - ymin) * 0.15
+			if xmax < -px or xmin > w + px or ymax < -py or ymin > h + py then return nil end
+		end
+	end
+	for i = #pts, n + 1, -1 do pts[i] = nil end
+	if full then return true end
+	local any, budget = false, 8
+	for i = 1, n do
+		local j = i % n + 1
+		local a, b = pts[i], pts[j]
+		if a and b then
+			a, b = H.ring_clip(a, b, w, h)
+		elseif (a or b) and budget > 0 then
+			local p = a or b
+			if p.x >= 0 and p.x <= w and p.y >= 0 and p.y <= h then
+				budget = budget - 1
+				if a then
+					b = H.ring_boundary(rec[offset + i], rec[offset + j], a, w, h)
+				else
+					a = H.ring_boundary(rec[offset + j], rec[offset + i], b, w, h)
+				end
+			end
+		end
+		if a and b and a ~= b then
+			arcs[i], arcs[i + n], any = a, b, true
+		else
+			arcs[i], arcs[i + n] = false, false
+		end
+	end
+	if any then return false end
+end
+
+function H.ring_stroke(n, full, color, thickness)
+	if full and Render.PolyLine then
+		Render.PolyLine(R.ring_pts, color, thickness)
+		local p1, pn = R.ring_pts[1], R.ring_pts[n]
+		if p1 and pn then Render.Line(pn, p1, color, thickness) end
+	elseif full then
+		for i = 1, n do
+			local a, b = R.ring_pts[i], R.ring_pts[i % n + 1]
+			if a and b then Render.Line(a, b, color, thickness) end
+		end
+	else
+		local arcs = R.ring_edges
+		for i = 1, n do
+			if arcs[i] then Render.Line(arcs[i], arcs[i + n], color, thickness) end
+		end
+	end
+end
+
+function H.ring_marks(n, full, color, th, fx, radius, rec, unit)
+	local pts, arcs = R.ring_pts, R.ring_edges
+	local w, h = R.scr_w or 1920, R.scr_h or 1080
+	local steps = (fx == 7) and (radius > 1600 and 3 or (radius >= 800 and 2 or 1)) or 1
+	local c, s, ramp
+	if fx == 8 or fx == 9 then
+		local phase = (fx == 9) and ((R.panel_time or os.clock()) * 1.8) or (-math.pi * 0.5)
+		c, s = math.cos(phase), math.sin(phase)
+		ramp = rec.ramp
+		if not ramp or ramp.fx ~= fx or ramp.r ~= color.r or ramp.g ~= color.g or ramp.b ~= color.b or ramp.a ~= color.a then
+			ramp = { fx = fx, r = color.r, g = color.g, b = color.b, a = color.a }
+			for k = 0, 24 do
+				local t = k / 24
+				if fx == 8 then
+					ramp[k] = H.panel_alpha(color, 0.30 + 0.70 * t)
+				else
+					local mix = 0.72 * (t ^ 5)
+					ramp[k] = Color(
+						math.floor(color.r + (255 - color.r) * mix),
+						math.floor(color.g + (255 - color.g) * mix),
+						math.floor(color.b + (255 - color.b) * mix),
+						math.floor(color.a * (0.56 + 0.44 * t))
+					)
+				end
+			end
+			rec.ramp = ramp
+		end
+	end
+	local quarter = math.max(1, math.floor(n / 4))
+	local twelfth = math.max(1, math.floor(n / 12))
+	for i = 1, n do
+		local j = i % n + 1
+		local a, b
+		if full then a, b = pts[i], pts[j] else a, b = arcs[i], arcs[i + n] end
+		if a and b then
+			if fx == 2 then
+				if i % 2 == 1 then Render.Line(a, b, color, th) end
+			elseif fx == 4 or fx == 12 then
+				local k = (i - 1) % quarter
+				local span = (fx == 4) and twelfth or 1
+				if k < span or k >= quarter - span then Render.Line(a, b, color, th + 1.8) end
+			elseif fx == 7 or fx == 10 then
+				local p, q = pts[i], pts[j]
+				if p and q then
+					local dx, dy = q.x - p.x, q.y - p.y
+					for m = 0, steps - 1 do
+						local t, jitter, size = m / steps, 0, th + 0.7
+						if fx == 10 then
+							local seed = (i * 73 + m * 41 + i * i * 7) % 101
+							t = (m + seed / 101) / steps
+							jitter, size = (seed % 11) - 5, 0.85 + (seed % 5) * 0.18
+						end
+						local x = p.x + dx * t + unit[i][1] * jitter
+						local y = p.y + dy * t + unit[i][2] * jitter
+						if x >= 0 and x <= w and y >= 0 and y <= h then
+							Render.FilledCircle((t == 0 and jitter == 0) and p or Vec2(x, y), size, color, 0, 1, 10)
+						end
+					end
+				elseif pts[i] then
+					Render.FilledCircle(pts[i], (fx == 7) and (th + 0.7) or 1, color, 0, 1, 10)
+				end
+			elseif ramp then
+				local u = unit[i]
+				local k = H.clamp(math.floor(12.5 + 12 * (u[1] * c + u[2] * s)), 0, 24)
+				Render.Line(a, b, ramp[k], th + 0.6)
+			end
+		end
+	end
+end
+
+function H.draw_world_ring(cx, cy, cz, radius, color, thickness, fx_mode, pkey, frame_id)
+	if not (radius and radius > 0 and radius < math.huge) or not color or (color.a or 255) == 0 then return end
+	local fx = fx_mode or H.resolve_ring_fx()
+	if fx < 0 or fx > 12 then fx = 1 end
+	local n = (radius <= 120) and 24 or ((radius <= 500) and 48 or ((radius <= 1200) and 72 or 96))
+	local unit = R.ring_steps[n]
+	if not unit then
+		unit = {}
+		for i = 1, n do
+			local a = (i - 1) * 2 * math.pi / n
+			unit[i] = { math.cos(a), math.sin(a) }
+		end
+		R.ring_steps[n] = unit
+	end
+	R.ring_world = R.ring_world or {}
+	local rec = pkey and R.ring_world[pkey]
+	if not rec or rec.x ~= cx or rec.y ~= cy or rec.z ~= cz or rec.rad ~= radius then
+		rec = { x = cx, y = cy, z = cz, rad = radius, ramp = rec and rec.ramp }
+		if pkey then R.ring_world[pkey] = rec end
+	end
+	rec.seen = frame_id or R.fx_frame
+	local full = H.ring_project(rec, unit, radius, 0)
+	if full == nil then return end
+	local th = thickness or 1.6
+	if fx == 0 or fx == 5 then
+		H.ring_stroke(n, full, color, (fx == 0) and 1 or (th + 1))
+	elseif fx == 1 or fx == 6 or fx == 11 then
+		local soft = (fx == 11)
+		H.ring_stroke(n, full, H.panel_alpha(color, soft and 0.10 or 0.20), th + (soft and 13 or 5))
+		H.ring_stroke(n, full, H.panel_alpha(color, soft and 0.18 or 0.42), th + (soft and 7 or 2))
+		H.ring_stroke(n, full, soft and H.panel_alpha(color, 0.56) or color, soft and (th + 2) or th)
+		if fx == 6 then H.ring_stroke(n, full, Color(255, 255, 255, math.floor((color.a or 255) * 0.65)), 1) end
+	elseif fx == 3 then
+		H.ring_stroke(n, full, color, th)
+		local inner = H.ring_project(rec, unit, radius * 0.94, n)
+		if inner ~= nil then H.ring_stroke(n, inner, H.panel_alpha(color, 0.65), th) end
+	else
+		if fx == 4 or fx == 10 then
+			H.ring_stroke(n, full, H.panel_alpha(color, 0.46), 1)
+		elseif fx == 12 then
+			H.ring_stroke(n, full, Color(0, 0, 0, math.floor((color.a or 255) * 0.72)), th + 2)
+			H.ring_stroke(n, full, color, th)
+		end
+		H.ring_marks(n, full, color, th, fx, radius, rec, unit)
+	end
+end
+
+function H.timer_position(x, y, w, h)
+	local sw, sh = R.scr_w or 1920, R.scr_h or 1080
+	x = math.floor(H.clamp(x, 2, math.max(2, sw - w - 2)))
+	y = math.floor(H.clamp(y, 2, math.max(2, sh - h - 2)))
+	local boxes = R.timer_boxes
+	if not boxes then boxes = {}; R.timer_boxes = boxes end
+	local n = R.timer_count or 0
+	local bx, by, found = x, y, false
+	for ring = 0, math.min(8, n + 1) do
+		for i = 0, ring * 2 do
+			local col = math.ceil(i / 2)
+			local tx = x + ((i % 2 == 1) and -col or col) * (w + 6)
+			if tx >= 2 and tx + w <= sw - 2 then
+				local step = (ring - col) * (h + 3)
+				for side = 1, (step == 0) and 1 or 2 do
+					local ty = y + ((side == 1) and -step or step)
+					if ty >= 2 and ty + h <= sh - 2 then
+						local free = true
+						for j = 1, n do
+							local b = boxes[j]
+							if tx < b.x2 + 2 and tx + w + 2 > b.x and ty < b.y2 + 2 and ty + h + 2 > b.y then
+								free = false
+								break
+							end
+						end
+						if free then bx, by, found = tx, ty, true; break end
+					end
+				end
+				if found then break end
+			end
+		end
+		if found then break end
+	end
+	local b = boxes[n + 1] or {}
+	b.x, b.y, b.x2, b.y2 = bx, by, bx + w, by + h
+	boxes[n + 1], R.timer_count = b, n + 1
+	return bx, by
+end
+
 function H.draw_world(me, scr, now)
 	H.ensure_render()
-	-- Martyrdom 7.42a floating damage labels
+	R.fx_frame = (R.fx_frame or 0) + 1
+	R.timer_count = 0
+	local fid = R.fx_frame
+	local th = H.panel_theme()
+	local pal = H.clone_palette(th)
+
+	-- Martyrdom 7.42a floating damage labels (anti-overlap spiral placement)
 	if ui.z_show and ui.z_show:Get() then
 		local z = S.z
 		if now >= (z.marker_t or 0) + 0.16 then
@@ -4681,18 +6307,22 @@ function H.draw_world(me, scr, now)
 				if vis then
 					local lethal = (row.in_range >= Entity.GetHealth(row.target)) and not NPC.HasState(row.target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
 					local lbl = tostring(row.amount) .. (lethal and (" • " .. L("chn_lbl_kill")) or "")
-					local w = H.text_size(R.font_b, fsz, lbl).x + 34 * sc
-					local x, y = math.floor(pos.x + dx - w * 0.5), math.floor(pos.y - dy - 42)
-					Render.FilledRect(Vec2(x, y), Vec2(x + w, y + 22 * sc), Color(20, 22, 28, 232), 5 * sc)
-					Render.FilledRect(Vec2(x, y + 19 * sc), Vec2(x + w, y + 22 * sc), lethal and Color(255, 72, 84, 255) or Color(204, 45, 59, 255), 2 * sc)
-					if icon then Render.Image(icon, Vec2(x + 2 * sc, y + 1 * sc), Vec2(19 * sc, 19 * sc), Color(255, 255, 255, 255), 4 * sc) end
-					Render.Text(R.font_b, fsz, lbl, Vec2(x + 25 * sc, y + 2 * sc), lethal and Color(255, 132, 142, 255) or Color(245, 245, 248, 255))
+					local w = math.ceil(H.text_size(R.font_b, fsz, lbl).x + 34 * sc)
+					local bh = math.ceil(22 * sc)
+					local x, y = H.timer_position(pos.x + dx - w * 0.5, pos.y - dy - 42, w, bh)
+					H.panel_fill(x, y, w, bh, H.panel_alpha(pal.bg, 0.92), 5 * sc)
+					H.panel_fill(x, y + 19 * sc, w, 3 * sc, lethal and Color(255, 72, 84, 255) or Color(204, 45, 59, 255), 2 * sc)
+					if icon then H.hud_image(icon, Vec2(x + 2 * sc, y + 1 * sc), Vec2(19 * sc, 19 * sc), Color(255, 255, 255, 255), 4 * sc) end
+					Render.Text(R.font_b, fsz, lbl, Vec2(x + 25 * sc, y + 2 * sc), lethal and pal.danger or pal.text)
 				end
 			end
 		end
 	end
 
-	if not (ui.vis_on and ui.vis_on:Get()) then return end
+	if not (ui.vis_on and ui.vis_on:Get()) then
+		H.prune_ring_cache(fid)
+		return
+	end
 	if ui.vis_camps:Get() then
 		for _, u in ipairs(S.units) do
 			local uid = H.idx(u)
@@ -4711,13 +6341,23 @@ function H.draw_world(me, scr, now)
 					if vc then
 						local st = S.stack_st[uid]
 						local ph = st and st.phase:upper() or "WAIT"
-						Render.Text(R.font_b, 11, L("chn_lbl_stack") .. " • " .. ph, Vec2(pc.x - 24, pc.y - 16), Color(135, 228, 255, 245))
+						local txt = L("chn_lbl_stack") .. " • " .. ph
+						local tsz = H.text_size(R.font_b, 11, txt)
+						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
+						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
+						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.84), 4)
+						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), Color(135, 228, 255, 245))
 					end
 				else
 					local p2, v2 = Render.WorldToScreen(cmp.pos)
 					if v1 and v2 then
 						Render.Line(p1, p2, Color(135, 230, 115, 200), 1.6)
-						Render.Text(R.font_b, 11, L("chn_lbl_farm"), Vec2(p2.x - 16, p2.y - 16), Color(155, 245, 135, 240))
+						local txt = L("chn_lbl_farm")
+						local tsz = H.text_size(R.font_b, 11, txt)
+						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
+						local lx, ly = H.timer_position(p2.x - lw * 0.5, p2.y - 18, lw, lh)
+						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.84), 4)
+						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), Color(155, 245, 135, 240))
 					end
 				end
 			end
@@ -4727,32 +6367,23 @@ function H.draw_world(me, scr, now)
 		local ok_p, pen = H.can_cast(me, "penitence", false)
 		local rng = H.cast_range(me, pen, K.SPELLS.penitence)
 		local mp_pos = Entity.GetAbsOrigin(me)
-		local segs = 40
-		local prev_pt, prev_v
-		for i = 0, segs do
-			local a = (i / segs) * math.pi * 2
-			local wp = Vector(mp_pos.x + math.cos(a) * rng, mp_pos.y + math.sin(a) * rng, mp_pos.z)
-			local sp, vis = Render.WorldToScreen(wp)
-			if i > 0 and prev_v and vis then
-				Render.Line(prev_pt, sp, ok_p and Color(90, 215, 255, 130) or Color(180, 185, 195, 75), 1.4)
-			end
-			prev_pt, prev_v = sp, vis
-		end
+		local col = ok_p and Color(90, 215, 255, 155) or Color(180, 185, 195, 95)
+		H.draw_world_ring(mp_pos.x, mp_pos.y, mp_pos.z, rng, col, 1.5, nil, "pen_rng", fid)
 	end
 	if H.attackable(S.active_target) then
+		local tp = Entity.GetAbsOrigin(S.active_target)
 		local p1, v1 = Render.WorldToScreen(Entity.GetAbsOrigin(me))
-		local p2, v2 = Render.WorldToScreen(Entity.GetAbsOrigin(S.active_target))
-		if v1 and v2 then
-			local base_col = (ui.tgt_ind_color and ui.tgt_ind_color:Get()) or Color(235, 92, 86, 225)
-			local al = ((ui.tgt_ind_alpha and ui.tgt_ind_alpha:Get()) or 95) / 100
-			local tcol = H.panel_alpha(base_col, al)
-			if (not ui.target_tracer) or ui.target_tracer:Get() then
-				Render.Line(p1, p2, H.panel_alpha(base_col, al * 0.78), 1.6)
-			end
-			if ui.vis_target and ui.vis_target:Get() then
-				local r_ind = (ui.tgt_ind_size and ui.tgt_ind_size:Get()) or 22
-				Render.Circle(p2, r_ind, tcol, 2.2)
-			end
+		local p2, v2 = Render.WorldToScreen(tp)
+		local base_col = (ui.tgt_ind_color and ui.tgt_ind_color:Get()) or Color(235, 92, 86, 225)
+		local al = ((ui.tgt_ind_alpha and ui.tgt_ind_alpha:Get()) or 95) / 100
+		local tcol = H.panel_alpha(base_col, al)
+		if v1 and v2 and ((not ui.target_tracer) or ui.target_tracer:Get()) then
+			Render.Line(p1, p2, H.panel_alpha(base_col, al * 0.78), 1.6)
+		end
+		if ui.vis_target and ui.vis_target:Get() then
+			local r_ind = (ui.tgt_ind_size and ui.tgt_ind_size:Get()) or 22
+			H.draw_world_ring(tp.x, tp.y, tp.z, r_ind * 2.4, tcol, 2.0, nil, "tgt_rng", fid)
+			if v2 then Render.Circle(p2, r_ind, tcol, 2.0) end
 		end
 	end
 	if ui.vis_hog:Get() and S.hog_alert and now < S.hog_alert.until_at then
@@ -4760,9 +6391,10 @@ function H.draw_world(me, scr, now)
 		local sz = H.text_size(R.font_b, 16, txt)
 		local bx = math.floor((scr.x - sz.x - 28) * 0.5)
 		local by = math.floor(scr.y * 0.14)
-		H.panel_frame(bx, by, sz.x + 28, 34, H.panel_theme(), Color(20, 48, 28, 225), 8, 0.95, false, true)
+		H.panel_frame(bx, by, sz.x + 28, 34, th, Color(20, 48, 28, 225), 8, 0.95, false, true)
 		Render.Text(R.font_b, 16, txt, Vec2(bx + 14, by + 7), Color(112, 248, 152, 255))
 	end
+	H.prune_ring_cache(fid)
 end
 
 function H.draw_inv_badges(me)
@@ -5688,6 +7320,625 @@ end)
 ui.upd_reload:SetCallback(function() if Engine and Engine.ReloadScriptSystem then Engine.ReloadScriptSystem() end end)
 
 -- ============================================================================
+-- Profiles & CHP1 Export/Import (CRC16 + MultiSelect Lists)
+-- ============================================================================
+function H.cfg_schema()
+	if K._cfg_schema then return K._cfg_schema end
+	K._cfg_schema = {
+		{ k = "en", w = "enable", t = "b", def = true },
+		{ k = "dbg", w = "debug", t = "b", def = false },
+		{ k = "mp", w = "manual_pause", t = "f", def = 0.4, min = 0.0, max = 2.0 },
+		{ k = "ps", w = "protect_scepter", t = "b", def = true },
+		{ k = "syn", w = "synergy", t = "b", def = true },
+		{ k = "pf", w = "pen_first", t = "b", def = true },
+		{ k = "dfc", w = "df_combo", t = "b", def = true },
+		{ k = "zs", w = "z_show", t = "b", def = true },
+		{ k = "zox", w = "z_ox", t = "i", def = 0, min = -250, max = 250 },
+		{ k = "zoy", w = "z_oy", t = "i", def = 92, min = -150, max = 300 },
+		{ k = "zsc", w = "z_scale", t = "i", def = 100, min = 50, max = 220 },
+		{ k = "zak", w = "z_autokill", t = "b", def = false },
+		{ k = "zrs", w = "z_resurrect", t = "b", def = false },
+		{ k = "bd", w = "blink_dist", t = "i", def = 450, min = 100, max = 900 },
+		{ k = "pm", w = "pike_mode", t = "i", def = 0, min = 0, max = 1 },
+		{ k = "tgr", w = "team_greaves_n", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "tmk", w = "team_mek_n", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "tbr", w = "team_bearing_n", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "tdr", w = "team_drum_n", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "tpi", w = "team_pipe_n", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "tcr", w = "team_crimson_n", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "io", w = "items_on", t = "b", def = true },
+		{ k = "be", w = "bkb_enemies", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "bh", w = "bkb_hp", t = "i", def = 45, min = 10, max = 90 },
+		{ k = "bsh", w = "bloodstone_hp", t = "i", def = 35, min = 10, max = 80 },
+		{ k = "wh", w = "wand_hp", t = "i", def = 32, min = 10, max = 70 },
+		{ k = "srh", w = "soul_ring_hp", t = "i", def = 30, min = 15, max = 85 },
+		{ k = "nsh", w = "neu_save_hp", t = "i", def = 45, min = 15, max = 85 },
+		{ k = "hno", w = "hex_no_overlap", t = "b", def = true },
+		{ k = "rih", w = "root_in_hex", t = "b", def = false },
+		{ k = "ino", w = "int_on", t = "b", def = true },
+		{ k = "itp", w = "int_tp", t = "b", def = true },
+		{ k = "ich", w = "int_chan", t = "b", def = true },
+		{ k = "kso", w = "ks_on", t = "b", def = true },
+		{ k = "hgo", w = "hog_on", t = "b", def = true },
+		{ k = "hga", w = "hog_ally_hp", t = "i", def = 28, min = 10, max = 60 },
+		{ k = "hgs", w = "hog_self_hp", t = "i", def = 32, min = 10, max = 65 },
+		{ k = "hgp", w = "hog_proj", t = "b", def = true },
+		{ k = "hgm", w = "hog_min_allies", t = "i", def = 3, min = 2, max = 5 },
+		{ k = "hgu", w = "hog_purge", t = "b", def = true },
+		{ k = "hgf", w = "hog_mek_first", t = "b", def = true },
+		{ k = "dfa", w = "df_auto", t = "b", def = true },
+		{ k = "dfh", w = "df_hp", t = "i", def = 62, min = 20, max = 90 },
+		{ k = "sa", w = "sup_allies", t = "b", def = true },
+		{ k = "shh", w = "sup_heal_hp", t = "i", def = 60, min = 25, max = 90 },
+		{ k = "ssh", w = "sup_save_hp", t = "i", def = 42, min = 15, max = 75 },
+		{ k = "sam", w = "sup_aoe_min", t = "i", def = 2, min = 1, max = 5 },
+		{ k = "us", w = "ui_style", t = "i", def = 1, min = 0, max = 3 },
+		{ k = "hm", w = "hide_menu", t = "b", def = false },
+		{ k = "cd", w = "ctrl_drag", t = "b", def = false },
+		{ k = "hh", w = "hud_hints", t = "b", def = true },
+		{ k = "ts", w = "toasts", t = "b", def = true },
+		{ k = "po", w = "pnl_on", t = "b", def = true },
+		{ k = "pc", w = "pnl_compact", t = "b", def = false },
+		{ k = "kbp", w = "kb_panel", t = "b", def = false },
+		{ k = "kba", w = "kb_only_active", t = "b", def = false },
+		{ k = "kbs", w = "kb_spells", t = "b", def = true },
+		{ k = "kbu", w = "kb_umbrella", t = "b", def = true },
+		{ k = "kbi", w = "kb_icons", t = "b", def = true },
+		{ k = "kbm", w = "kb_modes", t = "b", def = true },
+		{ k = "kbc", w = "kb_scale", t = "i", def = 100, min = 75, max = 150 },
+		{ k = "ib", w = "inv_badges", t = "b", def = true },
+		{ k = "vo", w = "vis_on", t = "b", def = true },
+		{ k = "vc", w = "vis_camps", t = "b", def = true },
+		{ k = "vr", w = "vis_ranges", t = "b", def = false },
+		{ k = "vh", w = "vis_hog", t = "b", def = true },
+		{ k = "vrf", w = "vis_ring_fx", t = "i", def = 1, min = 0, max = 12 },
+		{ k = "pa", w = "pers_auto", t = "b", def = false },
+		{ k = "pmd", w = "pers_mode", t = "i", def = 2, min = 0, max = 2 },
+		{ k = "prc", w = "pers_recall", t = "b", def = false },
+		{ k = "prh", w = "pers_recall_hp", t = "i", def = 25, min = 10, max = 55 },
+		{ k = "tst", w = "target_style", t = "i", def = 0, min = 0, max = 1 },
+		{ k = "trd", w = "target_rad", t = "i", def = 1100, min = 500, max = 1800 },
+		{ k = "vt", w = "vis_target", t = "b", def = true },
+		{ k = "tis", w = "tgt_ind_size", t = "i", def = 22, min = 12, max = 44 },
+		{ k = "tia", w = "tgt_ind_alpha", t = "i", def = 95, min = 25, max = 100 },
+		{ k = "tic", w = "tgt_ind_color", t = "i", def = 235 * 65536 + 92 * 256 + 86, min = 0, max = 16777215, rgb = true },
+		{ k = "ttr", w = "target_tracer", t = "b", def = true },
+		{ k = "ug", w = "uc_guard", t = "b", def = true },
+		{ k = "ur", w = "uc_rate", t = "i", def = 12, min = 2, max = 30 },
+		{ k = "ub", w = "uc_block_clicks", t = "b", def = false },
+		{ k = "uf", w = "uc_fight", t = "b", def = true },
+		{ k = "ufo", w = "uc_focus", t = "i", def = 0, min = 0, max = 2 },
+		{ k = "ufr", w = "uc_fight_rad", t = "i", def = 1100, min = 600, max = 2000 },
+		{ k = "umt", w = "uc_mytarget", t = "b", def = true },
+		{ k = "ufl", w = "uc_follow", t = "b", def = true },
+		{ k = "usp", w = "uc_spread", t = "i", def = 260, min = 120, max = 700 },
+		{ k = "use", w = "uc_spells", t = "b", def = true },
+		{ k = "ue", w = "uc_spells_enemy", t = "b", def = true },
+		{ k = "ua", w = "uc_spells_ally", t = "b", def = true },
+		{ k = "uah", w = "uc_spells_ally_hp", t = "i", def = 72, min = 20, max = 95 },
+		{ k = "usr", w = "uc_spells_rad", t = "i", def = 420, min = 200, max = 900 },
+		{ k = "usg", w = "uc_spells_gap", t = "f", def = 0.35, min = 0.1, max = 2.0 },
+		{ k = "uss", w = "uc_spells_save", t = "b", def = true },
+		{ k = "uhy", w = "uc_harpy", t = "b", def = true },
+		{ k = "uhu", w = "uc_hurricane", t = "b", def = true },
+		{ k = "upr", w = "uc_purge", t = "b", def = true },
+		{ k = "usk", w = "uc_skeletons", t = "b", def = true },
+		{ k = "hr", w = "hitrun", t = "b", def = true },
+		{ k = "aic", w = "attack_in_combo", t = "b", def = true },
+		{ k = "mm", w = "move_mode", t = "i", def = 0, min = 0, max = 2 },
+		{ k = "kd", w = "keep_dist", t = "i", def = 82, min = 40, max = 100 },
+		{ k = "kt", w = "kiting", t = "b", def = false },
+	}
+	return K._cfg_schema
+end
+
+function H.cfg_ms_specs()
+	if K._cfg_ms_specs then return K._cfg_ms_specs end
+	local function item_rows(ids)
+		local r = {}
+		for _, id in ipairs(ids) do
+			local d = K.ITEMS[id]
+			if d then r[#r + 1] = { d.menu, d.icon, d.def ~= false } end
+		end
+		return r
+	end
+	local linken_rows = { { K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true } }
+	for _, id in ipairs(K.LINKEN_ITEMS) do
+		local d = K.ITEMS[id]
+		if d then linken_rows[#linken_rows + 1] = { d.menu, d.icon, true } end
+	end
+	local int_rows = item_rows(K.INT_ITEMS)
+	for _, cs in ipairs(K.INT_CREEP_LIST) do
+		int_rows[#int_rows + 1] = { cs.name, cs.icon, true }
+	end
+	local pers_rows = {}
+	for _, pr in ipairs(K.PERS_LIST) do
+		pers_rows[#pers_rows + 1] = { pr.menu, pr.icon, true }
+	end
+	K._cfg_ms_specs = {
+		ii = { w = "items_imp", rows = item_rows(K.ITEMS_IMP), expanded = true },
+		is = { w = "items_semi", rows = item_rows(K.ITEMS_SEMI), expanded = true },
+		io = { w = "items_other", rows = item_rows(K.ITEMS_OTHER), expanded = true },
+		ia = { w = "items_add", rows = item_rows(K.ITEMS_ADD), expanded = true },
+		in_ = { w = "items_neu", rows = item_rows(K.ITEMS_NEU), expanded = true },
+		us = { w = "use_in_stun", rows = item_rows(K.USE_IN_STUN_ITEMS), expanded = true },
+		lk = { w = "linken_items", rows = linken_rows, expanded = false },
+		it = { w = "int_tools", rows = int_rows, expanded = false },
+		kt = { w = "ks_tools", rows = {
+			{ K.SPELLS.penitence.menu, "panorama/images/spellicons/chen_penitence_png.vtex_c", true },
+			{ K.ITEMS.dagon.menu, K.ITEMS.dagon.icon, true },
+		}, expanded = false },
+		pl = { w = "pers_list", rows = pers_rows, expanded = true },
+		tw = { w = "target_works_on", rows = {
+			{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
+			{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
+			{ "Spirit Bear", "panorama/images/spellicons/lone_druid_spirit_bear_png.vtex_c", true },
+		}, expanded = false },
+	}
+	K._cfg_ms_order = { "ii", "is", "io", "ia", "in_", "us", "lk", "it", "kt", "pl", "tw" }
+	return K._cfg_ms_specs
+end
+
+function H.cfg_default_lists()
+	local specs = H.cfg_ms_specs()
+	local out = {}
+	for lk, spec in pairs(specs) do
+		local arr = {}
+		for i = 1, #spec.rows do
+			arr[i] = { id = spec.rows[i][1], on = (spec.rows[i][3] == true) }
+		end
+		out[lk] = arr
+	end
+	return out
+end
+
+function H.cfg_capture_lists()
+	local specs = H.cfg_ms_specs()
+	local out = {}
+	for lk, spec in pairs(specs) do
+		local w = ui[spec.w]
+		local arr = {}
+		if w and type(w.List) == "function" then
+			local ok, list = pcall(w.List, w)
+			if ok and type(list) == "table" and #list > 0 then
+				for i = 1, #list do
+					local id = list[i]
+					if type(id) == "table" then id = id[1] end
+					arr[#arr + 1] = { id = id, on = (w:Get(id) == true) }
+				end
+			end
+		end
+		if #arr ~= #spec.rows then
+			arr = {}
+			for i = 1, #spec.rows do
+				local id = spec.rows[i][1]
+				local on = (w and type(w.Get) == "function") and (w:Get(id) == true) or (spec.rows[i][3] == true)
+				arr[i] = { id = id, on = on }
+			end
+		end
+		out[lk] = arr
+	end
+	return out
+end
+
+function H.cfg_apply_lists(lists)
+	if type(lists) ~= "table" then return end
+	local specs = H.cfg_ms_specs()
+	for lk, spec in pairs(specs) do
+		local w = ui[spec.w]
+		local arr = lists[lk]
+		if w and type(arr) == "table" and #arr == #spec.rows then
+			local by_id = {}
+			for i = 1, #spec.rows do by_id[spec.rows[i][1]] = spec.rows[i] end
+			local rows = {}
+			for i = 1, #arr do
+				local r = arr[i]
+				local base = r and by_id[r.id]
+				if base then rows[#rows + 1] = { base[1], base[2], r.on == true } end
+			end
+			if #rows == #spec.rows then
+				if type(w.Update) == "function" then
+					pcall(w.Update, w, rows, spec.expanded == true, true)
+				else
+					for i = 1, #rows do pcall(w.Set, w, rows[i][1], rows[i][3]) end
+				end
+			end
+		end
+	end
+end
+
+function H.cfg_encode_lists(lists)
+	local specs = H.cfg_ms_specs()
+	local order = K._cfg_ms_order or {}
+	local out = {}
+	for _, lk in ipairs(order) do
+		local spec = specs[lk]
+		local arr = lists and lists[lk]
+		if spec and type(arr) == "table" and #arr == #spec.rows then
+			local idx_map = {}
+			for i = 1, #spec.rows do idx_map[spec.rows[i][1]] = i end
+			local toks, same = {}, true
+			for i = 1, #arr do
+				local r = arr[i]
+				local idn = r and idx_map[r.id]
+				if idn then
+					toks[#toks + 1] = (r.on and "+" or "-") .. tostring(idn)
+					if idn ~= i or (r.on == true) ~= (spec.rows[i][3] == true) then same = false end
+				end
+			end
+			if not same and #toks == #spec.rows then
+				out[#out + 1] = "@" .. lk .. "=" .. table.concat(toks, ",")
+			end
+		end
+	end
+	return out
+end
+
+function H.cfg_decode_list(lk, raw)
+	local spec = H.cfg_ms_specs()[lk]
+	if not spec or type(raw) ~= "string" then return nil end
+	local n, seen, arr = #spec.rows, {}, {}
+	for tok in raw:gmatch("[^,]+") do
+		local sign, num_s = tok:match("^([%+%-])(%d+)$")
+		local idn = num_s and tonumber(num_s) or nil
+		if not sign or not idn or idn < 1 or idn > n or seen[idn] then return nil end
+		seen[idn] = true
+		arr[#arr + 1] = { id = spec.rows[idn][1], on = (sign == "+") }
+	end
+	if #arr ~= n then return nil end
+	return arr
+end
+
+function H.cfg_crc16(s)
+	-- Pure-arithmetic CRC16 (IBM/Modbus 0xA001), compatible with all Lua versions
+	local function bxor(a, b)
+		local r, bit = 0, 1
+		while a > 0 or b > 0 do
+			local aa, bb = a % 2, b % 2
+			if aa ~= bb then r = r + bit end
+			a = math.floor(a / 2)
+			b = math.floor(b / 2)
+			bit = bit * 2
+		end
+		return r
+	end
+	local crc = 65535
+	for i = 1, #s do
+		crc = bxor(crc, string.byte(s, i))
+		for _ = 1, 8 do
+			if crc % 2 == 1 then
+				crc = bxor(math.floor(crc / 2), 40961)
+			else
+				crc = math.floor(crc / 2)
+			end
+		end
+	end
+	return string.format("%04X", crc % 65536)
+end
+
+function H.cfg_is_builtin(nm)
+	return nm == "Standard"
+end
+
+function H.cfg_clean_name(name)
+	return tostring(name or ""):gsub("[#;|=\r\n]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+end
+
+function H.cfg_unique_user_name(base_nm)
+	if not S.cfg.user_map[base_nm] and not H.cfg_is_builtin(base_nm) then return base_nm end
+	for i = 2, 99 do
+		local cand = base_nm .. " (" .. tostring(i) .. ")"
+		if not S.cfg.user_map[cand] and not H.cfg_is_builtin(cand) then return cand end
+	end
+	return base_nm .. " (copy)"
+end
+
+function H.cfg_set_status(msg)
+	if not ui.cfg_status then return end
+	local s = tostring(msg or "")
+	ui.cfg_status:ForceLocalization(s)
+	ui.cfg_status:Name(s)
+end
+
+function H.cfg_capture_current()
+	local snap = {}
+	for _, sc in ipairs(H.cfg_schema()) do
+		local w = ui[sc.w]
+		if w and type(w.Get) == "function" then
+			local val = w:Get()
+			if sc.rgb and type(val) ~= "number" and val then
+				val = (val.r or 0) * 65536 + (val.g or 0) * 256 + (val.b or 0)
+			end
+			snap[sc.k] = val
+		else
+			snap[sc.k] = sc.def
+		end
+	end
+	return snap
+end
+
+function H.cfg_apply_snapshot(snap, lists)
+	if type(snap) ~= "table" then return end
+	S.cfg.applying = true
+	for _, sc in ipairs(H.cfg_schema()) do
+		local w = ui[sc.w]
+		local val = snap[sc.k]
+		if val == nil then val = sc.def end
+		if w and type(w.Set) == "function" and val ~= nil then
+			if sc.t == "b" then
+				w:Set(val == true or val == 1 or val == "1")
+			elseif sc.t == "i" then
+				local nv = math.floor(tonumber(val) or sc.def)
+				if sc.min and nv < sc.min then nv = sc.min end
+				if sc.max and nv > sc.max then nv = sc.max end
+				if sc.rgb then
+					w:Set(Color(math.floor(nv / 65536) % 256, math.floor(nv / 256) % 256, nv % 256, 255))
+				else
+					w:Set(nv)
+				end
+			else
+				local nv = tonumber(val) or sc.def
+				if sc.min and nv < sc.min then nv = sc.min end
+				if sc.max and nv > sc.max then nv = sc.max end
+				w:Set(nv)
+			end
+		end
+	end
+	if lists then H.cfg_apply_lists(lists) end
+	R.inv_badge_cache_at = -1
+	R.clone_colors = nil
+	S.cfg.applying = false
+	refresh_disabled()
+end
+
+function H.cfg_encode(name, snap, lists)
+	local parts = {}
+	for _, sc in ipairs(H.cfg_schema()) do
+		local v = snap[sc.k]
+		if v ~= nil and v ~= sc.def then
+			if sc.t == "b" then
+				parts[#parts + 1] = sc.k .. "=" .. (v and "1" or "0")
+			elseif sc.t == "f" then
+				parts[#parts + 1] = sc.k .. "=" .. string.format("%.2f", tonumber(v) or sc.def)
+			else
+				parts[#parts + 1] = sc.k .. "=" .. tostring(math.floor(tonumber(v) or sc.def))
+			end
+		end
+	end
+	if lists then
+		for _, lp in ipairs(H.cfg_encode_lists(lists)) do parts[#parts + 1] = lp end
+	end
+	local clean_name = H.cfg_clean_name(name)
+	if clean_name == "" then clean_name = "Custom" end
+	local body = "CHP1#" .. clean_name .. "#" .. table.concat(parts, ";")
+	return body .. "#" .. H.cfg_crc16(body)
+end
+
+function H.cfg_decode(code)
+	if type(code) ~= "string" or #code > 8192 then return nil, nil, nil, false end
+	local s = code:gsub("^%s+", ""):gsub("%s+$", "")
+	local hdr, nm_raw, payload, crc = s:match("^(CHP1)#([^#]+)#([^#]*)#([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])$")
+	if not hdr then return nil, nil, nil, false end
+	local body = hdr .. "#" .. nm_raw .. "#" .. payload
+	if H.cfg_crc16(body) ~= crc:upper() then return nil, nil, nil, false end
+	local nm = H.cfg_clean_name(nm_raw)
+	if nm == "" then return nil, nil, nil, false end
+	local by_k, snap = {}, {}
+	for _, sc in ipairs(H.cfg_schema()) do
+		by_k[sc.k] = sc
+		snap[sc.k] = sc.def
+	end
+	local lists = H.cfg_default_lists()
+	local seen_k = {}
+	for tok in payload:gmatch("[^;]+") do
+		if tok:sub(1, 1) == "@" then
+			local lk, raw_l = tok:match("^@([%w_]+)=(.+)$")
+			if not lk or seen_k["@" .. lk] then return nil, nil, nil, false end
+			seen_k["@" .. lk] = true
+			local dec = H.cfg_decode_list(lk, raw_l)
+			if not dec then return nil, nil, nil, false end
+			lists[lk] = dec
+		else
+			local k, v = tok:match("^([%w_]+)=(.+)$")
+			if not k or seen_k[k] then return nil, nil, nil, false end
+			seen_k[k] = true
+			local sc = by_k[k]
+			if sc then
+				if sc.t == "b" then
+					snap[k] = (v == "1" or v == "true")
+				elseif sc.t == "i" then
+					local nv = tonumber(v)
+					if nv then
+						nv = math.floor(nv)
+						if sc.min and nv < sc.min then nv = sc.min end
+						if sc.max and nv > sc.max then nv = sc.max end
+						snap[k] = nv
+					end
+				else
+					local nv = tonumber(v)
+					if nv then
+						if sc.min and nv < sc.min then nv = sc.min end
+						if sc.max and nv > sc.max then nv = sc.max end
+						snap[k] = nv
+					end
+				end
+			end
+		end
+	end
+	return nm, snap, lists, true
+end
+
+function H.cfg_save_store(name, record)
+	if name == "" or H.cfg_is_builtin(name) then return false end
+	local chunks = {}
+	local raw = tostring(H.upd_kv_get("cfg_profiles_v1", "") or "")
+	for line in raw:gmatch("[^\r\n]+") do
+		if H.cfg_decode(line) ~= name then chunks[#chunks + 1] = line end
+	end
+	if record then
+		local code = H.cfg_encode(name, record.snap, record.lists)
+		if H.cfg_decode(code) ~= name then return false end
+		chunks[#chunks + 1] = code
+	end
+	local updated = table.concat(chunks, "\n")
+	H.upd_kv_set("cfg_profiles_v1", updated)
+	if tostring(H.upd_kv_get("cfg_profiles_v1", "") or "") ~= updated then return false end
+	S.cfg.user_map[name] = record
+	return true
+end
+
+function H.cfg_rebuild_combo(select_name)
+	local names = { "Standard" }
+	local disp = { "chn_pre_std" }
+	local ulist = {}
+	for nm in pairs(S.cfg.user_map) do ulist[#ulist + 1] = nm end
+	table.sort(ulist)
+	for i = 1, #ulist do
+		names[#names + 1] = ulist[i]
+		disp[#disp + 1] = ulist[i]
+	end
+	S.cfg.names = names
+	local idx = 0
+	if select_name then
+		for i = 1, #names do
+			if names[i] == select_name then idx = i - 1; break end
+		end
+	end
+	if ui.cfg_profile and type(ui.cfg_profile.Update) == "function" then
+		pcall(ui.cfg_profile.Update, ui.cfg_profile, disp, idx)
+	end
+end
+
+function H.cfg_init()
+	if S.cfg.loaded then return end
+	S.cfg.loaded = true
+	local raw = tostring(H.upd_kv_get("cfg_profiles_v1", "") or "")
+	if raw ~= "" then
+		for line in raw:gmatch("[^\r\n]+") do
+			local nm, snap, lists = H.cfg_decode(line)
+			if nm and snap and not H.cfg_is_builtin(nm) then
+				S.cfg.user_map[nm] = { snap = snap, lists = lists }
+			end
+		end
+	end
+	H.cfg_rebuild_combo("Standard")
+end
+
+function H.cfg_selected_name()
+	local idx = (ui.cfg_profile and ui.cfg_profile:Get() or 0) + 1
+	return S.cfg.names[idx] or "Standard"
+end
+
+function H.cfg_load_by_name(nm)
+	if H.cfg_is_builtin(nm) then
+		local base = {}
+		for _, sc in ipairs(H.cfg_schema()) do base[sc.k] = sc.def end
+		H.cfg_apply_snapshot(base, H.cfg_default_lists())
+		H.cfg_set_status(string.format(L("chn_cfg_st_loaded"), L("chn_pre_std")))
+		return
+	end
+	local rec = S.cfg.user_map[nm]
+	if rec then
+		H.cfg_apply_snapshot(rec.snap or rec, rec.lists)
+		H.cfg_set_status(string.format(L("chn_cfg_st_loaded"), nm))
+	end
+end
+
+function H.wire_cfg_buttons()
+	if ui.dbg_dump then
+		ui.dbg_dump:SetCallback(function() H.dump_debug_log() end)
+	end
+	if ui.cfg_load then
+		ui.cfg_load:SetCallback(function() H.cfg_load_by_name(H.cfg_selected_name()) end)
+	end
+	if ui.cfg_save then
+		ui.cfg_save:SetCallback(function()
+			local nm = H.cfg_selected_name()
+			if H.cfg_is_builtin(nm) then
+				H.cfg_set_status(L("chn_cfg_st_protected"))
+				return
+			end
+			local rec = { snap = H.cfg_capture_current(), lists = H.cfg_capture_lists() }
+			if H.cfg_save_store(nm, rec) then
+				H.cfg_set_status(string.format(L("chn_cfg_st_saved"), nm))
+			else
+				H.cfg_set_status(L("chn_cfg_st_write_fail"))
+			end
+		end)
+	end
+	if ui.cfg_save_as then
+		ui.cfg_save_as:SetCallback(function()
+			local raw_nm = ui.cfg_name and ui.cfg_name:Get() or ""
+			local nm = H.cfg_clean_name(raw_nm)
+			if nm == "" then
+				H.cfg_set_status(L("chn_cfg_st_bad_name"))
+				return
+			end
+			if H.cfg_is_builtin(nm) then
+				H.cfg_set_status(L("chn_cfg_st_protected"))
+				return
+			end
+			local rec = { snap = H.cfg_capture_current(), lists = H.cfg_capture_lists() }
+			if H.cfg_save_store(nm, rec) then
+				H.cfg_rebuild_combo(nm)
+				if ui.cfg_name then ui.cfg_name:Set("") end
+				H.cfg_set_status(string.format(L("chn_cfg_st_saved"), nm))
+			else
+				H.cfg_set_status(L("chn_cfg_st_write_fail"))
+			end
+		end)
+	end
+	if ui.cfg_delete then
+		ui.cfg_delete:SetCallback(function()
+			local nm = H.cfg_selected_name()
+			if H.cfg_is_builtin(nm) then
+				H.cfg_set_status(L("chn_cfg_st_protected"))
+				return
+			end
+			if H.cfg_save_store(nm, nil) then
+				H.cfg_rebuild_combo("Standard")
+				H.cfg_set_status(string.format(L("chn_cfg_st_deleted"), nm))
+			else
+				H.cfg_set_status(L("chn_cfg_st_write_fail"))
+			end
+		end)
+	end
+	if ui.cfg_reset then
+		ui.cfg_reset:SetCallback(function()
+			H.cfg_rebuild_combo("Standard")
+			H.cfg_load_by_name("Standard")
+		end)
+	end
+	if ui.cfg_export then
+		ui.cfg_export:SetCallback(function()
+			local nm = H.cfg_selected_name()
+			if H.cfg_is_builtin(nm) then nm = "Chen" end
+			local code = H.cfg_encode(nm, H.cfg_capture_current(), H.cfg_capture_lists())
+			if ui.cfg_code then ui.cfg_code:Set(code) end
+			H.cfg_set_status(string.format(L("chn_cfg_st_exported"), #code))
+		end)
+	end
+	if ui.cfg_import then
+		ui.cfg_import:SetCallback(function()
+			local code = ui.cfg_code and ui.cfg_code:Get() or ""
+			local nm, snap, lists = H.cfg_decode(code)
+			if not nm or not snap then
+				H.cfg_set_status(L("chn_cfg_st_bad_code"))
+				return
+			end
+			local uniq = H.cfg_unique_user_name(nm)
+			if H.cfg_save_store(uniq, { snap = snap, lists = lists }) then
+				H.cfg_rebuild_combo(uniq)
+				H.cfg_apply_snapshot(snap, lists)
+				H.cfg_set_status(string.format(L("chn_cfg_st_imported"), uniq))
+			else
+				H.cfg_set_status(L("chn_cfg_st_write_fail"))
+			end
+		end)
+	end
+end
+
+-- ============================================================================
 -- Umbrella API v2.0 Callbacks
 -- ============================================================================
 local script = {}
@@ -5695,6 +7946,8 @@ local script = {}
 function script.OnScriptsLoaded()
 	H.upd_dedup_on_load()
 	H.upd_refresh_ui()
+	H.wire_cfg_buttons()
+	H.cfg_init()
 	refresh_disabled()
 end
 
@@ -5714,6 +7967,7 @@ end
 function script.OnThemeUpdate()
 	R.panel_theme = nil
 	R.panel_theme_at = 0
+	R.clone_colors = nil
 end
 
 function script.OnUnitInventoryUpdated()
@@ -5784,10 +8038,26 @@ end
 function script.OnKeyEvent(data)
 	if not H.upd_on_key(data) then return false end
 	if not S.is_hero_active then return true end
-	if (S.hud.drag_target or S.hud.pending_btn) and not H.hud_on_key(data) then return false end
+	if Menu and Menu.Opened and Menu.Opened() then
+		if not (ui.hide_menu and ui.hide_menu:Get()) then
+			if not H.hud_menu_drag(data) then return false end
+		end
+		return true
+	end
+	if S.hud.menu_press then
+		S.hud.menu_press = nil
+		if data and data.key == Enum.ButtonCode.KEY_MOUSE1 and data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+			if S.hud.kb_drag and S.hud.kb_drag.menu then S.hud.kb_drag = nil; H.save_hud_prefs() end
+			if S.hud.drag_target then S.hud.drag_target = nil; S.hud.pending_btn = nil; H.save_hud_prefs() end
+			return false
+		end
+	end
+	if (S.hud.drag_target or S.hud.pending_btn) and not H.hud_on_key(data, false) then return false end
+	if S.hud.kb_drag and not H.kb_panel_on_key(data) then return false end
 	if not H.inv_badges_on_key(data) then return false end
 	if not H.toasts_on_key(data) then return false end
-	if not H.hud_on_key(data) then return false end
+	if not H.kb_panel_on_key(data) then return false end
+	if not H.hud_on_key(data, false) then return false end
 	return true
 end
 
@@ -5851,17 +8121,32 @@ function script.OnUpdate()
 end
 
 function script.OnDraw()
-	if not S.is_hero_active then return end
-	if ui.hide_menu and ui.hide_menu:Get() and Menu and Menu.Opened and Menu.Opened() then return end
+	if R.pending_axes then H.flush_hud_axes(not H.hud_editing()) end
+	if not S.is_hero_active then
+		R.pnl_motion, R.kb_motion, R.hint_motion = nil, nil, nil
+		return
+	end
+	local menu_open = (Menu and Menu.Opened and Menu.Opened()) or false
+	local hide_menu = (ui.hide_menu and ui.hide_menu:Get() == true)
+	if menu_open and hide_menu then
+		H.poll_panel_input(false)
+		return
+	end
 	local me = H.local_chen()
 	if not me then return end
 	local scr = Render.ScreenSize()
+	R.scr_w, R.scr_h = scr.x, scr.y
 	local now = H.now()
-	H.draw_world(me, scr, now)
-	H.draw_unit_panel(scr)
-	H.draw_inv_badges(me)
-	H.draw_toasts(scr, now)
-	H.draw_conflict(scr)
+	H.poll_panel_input(menu_open)
+	if not menu_open then
+		H.draw_world(me, scr, now)
+		H.draw_inv_badges(me)
+		H.draw_toasts(scr, now)
+		H.draw_conflict(scr)
+	end
+	H.draw_unit_panel(scr, now)
+	H.draw_keybinds_panel(scr, now)
+	H.draw_hud_hint(scr, os.clock())
 end
 
 function script.OnGameEnd()
@@ -5874,6 +8159,9 @@ function script.OnGameEnd()
 	S.pending_vec, S.hog_alert, S.toasts, S.projs = nil, nil, {}, {}
 	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0 }
 	S.last_game_time = nil
+	S.hud.menu_lmb, S.hud.menu_press, S.hud.drag_target, S.hud.pending_btn, S.hud.kb_drag = nil, nil, nil, nil, nil
+	R.pnl_motion, R.kb_motion, R.hint_motion, R.ring_world = nil, nil, nil, {}
+	R.hover_id, R.timer_count = nil, 0
 end
 
 return script
