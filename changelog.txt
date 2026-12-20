@@ -1,3 +1,13 @@
+[v1.1.0]
+ru:
+- Holy Persuasion перенесён во вкладку «Основные»
+- Убраны настройки и вкладка «Юниты» (Автопуш, Стак и Фарм) — управление режимами юнитов теперь только через панель «ЮНИТЫ ЧЕНА» с готовыми параметрами по умолчанию
+- «Индикаторы и Визуалы» перенесены во вкладку «Панели» (рядом с HUD и Панелью юнитов)
+en:
+- Moved Holy Persuasion into the Main tab
+- Removed Auto-Push / Stack / Farm settings and the Units tab — unit mode control is now exclusively via the Chen Units panel using clean defaults
+- Moved Indicators & Visuals into the Panels tab (alongside HUD & Unit Panel)
+
 [v1.0.9]
 ru:
 - Исправлен цикл бега туда-обратно при кайтинге на 100% дистанции: кайт теперь строго ограничен кольцом eff_keep (с шагом clamp(target_ring - d, 65, 220)) вместо перелёта на 220-320 ед. за радиус атаки

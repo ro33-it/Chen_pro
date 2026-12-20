@@ -1,4 +1,4 @@
--- Chen Pro v1.0.9 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.0 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -269,10 +269,9 @@ end)()
 
 local localization = qLocalization.new({
 	en = {
-		-- Tabs & Groups (5 tabs; Additional Settings mirrors invoker_pro.lua)
+		-- Tabs & Groups (4 tabs; Additional Settings mirrors invoker_pro.lua)
 		chn_tab_main = "Main",
 		chn_tab_saves = "Saves",
-		chn_tab_units = "Units",
 		chn_tab_panels = "Panels",
 		chn_tab_extra = "Additional",
 		chn_group_core = "Core & Combat",
@@ -283,7 +282,6 @@ local localization = qLocalization.new({
 		chn_group_auto = "Interrupt & Killsteal",
 		chn_group_pers = "Holy Persuasion",
 		chn_group_uc = "Creep Controller",
-		chn_group_modes = "Auto Push / Stack / Farm",
 		chn_group_target = "Target Selection",
 		chn_group_hitrun = "Hit and Run",
 		chn_group_hud = "HUD & Unit Panel",
@@ -291,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.9 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.0 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -392,7 +390,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.9",
+		chn_upd_status_lbl = "v1.1.0",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -487,33 +485,6 @@ local localization = qLocalization.new({
 		chn_uc_purge_tip = "Dispel Ghost/Windrun/Surge/Ion Shell on enemies or slows/silences on allies.",
 		chn_uc_skeletons = "Auto Troll skeletons",
 
-		-- Automation: Auto-Push, Auto-Stack, Auto-Farm ONLY
-		chn_key_push = "Auto-push ALL key (1 press)",
-		chn_key_push_tip = "Press once to send ALL creeps down a lane; press again to stop.",
-		chn_gear_push = "Push settings",
-		chn_push_lane = "Push lane choice",
-		chn_pl_near = "Nearest lane",
-		chn_pl_max = "Most pushed / weakest tower",
-		chn_pl_top = "Top",
-		chn_pl_mid = "Mid",
-		chn_pl_bot = "Bottom",
-		chn_push_rad = "Push search radius",
-		chn_push_lasthit = "Finish wounded creeps first",
-		chn_push_tower = "Hit tower after wave",
-		chn_push_spells = "Use waveclear spells on push",
-		chn_push_flee_hp = "Retreat creep HP% on push",
-
-		chn_stack_on = "Auto-stack jungle",
-		chn_gear_stack = "Stack settings",
-		chn_stack_key = "Stack ALL key (toggle)",
-		chn_stack_sec = "Pull second",
-
-		chn_farm_on = "Auto-farm jungle",
-		chn_gear_farm = "Farm settings",
-		chn_farm_key = "Farm ALL key (toggle)",
-		chn_farm_hp = "Farm retreat HP%",
-		chn_farm_spells = "Use spells when farming",
-
 		-- Holy Persuasion
 		chn_pers_auto = "Auto Persuasion",
 		chn_pers_mode = "Persuade mode",
@@ -567,10 +538,9 @@ local localization = qLocalization.new({
 		chn_warn_path = "Turn off: Heroes -> Hero List -> Chen -> Main Settings -> Hero Settings -> Enable",
 	},
 	ru = {
-		-- Tabs & Groups (5 вкладок, Дополнительно как в invoker_pro.lua)
+		-- Tabs & Groups (4 вкладки, Дополнительно как в invoker_pro.lua)
 		chn_tab_main = "Основные",
 		chn_tab_saves = "Сейвы",
-		chn_tab_units = "Юниты",
 		chn_tab_panels = "Панели",
 		chn_tab_extra = "Дополнительно",
 		chn_group_core = "Ядро и Комбо",
@@ -581,7 +551,6 @@ local localization = qLocalization.new({
 		chn_group_auto = "Сбив и Киллстил",
 		chn_group_pers = "Holy Persuasion",
 		chn_group_uc = "Контроллер крипов",
-		chn_group_modes = "Автопуш, Стак и Фарм",
 		chn_group_target = "Выбор цели",
 		chn_group_hitrun = "Атака и движение",
 		chn_group_hud = "HUD и Панель юнитов",
@@ -589,7 +558,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.9 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.0 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -690,7 +659,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.9",
+		chn_upd_status_lbl = "v1.1.0",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -785,33 +754,6 @@ local localization = qLocalization.new({
 		chn_uc_purge_tip = "Снимает Ghost/Windrun/Surge/Ion Shell с врагов или замедления/сало с союзников.",
 		chn_uc_skeletons = "Авто-скелеты Тролля",
 
-		-- Автопуш, Авто-стак, Авто-фарм (только нужные)
-		chn_key_push = "Автопуш ВСЕХ (1 нажатие)",
-		chn_key_push_tip = "Нажал один раз — все крипы пошли пушить линию; повторное отменяет.",
-		chn_gear_push = "Настройки пуша",
-		chn_push_lane = "Линия для пуша",
-		chn_pl_near = "Ближайшая",
-		chn_pl_max = "Самая пропушенная (без backdoor)",
-		chn_pl_top = "Верх (Top)",
-		chn_pl_mid = "Центр (Mid)",
-		chn_pl_bot = "Низ (Bot)",
-		chn_push_rad = "Радиус поиска на пуше",
-		chn_push_lasthit = "Добивать раненых крипов",
-		chn_push_tower = "Бить башню после волны",
-		chn_push_spells = "Спеллы по волне при пуше",
-		chn_push_flee_hp = "Отход крипа на пуше HP%",
-
-		chn_stack_on = "Авто-стак леса",
-		chn_gear_stack = "Настройки стака",
-		chn_stack_key = "Стакать ВСЕМИ (вкл/выкл)",
-		chn_stack_sec = "Секунда отвода",
-
-		chn_farm_on = "Авто-фарм леса",
-		chn_gear_farm = "Настройки фарма",
-		chn_farm_key = "Фармить ВСЕМИ (вкл/выкл)",
-		chn_farm_hp = "Отход при фарме HP%",
-		chn_farm_spells = "Спеллы при фарме",
-
 		-- Holy Persuasion
 		chn_pers_auto = "Авто Holy Persuasion",
 		chn_pers_mode = "Режим приручения",
@@ -878,8 +820,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.9",
-	DUP_GUARD_MIN_VER = { 1, 0, 9 },
+	VERSION = "v1.1.0",
+	DUP_GUARD_MIN_VER = { 1, 1, 0 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -896,15 +838,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен цикл бега туда-обратно при кайтинге на 100% дистанции: кайт теперь строго ограничен кольцом eff_keep (с шагом clamp(target_ring - d, 65, 220)) вместо перелёта на 220-320 ед. за радиус атаки",
-			"Добавлена мёртвая зона [target_ring - 25, max(target_ring + 45, atk_r)]: достигнув выбранного расстояния, Чен удерживает позицию и атакует без метаний",
+			"Holy Persuasion перенесён во вкладку «Основные»",
+			"Убраны настройки и вкладка «Юниты» (Автопуш, Стак и Фарм) — управление режимами юнитов теперь только через панель «ЮНИТЫ ЧЕНА» с готовыми параметрами по умолчанию",
+			"«Индикаторы и Визуалы» перенесены во вкладку «Панели» (рядом с HUD и Панелью юнитов)",
 		},
 		en = {
-			"Fixed kiting back-and-forth loop at 100% Keep Distance: steps back strictly to eff_keep (clamp(target_ring - d, 65, 220)) instead of overshooting 220-320u past attack range",
-			"Added deadzone [target_ring - 25, max(target_ring + 45, atk_r)] so Chen holds range cleanly once reached and keeps attacking",
+			"Moved Holy Persuasion into the Main tab",
+			"Removed Auto-Push / Stack / Farm settings and the Units tab — unit mode control is now exclusively via the Chen Units panel using clean defaults",
+			"Moved Indicators & Visuals into the Panels tab (alongside HUD & Unit Panel)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.0",
+			ru = {
+				"4-вкладочное меню: Основные (+Holy Persuasion), Сейвы, Панели (+Индикаторы), Дополнительно; управление юнитами только через панель",
+			},
+			en = {
+				"4-tab menu: Main (+Holy Persuasion), Saves, Panels (+Indicators), Additional; unit modes controlled via Unit Panel only",
+			},
+		},
 		{
 			ver = "v1.0.9",
 			ru = {
@@ -1494,7 +1447,7 @@ local Z = {}
 local ui = {}
 
 -- ============================================================================
--- Menu Construction (5 tabs; Additional Settings mirrors invoker_pro.lua)
+-- Menu Construction (4 tabs; Additional Settings mirrors invoker_pro.lua)
 -- ============================================================================
 do
 	local tab = UI.Create("Heroes", "Hero List", K.TAB_NAME)
@@ -1506,13 +1459,13 @@ do
 
 	local p_main = tab:Create(L("chn_tab_main"))
 	local p_saves = tab:Create(L("chn_tab_saves"))
-	local p_units = tab:Create(L("chn_tab_units"))
 	local p_panels = tab:Create(L("chn_tab_panels"))
 	local p_extra = tab:Create(L("chn_tab_extra"))
 
-	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Items, Interrupt & KS, Auto-Update)
+	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Holy Persuasion, Item Settings, Interrupt & KS, Auto-Update)
 	local g_core = p_main:Create(K.FINGERPRINT_KEY, Enum.GroupSide.Left)
 	local g_zealot = p_main:Create("chn_group_zealot", Enum.GroupSide.Left)
+	local g_pers = p_main:Create("chn_group_pers", Enum.GroupSide.Left)
 	local g_items = p_main:Create("chn_group_items", Enum.GroupSide.Right)
 	local g_auto = p_main:Create("chn_group_auto", Enum.GroupSide.Right)
 	local g_upd = p_main:Create("chn_group_upd", Enum.GroupSide.Right)
@@ -1675,9 +1628,28 @@ do
 	ui.sup_save_hp = g_sup_cfg:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
 	ui.sup_aoe_min = g_sup_cfg:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
 
-	-- Tab 3: Units (Holy Persuasion + Auto-Push / Auto-Stack / Auto-Farm)
-	local g_pers = p_units:Create("chn_group_pers", Enum.GroupSide.Left)
-	local g_modes = p_units:Create("chn_group_modes", Enum.GroupSide.Right)
+	-- Tab 3: Panels (HUD & Unit Panel + Indicators & Visuals)
+	local g_hud = p_panels:Create("chn_group_hud", Enum.GroupSide.Left)
+	local g_ind = p_panels:Create("chn_group_ind", Enum.GroupSide.Right)
+
+	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
+	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
+	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
+	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
+	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
+	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
+	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
+
+	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
+	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
+	ui.vis_camps = g_ind:Switch("chn_vis_camps", true, "\u{f5fd}")
+	ui.vis_ranges = g_ind:Switch("chn_vis_ranges", false, "\u{f1ce}")
+	ui.vis_hog = g_ind:Switch("chn_vis_hog", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
+
+	-- Tab 4: Additional Settings (mirrors invoker_pro.lua + Creep Controller)
+	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
+	local g_uc = p_extra:Create("chn_group_uc", Enum.GroupSide.Left)
+	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
 
 	ui.pers_auto = g_pers:Switch("chn_pers_auto", false, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
 	ui.pers_mode = g_pers:Combo("chn_pers_mode", { "chn_pm_off", "chn_pm_prio", "chn_pm_fill" }, 2)
@@ -1691,45 +1663,6 @@ do
 	ui.pers_recall = g_pers:Switch("chn_pers_recall", false, "\u{f015}")
 	local g_rec = ui.pers_recall:Gear(L("chn_gear_recall"))
 	ui.pers_recall_hp = g_rec:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
-
-	-- ONLY Auto-Push, Auto-Stack, Auto-Farm
-	ui.key_push = g_modes:Bind("chn_key_push", Enum.ButtonCode.KEY_NONE, "\u{f447}")
-	ui.key_push:ToolTip("chn_key_push_tip")
-	local g_push = ui.key_push:Gear(L("chn_gear_push"))
-	ui.push_lane = g_push:Combo("chn_push_lane", { "chn_pl_near", "chn_pl_max", "chn_pl_top", "chn_pl_mid", "chn_pl_bot" }, 1)
-	ui.push_rad = g_push:Slider("chn_push_rad", 450, 1600, 950, "%d")
-	ui.push_lasthit = g_push:Switch("chn_push_lasthit", true, "\u{f004}")
-	ui.push_tower = g_push:Switch("chn_push_tower", true, "\u{f447}")
-	ui.push_spells = g_push:Switch("chn_push_spells", true, "\u{f0e7}")
-	ui.push_flee_hp = g_push:Slider("chn_push_flee_hp", 0, 50, 18, "%d%%")
-
-	ui.stack_on = g_modes:Switch("chn_stack_on", true, "\u{f5fd}")
-	local g_stk = ui.stack_on:Gear(L("chn_gear_stack"))
-	ui.stack_sec = g_stk:Slider("chn_stack_sec", 48, 56, 53, "%d s")
-	ui.stack_key = g_modes:Bind("chn_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
-
-	ui.farm_on = g_modes:Switch("chn_farm_on", true, "\u{f1bb}")
-	local g_frm = ui.farm_on:Gear(L("chn_gear_farm"))
-	ui.farm_hp = g_frm:Slider("chn_farm_hp", 0, 60, 22, "%d%%")
-	ui.farm_spells = g_frm:Switch("chn_farm_spells", true, "\u{f0e7}")
-	ui.farm_key = g_modes:Bind("chn_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
-
-	-- Tab 4: Panels (Dedicated HUD & Unit Panel tab)
-	local g_hud = p_panels:Create("chn_group_hud", Enum.GroupSide.Left)
-
-	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
-	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
-	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
-	ui.toasts = g_hud:Switch("chn_toasts", true, "\u{f0f3}")
-	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
-	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
-	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
-
-	-- Tab 5: Additional Settings (mirrors invoker_pro.lua + Creep Controller)
-	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
-	local g_uc = p_extra:Create("chn_group_uc", Enum.GroupSide.Left)
-	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
-	local g_ind = p_extra:Create("chn_group_ind", Enum.GroupSide.Right)
 
 	ui.target_style = g_tgt:Combo("chn_target_style", { "chn_ts_locked", "chn_ts_free" }, 0)
 	ui.target_style:Icon("\u{f05b}")
@@ -1792,12 +1725,6 @@ do
 	ui.keep_dist:Icon("\u{f337}")
 	ui.kiting = g_hr:Switch("chn_kiting", false, "\u{f70c}")
 	ui.kiting:ToolTip("chn_kiting_tip")
-
-	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
-	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
-	ui.vis_camps = g_ind:Switch("chn_vis_camps", true, "\u{f5fd}")
-	ui.vis_ranges = g_ind:Switch("chn_vis_ranges", false, "\u{f1ce}")
-	ui.vis_hog = g_ind:Switch("chn_vis_hog", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
 end
 
 local function refresh_disabled()
@@ -1807,7 +1734,7 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key", "z_key", "key_push", "stack_key", "farm_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "z_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
 	if ui.uc_spells_ally_hp then ui.uc_spells_ally_hp:Disabled(not on or not ui.uc_spells:Get() or not ui.uc_spells_ally:Get()) end
@@ -2753,17 +2680,17 @@ function H.pick_lane(me, pos, mode_idx)
 end
 
 function H.push_units(me, list, now, lane_override, force_cmd)
-	local r = ui.push_rad and ui.push_rad:Get() or 950
-	local low_first = ui.push_lasthit and ui.push_lasthit:Get()
-	local hit_tw = ui.push_tower and ui.push_tower:Get()
-	local flee_hp = ui.push_flee_hp and ui.push_flee_hp:Get() or 18
+	local r = 950
+	local low_first = true
+	local hit_tw = true
+	local flee_hp = 18
 	local pack_t = nil
 	for _, u in ipairs(list) do
 		local up = Entity.GetAbsOrigin(u)
 		if flee_hp > 0 and H.hp_pct(u) <= flee_hp then
 			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "pflee", 1.2, nil, true)
 		else
-			local lk = lane_override or H.pick_lane(me, up, ui.push_lane and ui.push_lane:Get() or 1)
+			local lk = lane_override or H.pick_lane(me, up, 1)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
 			local best, bv = nil, nil
 			for _, n in ipairs(NPCs.InRadius(up, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
@@ -2784,7 +2711,7 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 			end
 		end
 	end
-	if pack_t and ui.push_spells and ui.push_spells:Get() then
+	if pack_t then
 		H.cast_creep_spells(me, list, pack_t, now, true)
 	end
 	return pack_t
@@ -2968,7 +2895,7 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
 	local is_ranged = atk_r > 250
 	local ms = math.max(240, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
-	local base_sec = ui.stack_sec and ui.stack_sec:Get() or 53
+	local base_sec = 53
 	-- Adjust pull second for ranged projectile vs melee walk time from stand_pos to camp
 	local pull_sec = base_sec + (is_ranged and 0.45 or -0.35)
 	if ms < 295 then pull_sec = pull_sec - 0.35 end
@@ -3030,7 +2957,7 @@ end
 function H.run_farm_unit(me, u, used, now, cur_min)
 	local idx = H.idx(u)
 	local up = Entity.GetAbsOrigin(u)
-	local flee_hp = ui.farm_hp and ui.farm_hp:Get() or 22
+	local flee_hp = 22
 	if flee_hp > 0 and H.hp_pct(u) <= flee_hp then
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmflee", 1.2, nil, true)
 		return
@@ -3052,9 +2979,7 @@ function H.run_farm_unit(me, u, used, now, cur_min)
 		table.sort(neut, function(a, b) return Entity.GetHealth(a) < Entity.GetHealth(b) end)
 		local tgt = neut[1]
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "frmhit" .. H.idx(tgt), 1.0, tgt)
-		if ui.farm_spells and ui.farm_spells:Get() then
-			H.cast_creep_spells(me, { u }, tgt, now, true)
-		end
+		H.cast_creep_spells(me, { u }, tgt, now, true)
 	elseif d < 280 then
 		S.camp_cleared[camp.id] = cur_min
 		S.unit_camp[idx] = nil
@@ -4019,9 +3944,9 @@ function H.tick_creeps(me, now)
 			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), force_cmd)
 		elseif um == "push_max" then
 			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1), force_cmd)
-		elseif um == "stack" and ui.stack_on:Get() then
+		elseif um == "stack" then
 			H.run_stack_unit(u, used_camps, cur_min, force_cmd)
-		elseif um == "farm" and ui.farm_on:Get() then
+		elseif um == "farm" then
 			H.run_farm_unit(me, u, used_camps, now, cur_min)
 		else
 			auto_list[#auto_list + 1] = u
@@ -5374,13 +5299,6 @@ function script.OnUpdate()
 	H.hud_update_drag()
 	H.tick_pending_vec(now)
 	H.update_trackers(me, now)
-
-	-- Automation hotkeys (Auto-Push, Auto-Stack, Auto-Farm) — always reset per-unit overrides!
-	if not Input.IsInputCaptured() then
-		if ui.key_push:IsPressed() then H.set_all_mode((S.mode == "push") and "follow" or "push") end
-		if ui.stack_key:IsPressed() then H.set_all_mode((S.mode == "stack") and "follow" or "stack") end
-		if ui.farm_key:IsPressed() then H.set_all_mode((S.mode == "farm") and "follow" or "farm") end
-	end
 
 	-- Zealot / Martyrdom 7.42a Chain
 	Z.tick(me, now)
