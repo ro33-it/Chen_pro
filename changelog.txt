@@ -1,20 +1,22 @@
+[v4.0.0]
+ru:
+- Полный рерайт Chen Pro v4.0.0 на архитектуре tinker_pro.lua: рабочий прокси qLocalization (живое переключение EN/RU без краша userdata), 5 вкладок меню, тема Menu.Style(), 4 стиля HUD (Minimal/Classic/Glow/Cyber) с Blur/Shadow/OutlineGradient, магнитный Status Pill с Edge Dock, уведомления с прыжком камеры и профили CHN1 (CRC16)
+- Автообновление перенесено из puck_pro.lua: резолв HEAD SHA через GitHub API, зеркала Raw/jsDelivr, скроллируемая карточка истории версий с кросс-скриптовым стекингом (_G.__better_upd_cards), дедупликация chen*.lua и атомарная запись .tmp/.backup
+- Тактическая карта леса и юнитов (стиль tinker_pro): Camps.GetAll + FALLBACK_CAMPS, переключение кемпов кликом, вышки/аванпосты, память врагов в тумане и живые позиции подконтрольных крипов
+- Абузы патча 7.42a: 2-шаговый векторный Hurricane Wildwing (EF:0, задержка 0.075с), умный диспел Сатира, авто-скелеты Тролля, опциональное авто-воскрешение Zealot, точная цепочка Anoint+Martyrdom с барьерами и талантами, безопасный self-TP Holy Persuasion и защита 6с канала Аганима
+- Интерактивная панель управления юнитами (ALL + F/P/M/S/J/H на каждого), автопуш одной кнопкой, авто-стак и авто-фарм леса, кликабельные бейджи предметов и автоотключение биндов при игре не на Chen
+en:
+- Complete Chen Pro v4.0.0 rewrite on tinker_pro.lua architecture: safe qLocalization proxy (live EN/RU switching without userdata crash), 5 menu tabs, Menu.Style() theme sync, 4 HUD styles (Minimal/Classic/Glow/Cyber) with Blur/Shadow/OutlineGradient, magnetic Status Pill with Edge Dock, clickable event toasts, and CHN1 (CRC16) config profiles
+- Ported puck_pro.lua auto-updater: GitHub API HEAD SHA resolution, Raw/jsDelivr mirrors, scrollable multi-version update card with cross-script stacking (_G.__better_upd_cards), chen*.lua deduplication, and atomic .tmp/.backup writes
+- Tactical Jungle & Unit Map (tinker_pro style): Camps.GetAll + FALLBACK_CAMPS, click-to-toggle camps, towers/outposts, enemy fog memory, and live controlled unit markers
+- Patch 7.42a abuses: 2-step vector Wildwing Hurricane (EF:0, 0.075s delay), smart Satyr dispel/purge, auto Dark Troll skeletons, optional active Zealot resurrect, exact Anoint+Martyrdom barrier/talent chain, safe Holy Persuasion self-TP, and 6s Scepter channel protection
+- Interactive Unit Control Panel (ALL + per-unit F/P/M/S/J/H), one-button auto-push, auto-stack & auto-farm jungle, clickable item badges, and auto-disabled keybinds when not playing Chen
+
 [v3.0.0]
 ru:
-- Полностью переписан Chen Pro v3.0.0 с нуля на основе проверенных механик патча 7.42a и API Umbrella v2.0 (прямой Menu.Create без прокси-обёрток)
-- Добавлена точная цепочка Anoint + Martyrdom (7.42a): расчёт урона (25 + 20% HP) с учётом таланта на HP, бонуса damage_bonus, брони/маг. резиста и барьеров NPC.GetBarriers, метка урона над врагами, авто-киллстилер и клавиша фиксации цели
-- Добавлен Humanizer-контроллер крипов: бюджет приказов в секунду, проверка Humanizer.OrdersCanBeCastedThisTick/IsSafeToCastOrder, чистое выделение (убирает ведомых крипов из выделения Chen), блокировка случайных кликов по ведомым крипам, стабильные слоты строя 1..8
-- Полноценные режимы крипов: Атака под курсором, Блок цели (Стенка спереди / Кольцо вокруг + Hold), Хоровод (Чен/Курсор/Цель, скорость, направление), Hold, Сбор к Чену, Автопуш одной кнопкой (по вышкам T1->T2->T3->T4->Трон: ближайшая / самая пропушенная без backdoor / Top / Mid / Bot), добивание раненых крипов
-- Умные спеллы крипов по приоритету (Ensnare/Stomp/Boulder/Smash/Frog/Clap/Slam/Tornado/Fireball/Shockwave/Lightning), без наложения STUN/ROOT, сбережение контроля для героев, хилы/бафы союзникам, умный взлёт Гарпии и авто-фриз Prowler
-- Авто-стак (разные кемпы, melee/ranged тайминг, проходимая точка, игнор до 1:00) и Авто-фарм леса (память пустых лагерей, спеллы, отход на лоу-HP), плюс интерактивная перетаскиваемая Панель управления юнитами (ALL + F/P/M/S/J/H на каждого юнита)
-- Сохранены глобальный предиктор Hand of God (с защитой 6с канала Аганима), Divine Favor, саппорт-предметы, авто-сбив TP/кастов, киллстил Penitence (60/120/180/240), бейджи инвентаря, баннер конфликта и автообновление с GitHub
+- Добавлена точная цепочка Anoint + Martyrdom (7.42a), Humanizer-контроллер крипов, режимы блок/хоровод/автопуш/авто-стак/авто-фарм и панель юнитов
 en:
-- Complete rewrite Chen Pro v3.0.0 built on verified Patch 7.42a Chen mechanics and native Umbrella Menu.Create API (zero proxy crash)
-- Exact Anoint + Martyrdom sacrifice chain (7.42a): real damage math (25 + 20% HP) with HP talent, damage_bonus amp, armor/MR and NPC.GetBarriers shields, floating damage label, auto-killsteal and toggle bind
-- Humanizer-gated creep controller: order rate token bucket, Humanizer gate checks, clean selection guard, optional ignore-clicks on driven creeps, stable formation slots 1..8
-- Full creep modes: Attack Cursor, Block Target (Wall ahead / Ring around + Hold), Carousel (Chen/Cursor/Target, speed, CW/CCW), Hold, Recall, One-button Auto-Push (real tower chain T1->T4->Ancient: Nearest / Most-Pushed / Top / Mid / Bot), wounded creep last-hit priority
-- Smart prioritized creep spells (zero stun/root overlap, save disables for heroes, ally heals/buffs, Harpy smart flying vision, Prowler auto-freeze)
-- Distinct-camp Auto-Stack and Auto-Farm jungle plus draggable interactive Unit Control Panel (ALL + per-unit F/P/M/S/J/H)
-- Global Hand of God save predictor (6s Scepter channel protection), Divine Favor, support/neutral items, auto interrupt & Penitence/creep killsteal, inventory badges, conflict warning, and GitHub auto-updater
+- Added exact 7.42a Anoint + Martyrdom chain, Humanizer creep controller, block/carousel/auto-push/auto-stack/auto-farm modes, and unit panel
 
 [v2.0.1]
 ru:
