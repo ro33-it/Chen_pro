@@ -270,9 +270,9 @@ end)()
 local localization = qLocalization.new({
 	en = {
 		-- Tabs & Groups
-		chn_tab_main = "Main Settings",
-		chn_tab_saves = "Saves & Auto",
-		chn_tab_units = "Unit Control",
+		chn_tab_main = "Main",
+		chn_tab_saves = "Saves",
+		chn_tab_units = "Units",
 		chn_tab_vis = "HUD & Map",
 		chn_tab_cfg = "Configs",
 		chn_group_core = "Core & Combat",
@@ -592,9 +592,9 @@ local localization = qLocalization.new({
 	ru = {
 		-- Tabs & Groups
 		chn_tab_main = "Основные",
-		chn_tab_saves = "Сейвы и Авто",
-		chn_tab_units = "Контроль юнитов",
-		chn_tab_vis = "HUD и Карта",
+		chn_tab_saves = "Сейвы",
+		chn_tab_units = "Юниты",
+		chn_tab_vis = "HUD / Карта",
 		chn_tab_cfg = "Профили",
 		chn_group_core = "Ядро и Комбо",
 		chn_group_zealot = "Фанатик / Martyrdom (7.42a)",
@@ -1430,11 +1430,11 @@ do
 		tab:Icon("\u{f521}")
 	end
 
-	local p_main = tab:Create("chn_tab_main")
-	local p_saves = tab:Create("chn_tab_saves")
-	local p_units = tab:Create("chn_tab_units")
-	local p_vis = tab:Create("chn_tab_vis")
-	local p_cfg = tab:Create("chn_tab_cfg")
+	local p_main = tab:Create(L("chn_tab_main"))
+	local p_saves = tab:Create(L("chn_tab_saves"))
+	local p_units = tab:Create(L("chn_tab_units"))
+	local p_vis = tab:Create(L("chn_tab_vis"))
+	local p_cfg = tab:Create(L("chn_tab_cfg"))
 
 	-- Tab 1: Main Settings
 	local g_core = p_main:Create(K.FINGERPRINT_KEY, Enum.GroupSide.Left)
