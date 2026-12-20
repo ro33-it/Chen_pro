@@ -1,4 +1,4 @@
--- Chen Pro v1.1.4 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.1.5 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.1.4 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.1.5 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -343,6 +343,8 @@ local localization = qLocalization.new({
 		chn_z_autokill_tip = "Auto-sacrifice creep chain when lethal (counts talent HP, amp, armor/MR & barriers).",
 		chn_z_resurrect = "Auto Zealot resurrect",
 		chn_z_resurrect_tip = "Cast active Zealot resurrect when off cooldown and no live zealot is up.",
+		chn_z_key = "Lock / cancel chain key",
+		chn_z_key_tip = "First press locks cursor enemy and waits for lethal damage; second press cancels.",
 		chn_z_ox = "Label X offset (px)",
 		chn_z_oy = "Label height (px)",
 		chn_z_scale = "Label scale (%)",
@@ -388,7 +390,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.1.4",
+		chn_upd_status_lbl = "v1.1.5",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -559,7 +561,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.1.4 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.1.5 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -613,6 +615,8 @@ local localization = qLocalization.new({
 		chn_z_autokill_tip = "Автоматически жертвует цепочку крипов при летальном уроне (талант HP, амплификатор, броня/резист и барьеры).",
 		chn_z_resurrect = "Авто-воскрешение Zealot",
 		chn_z_resurrect_tip = "Использует активку Zealot при откате, если живого фанатика нет.",
+		chn_z_key = "Фиксировать / отменить цепочку",
+		chn_z_key_tip = "Первое нажатие фиксирует врага под курсором и ждёт летальный урон; повторное отменяет.",
 		chn_z_ox = "Смещение X (пкс)",
 		chn_z_oy = "Высота над врагом (пкс)",
 		chn_z_scale = "Размер метки (%)",
@@ -658,7 +662,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.1.4",
+		chn_upd_status_lbl = "v1.1.5",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -822,8 +826,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.1.4",
-	DUP_GUARD_MIN_VER = { 1, 1, 4 },
+	VERSION = "v1.1.5",
+	DUP_GUARD_MIN_VER = { 1, 1, 5 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,15 +844,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлена функция «Безопасный отзыв крипов»: теперь учитывает угрозу не только от вражеских героев (1100), но и от крипов/нейтралов/вышек (750), снижены дистанции (от крипа >700, безопасно вокруг Чена 600), добавлен откат 2.5с и уведомление",
-			"Добавлено подробное описание (ToolTip) к функции «Безопасный отзыв крипов» и её порогу HP%",
+			"Возвращена клавиша «Фиксировать / отменить цепочку» в раздел Фанатик / Martyrdom",
 		},
 		en = {
-			"Fixed Safe auto-recall: now detects threats from creeps/neutrals/towers (750u) as well as enemy heroes (1100u), lowered distance gates (>700u from creep, 600u safe around Chen), added 2.5s CD and toast feedback",
-			"Added ToolTip explanations for Safe auto-recall and its HP% threshold",
+			"Restored the Lock / cancel chain key bind in Zealot / Martyrdom",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.1.5",
+			ru = {
+				"Возвращён бинд «Фиксировать / отменить цепочку»",
+			},
+			en = {
+				"Restored Lock / cancel chain key bind",
+			},
+		},
 		{
 			ver = "v1.1.4",
 			ru = {
@@ -1538,6 +1549,8 @@ do
 	ui.z_autokill:ToolTip("chn_z_autokill_tip")
 	ui.z_resurrect = g_zealot:Switch("chn_z_resurrect", false, "panorama/images/spellicons/chen_zealot_png.vtex_c")
 	ui.z_resurrect:ToolTip("chn_z_resurrect_tip")
+	ui.z_key = g_zealot:Bind("chn_z_key", Enum.ButtonCode.KEY_NONE, "\u{f05b}")
+	ui.z_key:ToolTip("chn_z_key_tip")
 
 	local function build_item_list(ids)
 		local list = {}
@@ -1771,7 +1784,7 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "z_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
 	if ui.uc_spells_ally_hp then ui.uc_spells_ally_hp:Disabled(not on or not ui.uc_spells:Get() or not ui.uc_spells_ally:Get()) end
@@ -3196,6 +3209,9 @@ end
 
 function Z.tick(me, now)
 	local z = S.z
+	local down = (not Input.IsInputCaptured()) and ui.z_key and ui.z_key:IsDown() or false
+	local pressed = down and not z.held
+	z.held = down
 
 	-- Optional active Zealot resurrect when no zealot is alive
 	if ui.z_resurrect and ui.z_resurrect:Get() and (now - S.last_zealot_t) > 2.0 then
@@ -3209,19 +3225,24 @@ function Z.tick(me, now)
 		end
 	end
 
-	if z.automatic and not (ui.z_autokill and ui.z_autokill:Get()) then
+	if z.automatic and (pressed or not (ui.z_autokill and ui.z_autokill:Get())) then
 		z.armed, z.chain, z.automatic = nil, nil, nil
+	end
+	if pressed and (z.chain or z.armed) then
+		z.chain, z.armed, z.preview = nil, nil, nil
+		return
 	end
 	if z.chain then
 		Z.advance(now)
 		if not z.chain and not z.armed then z.automatic = nil end
 		return
 	end
-	if (now - (z.scan_at or 0)) < 0.16 then return end
+	if not pressed and (now - (z.scan_at or 0)) < 0.16 then return end
 	z.scan_at = now
 	local pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or S.pid
 	local tgt = z.armed or (Input.GetNearestHeroToCursor and Input.GetNearestHeroToCursor(S.team, Enum.TeamType.TEAM_ENEMY))
-	if not z.armed and ui.z_autokill and ui.z_autokill:Get() then
+	if pressed and tgt and H.attackable(tgt) then z.armed = tgt end
+	if not z.armed and not pressed and ui.z_autokill and ui.z_autokill:Get() then
 		Z.scan(me, S.team, pid, nil)
 		local lowest = nil
 		for _, h in ipairs(Heroes.GetAll() or {}) do
