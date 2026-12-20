@@ -1,3 +1,11 @@
+[v1.2.2]
+ru:
+- Исправлено наложение строки «ВСЕ» на первую строку юнита в панели «ЮНИТЫ ЧЕНА» (координата list_y считалась без смещения py) и убрана пустая область снизу
+- Полный редизайн панели «ЮНИТЫ ЧЕНА»: иконка героя и бейдж счётчика в шапке, векторный крестик закрытия, выделенная панель «ВСЕ», карточки юнитов с иконками, цветные акценты режимов (Строй/Пуш/Макс/Стак/Фарм), точная обрезка имён по ширине и аккуратный уголок ресайза
+en:
+- Fixed ALL bar overlapping unit row 1 in the Chen Units panel (list_y was missing py offset) and removed empty bottom space
+- Full redesign of Chen Units panel: hero icon and count badge in header, vector close icon, recessed ALL bar, rounded unit cards with icons, color-coded mode pills (Follow/Push/Max/Stack/Farm), pixel-accurate name fitting, and clean resize grip
+
 [v1.2.1]
 ru:
 - Панель «ЮНИТЫ ЧЕНА» теперь можно свободно растягивать за правый нижний угол (ширина и высота строк/кнопок/шрифта масштабируются и сохраняются)
