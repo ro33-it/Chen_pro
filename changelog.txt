@@ -1,25 +1,5 @@
-[v4.0.0]
+[v1.0.1]
 ru:
-- Полный рерайт Chen Pro v4.0.0 на архитектуре tinker_pro.lua: рабочий прокси qLocalization (живое переключение EN/RU без краша userdata), 5 вкладок меню, тема Menu.Style(), 4 стиля HUD (Minimal/Classic/Glow/Cyber) с Blur/Shadow/OutlineGradient, магнитный Status Pill с Edge Dock, уведомления с прыжком камеры и профили CHN1 (CRC16)
-- Автообновление перенесено из puck_pro.lua: резолв HEAD SHA через GitHub API, зеркала Raw/jsDelivr, скроллируемая карточка истории версий с кросс-скриптовым стекингом (_G.__better_upd_cards), дедупликация chen*.lua и атомарная запись .tmp/.backup
-- Тактическая карта леса и юнитов (стиль tinker_pro): Camps.GetAll + FALLBACK_CAMPS, переключение кемпов кликом, вышки/аванпосты, память врагов в тумане и живые позиции подконтрольных крипов
-- Абузы патча 7.42a: 2-шаговый векторный Hurricane Wildwing (EF:0, задержка 0.075с), умный диспел Сатира, авто-скелеты Тролля, опциональное авто-воскрешение Zealot, точная цепочка Anoint+Martyrdom с барьерами и талантами, безопасный self-TP Holy Persuasion и защита 6с канала Аганима
-- Интерактивная панель управления юнитами (ALL + F/P/M/S/J/H на каждого), автопуш одной кнопкой, авто-стак и авто-фарм леса, кликабельные бейджи предметов и автоотключение биндов при игре не на Chen
+- Начальный релиз Chen Pro v1.0.1 (патч 7.42a / Umbrella API v2.0)
 en:
-- Complete Chen Pro v4.0.0 rewrite on tinker_pro.lua architecture: safe qLocalization proxy (live EN/RU switching without userdata crash), 5 menu tabs, Menu.Style() theme sync, 4 HUD styles (Minimal/Classic/Glow/Cyber) with Blur/Shadow/OutlineGradient, magnetic Status Pill with Edge Dock, clickable event toasts, and CHN1 (CRC16) config profiles
-- Ported puck_pro.lua auto-updater: GitHub API HEAD SHA resolution, Raw/jsDelivr mirrors, scrollable multi-version update card with cross-script stacking (_G.__better_upd_cards), chen*.lua deduplication, and atomic .tmp/.backup writes
-- Tactical Jungle & Unit Map (tinker_pro style): Camps.GetAll + FALLBACK_CAMPS, click-to-toggle camps, towers/outposts, enemy fog memory, and live controlled unit markers
-- Patch 7.42a abuses: 2-step vector Wildwing Hurricane (EF:0, 0.075s delay), smart Satyr dispel/purge, auto Dark Troll skeletons, optional active Zealot resurrect, exact Anoint+Martyrdom barrier/talent chain, safe Holy Persuasion self-TP, and 6s Scepter channel protection
-- Interactive Unit Control Panel (ALL + per-unit F/P/M/S/J/H), one-button auto-push, auto-stack & auto-farm jungle, clickable item badges, and auto-disabled keybinds when not playing Chen
-
-[v3.0.0]
-ru:
-- Добавлена точная цепочка Anoint + Martyrdom (7.42a), Humanizer-контроллер крипов, режимы блок/хоровод/автопуш/авто-стак/авто-фарм и панель юнитов
-en:
-- Added exact 7.42a Anoint + Martyrdom chain, Humanizer creep controller, block/carousel/auto-push/auto-stack/auto-farm modes, and unit panel
-
-[v2.0.1]
-ru:
-- Исправлен краш загрузки Menu.Create userdata
-en:
-- Fixed load-time Menu userdata crash
+- Initial release of Chen Pro v1.0.1 (Patch 7.42a / Umbrella API v2.0)

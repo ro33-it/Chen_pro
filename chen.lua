@@ -1,4 +1,4 @@
--- Chen Pro v4.0.0 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.1 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, farm map, CHN1 profiles, inv badges)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
 -- Chen engines: Chen Creeps (Humanizer controller, modes, smart spells) + Anoint/Martyrdom 7.42a Chain + HoG Predictor + Push/Stack/Farm
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v4.0.0 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.1 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -346,7 +346,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v4.0.0",
+		chn_upd_status_lbl = "v1.0.1",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -612,7 +612,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v4.0.0 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.1 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -667,7 +667,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v4.0.0",
+		chn_upd_status_lbl = "v1.0.1",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -924,8 +924,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v4.0.0",
-	DUP_GUARD_MIN_VER = { 4, 0, 0 },
+	VERSION = "v1.0.1",
+	DUP_GUARD_MIN_VER = { 1, 0, 1 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -947,38 +947,21 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Полный рерайт Chen Pro v4.0.0 на архитектуре tinker_pro.lua: прокси qLocalization (EN/RU на лету), 5 вкладок меню, единая тема Menu.Style(), 4 стиля HUD (Minimal/Classic/Glow/Cyber) с Blur/Shadow/OutlineGradient, магнитный Status Pill, уведомления с прыжком камеры и профили CHN1 (CRC16)",
-			"Автообновление перенесено из puck_pro.lua: резолв HEAD SHA через GitHub API, зеркала Raw/jsDelivr, скроллируемая карточка истории версий с кросс-скриптовым стекингом (_G.__better_upd_cards), дедупликация chen*.lua и атомарная запись",
-			"Тактическая карта леса и юнитов (стиль tinker_pro): Camps.GetAll + FALLBACK_CAMPS, переключение кемпов кликом, вышки/аванпосты, память врагов в тумане и живые позиции подконтрольных крипов",
-			"Новые абузы 7.42a: 2-шаговый векторный Hurricane Wildwing (EF:0, задержка 0.075с), умный диспел Сатира, авто-скелеты Тролля, опциональное авто-воскрешение Zealot, точная цепочка Anoint+Martyrdom с барьерами и талантами, безопасный self-TP Holy Persuasion и защита 6с канала Аганима",
-			"Автоматическое отключение биндов, когда в матче выбран любой герой кроме Chen (как в puck_pro v3.8.8)",
+			"Начальный релиз Chen Pro v1.0.1 (патч 7.42a / Umbrella API v2.0)",
 		},
 		en = {
-			"Complete Chen Pro v4.0.0 rewrite on tinker_pro.lua architecture: live EN/RU qLocalization proxy, 5 menu tabs, Menu.Style() theme sync, 4 HUD styles (Minimal/Classic/Glow/Cyber) with Blur/Shadow/OutlineGradient, magnetic Status Pill, clickable event toasts, and CHN1 (CRC16) config profiles",
-			"Ported puck_pro.lua auto-updater: GitHub API HEAD SHA resolution, Raw/jsDelivr mirrors, scrollable multi-version update card with cross-script stacking (_G.__better_upd_cards), chen*.lua deduplication, and atomic backup/tmp writes",
-			"Tactical Jungle & Unit Map (tinker_pro style): Camps.GetAll + FALLBACK_CAMPS, click-to-toggle camps, towers/outposts, enemy fog memory, and live controlled unit markers",
-			"Patch 7.42a abuses: 2-step vector Wildwing Hurricane (EF:0, 0.075s delay), smart Satyr dispel/purge, auto Dark Troll skeletons, optional active Zealot resurrect, exact Anoint+Martyrdom barrier/talent chain, safe Holy Persuasion self-TP, and 6s Scepter channel protection",
-			"Auto-disables keybinds when the in-game local hero is not Chen (matching puck_pro v3.8.8)",
+			"Initial release of Chen Pro v1.0.1 (Patch 7.42a / Umbrella API v2.0)",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
-			ver = "v4.0.0",
+			ver = "v1.0.1",
 			ru = {
-				"Полный рерайт Chen Pro v4.0.0 на архитектуре tinker_pro.lua + автообновление как в puck_pro.lua",
-				"Тактическая карта леса/юнитов, Status Pill с Edge Dock, уведомления, бейджи инвентаря и профили CHN1",
-				"Абузы 7.42a: цепочка Anoint+Martyrdom, векторный Hurricane (EF:0), диспел Сатира, скелеты Тролля, Zealot resurrect, безопасный self-TP и защита канала Аганима",
+				"Начальный релиз Chen Pro v1.0.1 (патч 7.42a / Umbrella API v2.0)",
 			},
 			en = {
-				"Complete Chen Pro v4.0.0 rewrite on tinker_pro.lua base + puck_pro.lua auto-updater",
-				"Tactical Jungle/Unit Map, magnetic Status Pill, clickable toasts, inventory badges, and CHN1 profiles",
-				"Patch 7.42a abuses: Anoint+Martyrdom chain, vector Hurricane (EF:0), Satyr purge, Troll skeletons, Zealot resurrect, safe self-TP, and Scepter channel guard",
+				"Initial release of Chen Pro v1.0.1 (Patch 7.42a / Umbrella API v2.0)",
 			},
-		},
-		{
-			ver = "v3.0.0",
-			ru = { "Добавлена цепочка Anoint + Martyrdom 7.42a, Humanizer-контроллер крипов, блок, хоровод, автопуш, авто-стак и авто-фарм" },
-			en = { "Added 7.42a Anoint + Martyrdom chain, Humanizer creep controller, block, carousel, auto-push, auto-stack, and auto-farm" },
 		},
 	},
 	SPELLS = {
