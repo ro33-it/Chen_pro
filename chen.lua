@@ -1,4 +1,4 @@
--- Chen Pro v2.0.0 (Complete Rewrite for Dota 2 Patch 7.42a / Umbrella v2.0)
+-- Chen Pro v2.0.1 (Complete Rewrite for Dota 2 Patch 7.42a / Umbrella v2.0)
 -- Menu: Heroes -> Hero List -> Chen Pro
 -- Repo: https://github.com/ro33-it/Chen_pro
 
@@ -37,55 +37,11 @@ function localization.SetTables(t)
 	localization.ru = t.ru or {}
 end
 
-function localization.WrapLibrary(menuLib)
-	local L = localization.Get
-	local function wrap_group(g)
-		if not g then return nil end
-		local obj = {}
-		local mt = { __index = g }
-		setmetatable(obj, mt)
-		for _, m in ipairs({ "Switch", "Bind", "Slider", "Combo", "MultiSelect", "Button", "Label", "ColorPicker" }) do
-			if type(g[m]) == "function" then
-				obj[m] = function(_, key, ...)
-					local args = { ... }
-					if m == "Combo" and type(args[1]) == "table" then
-						local translated = {}
-						for i, item in ipairs(args[1]) do translated[i] = L(item) end
-						args[1] = translated
-					end
-					local w = g[m](g, L(key), table.unpack(args))
-					if w and type(w.ToolTip) == "function" then
-						local orig_tip = w.ToolTip
-						w.ToolTip = function(self, tip_key) return orig_tip(self, L(tip_key)) end
-					end
-					if w and type(w.Gear) == "function" then
-						local orig_gear = w.Gear
-						w.Gear = function(self, g_key) return wrap_group(orig_gear(self, L(g_key))) end
-					end
-					return w
-				end
-			end
-		end
-		return obj
-	end
-
-	return {
-		Create = function(...)
-			local tab = menuLib.Create(...)
-			if not tab then return nil end
-			local t_wrap = setmetatable({}, { __index = tab })
-			t_wrap.Create = function(_, page_name)
-				local page = tab:Create(L(page_name))
-				if not page then return nil end
-				local p_wrap = setmetatable({}, { __index = page })
-				p_wrap.Create = function(_, grp_key, side)
-					return wrap_group(page:Create(L(grp_key), side))
-				end
-				return p_wrap
-			end
-			return t_wrap
-		end,
-	}
+-- Helper to translate Combo item arrays without wrapping C++ Menu userdata
+function localization.List(keys)
+	local out = {}
+	for i = 1, #keys do out[i] = localization.Get(keys[i]) end
+	return out
 end
 
 localization.SetTables({
@@ -104,7 +60,7 @@ localization.SetTables({
 
 		-- Core
 		cp_enable = "Enable Chen Pro",
-		cp_enable_tip = "Master switch for Chen Pro v2.0.0 (Patch 7.42a).",
+		cp_enable_tip = "Master switch for Chen Pro v2.0.1 (Patch 7.42a).",
 		cp_gear_core = "General Settings",
 		cp_debug = "Debug Logs",
 		cp_debug_tip = "Print action diagnostics to console.",
@@ -156,7 +112,7 @@ localization.SetTables({
 		cp_upd_ask = "Ask me",
 		cp_upd_auto = "Auto",
 		cp_upd_off = "Off",
-		cp_upd_status = "v2.0.0",
+		cp_upd_status = "v2.0.1",
 		cp_upd_check = "Check / Update",
 		cp_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for updates.",
 		cp_upd_notes = "What's New",
@@ -297,7 +253,7 @@ localization.SetTables({
 
 		-- Core
 		cp_enable = "Включить Chen Pro",
-		cp_enable_tip = "Главный переключатель Chen Pro v2.0.0 (патч 7.42a).",
+		cp_enable_tip = "Главный переключатель Chen Pro v2.0.1 (патч 7.42a).",
 		cp_gear_core = "Общие параметры",
 		cp_debug = "Логи отладки",
 		cp_debug_tip = "Выводить диагностику действий в консоль.",
@@ -349,7 +305,7 @@ localization.SetTables({
 		cp_upd_ask = "Спросить",
 		cp_upd_auto = "Авто",
 		cp_upd_off = "Выкл",
-		cp_upd_status = "v2.0.0",
+		cp_upd_status = "v2.0.1",
 		cp_upd_check = "Проверить / Обновить",
 		cp_upd_check_tip = "Проверить обновления на GitHub (ro33-it/Chen_pro).",
 		cp_upd_notes = "Что нового",
@@ -477,14 +433,14 @@ localization.SetTables({
 	},
 })
 
-local UI = localization.WrapLibrary(Menu)
 local L = localization.Get
+local LList = localization.List
 
 -- ============================================================================
 -- Constants (Dota 2 Patch 7.42a Verified Data)
 -- ============================================================================
 local K = {
-	VERSION = "v2.0.0",
+	VERSION = "v2.0.1",
 	DB_KEY = "chen_pro",
 	ORDER_ID = "chp2_ord",
 	HERO_NAME = "npc_dota_hero_chen",
@@ -767,55 +723,55 @@ for idx, rec in ipairs(K.PERSUADE_LIST) do K.PERSUADE_BY_UNIT[rec.unit] = { rec 
 local ui = {}
 
 do
-	local tab = UI.Create("Heroes", "Hero List", "Chen Pro")
+	local tab = Menu.Create("Heroes", "Hero List", "Chen Pro")
 	tab:Image(K.HERO_ICON)
 
 	-- 1. Main Settings
-	local p_main = tab:Create("cp_page_main")
-	local g_core = p_main:Create("cp_grp_core", Enum.GroupSide.Left)
-	local g_items = p_main:Create("cp_grp_items", Enum.GroupSide.Right)
-	local g_upd = p_main:Create("cp_grp_upd", Enum.GroupSide.Right)
+	local p_main = tab:Create(L("cp_page_main"))
+	local g_core = p_main:Create(L("cp_grp_core"), Enum.GroupSide.Left)
+	local g_items = p_main:Create(L("cp_grp_items"), Enum.GroupSide.Right)
+	local g_upd = p_main:Create(L("cp_grp_upd"), Enum.GroupSide.Right)
 
-	ui.enable = g_core:Switch("cp_enable", true, "\u{f011}")
-	ui.enable:ToolTip("cp_enable_tip")
-	local gg_core = ui.enable:Gear("cp_gear_core")
-	ui.debug = gg_core:Switch("cp_debug", false, "\u{f188}")
-	ui.debug:ToolTip("cp_debug_tip")
-	ui.manual_pause = gg_core:Slider("cp_manual_pause", 0.0, 3.0, 0.6, "%.1f s")
-	ui.manual_pause:ToolTip("cp_manual_pause_tip")
-	ui.protect_scepter = gg_core:Switch("cp_protect_scepter", true, K.SPELLS.hand_of_god.icon)
-	ui.protect_scepter:ToolTip("cp_protect_scepter_tip")
+	ui.enable = g_core:Switch(L("cp_enable"), true, "\u{f011}")
+	ui.enable:ToolTip(L("cp_enable_tip"))
+	local gg_core = ui.enable:Gear(L("cp_gear_core"))
+	ui.debug = gg_core:Switch(L("cp_debug"), false, "\u{f188}")
+	ui.debug:ToolTip(L("cp_debug_tip"))
+	ui.manual_pause = gg_core:Slider(L("cp_manual_pause"), 0.0, 3.0, 0.6, "%.1f s")
+	ui.manual_pause:ToolTip(L("cp_manual_pause_tip"))
+	ui.protect_scepter = gg_core:Switch(L("cp_protect_scepter"), true, K.SPELLS.hand_of_god.icon)
+	ui.protect_scepter:ToolTip(L("cp_protect_scepter_tip"))
 
-	ui.combo_key = g_core:Bind("cp_combo_key", Enum.ButtonCode.KEY_MOUSE5, "\u{f11c}")
-	ui.combo_key:ToolTip("cp_combo_key_tip")
-	ui.harass_key = g_core:Bind("cp_harass_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.penitence.icon)
-	ui.harass_key:ToolTip("cp_harass_key_tip")
-	ui.penitence_first = g_core:Switch("cp_penitence_first", true, K.SPELLS.penitence.icon)
-	ui.penitence_first:ToolTip("cp_penitence_first_tip")
-	ui.df_combo = g_core:Switch("cp_df_combo", true, K.SPELLS.divine_favor.icon)
-	ui.df_combo:ToolTip("cp_df_combo_tip")
-	ui.zealot_res = g_core:Switch("cp_zealot_res", true, K.SPELLS.zealot.icon)
-	ui.zealot_res:ToolTip("cp_zealot_res_tip")
-	ui.martyrdom = g_core:Switch("cp_martyrdom", true, K.SPELLS.martyrdom.icon)
-	ui.martyrdom:ToolTip("cp_martyrdom_tip")
-	ui.hitrun = g_core:Switch("cp_hitrun", true, "\u{f70c}")
-	ui.hitrun:ToolTip("cp_hitrun_tip")
-	ui.keep_dist = g_core:Slider("cp_keep_dist", 0, 100, 70, "%d%%")
-	ui.keep_dist:ToolTip("cp_keep_dist_tip")
-	ui.target_rad = g_core:Slider("cp_target_rad", 500, 2000, 1300, "%d")
-	ui.target_rad:ToolTip("cp_target_rad_tip")
-	ui.move_mode = g_core:Combo("cp_move_mode", { "cp_move_target", "cp_move_cursor", "cp_move_none" }, 0)
-	ui.move_mode:ToolTip("cp_move_mode_tip")
+	ui.combo_key = g_core:Bind(L("cp_combo_key"), Enum.ButtonCode.KEY_MOUSE5, "\u{f11c}")
+	ui.combo_key:ToolTip(L("cp_combo_key_tip"))
+	ui.harass_key = g_core:Bind(L("cp_harass_key"), Enum.ButtonCode.KEY_NONE, K.SPELLS.penitence.icon)
+	ui.harass_key:ToolTip(L("cp_harass_key_tip"))
+	ui.penitence_first = g_core:Switch(L("cp_penitence_first"), true, K.SPELLS.penitence.icon)
+	ui.penitence_first:ToolTip(L("cp_penitence_first_tip"))
+	ui.df_combo = g_core:Switch(L("cp_df_combo"), true, K.SPELLS.divine_favor.icon)
+	ui.df_combo:ToolTip(L("cp_df_combo_tip"))
+	ui.zealot_res = g_core:Switch(L("cp_zealot_res"), true, K.SPELLS.zealot.icon)
+	ui.zealot_res:ToolTip(L("cp_zealot_res_tip"))
+	ui.martyrdom = g_core:Switch(L("cp_martyrdom"), true, K.SPELLS.martyrdom.icon)
+	ui.martyrdom:ToolTip(L("cp_martyrdom_tip"))
+	ui.hitrun = g_core:Switch(L("cp_hitrun"), true, "\u{f70c}")
+	ui.hitrun:ToolTip(L("cp_hitrun_tip"))
+	ui.keep_dist = g_core:Slider(L("cp_keep_dist"), 0, 100, 70, "%d%%")
+	ui.keep_dist:ToolTip(L("cp_keep_dist_tip"))
+	ui.target_rad = g_core:Slider(L("cp_target_rad"), 500, 2000, 1300, "%d")
+	ui.target_rad:ToolTip(L("cp_target_rad_tip"))
+	ui.move_mode = g_core:Combo(L("cp_move_mode"), LList({ "cp_move_target", "cp_move_cursor", "cp_move_none" }), 0)
+	ui.move_mode:ToolTip(L("cp_move_mode_tip"))
 
-	ui.items_on = g_items:Switch("cp_items_on", true, "\u{f1de}")
-	ui.items_on:ToolTip("cp_items_on_tip")
+	ui.items_on = g_items:Switch(L("cp_items_on"), true, "\u{f1de}")
+	ui.items_on:ToolTip(L("cp_items_on_tip"))
 	local off_l = {}
 	for _, id in ipairs(K.OFF_ORDER) do
 		local d = K.ITEMS[id]
 		off_l[#off_l + 1] = { d.menu, d.icon, id ~= "eul" and id ~= "wind_waker" and id ~= "ethereal" }
 	end
-	ui.off_items = g_items:MultiSelect("cp_off_items", off_l, false)
-	ui.off_items:ToolTip("cp_off_items_tip")
+	ui.off_items = g_items:MultiSelect(L("cp_off_items"), off_l, false)
+	ui.off_items:ToolTip(L("cp_off_items_tip"))
 	ui.off_items:DragAllowed(true)
 
 	local sup_l = {}
@@ -823,8 +779,8 @@ do
 		local d = K.ITEMS[id]
 		sup_l[#sup_l + 1] = { d.menu, d.icon, id ~= "bkb" and id ~= "ghost" }
 	end
-	ui.sup_items = g_items:MultiSelect("cp_sup_items", sup_l, false)
-	ui.sup_items:ToolTip("cp_sup_items_tip")
+	ui.sup_items = g_items:MultiSelect(L("cp_sup_items"), sup_l, false)
+	ui.sup_items:ToolTip(L("cp_sup_items_tip"))
 	ui.sup_items:DragAllowed(true)
 
 	local lnk_l = {}
@@ -832,8 +788,8 @@ do
 		local d = K.ITEMS[id]
 		lnk_l[#lnk_l + 1] = { d.menu, d.icon, id ~= "hex" }
 	end
-	ui.linken_items = g_items:MultiSelect("cp_linken_items", lnk_l, false)
-	ui.linken_items:ToolTip("cp_linken_items_tip")
+	ui.linken_items = g_items:MultiSelect(L("cp_linken_items"), lnk_l, false)
+	ui.linken_items:ToolTip(L("cp_linken_items_tip"))
 	ui.linken_items:DragAllowed(true)
 
 	local no_l = {}
@@ -841,7 +797,7 @@ do
 		local d = K.ITEMS[id]
 		no_l[#no_l + 1] = { d.menu, d.icon, true }
 	end
-	ui.neu_off = g_items:MultiSelect("cp_neu_off", no_l, false)
+	ui.neu_off = g_items:MultiSelect(L("cp_neu_off"), no_l, false)
 	ui.neu_off:DragAllowed(true)
 
 	local nd_l = {}
@@ -849,57 +805,57 @@ do
 		local d = K.ITEMS[id]
 		nd_l[#nd_l + 1] = { d.menu, d.icon, true }
 	end
-	ui.neu_def = g_items:MultiSelect("cp_neu_def", nd_l, false)
+	ui.neu_def = g_items:MultiSelect(L("cp_neu_def"), nd_l, false)
 	ui.neu_def:DragAllowed(true)
 
-	ui.wand_auto = g_items:Switch("cp_wand_auto", true, "panorama/images/items/magic_wand_png.vtex_c")
-	ui.wand_hp = g_items:Slider("cp_wand_hp", 5, 55, 28, "%d%%")
+	ui.wand_auto = g_items:Switch(L("cp_wand_auto"), true, "panorama/images/items/magic_wand_png.vtex_c")
+	ui.wand_hp = g_items:Slider(L("cp_wand_hp"), 5, 55, 28, "%d%%")
 
 	-- Auto Update
-	ui.upd_mode = g_upd:Combo("cp_upd_mode", { "cp_upd_ask", "cp_upd_auto", "cp_upd_off" }, 0)
-	ui.upd_mode:ToolTip("cp_upd_mode_tip")
-	ui.upd_status = g_upd:Label("cp_upd_status", "\u{f05a}")
-	ui.upd_check = g_upd:Button("cp_upd_check", function() end)
+	ui.upd_mode = g_upd:Combo(L("cp_upd_mode"), LList({ "cp_upd_ask", "cp_upd_auto", "cp_upd_off" }), 0)
+	ui.upd_mode:ToolTip(L("cp_upd_mode_tip"))
+	ui.upd_status = g_upd:Label(L("cp_upd_status"), "\u{f05a}")
+	ui.upd_check = g_upd:Button(L("cp_upd_check"), function() end)
 	ui.upd_check:Icon("\u{f019}")
-	ui.upd_check:ToolTip("cp_upd_check_tip")
-	ui.upd_notes = g_upd:Button("cp_upd_notes", function() end)
+	ui.upd_check:ToolTip(L("cp_upd_check_tip"))
+	ui.upd_notes = g_upd:Button(L("cp_upd_notes"), function() end)
 	ui.upd_notes:Icon("\u{f15c}")
-	ui.upd_notes:ToolTip("cp_upd_notes_tip")
-	ui.upd_reload = g_upd:Button("cp_upd_reload", function() end)
+	ui.upd_notes:ToolTip(L("cp_upd_notes_tip"))
+	ui.upd_reload = g_upd:Button(L("cp_upd_reload"), function() end)
 	ui.upd_reload:Icon("\u{f2f1}")
-	ui.upd_reload:ToolTip("cp_upd_reload_tip")
+	ui.upd_reload:ToolTip(L("cp_upd_reload_tip"))
 	ui.upd_reload:Visible(false)
 
 	-- 2. Saves & Auto
-	local p_saves = tab:Create("cp_page_saves")
-	local g_hog = p_saves:Create("cp_grp_hog", Enum.GroupSide.Left)
-	local g_auto = p_saves:Create("cp_grp_auto", Enum.GroupSide.Right)
+	local p_saves = tab:Create(L("cp_page_saves"))
+	local g_hog = p_saves:Create(L("cp_grp_hog"), Enum.GroupSide.Left)
+	local g_auto = p_saves:Create(L("cp_grp_auto"), Enum.GroupSide.Right)
 
-	ui.hog_on = g_hog:Switch("cp_hog_on", true, K.SPELLS.hand_of_god.icon)
-	ui.hog_on:ToolTip("cp_hog_on_tip")
-	ui.hog_ally_hp = g_hog:Slider("cp_hog_ally_hp", 10, 65, 28, "%d%%")
-	ui.hog_self_hp = g_hog:Slider("cp_hog_self_hp", 10, 65, 26, "%d%%")
-	ui.hog_proj = g_hog:Switch("cp_hog_proj", true, "\u{f0e7}")
-	ui.hog_proj:ToolTip("cp_hog_proj_tip")
-	ui.hog_min_allies = g_hog:Slider("cp_hog_min_allies", 2, 5, 3, "%d")
-	ui.hog_purge = g_hog:Switch("cp_hog_purge", true, "\u{f021}")
-	ui.hog_purge:ToolTip("cp_hog_purge_tip")
-	ui.hog_mek_first = g_hog:Switch("cp_hog_mek_first", true, "panorama/images/items/guardian_greaves_png.vtex_c")
-	ui.hog_mek_first:ToolTip("cp_hog_mek_first_tip")
+	ui.hog_on = g_hog:Switch(L("cp_hog_on"), true, K.SPELLS.hand_of_god.icon)
+	ui.hog_on:ToolTip(L("cp_hog_on_tip"))
+	ui.hog_ally_hp = g_hog:Slider(L("cp_hog_ally_hp"), 10, 65, 28, "%d%%")
+	ui.hog_self_hp = g_hog:Slider(L("cp_hog_self_hp"), 10, 65, 26, "%d%%")
+	ui.hog_proj = g_hog:Switch(L("cp_hog_proj"), true, "\u{f0e7}")
+	ui.hog_proj:ToolTip(L("cp_hog_proj_tip"))
+	ui.hog_min_allies = g_hog:Slider(L("cp_hog_min_allies"), 2, 5, 3, "%d")
+	ui.hog_purge = g_hog:Switch(L("cp_hog_purge"), true, "\u{f021}")
+	ui.hog_purge:ToolTip(L("cp_hog_purge_tip"))
+	ui.hog_mek_first = g_hog:Switch(L("cp_hog_mek_first"), true, "panorama/images/items/guardian_greaves_png.vtex_c")
+	ui.hog_mek_first:ToolTip(L("cp_hog_mek_first_tip"))
 
-	ui.df_auto = g_hog:Switch("cp_df_auto", true, K.SPELLS.divine_favor.icon)
-	ui.df_auto:ToolTip("cp_df_auto_tip")
-	ui.df_hp = g_hog:Slider("cp_df_hp", 20, 90, 62, "%d%%")
-	ui.sup_allies = g_hog:Switch("cp_sup_allies", true, "\u{f3ed}")
-	ui.sup_heal_hp = g_hog:Slider("cp_sup_heal_hp", 25, 90, 68, "%d%%")
-	ui.sup_save_hp = g_hog:Slider("cp_sup_save_hp", 20, 85, 58, "%d%%")
-	ui.sup_aoe_min = g_hog:Slider("cp_sup_aoe_min", 1, 5, 2, "%d")
+	ui.df_auto = g_hog:Switch(L("cp_df_auto"), true, K.SPELLS.divine_favor.icon)
+	ui.df_auto:ToolTip(L("cp_df_auto_tip"))
+	ui.df_hp = g_hog:Slider(L("cp_df_hp"), 20, 90, 62, "%d%%")
+	ui.sup_allies = g_hog:Switch(L("cp_sup_allies"), true, "\u{f3ed}")
+	ui.sup_heal_hp = g_hog:Slider(L("cp_sup_heal_hp"), 25, 90, 68, "%d%%")
+	ui.sup_save_hp = g_hog:Slider(L("cp_sup_save_hp"), 20, 85, 58, "%d%%")
+	ui.sup_aoe_min = g_hog:Slider(L("cp_sup_aoe_min"), 1, 5, 2, "%d")
 
-	ui.int_on = g_auto:Switch("cp_int_on", true, "\u{f05e}")
-	ui.int_on:ToolTip("cp_int_on_tip")
-	ui.int_tp = g_auto:Switch("cp_int_tp", true, "\u{f3c5}")
-	ui.int_chan = g_auto:Switch("cp_int_chan", true, "\u{f0e7}")
-	ui.int_tools = g_auto:MultiSelect("cp_int_tools", {
+	ui.int_on = g_auto:Switch(L("cp_int_on"), true, "\u{f05e}")
+	ui.int_on:ToolTip(L("cp_int_on_tip"))
+	ui.int_tp = g_auto:Switch(L("cp_int_tp"), true, "\u{f3c5}")
+	ui.int_chan = g_auto:Switch(L("cp_int_chan"), true, "\u{f0e7}")
+	ui.int_tools = g_auto:MultiSelect(L("cp_int_tools"), {
 		{ "Centaur War Stomp", "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c", true },
 		{ "Dark Troll Ensnare", "panorama/images/spellicons/dark_troll_warlord_ensnare_png.vtex_c", true },
 		{ "Mud Golem Boulder", "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c", true },
@@ -911,9 +867,9 @@ do
 	}, true)
 	ui.int_tools:DragAllowed(true)
 
-	ui.ks_on = g_auto:Switch("cp_ks_on", true, "\u{f54c}")
-	ui.ks_on:ToolTip("cp_ks_on_tip")
-	ui.ks_tools = g_auto:MultiSelect("cp_ks_tools", {
+	ui.ks_on = g_auto:Switch(L("cp_ks_on"), true, "\u{f54c}")
+	ui.ks_on:ToolTip(L("cp_ks_on_tip"))
+	ui.ks_tools = g_auto:MultiSelect(L("cp_ks_tools"), {
 		{ K.SPELLS.penitence.menu, K.SPELLS.penitence.icon, true },
 		{ "Harpy Chain Lightning", "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c", true },
 		{ "Satyr Shockwave", "panorama/images/spellicons/satyr_hellcaller_shockwave_png.vtex_c", true },
@@ -926,70 +882,70 @@ do
 	ui.ks_tools:DragAllowed(true)
 
 	-- 3. Additional Settings (Unit Control + Interactive Panel)
-	local p_extra = tab:Create("cp_page_extra")
-	local g_units = p_extra:Create("cp_grp_units", Enum.GroupSide.Left)
-	local g_panel = p_extra:Create("cp_grp_panel", Enum.GroupSide.Right)
+	local p_extra = tab:Create(L("cp_page_extra"))
+	local g_units = p_extra:Create(L("cp_grp_units"), Enum.GroupSide.Left)
+	local g_panel = p_extra:Create(L("cp_grp_panel"), Enum.GroupSide.Right)
 
-	ui.uc_types = g_units:MultiSelect("cp_uc_types", {
+	ui.uc_types = g_units:MultiSelect(L("cp_uc_types"), {
 		{ "Persuaded", K.SPELLS.persuasion.icon, true },
 		{ "Zealot", K.SPELLS.zealot.icon, true },
 		{ "Summons", "panorama/images/spellicons/dark_troll_warlord_raise_dead_png.vtex_c", true },
 		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
 	}, true)
-	ui.uc_types:ToolTip("cp_uc_types_tip")
+	ui.uc_types:ToolTip(L("cp_uc_types_tip"))
 
-	ui.uc_push_toggle = g_units:Bind("cp_uc_push_toggle", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
-	ui.uc_push_toggle:ToolTip("cp_uc_push_toggle_tip")
-	ui.uc_push_mode = g_units:Combo("cp_uc_push_mode", { "cp_uc_push_near", "cp_uc_push_max" }, 0)
-	ui.uc_push_flee_hp = g_units:Slider("cp_uc_push_flee_hp", 0, 50, 18, "%d%%")
+	ui.uc_push_toggle = g_units:Bind(L("cp_uc_push_toggle"), Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
+	ui.uc_push_toggle:ToolTip(L("cp_uc_push_toggle_tip"))
+	ui.uc_push_mode = g_units:Combo(L("cp_uc_push_mode"), LList({ "cp_uc_push_near", "cp_uc_push_max" }), 0)
+	ui.uc_push_flee_hp = g_units:Slider(L("cp_uc_push_flee_hp"), 0, 50, 18, "%d%%")
 
-	ui.uc_stack_on = g_units:Switch("cp_uc_stack_on", false, "\u{f017}")
-	ui.uc_stack_on:ToolTip("cp_uc_stack_on_tip")
-	ui.uc_stack_key = g_units:Bind("cp_uc_stack_key", Enum.ButtonCode.KEY_NONE, "\u{f017}")
-	ui.uc_stack_sec = g_units:Slider("cp_uc_stack_sec", 51.0, 55.5, 53.2, "%.1f s")
+	ui.uc_stack_on = g_units:Switch(L("cp_uc_stack_on"), false, "\u{f017}")
+	ui.uc_stack_on:ToolTip(L("cp_uc_stack_on_tip"))
+	ui.uc_stack_key = g_units:Bind(L("cp_uc_stack_key"), Enum.ButtonCode.KEY_NONE, "\u{f017}")
+	ui.uc_stack_sec = g_units:Slider(L("cp_uc_stack_sec"), 51.0, 55.5, 53.2, "%.1f s")
 
-	ui.uc_farm_on = g_units:Switch("cp_uc_farm_on", false, "\u{f1bb}")
-	ui.uc_farm_on:ToolTip("cp_uc_farm_on_tip")
-	ui.uc_farm_key = g_units:Bind("cp_uc_farm_key", Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
-	ui.uc_farm_hp = g_units:Slider("cp_uc_farm_hp", 10, 55, 25, "%d%%")
-	ui.uc_farm_spells = g_units:Switch("cp_uc_farm_spells", true, "\u{f0d0}")
+	ui.uc_farm_on = g_units:Switch(L("cp_uc_farm_on"), false, "\u{f1bb}")
+	ui.uc_farm_on:ToolTip(L("cp_uc_farm_on_tip"))
+	ui.uc_farm_key = g_units:Bind(L("cp_uc_farm_key"), Enum.ButtonCode.KEY_NONE, "\u{f1bb}")
+	ui.uc_farm_hp = g_units:Slider(L("cp_uc_farm_hp"), 10, 55, 25, "%d%%")
+	ui.uc_farm_spells = g_units:Switch(L("cp_uc_farm_spells"), true, "\u{f0d0}")
 
-	ui.uc_chain_cc = g_units:Switch("cp_uc_chain_cc", true, "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c")
-	ui.uc_chain_cc:ToolTip("cp_uc_chain_cc_tip")
-	ui.uc_chain_gap = g_units:Slider("cp_uc_chain_gap", 0.00, 0.45, 0.12, "%.2f s")
-	ui.uc_buffs = g_units:Switch("cp_uc_buffs", true, "panorama/images/spellicons/ogre_magi_frost_armor_png.vtex_c")
-	ui.uc_buffs:ToolTip("cp_uc_buffs_tip")
-	ui.uc_harpy = g_units:Switch("cp_uc_harpy", true, "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c")
-	ui.uc_harpy:ToolTip("cp_uc_harpy_tip")
-	ui.uc_hurricane = g_units:Switch("cp_uc_hurricane", true, "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c")
-	ui.uc_bodyblock = g_units:Switch("cp_uc_bodyblock", true, "\u{f70c}")
-	ui.uc_idle_follow = g_units:Switch("cp_uc_idle_follow", false, "\u{f0c0}")
+	ui.uc_chain_cc = g_units:Switch(L("cp_uc_chain_cc"), true, "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c")
+	ui.uc_chain_cc:ToolTip(L("cp_uc_chain_cc_tip"))
+	ui.uc_chain_gap = g_units:Slider(L("cp_uc_chain_gap"), 0.00, 0.45, 0.12, "%.2f s")
+	ui.uc_buffs = g_units:Switch(L("cp_uc_buffs"), true, "panorama/images/spellicons/ogre_magi_frost_armor_png.vtex_c")
+	ui.uc_buffs:ToolTip(L("cp_uc_buffs_tip"))
+	ui.uc_harpy = g_units:Switch(L("cp_uc_harpy"), true, "panorama/images/spellicons/harpy_storm_chain_lightning_png.vtex_c")
+	ui.uc_harpy:ToolTip(L("cp_uc_harpy_tip"))
+	ui.uc_hurricane = g_units:Switch(L("cp_uc_hurricane"), true, "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c")
+	ui.uc_bodyblock = g_units:Switch(L("cp_uc_bodyblock"), true, "\u{f70c}")
+	ui.uc_idle_follow = g_units:Switch(L("cp_uc_idle_follow"), false, "\u{f0c0}")
 
-	ui.uc_pers_auto = g_units:Switch("cp_uc_pers_auto", false, K.SPELLS.persuasion.icon)
-	ui.uc_pers_auto:ToolTip("cp_uc_pers_auto_tip")
-	ui.uc_pers_key = g_units:Bind("cp_uc_pers_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.persuasion.icon)
-	ui.uc_pers_mode = g_units:Combo("cp_uc_pers_mode", { "cp_uc_pers_off", "cp_uc_pers_prio", "cp_uc_pers_fill" }, 1)
+	ui.uc_pers_auto = g_units:Switch(L("cp_uc_pers_auto"), false, K.SPELLS.persuasion.icon)
+	ui.uc_pers_auto:ToolTip(L("cp_uc_pers_auto_tip"))
+	ui.uc_pers_key = g_units:Bind(L("cp_uc_pers_key"), Enum.ButtonCode.KEY_NONE, K.SPELLS.persuasion.icon)
+	ui.uc_pers_mode = g_units:Combo(L("cp_uc_pers_mode"), LList({ "cp_uc_pers_off", "cp_uc_pers_prio", "cp_uc_pers_fill" }), 1)
 	local pl_items = {}
 	for _, rec in ipairs(K.PERSUADE_LIST) do
 		pl_items[#pl_items + 1] = { rec.menu, rec.icon, rec.on }
 	end
-	ui.uc_pers_list = g_units:MultiSelect("cp_uc_pers_list", pl_items, true)
+	ui.uc_pers_list = g_units:MultiSelect(L("cp_uc_pers_list"), pl_items, true)
 	ui.uc_pers_list:DragAllowed(true)
-	ui.uc_recall = g_units:Switch("cp_uc_recall", false, "\u{f3ed}")
-	ui.uc_recall:ToolTip("cp_uc_recall_tip")
-	ui.uc_recall_hp = g_units:Slider("cp_uc_recall_hp", 10, 55, 22, "%d%%")
+	ui.uc_recall = g_units:Switch(L("cp_uc_recall"), false, "\u{f3ed}")
+	ui.uc_recall:ToolTip(L("cp_uc_recall_tip"))
+	ui.uc_recall_hp = g_units:Slider(L("cp_uc_recall_hp"), 10, 55, 22, "%d%%")
 
-	ui.panel_on = g_panel:Switch("cp_panel_on", true, "\u{f009}")
-	ui.panel_on:ToolTip("cp_panel_on_tip")
-	ui.panel_lock = g_panel:Switch("cp_panel_lock", false, "\u{f023}")
-	ui.panel_compact = g_panel:Switch("cp_panel_compact", false, "\u{f066}")
-	ui.vis_on = g_panel:Switch("cp_vis_on", true, "\u{f06e}")
-	ui.vis_camps = g_panel:Switch("cp_vis_camps", true, "\u{f017}")
-	ui.vis_ranges = g_panel:Switch("cp_vis_ranges", true, "\u{f1ce}")
-	ui.vis_killable = g_panel:Switch("cp_vis_killable", true, "\u{f54c}")
-	ui.vis_target = g_panel:Switch("cp_vis_target", true, "\u{f05b}")
-	ui.vis_hog = g_panel:Switch("cp_vis_hog", true, K.SPELLS.hand_of_god.icon)
-	ui.inv_badges = g_panel:Switch("cp_inv_badges", true, "\u{f245}")
+	ui.panel_on = g_panel:Switch(L("cp_panel_on"), true, "\u{f009}")
+	ui.panel_on:ToolTip(L("cp_panel_on_tip"))
+	ui.panel_lock = g_panel:Switch(L("cp_panel_lock"), false, "\u{f023}")
+	ui.panel_compact = g_panel:Switch(L("cp_panel_compact"), false, "\u{f066}")
+	ui.vis_on = g_panel:Switch(L("cp_vis_on"), true, "\u{f06e}")
+	ui.vis_camps = g_panel:Switch(L("cp_vis_camps"), true, "\u{f017}")
+	ui.vis_ranges = g_panel:Switch(L("cp_vis_ranges"), true, "\u{f1ce}")
+	ui.vis_killable = g_panel:Switch(L("cp_vis_killable"), true, "\u{f54c}")
+	ui.vis_target = g_panel:Switch(L("cp_vis_target"), true, "\u{f05b}")
+	ui.vis_hog = g_panel:Switch(L("cp_vis_hog"), true, K.SPELLS.hand_of_god.icon)
+	ui.inv_badges = g_panel:Switch(L("cp_inv_badges"), true, "\u{f245}")
 end
 
 -- ============================================================================

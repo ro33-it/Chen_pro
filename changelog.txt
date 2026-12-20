@@ -1,3 +1,9 @@
+[v2.0.1]
+ru:
+- Исправлен краш при загрузке скрипта (chen.lua:771): обёртка WrapLibrary заменена на прямые вызовы Menu.Create / C++ userdata с переводом L(...) и LList(...)
+en:
+- Fixed load-time crash (chen.lua:771): replaced table metatable wrapper around sol2 C++ Menu userdata with direct Menu.Create calls and L(...)/LList(...)
+
 [v2.0.0]
 ru:
 - Полностью переписанный с нуля Chen Pro v2.0.0 под патч Dota 2 7.42a и Umbrella v2.0 (без legacy-кода v1.0.x)
