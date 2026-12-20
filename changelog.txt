@@ -1,3 +1,9 @@
+[v1.1.2]
+ru:
+- Удалена клавиша «Фиксировать / отменить цепочку» из раздела Фанатик / Martyrdom (авто-киллстил и метка урона работают без изменений)
+en:
+- Removed the Lock / cancel chain key bind from Zealot / Martyrdom (auto-killsteal and damage label keep working)
+
 [v1.1.1]
 ru:
 - Убрана подпись (7.42a) из заголовка «Фанатик / Martyrdom» и пункта «Авто-воскрешение Zealot»
