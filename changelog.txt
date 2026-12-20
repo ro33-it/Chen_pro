@@ -1,3 +1,11 @@
+[v1.2.1]
+ru:
+- Панель «ЮНИТЫ ЧЕНА» теперь можно свободно растягивать за правый нижний угол (ширина и высота строк/кнопок/шрифта масштабируются и сохраняются)
+- Убраны сокращения СТР/ПУШ/МКС/СТК/ФРМ — теперь полные читаемые названия: Строй / Пуш / Макс / Стак / Фарм (EN: Follow / Push / Max / Stack / Farm) и красивые имена крипов
+en:
+- Chen Units panel is now smoothly resizable via the bottom-right corner grip (width, row height, buttons, and font scale and persist automatically)
+- Replaced short abbreviations with full readable mode labels: Follow / Push / Max / Stack / Farm (RU: Строй / Пуш / Макс / Стак / Фарм) and pretty creep names
+
 [v1.2.0]
 ru:
 - Крипы теперь сами подбегают к врагу (до 1100 ед.), который делает TP или кастует канал, если успевают добежать, и мгновенно сбивают его (exec_fast)

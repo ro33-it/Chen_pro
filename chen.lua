@@ -1,4 +1,4 @@
--- Chen Pro v1.2.0 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.2.1 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.2.0 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.2.1 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.2.0",
+		chn_upd_status_lbl = "v1.2.1",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -520,11 +520,11 @@ local localization = qLocalization.new({
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
 		chn_pnl_all = "ALL",
-		chn_pnl_fol = "FOL",
-		chn_pnl_psh = "PSH",
-		chn_pnl_max = "MAX",
-		chn_pnl_stk = "STK",
-		chn_pnl_frm = "FRM",
+		chn_pnl_fol = "Follow",
+		chn_pnl_psh = "Push",
+		chn_pnl_max = "Max",
+		chn_pnl_stk = "Stack",
+		chn_pnl_frm = "Farm",
 		chn_pnl_empty = "No controlled units",
 		chn_lbl_kill = "KILL",
 		chn_lbl_stack = "STACK",
@@ -559,7 +559,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.2.0 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.2.1 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.2.0",
+		chn_upd_status_lbl = "v1.2.1",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -790,11 +790,11 @@ local localization = qLocalization.new({
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
 		chn_pnl_all = "ВСЕ",
-		chn_pnl_fol = "СТР",
-		chn_pnl_psh = "ПУШ",
-		chn_pnl_max = "МКС",
-		chn_pnl_stk = "СТК",
-		chn_pnl_frm = "ФРМ",
+		chn_pnl_fol = "Строй",
+		chn_pnl_psh = "Пуш",
+		chn_pnl_max = "Макс",
+		chn_pnl_stk = "Стак",
+		chn_pnl_frm = "Фарм",
 		chn_pnl_empty = "Нет подконтрольных юнитов",
 		chn_lbl_kill = "УБЬЁТ",
 		chn_lbl_stack = "СТАК",
@@ -822,8 +822,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.2.0",
-	DUP_GUARD_MIN_VER = { 1, 2, 0 },
+	VERSION = "v1.2.1",
+	DUP_GUARD_MIN_VER = { 1, 2, 1 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -840,15 +840,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Крипы теперь сами подбегают к врагу (до 1100 ед.), который делает TP или кастует канал, если успевают добежать, и мгновенно сбивают его (exec_fast)",
-			"Добавлен приоритет прерывания S.int_chase: пока крип бежит сбивать TP, пуш/фарм/стак/строй не перебивают его приказ",
+			"Панель «ЮНИТЫ ЧЕНА» теперь можно свободно растягивать за правый нижний угол (ширина и высота строк/кнопок/шрифта масштабируются и сохраняются)",
+			"Убраны сокращения СТР/ПУШ/МКС/СТК/ФРМ — теперь полные читаемые названия: Строй / Пуш / Макс / Стак / Фарм (EN: Follow / Push / Max / Stack / Farm) и красивые имена крипов",
 		},
 		en = {
-			"Creeps now automatically sprint up to nearby TPing/channelling enemies (up to 1100u) if reachable in time and immediately cancel them (exec_fast)",
-			"Added S.int_chase override so push/farm/stack/follow orders never pull a creep away while sprinting to cancel a TP",
+			"Chen Units panel is now smoothly resizable via the bottom-right corner grip (width, row height, buttons, and font scale and persist automatically)",
+			"Replaced short abbreviations with full readable mode labels: Follow / Push / Max / Stack / Farm (RU: Строй / Пуш / Макс / Стак / Фарм) and pretty creep names",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.2.1",
+			ru = {
+				"Растягиваемая панель юнитов + полные читаемые названия действий",
+			},
+			en = {
+				"Resizable Unit Panel + full readable action labels",
+			},
+		},
 		{
 			ver = "v1.2.0",
 			ru = {
@@ -1474,11 +1483,19 @@ local S = {
 	toasts = {},
 	hud = {
 		pnl_pos = { x = 22, y = 260 },
+		pnl_w = 500,
+		pnl_row_h = 34,
 		pnl_rect = nil,
+		pnl_grip = nil,
 		pnl_btns = {},
 		drag_target = nil,
 		drag_ox = 0,
 		drag_oy = 0,
+		rs_x0 = 0,
+		rs_y0 = 0,
+		rs_w0 = 500,
+		rs_rh0 = 34,
+		rs_rows = 1,
 		prefs_loaded = false,
 	},
 	-- GitHub Auto-Updater (puck_pro parity)
@@ -2520,6 +2537,10 @@ function H.load_hud_prefs()
 		local px = tonumber(Config.ReadString(K.DB_KEY, "pnl_x", ""))
 		local py = tonumber(Config.ReadString(K.DB_KEY, "pnl_y", ""))
 		if px and py then h.pnl_pos.x, h.pnl_pos.y = px, py end
+		local pw = tonumber(Config.ReadString(K.DB_KEY, "pnl_w", ""))
+		local rh = tonumber(Config.ReadString(K.DB_KEY, "pnl_rh", ""))
+		if pw then h.pnl_w = H.clamp(pw, 440, 980) end
+		if rh then h.pnl_row_h = H.clamp(rh, 26, 54) end
 	end
 end
 
@@ -2528,6 +2549,8 @@ function H.save_hud_prefs()
 	local h = S.hud
 	Config.WriteString(K.DB_KEY, "pnl_x", tostring(math.floor(h.pnl_pos.x)))
 	Config.WriteString(K.DB_KEY, "pnl_y", tostring(math.floor(h.pnl_pos.y)))
+	Config.WriteString(K.DB_KEY, "pnl_w", tostring(math.floor(h.pnl_w or 500)))
+	Config.WriteString(K.DB_KEY, "pnl_rh", tostring(math.floor(h.pnl_row_h or 34)))
 end
 
 -- ============================================================================
@@ -4250,15 +4273,18 @@ end
 -- ============================================================================
 function H.draw_unit_panel(scr)
 	local h = S.hud
-	if not (ui.pnl_on and ui.pnl_on:Get()) then h.pnl_rect = nil; h.pnl_btns = {}; return end
+	if not (ui.pnl_on and ui.pnl_on:Get()) then h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}; return end
 	H.load_hud_prefs()
 	H.ensure_render()
 	local th = H.panel_theme()
 	local ac = th.primary
 	local compact = (ui.pnl_compact and ui.pnl_compact:Get() == true)
-	local row_h = compact and 26 or 30
-	local btn_w = 40
-	local btn_gap = 4
+	local base_rh = H.clamp(math.floor((h.pnl_row_h or 34) + 0.5), 26, 54)
+	local row_h = compact and math.max(24, base_rh - 4) or base_rh
+	local fs_btn = H.clamp(math.floor(row_h * 0.32 + 0.5), 10, 14)
+	local fs_name = H.clamp(math.floor(row_h * 0.33 + 0.5), 10, 15)
+	local fs_hp = H.clamp(math.floor(row_h * 0.28 + 0.5), 9, 13)
+	local btn_gap = 5
 	local modes = {
 		{ k = "follow", lbl = L("chn_pnl_fol") },
 		{ k = "push", lbl = L("chn_pnl_psh") },
@@ -4266,15 +4292,29 @@ function H.draw_unit_panel(scr)
 		{ k = "stack", lbl = L("chn_pnl_stk") },
 		{ k = "farm", lbl = L("chn_pnl_frm") },
 	}
-	local left_col = 136
-	local w = left_col + (#modes * btn_w) + ((#modes - 1) * btn_gap) + 12
+	local max_lw = 40
+	for _, m in ipairs(modes) do
+		local lw = H.text_size(R.font_b, fs_btn, m.lbl).x
+		if lw > max_lw then max_lw = lw end
+	end
+	local min_btn_w = math.max(52, math.ceil(max_lw + 16))
+	local min_left = 148
+	local min_w = min_left + (#modes * min_btn_w) + ((#modes - 1) * btn_gap) + 14
+	local w = math.floor(H.clamp(h.pnl_w or 500, min_w, math.max(min_w, math.min(980, scr.x - 24))))
+	local extra_w = math.max(0, w - min_w)
+	local left_col = math.floor(min_left + extra_w * 0.36)
+	local btn_w = math.floor((w - left_col - 14 - (#modes - 1) * btn_gap) / #modes)
 	local n_rows = math.max(1, math.min(8, #S.units))
-	local hh = 64 + n_rows * row_h + 10
+	local all_h = H.clamp(row_h - 8, 22, 34)
+	local top_h = 34 + all_h + 10
+	local hh = top_h + n_rows * row_h + 12
 	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - w - 6)))
 	local py = math.floor(H.clamp(h.pnl_pos.y, 6, math.max(6, scr.y - hh - 6)))
 	h.pnl_pos.x, h.pnl_pos.y = px, py
 	h.pnl_rect = { x = px, y = py, w = w, h = hh }
+	h.pnl_grip = { x = px + w - 18, y = py + hh - 18, w = 18, h = 18 }
 	h.pnl_btns = {}
+	h.rs_rows = n_rows
 	H.panel_frame(px, py, w, hh, th, th.main_background, 10, 0.95, false)
 
 	-- Header
@@ -4293,44 +4333,55 @@ function H.draw_unit_panel(scr)
 
 	-- ALL row
 	local all_y = py + 35
-	local all_sz = H.text_size(R.font_b, 10, L("chn_pnl_all"))
-	Render.Text(R.font_b, 10, L("chn_pnl_all"), Vec2(px + 12, math.floor(all_y + (20 - all_sz.y) * 0.5)), th.section_group_text)
+	local all_sz = H.text_size(R.font_b, fs_btn, L("chn_pnl_all"))
+	Render.Text(R.font_b, fs_btn, L("chn_pnl_all"), Vec2(px + 12, math.floor(all_y + (all_h - all_sz.y) * 0.5)), th.section_group_text)
 	for i, m in ipairs(modes) do
 		local bx = px + left_col + (i - 1) * (btn_w + btn_gap)
 		local by = all_y
 		local act = (m.k == "follow" and S.mode == nil) or (S.mode == m.k)
-		local hov = Input.IsCursorInRect(bx, by, btn_w, 20)
-		H.panel_fill(bx, by, btn_w, 20, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.45 or 0.72)), 5)
-		Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + 20), act and ac or th.outline, 5, Enum.DrawFlags.RoundCornersAll, 1)
-		local lsz = H.text_size(R.font_b, 10, m.lbl)
-		Render.Text(R.font_b, 10, m.lbl, Vec2(math.floor(bx + (btn_w - lsz.x) * 0.5), math.floor(by + (20 - lsz.y) * 0.5)), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
-		h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = by, w = btn_w, h = 20 }
+		local hov = Input.IsCursorInRect(bx, by, btn_w, all_h)
+		H.panel_fill(bx, by, btn_w, all_h, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.45 or 0.72)), 5)
+		Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + all_h), act and ac or th.outline, 5, Enum.DrawFlags.RoundCornersAll, 1)
+		local lsz = H.text_size(R.font_b, fs_btn, m.lbl)
+		Render.Text(R.font_b, fs_btn, m.lbl, Vec2(math.floor(bx + (btn_w - lsz.x) * 0.5), math.floor(by + (all_h - lsz.y) * 0.5)), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
+		h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = by, w = btn_w, h = all_h }
+	end
+
+	local function draw_grip()
+		local ghov = (h.drag_target == "pnl_resize") or Input.IsCursorInRect(h.pnl_grip.x, h.pnl_grip.y, h.pnl_grip.w, h.pnl_grip.h)
+		local gcol = ghov and ac or Color(255, 255, 255, 78)
+		local rx, ry = px + w - 4, py + hh - 4
+		Render.Line(Vec2(rx - 10, ry), Vec2(rx, ry - 10), gcol, 1.4)
+		Render.Line(Vec2(rx - 6, ry), Vec2(rx, ry - 6), gcol, 1.4)
+		Render.Line(Vec2(rx - 2, ry), Vec2(rx, ry - 2), gcol, 1.4)
 	end
 
 	-- Empty state
 	if #S.units == 0 then
 		local esz = H.text_size(R.font_n, 11, L("chn_pnl_empty"))
-		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), py + 66), th.primary_widgets_text)
+		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), top_h + math.floor((row_h - esz.y) * 0.5)), th.primary_widgets_text)
+		draw_grip()
 		return
 	end
 
-	-- Unit rows (UTF-8 safe names, full short labels, exact centering)
-	local bh = row_h - 8
+	-- Unit rows (pretty names, full readable action labels, exact centering)
+	local bh = math.max(20, row_h - 8)
+	local bar_w = math.max(96, left_col - 22)
+	local max_chars = math.max(11, math.floor((bar_w - 38) / (fs_name * 0.58)))
 	for i = 1, math.min(8, #S.units) do
 		local u = S.units[i]
 		local uid = H.idx(u)
-		local ry = py + 62 + (i - 1) * row_h
-		local nm = (NPC.GetUnitName(u) or "unit"):gsub("^npc_dota_neutral_", ""):gsub("^npc_dota_", ""):gsub("_", " ")
-		nm = H.utf8_trunc(nm, 12)
+		local ry = top_h + (i - 1) * row_h
+		local nm = H.pretty_unit_name(NPC.GetUnitName(u) or "unit")
+		nm = H.utf8_trunc(nm, max_chars)
 		local hp_p = H.hp_pct(u)
 		local hc = (hp_p > 55) and Color(110, 224, 135, 255) or ((hp_p > 28) and Color(255, 200, 75, 255) or Color(240, 88, 88, 255))
-		local bar_w = 114
 
-		Render.FilledCircle(Vec2(px + 15, ry + 8), 2.8, hc)
-		Render.Text(R.font_b, 10, nm, Vec2(px + 22, ry + 2), th.active_widgets_text)
+		Render.FilledCircle(Vec2(px + 15, ry + math.floor(row_h * 0.34)), 3.0, hc)
+		Render.Text(R.font_b, fs_name, nm, Vec2(px + 22, ry + math.max(2, math.floor(row_h * 0.10))), th.active_widgets_text)
 		local hp_txt = string.format("%.0f%%", hp_p)
-		local hsz = H.text_size(R.font_n, 9, hp_txt)
-		Render.Text(R.font_n, 9, hp_txt, Vec2(px + 12 + bar_w - hsz.x, ry + 3), hc)
+		local hsz = H.text_size(R.font_n, fs_hp, hp_txt)
+		Render.Text(R.font_n, fs_hp, hp_txt, Vec2(px + 12 + bar_w - hsz.x, ry + math.max(3, math.floor(row_h * 0.13))), hc)
 
 		local bar_y = ry + row_h - 9
 		Render.FilledRect(Vec2(px + 12, bar_y), Vec2(px + 12 + bar_w, bar_y + 4), Color(255, 255, 255, 22), 2)
@@ -4339,18 +4390,19 @@ function H.draw_unit_panel(scr)
 		local cur_m = S.unit_mode[uid] or S.mode or "follow"
 		for j, m in ipairs(modes) do
 			local bx = px + left_col + (j - 1) * (btn_w + btn_gap)
-			local by = ry + 3
+			local by = ry + math.floor((row_h - bh) * 0.5)
 			local act = (cur_m == m.k)
 			local hov = Input.IsCursorInRect(bx, by, btn_w, bh)
-			H.panel_fill(bx, by, btn_w, bh, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.48 or 0.58)), 4)
+			H.panel_fill(bx, by, btn_w, bh, H.panel_alpha(act and ac or th.button_background, hov and 0.95 or (act and 0.48 or 0.58)), 5)
 			if act then
-				Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + bh), ac, 4, Enum.DrawFlags.RoundCornersAll, 1)
+				Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + bh), ac, 5, Enum.DrawFlags.RoundCornersAll, 1)
 			end
-			local lsz = H.text_size(R.font_b, 10, m.lbl)
-			Render.Text(R.font_b, 10, m.lbl, Vec2(math.floor(bx + (btn_w - lsz.x) * 0.5), math.floor(by + (bh - lsz.y) * 0.5)), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
+			local lsz = H.text_size(R.font_b, fs_btn, m.lbl)
+			Render.Text(R.font_b, fs_btn, m.lbl, Vec2(math.floor(bx + (btn_w - lsz.x) * 0.5), math.floor(by + (bh - lsz.y) * 0.5)), act and Color(255, 255, 255, 255) or th.primary_widgets_text)
 			h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
 		end
 	end
+	draw_grip()
 end
 
 function H.hud_on_key(data)
@@ -4362,6 +4414,13 @@ function H.hud_on_key(data)
 	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 	local function in_rect(r) return r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h end
 	if is_down then
+		if in_rect(h.pnl_grip) then
+			h.drag_target = "pnl_resize"
+			h.rs_x0, h.rs_y0 = mx, my
+			h.rs_w0 = h.pnl_rect and h.pnl_rect.w or (h.pnl_w or 500)
+			h.rs_rh0 = h.pnl_row_h or 34
+			return false
+		end
 		for _, b in ipairs(h.pnl_btns or {}) do
 			if in_rect(b) then
 				if b.id == "close_pnl" then
@@ -4389,7 +4448,14 @@ function H.hud_update_drag()
 		h.drag_target = nil; H.save_hud_prefs(); return
 	end
 	local mx, my = Input.GetCursorPos()
-	if h.drag_target == "pnl" then h.pnl_pos.x = mx - h.drag_ox; h.pnl_pos.y = my - h.drag_oy end
+	if h.drag_target == "pnl" then
+		h.pnl_pos.x = mx - h.drag_ox
+		h.pnl_pos.y = my - h.drag_oy
+	elseif h.drag_target == "pnl_resize" then
+		h.pnl_w = H.clamp((h.rs_w0 or 500) + (mx - (h.rs_x0 or mx)), 440, 980)
+		local rows = math.max(1, h.rs_rows or 1)
+		h.pnl_row_h = H.clamp((h.rs_rh0 or 34) + (my - (h.rs_y0 or my)) / rows, 26, 54)
+	end
 end
 
 function H.draw_world(me, scr, now)
