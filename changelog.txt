@@ -1,29 +1,23 @@
+[v3.0.0]
+ru:
+- Полностью переписан Chen Pro v3.0.0 с нуля на основе проверенных механик патча 7.42a и API Umbrella v2.0 (прямой Menu.Create без прокси-обёрток)
+- Добавлена точная цепочка Anoint + Martyrdom (7.42a): расчёт урона (25 + 20% HP) с учётом таланта на HP, бонуса damage_bonus, брони/маг. резиста и барьеров NPC.GetBarriers, метка урона над врагами, авто-киллстилер и клавиша фиксации цели
+- Добавлен Humanizer-контроллер крипов: бюджет приказов в секунду, проверка Humanizer.OrdersCanBeCastedThisTick/IsSafeToCastOrder, чистое выделение (убирает ведомых крипов из выделения Chen), блокировка случайных кликов по ведомым крипам, стабильные слоты строя 1..8
+- Полноценные режимы крипов: Атака под курсором, Блок цели (Стенка спереди / Кольцо вокруг + Hold), Хоровод (Чен/Курсор/Цель, скорость, направление), Hold, Сбор к Чену, Автопуш одной кнопкой (по вышкам T1->T2->T3->T4->Трон: ближайшая / самая пропушенная без backdoor / Top / Mid / Bot), добивание раненых крипов
+- Умные спеллы крипов по приоритету (Ensnare/Stomp/Boulder/Smash/Frog/Clap/Slam/Tornado/Fireball/Shockwave/Lightning), без наложения STUN/ROOT, сбережение контроля для героев, хилы/бафы союзникам, умный взлёт Гарпии и авто-фриз Prowler
+- Авто-стак (разные кемпы, melee/ranged тайминг, проходимая точка, игнор до 1:00) и Авто-фарм леса (память пустых лагерей, спеллы, отход на лоу-HP), плюс интерактивная перетаскиваемая Панель управления юнитами (ALL + F/P/M/S/J/H на каждого юнита)
+- Сохранены глобальный предиктор Hand of God (с защитой 6с канала Аганима), Divine Favor, саппорт-предметы, авто-сбив TP/кастов, киллстил Penitence (60/120/180/240), бейджи инвентаря, баннер конфликта и автообновление с GitHub
+en:
+- Complete rewrite Chen Pro v3.0.0 built on verified Patch 7.42a Chen mechanics and native Umbrella Menu.Create API (zero proxy crash)
+- Exact Anoint + Martyrdom sacrifice chain (7.42a): real damage math (25 + 20% HP) with HP talent, damage_bonus amp, armor/MR and NPC.GetBarriers shields, floating damage label, auto-killsteal and toggle bind
+- Humanizer-gated creep controller: order rate token bucket, Humanizer gate checks, clean selection guard, optional ignore-clicks on driven creeps, stable formation slots 1..8
+- Full creep modes: Attack Cursor, Block Target (Wall ahead / Ring around + Hold), Carousel (Chen/Cursor/Target, speed, CW/CCW), Hold, Recall, One-button Auto-Push (real tower chain T1->T4->Ancient: Nearest / Most-Pushed / Top / Mid / Bot), wounded creep last-hit priority
+- Smart prioritized creep spells (zero stun/root overlap, save disables for heroes, ally heals/buffs, Harpy smart flying vision, Prowler auto-freeze)
+- Distinct-camp Auto-Stack and Auto-Farm jungle plus draggable interactive Unit Control Panel (ALL + per-unit F/P/M/S/J/H)
+- Global Hand of God save predictor (6s Scepter channel protection), Divine Favor, support/neutral items, auto interrupt & Penitence/creep killsteal, inventory badges, conflict warning, and GitHub auto-updater
+
 [v2.0.1]
 ru:
-- Исправлен краш при загрузке скрипта (chen.lua:771): обёртка WrapLibrary заменена на прямые вызовы Menu.Create / C++ userdata с переводом L(...) и LList(...)
+- Исправлен краш загрузки Menu.Create userdata
 en:
-- Fixed load-time crash (chen.lua:771): replaced table metatable wrapper around sol2 C++ Menu userdata with direct Menu.Create calls and L(...)/LList(...)
-
-[v2.0.0]
-ru:
-- Полностью переписанный с нуля Chen Pro v2.0.0 под патч Dota 2 7.42a и Umbrella v2.0 (без legacy-кода v1.0.x)
-- Добавлена секция «Контроль юнитов» в Дополнительные настройки и интерактивная перетаскиваемая Панель управления юнитами (назначение Follow / Push Near / Push Max / Stack / Farm для всех или каждого юнита отдельно)
-- Автопуш всех подконтрольных юнитов одной кнопкой (выбор ближайшей или самой пропушенной линии / слабой вышки без backdoor protection + AoE-заклинания по волнам)
-- Умный авто-стак леса (разные лагеря, учёт melee/ranged тайминга, проверка траверсности, игнор до 1:00) и авто-фарм леса (память пустых лагерей до спавна, спеллы на фарме, отход на лоу-HP)
-- Рабочие механики 7.42a: чистый урон Penitence (60/120/180/240), Zealot (бонус spell amp в расчётах киллстила + авто-воскрешение), умный Martyrdom, Holy Persuasion (отзыв на себя только в безопасности, Shard-древние 1/2/3), защита 6с канала Аганима
-- Глобальные сейвы (Hand of God предиктор + Mek/Greaves + Divine Favor только в опасности + предметы/крип-сейвы), авто-сбив TP/кастов и киллстил героем и крипами, автообновление с GitHub
-en:
-- Complete rewrite from scratch of Chen Pro v2.0.0 for Dota 2 Patch 7.42a & Umbrella v2.0
-- Added Unit Control in Additional Settings and an interactive draggable Unit Control Panel (assign Follow / Push Near / Push Max / Stack / Farm globally or per unit)
-- One-button Auto-Push toggle for all controlled units (nearest lane or most-pushed / weakest non-backdoored tower with AoE waveclear)
-- Smart Auto-Stack (distinct camps, melee/ranged pull timing, traversable pull points, 1:00 spawn guard) and Auto-Farm jungle (empty-camp memory, farm spells, low-HP retreat)
-- Patch 7.42a mechanics: Penitence pure damage (60/120/180/240), Zealot spell amp scaling & auto-resurrect, smart Martyrdom save, Holy Persuasion safe self-recall & Shard ancient limits (1/2/3), Scepter 6s channel protection
-- Global saves (Hand of God predictor + local Mek/Greaves + danger-gated Divine Favor + item/creep saves), auto interrupt & killsteal with hero and controlled units, GitHub auto-updater
-
-[v1.0.1]
-ru:
-- Удалён режим и все настройки побега героя (Escape)
-- Исправлена ошибка Lua в is_hard_disabled и устранён спам ордерами
-en:
-- Removed Hero Escape mode and settings
-- Fixed is_hard_disabled Lua error and order flooding
+- Fixed load-time Menu userdata crash
