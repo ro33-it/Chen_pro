@@ -1,3 +1,9 @@
+[v1.1.7]
+ru:
+- Удалён бинд «Фиксировать / отменить цепочку» и связанные уведомления/метка «ФИКС» (авто-киллстил и метка урона работают на улучшенных PlayerID и поиске цели)
+en:
+- Removed the Lock / cancel chain key bind and related toasts/LOCK badge (auto-killsteal and damage label keep the improved PlayerID and cursor lookup)
+
 [v1.1.6]
 ru:
 - Исправлен бинд «Фиксировать / отменить цепочку» (M5 и любые клавиши): добавлен IsPressed() с дебаунсом 0.18с, чтобы быстрые клики не терялись и не отменяли фиксацию
