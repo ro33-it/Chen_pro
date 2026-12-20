@@ -1,16 +1,22 @@
+[v1.0.3]
+ru:
+- Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull — крипы не бьют кемп заранее и гарантированно уводят его наружу
+- Исправлено переключение всех юнитов на Пуш (и через панель, и через хоткеи): сброс per-unit режимов, S.sent, S.stack_st и моментальная форс-отправка приказов
+- Расширена вкладка «Дополнительно» по образцу invoker_pro.lua: режим фиксации цели, настройки индикатора/линии, типы целей, Hit & Run + Attack in combo + Kiting
+- Удалён ручной призыв под курсором и убрана подпись 7.42a у функции безопасного отзыва крипов
+en:
+- Rebuilt camp stacking: real outside-box stand & pull points (Camp.GetCampBox + FALLBACK_CAMPS + GridNav) and 3-phase wait/aggro/pull FSM so creeps stop fighting camps early
+- Fixed switching all units to Push (both panel & hotkeys): clears per-unit overrides, S.sent, S.stack_st, and dispatches immediate forced orders
+- Expanded Additional Settings to full invoker_pro.lua parity: target lock mode, indicator size/alpha/color, tracer, target types, attack in combo, and kiting
+- Removed manual cursor persuade bind and cleaned the safe auto-recall label
+
 [v1.0.2]
 ru:
-- Исправлен краш debug.log в load_camps (50k+ ошибок attempt to index userdata value 'c') — переведено на Entity.GetAbsOrigin(ec) + Camp.GetType(ec)
-- Исправлено отображение панели «Юниты Чена»: убрана обрезка кириллицы (:sub(1,3)), кнопки увеличены и выровнены по центру, добавлен % HP
-- Переработан Status HUD: убрана кнопка карты, исправлено выравнивание и работа с панелью юнитов
-- Полностью удалены вкладка «Профили», тактическая карта леса и лишние режимы (Атака курсора, Блок, Хоровод, Hold, Сбор)
-- Контроллер крипов и Автопуш/Стак/Фарм сделаны аккуратнее (детали убраны в шестерёнки); вкладка «Дополнительно» перестроена по образцу invoker_pro.lua
+- Фикс краша load_camps (userdata), фикс панели юнитов и HUD
+- Удалены профили, карта леса и лишние режимы; чистый раздел «Дополнительно» как в invoker_pro.lua
 en:
-- Fixed debug.log crash in load_camps (attempt to index userdata value 'c') — switched to Entity.GetAbsOrigin(ec) + Camp.GetType(ec)
-- Fixed Unit Panel rendering: removed broken UTF-8 :sub(1,3) slicing, widened & centered buttons, added HP% readout
-- Rebuilt Status Pill: removed map button, improved alignment and panel toggle
-- Removed Config Profiles, Tactical Jungle Map, and extra modes (Attack cursor, Block, Carousel, Hold, Recall)
-- Cleaned Creep Controller and Auto-Push/Stack/Farm menus into Gears; reorganized Additional Settings to match invoker_pro.lua
+- Fixed load_camps userdata crash, Unit Panel UTF-8 truncation, and Status HUD
+- Removed profiles, jungle map, and extra modes; invoker_pro.lua-style Additional Settings
 
 [v1.0.1]
 ru:

@@ -1,6 +1,6 @@
 # Chen Pro (Umbrella API v2.0 • Patch 7.42a)
 
-**Версия:** `v1.0.2`  
+**Версия:** `v1.0.3`  
 **Путь в меню:** `Heroes → Hero List → Chen Pro`
 
 Скрипт для Chen (`npc_dota_hero_chen`) на архитектуре **`tinker_pro.lua`**, структурой раздела **«Дополнительно»** как в **`invoker_pro.lua`** и автообновлением из **`puck_pro.lua`**.

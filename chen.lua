@@ -1,4 +1,4 @@
--- Chen Pro v1.0.2 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.0.3 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.0.2 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.0.3 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -309,15 +309,32 @@ local localization = qLocalization.new({
 		chn_df_combo = "Divine Favor in combo",
 		chn_df_combo_tip = "Cast Divine Favor on Chen or threatened nearby ally during combo.",
 
-		-- Target Selection & Hit and Run (Additional Settings)
+		-- Target Selection & Hit and Run (Additional Settings - invoker_pro.lua style)
+		chn_target_style = "Target mode",
+		chn_target_style_tip = "Locked keeps your current target until it leaves range or dies; Free always follows cursor.",
+		chn_ts_locked = "Locked",
+		chn_ts_free = "Free cursor",
 		chn_target_rad = "Target search radius",
-		chn_vis_target = "Target circle & line",
+		chn_target_rad_tip = "Maximum range around Chen to pick combo target.",
+		chn_vis_target = "Target circle indicator",
+		chn_gear_tgt_ind = "Indicator settings",
+		chn_tgt_ind_size = "Circle size",
+		chn_tgt_ind_alpha = "Opacity %",
+		chn_tgt_ind_color = "Color",
+		chn_target_tracer = "Line to target",
+		chn_target_tracer_tip = "Draw a line from Chen to the active combo target.",
+		chn_target_works_on = "Target types",
 		chn_hitrun = "Hit & Run",
+		chn_hitrun_tip = "Move between attacks while holding Combo key.",
+		chn_attack_in_combo = "Attack in combo",
+		chn_attack_in_combo_tip = "Weave auto-attacks between casts during combo.",
 		chn_move_mode = "Combo movement",
 		chn_mv_target = "To target",
 		chn_mv_cursor = "To cursor",
 		chn_mv_none = "Stand still",
 		chn_keep_dist = "Keep distance %",
+		chn_kiting = "Kite while attack on CD",
+		chn_kiting_tip = "Step away from melee threats between attacks.",
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Show chain damage label",
@@ -350,7 +367,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.0.2",
+		chn_upd_status_lbl = "v1.0.3",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -474,13 +491,12 @@ local localization = qLocalization.new({
 
 		-- Holy Persuasion
 		chn_pers_auto = "Auto Persuasion",
-		chn_pers_key = "Manual Persuade key",
 		chn_pers_mode = "Persuade mode",
 		chn_pm_off = "Off",
 		chn_pm_prio = "Best priority only",
 		chn_pm_fill = "Fill any & upgrade",
 		chn_pers_list = "Creep priority (drag)",
-		chn_pers_recall = "Safe auto-recall (7.42a self-TP)",
+		chn_pers_recall = "Safe auto-recall",
 		chn_gear_recall = "Recall settings",
 		chn_pers_recall_hp = "Recall creep HP%",
 
@@ -558,7 +574,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.0.2 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.0.3 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -577,15 +593,32 @@ local localization = qLocalization.new({
 		chn_df_combo = "Divine Favor в комбо",
 		chn_df_combo_tip = "Давать Divine Favor на Чена или раненого союзника рядом в комбо.",
 
-		-- Target Selection & Hit and Run (Additional Settings)
+		-- Target Selection & Hit and Run (Дополнительно - как в invoker_pro.lua)
+		chn_target_style = "Режим цели",
+		chn_target_style_tip = "Фиксация держит выбранную цель до выхода из радиуса или смерти; Свободный следует за курсором.",
+		chn_ts_locked = "Фиксация",
+		chn_ts_free = "Свободный",
 		chn_target_rad = "Радиус поиска цели",
-		chn_vis_target = "Круг и линия до цели",
+		chn_target_rad_tip = "Максимальный радиус вокруг Чена для выбора цели в комбо.",
+		chn_vis_target = "Круг на цели",
+		chn_gear_tgt_ind = "Настройки индикатора",
+		chn_tgt_ind_size = "Размер круга",
+		chn_tgt_ind_alpha = "Прозрачность %",
+		chn_tgt_ind_color = "Цвет",
+		chn_target_tracer = "Линия до цели",
+		chn_target_tracer_tip = "Рисует линию от Чена до активной цели комбо.",
+		chn_target_works_on = "Доп. типы целей",
 		chn_hitrun = "Hit & Run",
+		chn_hitrun_tip = "Двигаться между атаками при удержании клавиши комбо.",
+		chn_attack_in_combo = "Атаковать в комбо",
+		chn_attack_in_combo_tip = "Делать авто-атаки между кастами в комбо.",
 		chn_move_mode = "Движение в комбо",
 		chn_mv_target = "К цели",
 		chn_mv_cursor = "К курсору",
 		chn_mv_none = "Стоять",
 		chn_keep_dist = "Дистанция %",
+		chn_kiting = "Кайтить в откате атаки",
+		chn_kiting_tip = "Отходить от врага между тычками.",
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Показывать урон цепочки",
@@ -618,7 +651,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.0.2",
+		chn_upd_status_lbl = "v1.0.3",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -742,13 +775,12 @@ local localization = qLocalization.new({
 
 		-- Holy Persuasion
 		chn_pers_auto = "Авто Holy Persuasion",
-		chn_pers_key = "Ручной призыв под курсором",
 		chn_pers_mode = "Режим приручения",
 		chn_pm_off = "Выкл",
 		chn_pm_prio = "Только приоритетные",
 		chn_pm_fill = "Заполнять и улучшать",
 		chn_pers_list = "Приоритет крипов",
-		chn_pers_recall = "Безопасный отзыв (7.42a self-TP)",
+		chn_pers_recall = "Безопасный отзыв крипов",
 		chn_gear_recall = "Настройки отзыва",
 		chn_pers_recall_hp = "Отзывать при HP% крипа",
 
@@ -818,8 +850,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.0.2",
-	DUP_GUARD_MIN_VER = { 1, 0, 2 },
+	VERSION = "v1.0.3",
+	DUP_GUARD_MIN_VER = { 1, 0, 3 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -836,21 +868,30 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен краш debug.log в load_camps (50k+ ошибок attempt to index userdata value 'c') — переведено на Entity.GetAbsOrigin(ec) + Camp.GetType(ec)",
-			"Исправлено отображение панели «Юниты Чена»: убрана обрезка кириллицы (:sub(1,3)), кнопки увеличены и выровнены по центру, добавлен % HP",
-			"Переработан Status HUD: убрана кнопка карты, исправлено выравнивание и работа с панелью юнитов",
-			"Полностью удалены вкладка «Профили», тактическая карта леса и лишние режимы (Атака курсора, Блок, Хоровод, Hold, Сбор)",
-			"Контроллер крипов и Автопуш/Стак/Фарм сделаны аккуратнее (детали убраны в шестерёнки); вкладка «Дополнительно» перестроена по образцу invoker_pro.lua",
+			"Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull — крипы не бьют кемп заранее и гарантированно уводят его наружу",
+			"Исправлено переключение всех юнитов на Пуш (и через панель, и через хоткеи): сброс per-unit режимов, S.sent, S.stack_st и моментальная форс-отправка приказов",
+			"Расширена вкладка «Дополнительно» по образцу invoker_pro.lua: режим фиксации цели, настройки индикатора/линии, типы целей, Hit & Run + Attack in combo + Kiting",
+			"Удалён ручной призыв под курсором и убрана подпись 7.42a у функции безопасного отзыва крипов",
 		},
 		en = {
-			"Fixed debug.log crash in load_camps (attempt to index userdata value 'c') — switched to Entity.GetAbsOrigin(ec) + Camp.GetType(ec)",
-			"Fixed Unit Panel rendering: removed broken UTF-8 :sub(1,3) slicing, widened & centered buttons, added HP% readout",
-			"Rebuilt Status Pill: removed map button, improved alignment and panel toggle",
-			"Removed Config Profiles, Tactical Jungle Map, and extra modes (Attack cursor, Block, Carousel, Hold, Recall)",
-			"Cleaned Creep Controller and Auto-Push/Stack/Farm menus into Gears; reorganized Additional Settings to match invoker_pro.lua",
+			"Rebuilt camp stacking: real outside-box stand & pull points (Camp.GetCampBox + FALLBACK_CAMPS + GridNav) and 3-phase wait/aggro/pull FSM so creeps stop fighting camps early",
+			"Fixed switching all units to Push (both panel & hotkeys): clears per-unit overrides, S.sent, S.stack_st, and dispatches immediate forced orders",
+			"Expanded Additional Settings to full invoker_pro.lua parity: target lock mode, indicator size/alpha/color, tracer, target types, attack in combo, and kiting",
+			"Removed manual cursor persuade bind and cleaned the safe auto-recall label",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.0.3",
+			ru = {
+				"Исправлено стакание кемпов (точки вне бокса + wait/aggro/pull) и мгновенное переключение всех юнитов на Пуш",
+				"Полноценная вкладка «Дополнительно» как в invoker_pro.lua; удалён ручной призыв под курсором",
+			},
+			en = {
+				"Fixed camp stacking (outside-box wait/aggro/pull) and instant switching to Push for all units",
+				"Full invoker_pro.lua-style Additional Settings tab; removed manual cursor persuade bind",
+			},
+		},
 		{
 			ver = "v1.0.2",
 			ru = {
@@ -1182,6 +1223,9 @@ local S = {
 	cast_cd = {},
 	unit_mode = {}, -- per-unit override: "follow"|"push"|"push_max"|"stack"|"farm"
 	unit_camp = {},
+	stack_st = {},  -- per-unit 3-phase stack FSM: { camp_id, min, phase, aggro_at }
+	force_mode_tick = false,
+	combo_locked = nil,
 	mode = nil,     -- global mode: "push"|"push_max"|"stack"|"farm"|nil
 	dir_x = 1,
 	dir_y = 0,
@@ -1432,7 +1476,6 @@ do
 	}, true)
 
 	ui.pers_auto = g_pers:Switch("chn_pers_auto", false, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
-	ui.pers_key = g_pers:Bind("chn_pers_key", Enum.ButtonCode.KEY_NONE, "\u{f05b}")
 	ui.pers_mode = g_pers:Combo("chn_pers_mode", { "chn_pm_off", "chn_pm_prio", "chn_pm_fill" }, 2)
 	local p_items = {}
 	for _, r in ipairs(K.PERS_LIST) do
@@ -1507,12 +1550,35 @@ do
 	local g_hud = p_extra:Create("chn_group_hud", Enum.GroupSide.Left)
 	local g_ind = p_extra:Create("chn_group_ind", Enum.GroupSide.Right)
 
+	ui.target_style = g_tgt:Combo("chn_target_style", { "chn_ts_locked", "chn_ts_free" }, 0)
+	ui.target_style:Icon("\u{f05b}")
+	ui.target_style:ToolTip("chn_target_style_tip")
 	ui.target_rad = g_tgt:Slider("chn_target_rad", 500, 1800, 1100, "%d")
-	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f05b}")
+	ui.target_rad:Icon("\u{f1ce}")
+	ui.target_rad:ToolTip("chn_target_rad_tip")
+	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f06e}")
+	local g_t_ind = ui.vis_target:Gear("chn_gear_tgt_ind")
+	ui.tgt_ind_size = g_t_ind:Slider("chn_tgt_ind_size", 12, 44, 22, "%d")
+	ui.tgt_ind_alpha = g_t_ind:Slider("chn_tgt_ind_alpha", 25, 100, 95, "%d%%")
+	ui.tgt_ind_color = g_t_ind:ColorPicker("chn_tgt_ind_color", Color(235, 92, 86, 225), "\u{f53f}")
+	ui.target_tracer = g_tgt:Switch("chn_target_tracer", true, "\u{f124}")
+	ui.target_tracer:ToolTip("chn_target_tracer_tip")
+	ui.target_works_on = g_tgt:MultiSelect("chn_target_works_on", {
+		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
+		{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
+		{ "Spirit Bear", "panorama/images/spellicons/lone_druid_spirit_bear_png.vtex_c", true },
+	}, true)
 
 	ui.hitrun = g_hr:Switch("chn_hitrun", true, "\u{f70c}")
+	ui.hitrun:ToolTip("chn_hitrun_tip")
+	ui.attack_in_combo = g_hr:Switch("chn_attack_in_combo", true, "\u{f0e7}")
+	ui.attack_in_combo:ToolTip("chn_attack_in_combo_tip")
 	ui.move_mode = g_hr:Combo("chn_move_mode", { "chn_mv_target", "chn_mv_cursor", "chn_mv_none" }, 0)
+	ui.move_mode:Icon("\u{f4d7}")
 	ui.keep_dist = g_hr:Slider("chn_keep_dist", 40, 100, 82, "%d%%")
+	ui.keep_dist:Icon("\u{f337}")
+	ui.kiting = g_hr:Switch("chn_kiting", false, "\u{f70c}")
+	ui.kiting:ToolTip("chn_kiting_tip")
 
 	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
 	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
@@ -1538,7 +1604,7 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key", "z_key", "key_push", "stack_key", "farm_key", "pers_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "z_key", "key_push", "stack_key", "farm_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
 	if ui.uc_spells_ally_hp then ui.uc_spells_ally_hp:Disabled(not on or not ui.uc_spells:Get() or not ui.uc_spells_ally:Get()) end
@@ -1742,11 +1808,13 @@ function H.order_one(u, kind, pos, tag, hold, target, force)
 	S.busy[idx] = true
 	local now = H.now()
 	local s = S.sent[idx]
-	if not force and s and s.key == tag and NPC.IsAttacking(u) then return end
-	if s and ((s.key == tag and (now - s.t) < (hold or 0.8)) or (now - s.t) < 0.42) then return end
+	if not force then
+		if s and s.key == tag and NPC.IsAttacking(u) then return end
+		if s and ((s.key == tag and (now - s.t) < (hold or 0.8)) or (now - s.t) < 0.42) then return end
+	end
 	if not H.can_order() then return end
 	S.sent[idx] = { key = tag, t = now }
-	H.issue_unit(kind, target, pos, u, nil, false)
+	H.issue_unit(kind, target, pos, u, nil, force == true)
 end
 
 function H.slot_of(u)
@@ -2476,7 +2544,7 @@ function H.pick_lane(me, pos, mode_idx)
 	return best_k
 end
 
-function H.push_units(me, list, now, lane_override)
+function H.push_units(me, list, now, lane_override, force_cmd)
 	local r = ui.push_rad and ui.push_rad:Get() or 950
 	local low_first = ui.push_lasthit and ui.push_lasthit:Get()
 	local hit_tw = ui.push_tower and ui.push_tower:Get()
@@ -2491,17 +2559,17 @@ function H.push_units(me, list, now, lane_override)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
 			local best, bv = nil, nil
 			for _, n in ipairs(NPCs.InRadius(up, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-				if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsWard(n) and not NPC.IsCourier(n) then
+				if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsWard(n) and not NPC.IsCourier(n) and not (NPC.IsNeutral and NPC.IsNeutral(n)) then
 					local v = low_first and Entity.GetHealth(n) or H.dist2d(up, Entity.GetAbsOrigin(n))
 					if not bv or v < bv then best, bv = n, v end
 				end
 			end
 			if best then
 				pack_t = pack_t or best
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. H.idx(best), 1.0, best)
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. H.idx(best), 1.0, best, force_cmd)
 			elseif g_pos then
 				if hit_tw and g_unit and H.alive_npc(g_unit) and H.dist2d(up, g_pos) <= r then
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 2.0, g_unit)
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 2.0, g_unit, force_cmd)
 				else
 					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.5, nil, true)
 				end
@@ -2540,8 +2608,53 @@ end
 -- ============================================================================
 -- Jungle Camps, Auto-Stack & Auto-Farm (Camps.GetAll + FALLBACK_CAMPS)
 -- ============================================================================
+function H.in_camp_box(p, box, pad)
+	if not p or not box then return false end
+	local pd = pad or 0
+	return p.x >= (box.min_x - pd) and p.x <= (box.max_x + pd)
+		and p.y >= (box.min_y - pd) and p.y <= (box.max_y + pd)
+end
+
+function H.compute_camp_points(pos, box, fpos)
+	local b = box or { min_x = pos.x - 360, min_y = pos.y - 360, max_x = pos.x + 360, max_y = pos.y + 360 }
+	local fdx, fdy = H.norm2d((fpos and fpos.x or 0) - pos.x, (fpos and fpos.y or 0) - pos.y)
+	local function walkable(pt)
+		if not GridNav or type(GridNav.IsTraversable) ~= "function" then return true end
+		local ok, v = pcall(GridNav.IsTraversable, pt)
+		return (not ok) or (v == true)
+	end
+	local stand_pos, pull_pos, best_dir_x, best_dir_y = nil, nil, fdx, fdy
+	local best_sc = -1e9
+	local angs = { 0, 0.39, -0.39, 0.78, -0.78, 1.18, -1.18, 1.57, -1.57, 1.96, -1.96, 2.35, -2.35, 2.75, -2.75, math.pi }
+	for _, a in ipairs(angs) do
+		local c, s = math.cos(a), math.sin(a)
+		local dx, dy = fdx * c - fdy * s, fdx * s + fdy * c
+		for _, dist_s in ipairs({ 520, 580, 640 }) do
+			local st = Vector(pos.x + dx * dist_s, pos.y + dy * dist_s, pos.z or 128)
+			if (not H.in_camp_box(st, b, 65)) and walkable(st) then
+				local pl = Vector(pos.x + dx * 920, pos.y + dy * 920, pos.z or 128)
+				local pl_ok = (not H.in_camp_box(pl, b, 240)) and walkable(pl)
+				local sc = (pl_ok and 1000 or 0) + (dx * fdx + dy * fdy) * 180 - dist_s * 0.25
+				if sc > best_sc then
+					best_sc = sc
+					stand_pos = st
+					pull_pos = pl_ok and pl or Vector(pos.x + dx * 860, pos.y + dy * 860, pos.z or 128)
+					best_dir_x, best_dir_y = dx, dy
+				end
+				break
+			end
+		end
+	end
+	if not stand_pos then
+		stand_pos = Vector(pos.x + best_dir_x * 580, pos.y + best_dir_y * 580, pos.z or 128)
+		pull_pos = Vector(pos.x + best_dir_x * 920, pos.y + best_dir_y * 920, pos.z or 128)
+	end
+	return stand_pos, pull_pos, b
+end
+
 function H.load_camps()
 	if S.camps_loaded and #S.camps > 0 then return end
+	local fpos = H.fountain(S.team)
 	local out = {}
 	if Camps and type(Camps.GetAll) == "function" then
 		local ok, raw = pcall(Camps.GetAll)
@@ -2549,8 +2662,7 @@ function H.load_camps()
 			for i = 1, #raw do
 				local ec = raw[i]
 				if ec then
-					local pos = nil
-					local tier = 1
+					local pos, tier, box = nil, 1, nil
 					if type(ec) == "table" then
 						pos = ec.pos
 						if type(ec.tier) == "number" then tier = H.clamp(ec.tier, 0, 3) end
@@ -2563,9 +2675,19 @@ function H.load_camps()
 							local ok_t, ct = pcall(Camp.GetType, ec)
 							if ok_t and type(ct) == "number" then tier = H.clamp(ct, 0, 3) end
 						end
+						if Camp and type(Camp.GetCampBox) == "function" then
+							local ok_b, bx = pcall(Camp.GetCampBox, ec)
+							if ok_b and bx then
+								local ok_m, bmin, bmax = pcall(function() return bx.min, bx.max end)
+								if ok_m and bmin and bmax then
+									box = { min_x = bmin.x, min_y = bmin.y, max_x = bmax.x, max_y = bmax.y }
+								end
+							end
+						end
 					end
 					if pos then
-						out[#out + 1] = { id = i, pos = pos, tier = tier }
+						local stand, pull, b = H.compute_camp_points(pos, box, fpos)
+						out[#out + 1] = { id = i, pos = pos, tier = tier, box = b, stand_pos = stand, pull_pos = pull }
 					end
 				end
 			end
@@ -2573,7 +2695,10 @@ function H.load_camps()
 	end
 	if #out == 0 then
 		for i, fc in ipairs(K.FALLBACK_CAMPS) do
-			out[#out + 1] = { id = i, pos = Vector(fc.x, fc.y, fc.z), tier = fc.tier }
+			local pos = Vector(fc.x, fc.y, fc.z)
+			local box = (fc.bmin and fc.bmax) and { min_x = fc.bmin[1], min_y = fc.bmin[2], max_x = fc.bmax[1], max_y = fc.bmax[2] } or nil
+			local stand, pull, b = H.compute_camp_points(pos, box, fpos)
+			out[#out + 1] = { id = i, pos = pos, tier = fc.tier, box = b, stand_pos = stand, pull_pos = pull }
 		end
 	end
 	S.camps = out
@@ -2608,51 +2733,89 @@ function H.pick_camp(pos, used, for_farm, cur_min)
 	return best
 end
 
-function H.open_pull_point(camp, dist)
-	local center = Vector(0, 0, camp.pos.z or 128)
-	local dir = H.extend2d(camp.pos, center, dist)
-	local dx, dy = H.norm2d(dir.x - camp.pos.x, dir.y - camp.pos.y)
-	for _, ang in ipairs({ 0, 0.55, -0.55, 1.1, -1.1, 1.7, -1.7, math.pi }) do
-		local p = H.turned(camp.pos, dx, dy, ang, dist)
-		if (not GridNav) or (not GridNav.IsTraversable) or GridNav.IsTraversable(p) then
-			return p
-		end
-	end
-	return dir
-end
-
-function H.run_stack_unit(u, used, cur_min)
+function H.run_stack_unit(u, used, cur_min, force_cmd)
 	local idx = H.idx(u)
 	local up = Entity.GetAbsOrigin(u)
+	local now = H.now()
 	local dt = H.dota_time()
-	if dt < 58 then
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, up, "stkwait", 2.0)
+	if dt < 56 then
 		return
 	end
 	local camp = S.unit_camp[idx]
 	if (not camp) or used[camp.id] then
 		camp = H.pick_camp(up, used, false, cur_min)
 		S.unit_camp[idx] = camp
+		S.stack_st[idx] = nil
 	end
-	if not camp then return end
+	if not camp or not camp.stand_pos or not camp.pull_pos then return end
 	used[camp.id] = true
+
 	local sec = dt % 60
-	local is_ranged = (NPC.GetAttackRange and NPC.GetAttackRange(u) or 150) > 250
-	local pull_sec = (ui.stack_sec and ui.stack_sec:Get() or 53) + (is_ranged and 0.6 or 0)
-	local d_camp = H.dist2d(up, camp.pos)
-	if sec >= pull_sec and sec < 59.8 then
-		local neut = H.camp_neutrals(camp)
-		if #neut > 0 and d_camp <= 550 and sec < pull_sec + 1.8 then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(neut[1]), "stkhit" .. camp.id, 0.9, neut[1], true)
+	local st = S.stack_st[idx]
+	if (not st) or st.camp_id ~= camp.id or st.min ~= cur_min then
+		st = { camp_id = camp.id, min = cur_min, phase = "wait", aggro_at = 0 }
+		S.stack_st[idx] = st
+	end
+
+	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
+	local is_ranged = atk_r > 250
+	local ms = math.max(240, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
+	local base_sec = ui.stack_sec and ui.stack_sec:Get() or 53
+	-- Adjust pull second for ranged projectile vs melee walk time from stand_pos to camp
+	local pull_sec = base_sec + (is_ranged and 0.45 or -0.35)
+	if ms < 295 then pull_sec = pull_sec - 0.35 end
+	pull_sec = H.clamp(pull_sec, 49.0, 56.2)
+
+	if sec < 45 then
+		st.phase = "wait"
+	end
+
+	if st.phase == "wait" then
+		if sec >= pull_sec and sec < 57.8 then
+			st.phase = "aggro"
+			st.aggro_at = now
 		else
-			local pull_pt = H.open_pull_point(camp, 760)
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, pull_pt, "stkpull" .. camp.id, 0.7, nil, true)
+			local d_wait = H.dist2d(up, camp.stand_pos)
+			if d_wait > 95 then
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.stand_pos, "stkwait" .. camp.id, 1.0, nil, force_cmd or (d_wait > 260))
+			else
+				-- Hold position outside spawn box so creep NEVER auto-attacks early or blocks spawn!
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, camp.stand_pos, "stkhold" .. camp.id, 3.0, nil, force_cmd)
+			end
+			return
 		end
+	end
+
+	if st.phase == "aggro" then
+		local neut = H.camp_neutrals(camp)
+		if #neut == 0 then
+			-- No vision or camp empty: run close to trigger spawn check, then pull
+			if H.dist2d(up, camp.pos) > 260 and sec < pull_sec + 1.0 then
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pos, "stkin" .. camp.id, 0.5, nil, true)
+			else
+				st.phase = "pull"
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pull_pos, "stkpull" .. camp.id, 0.5, nil, true)
+			end
+			return
+		end
+		table.sort(neut, function(a, b) return H.dist2d(up, Entity.GetAbsOrigin(a)) < H.dist2d(up, Entity.GetAbsOrigin(b)) end)
+		local tgt = neut[1]
+		local d_tgt = H.dist2d(up, Entity.GetAbsOrigin(tgt))
+		local hit_started = NPC.IsAttacking(u) and (now - st.aggro_at) >= 0.18
+		if hit_started or (now - st.aggro_at) >= 0.65 or (d_tgt <= (is_ranged and (atk_r - 15) or 190) and (now - st.aggro_at) >= 0.25) or sec >= 56.8 then
+			st.phase = "pull"
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pull_pos, "stkpull" .. camp.id, 0.5, nil, true)
+		else
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.8, tgt, true)
+		end
+		return
+	end
+
+	-- phase == "pull": sprint all the way out of spawn box, NEVER fight back!
+	if H.dist2d(up, camp.pull_pos) > 95 then
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pull_pos, "stkpull" .. camp.id, 0.6, nil, true)
 	else
-		local wait_pt = H.open_pull_point(camp, 320)
-		if H.dist2d(up, wait_pt) > 130 then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wait_pt, "stkpos" .. camp.id, 1.4)
-		end
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, camp.pull_pos, "stkdone" .. camp.id, 2.0, nil, false)
 	end
 end
 
@@ -3266,14 +3429,28 @@ end
 
 function H.combo_target(me)
 	local mp, r = Entity.GetAbsOrigin(me), ui.target_rad:Get()
+	local allow_ill = ui.target_works_on and ui.target_works_on:Get("Illusions")
+	local allow_clone = (not ui.target_works_on) or ui.target_works_on:Get("Clones")
+	local allow_bear = (not ui.target_works_on) or ui.target_works_on:Get("Spirit Bear")
+	if ui.target_style and ui.target_style:Get() == 0 and H.attackable(S.combo_locked) then
+		if H.dist2d(mp, Entity.GetAbsOrigin(S.combo_locked)) <= r then
+			return S.combo_locked
+		end
+	end
 	local cur = Input.GetWorldCursorPos()
 	local best, bsc = nil, math.huge
 	for _, h in ipairs(Heroes.InRadius(mp, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-		if H.attackable(h) and not NPC.IsIllusion(h) then
-			local d = cur and H.dist2d(cur, Entity.GetAbsOrigin(h)) or H.dist2d(mp, Entity.GetAbsOrigin(h))
-			if d < bsc then bsc = d; best = h end
+		if H.attackable(h) then
+			local is_ill = NPC.IsIllusion and NPC.IsIllusion(h)
+			local is_clone = NPC.IsTempestDouble and NPC.IsTempestDouble(h)
+			local is_bear = (NPC.GetUnitName and (NPC.GetUnitName(h) or ""):find("spirit_bear", 1, true) ~= nil)
+			if (not is_ill or allow_ill) and (not is_clone or allow_clone) and (not is_bear or allow_bear) then
+				local d = cur and H.dist2d(cur, Entity.GetAbsOrigin(h)) or H.dist2d(mp, Entity.GetAbsOrigin(h))
+				if d < bsc then bsc = d; best = h end
+			end
 		end
 	end
+	S.combo_locked = best
 	return best
 end
 
@@ -3283,7 +3460,8 @@ function H.hitrun(me, t, now)
 	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(me) or 600) + 60
 	local keep = atk_r * (ui.keep_dist:Get() / 100)
 	local d = H.dist2d(mp, tp)
-	if ui.hitrun:Get() and NPC.IsAttacking(me) and d < keep then
+	local kite_now = ui.kiting and ui.kiting:Get() and d < keep
+	if ui.hitrun:Get() and (NPC.IsAttacking(me) or kite_now) and d < keep then
 		local mv = ui.move_mode:Get()
 		if mv == 1 then
 			local cur = Input.GetWorldCursorPos()
@@ -3292,7 +3470,7 @@ function H.hitrun(me, t, now)
 			local away = H.extend2d(tp, mp, keep + 60)
 			Player.PrepareUnitOrders(Players.GetLocal(), ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, away, nil, ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
 		end
-	elseif (now - (S.last_cast_t or 0)) > 0.12 then
+	elseif (not ui.attack_in_combo or ui.attack_in_combo:Get()) and (now - (S.last_cast_t or 0)) > 0.12 then
 		Player.PrepareUnitOrders(Players.GetLocal(), ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, t, tp, nil, ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
 	end
 end
@@ -3364,20 +3542,29 @@ end
 
 function H.set_all_mode(mode)
 	S.mode = (mode == "follow") and nil or mode
-	for _, u in ipairs(S.units) do
-		local id = H.idx(u)
-		S.unit_mode[id] = nil
-		S.unit_camp[id] = nil
-	end
+	S.unit_mode = {}
+	S.unit_camp = {}
+	S.stack_st = {}
+	S.sent = {}
+	S.tick_t = 0
+	S.force_mode_tick = true
+	S.budget = math.max(S.budget or 0, #S.units + 6)
 end
 
 function H.set_one_mode(u_idx, mode)
 	S.unit_mode[u_idx] = (mode == "follow") and nil or mode
 	S.unit_camp[u_idx] = nil
+	S.stack_st[u_idx] = nil
+	S.sent[u_idx] = nil
+	S.tick_t = 0
+	S.force_mode_tick = true
+	S.budget = math.max(S.budget or 0, 6)
 end
 
 function H.tick_creeps(me, now)
-	if now < S.tick_t then return end
+	if (not S.force_mode_tick) and now < S.tick_t then return end
+	local force_cmd = S.force_mode_tick
+	S.force_mode_tick = false
 	S.tick_t = now + 0.1
 	H.refill_budget(now)
 	H.update_gate()
@@ -3389,6 +3576,7 @@ function H.tick_creeps(me, now)
 	if cur_min ~= S.last_min then
 		S.last_min = cur_min
 		S.camp_cleared = {}
+		S.stack_st = {}
 	end
 	local used_camps = {}
 	local auto_list = {}
@@ -3396,11 +3584,11 @@ function H.tick_creeps(me, now)
 		local id = H.idx(u)
 		local um = S.unit_mode[id]
 		if um == "push" then
-			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0))
+			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), force_cmd)
 		elseif um == "push_max" then
-			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1))
+			H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1), force_cmd)
 		elseif um == "stack" and ui.stack_on:Get() then
-			H.run_stack_unit(u, used_camps, cur_min)
+			H.run_stack_unit(u, used_camps, cur_min, force_cmd)
 		elseif um == "farm" and ui.farm_on:Get() then
 			H.run_farm_unit(me, u, used_camps, now, cur_min)
 		else
@@ -3409,15 +3597,15 @@ function H.tick_creeps(me, now)
 	end
 	if #auto_list == 0 then return end
 	if S.mode == "push" then
-		S.active_target = H.push_units(me, auto_list, now, nil)
+		S.active_target = H.push_units(me, auto_list, now, nil, force_cmd)
 		return
 	end
 	if S.mode == "push_max" then
-		S.active_target = H.push_units(me, auto_list, now, H.pick_lane(me, Entity.GetAbsOrigin(me), 1))
+		S.active_target = H.push_units(me, auto_list, now, H.pick_lane(me, Entity.GetAbsOrigin(me), 1), force_cmd)
 		return
 	end
 	if S.mode == "stack" then
-		for _, u in ipairs(auto_list) do H.run_stack_unit(u, used_camps, cur_min) end
+		for _, u in ipairs(auto_list) do H.run_stack_unit(u, used_camps, cur_min, force_cmd) end
 		return
 	end
 	if S.mode == "farm" then
@@ -3723,14 +3911,30 @@ function H.draw_world(me, scr, now)
 	if not (ui.vis_on and ui.vis_on:Get()) then return end
 	if ui.vis_camps:Get() then
 		for _, u in ipairs(S.units) do
-			local cmp = S.unit_camp[H.idx(u)]
+			local uid = H.idx(u)
+			local cmp = S.unit_camp[uid]
 			if H.alive_npc(u) and cmp and cmp.pos then
+				local um = S.unit_mode[uid] or S.mode
 				local p1, v1 = Render.WorldToScreen(Entity.GetAbsOrigin(u))
-				local p2, v2 = Render.WorldToScreen(cmp.pos)
-				if v1 and v2 then
-					local um = S.unit_mode[H.idx(u)] or S.mode
-					Render.Line(p1, p2, (um == "stack") and Color(90, 215, 255, 200) or Color(135, 230, 115, 200), 1.6)
-					Render.Text(R.font_b, 11, (um == "stack") and L("chn_lbl_stack") or L("chn_lbl_farm"), Vec2(p2.x - 16, p2.y - 16), Color(255, 255, 255, 235))
+				if um == "stack" and cmp.stand_pos and cmp.pull_pos then
+					local ps, vs = Render.WorldToScreen(cmp.stand_pos)
+					local pp, vp = Render.WorldToScreen(cmp.pull_pos)
+					local pc, vc = Render.WorldToScreen(cmp.pos)
+					if v1 and vs then Render.Line(p1, ps, Color(90, 215, 255, 200), 1.6) end
+					if vs and vp then Render.Line(ps, pp, Color(255, 205, 75, 220), 2.0) end
+					if vs then Render.Circle(ps, 12, Color(90, 215, 255, 230), 1.8) end
+					if vp then Render.FilledCircle(pp, 5, Color(255, 205, 75, 240)) end
+					if vc then
+						local st = S.stack_st[uid]
+						local ph = st and st.phase:upper() or "WAIT"
+						Render.Text(R.font_b, 11, L("chn_lbl_stack") .. " • " .. ph, Vec2(pc.x - 24, pc.y - 16), Color(135, 228, 255, 245))
+					end
+				else
+					local p2, v2 = Render.WorldToScreen(cmp.pos)
+					if v1 and v2 then
+						Render.Line(p1, p2, Color(135, 230, 115, 200), 1.6)
+						Render.Text(R.font_b, 11, L("chn_lbl_farm"), Vec2(p2.x - 16, p2.y - 16), Color(155, 245, 135, 240))
+					end
 				end
 			end
 		end
@@ -3751,12 +3955,20 @@ function H.draw_world(me, scr, now)
 			prev_pt, prev_v = sp, vis
 		end
 	end
-	if ui.vis_target:Get() and H.attackable(S.active_target) then
+	if H.attackable(S.active_target) then
 		local p1, v1 = Render.WorldToScreen(Entity.GetAbsOrigin(me))
 		local p2, v2 = Render.WorldToScreen(Entity.GetAbsOrigin(S.active_target))
 		if v1 and v2 then
-			Render.Line(p1, p2, Color(255, 95, 95, 185), 1.5)
-			Render.Circle(p2, 22, Color(255, 95, 95, 230), 2.0)
+			local base_col = (ui.tgt_ind_color and ui.tgt_ind_color:Get()) or Color(235, 92, 86, 225)
+			local al = ((ui.tgt_ind_alpha and ui.tgt_ind_alpha:Get()) or 95) / 100
+			local tcol = H.panel_alpha(base_col, al)
+			if (not ui.target_tracer) or ui.target_tracer:Get() then
+				Render.Line(p1, p2, H.panel_alpha(base_col, al * 0.78), 1.6)
+			end
+			if ui.vis_target and ui.vis_target:Get() then
+				local r_ind = (ui.tgt_ind_size and ui.tgt_ind_size:Get()) or 22
+				Render.Circle(p2, r_ind, tcol, 2.2)
+			end
 		end
 	end
 	if ui.vis_hog:Get() and S.hog_alert and now < S.hog_alert.until_at then
@@ -4801,12 +5013,11 @@ function script.OnUpdate()
 	H.tick_pending_vec(now)
 	H.update_trackers(me, now)
 
-	-- Automation hotkeys (Auto-Push, Auto-Stack, Auto-Farm, Persuade)
+	-- Automation hotkeys (Auto-Push, Auto-Stack, Auto-Farm) — always reset per-unit overrides!
 	if not Input.IsInputCaptured() then
-		if ui.key_push:IsPressed() then S.mode = (S.mode == "push") and nil or "push" end
-		if ui.stack_key:IsPressed() then S.mode = (S.mode == "stack") and nil or "stack" end
-		if ui.farm_key:IsPressed() then S.mode = (S.mode == "farm") and nil or "farm" end
-		if ui.pers_key:IsPressed() then H.run_persuade(me, now, true) end
+		if ui.key_push:IsPressed() then H.set_all_mode((S.mode == "push") and "follow" or "push") end
+		if ui.stack_key:IsPressed() then H.set_all_mode((S.mode == "stack") and "follow" or "stack") end
+		if ui.farm_key:IsPressed() then H.set_all_mode((S.mode == "farm") and "follow" or "farm") end
 	end
 
 	-- Zealot / Martyrdom 7.42a Chain
@@ -4858,8 +5069,9 @@ end
 
 function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
-	S.unit_mode, S.unit_camp, S.camp_cleared = {}, {}, {}
-	S.mode, S.active_target, S.hero_target = nil, nil, nil
+	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st = {}, {}, {}, {}
+	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
+	S.force_mode_tick = false
 	S.pending_vec, S.hog_alert, S.toasts, S.projs = nil, nil, {}, {}
 	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0 }
 	S.last_game_time = nil
