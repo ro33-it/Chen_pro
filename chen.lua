@@ -1,4 +1,4 @@
--- Chen Pro v1.4.1 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.4.2 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.4.1 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.4.2 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.4.1",
+		chn_upd_status_lbl = "v1.4.2",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.4.1 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.4.2 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.4.1",
+		chn_upd_status_lbl = "v1.4.2",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.4.1",
-	DUP_GUARD_MIN_VER = { 1, 4, 1 },
+	VERSION = "v1.4.2",
+	DUP_GUARD_MIN_VER = { 1, 4, 2 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,19 +876,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен спам stkflee (183 приказа force=true каждые 0.12с в debug.log): фонтан форсится только 1 раз при входе в побег, дальше действует кулдаун 1.2с; не бросает стак в фазах aggro/drag при HP > 8%",
-			"Исправлена блокировка спавна кемпа: когда нейтралов нет (#members == 0), юнит теперь ждёт снаружи бокса (раньше подходил на 120u внутрь и блокировал респавн X:00)",
-			"Убрано дёргание точки stage при колебании числа крипов на границе бокса (пересчёт только при переходе 0 -> >0), расширен поиск нейтралов (margin=80..120 + фолбэк NPCs.GetAll) и минимальная дистанция выхода (widest >= 160)",
-			"Переход stage -> aggro теперь выполняется только если H.order_one реально отправил атаку (true), а пустой кемп больше не запускает ложный drag на 214u от границы",
+			"Автостакер: крипы ВСЕГДА ждут снаружи бокса кемпа (+60..+110u по линии отвода к своей базе), а не в 113u от нейтралов внутри бокса — больше не блокируют спавн и не стоят посреди кемпа",
+			"Точный выход и направление отвода: приоритет коридора в сторону своей базы/фонтана (вместо ближайшей северной стенки), запас от границы бокса >= 360u (или attackRange нейтрала + hull + 65)",
+			"Исправлен тайминг пулла: окно удара сдвинуто с поздних X:55.5 на стандартные X:51.5..X:53.8 (для дальних/древних кемпов до X:53.2); добавлен расчёт времени захода leave_at с прямой командой ATTACK_TARGET и отслеживанием начала замаха (swing_t), чтобы мили-крип не отменял тычку",
 		},
 		en = {
-			"Fixed stkflee spam (183 forced fountain orders every 0.12s in debug.log): forces once on entering flee then respects 1.2s cooldown; skips flee during aggro/drag unless HP <= 8%",
-			"Fixed camp spawn blocking: when no neutrals are visible (#members == 0), unit now stages outside the spawn box instead of walking 120u inside and blocking X:00 spawn",
-			"Removed stage thrashing when neutral count flickers on box border (recomputes only on 0 -> >0 transition), broadened neutral detection (margin=80..120 + NPCs.GetAll fallback), and enforced minimum exit clearance (widest >= 160)",
-			"stage -> aggro now triggers only when H.order_one actually dispatched the attack (true); empty camps no longer trigger a fake 214u drag",
+			"Auto-stacker: units ALWAYS wait outside the camp spawn box (+60..+110u along the base-ward pull line) instead of standing 113u from neutrals inside the box — never blocks spawns",
+			"Fixed pull direction and exit clearance: prioritizes clear corridors toward own fountain (instead of shortest north wall) with >= 360u clearance outside the box (or ranged neutral range + hull + 65)",
+			"Fixed pull timing: shifted hit window from late X:55.5 to standard X:51.5..X:53.8 (up to X:53.2 for ranged/ancient camps); added walk-in leave_at timing with direct ATTACK_TARGET and swing_t tracking so melee units never cancel swings",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.4.2",
+			ru = {
+				"Ожидание строго снаружи бокса, отвод в сторону своей базы (>= 360u) и точный тайминг пулла X:51.5..X:53.8 с расчётом захода leave_at и swing_t",
+			},
+			en = {
+				"Outside-box staging, base-ward pull direction (>= 360u), exact X:51.5..X:53.8 pull timing with leave_at walk-in and swing_t tracking",
+			},
+		},
 		{
 			ver = "v1.4.1",
 			ru = {
@@ -3994,7 +4001,7 @@ function STK.delay(u, target, origin)
 	return windup + flight, windup, point
 end
 
--- Exact BOTinok.lua stack_route.choose
+-- Safe base-ward exit corridor with >= 360u outside box (or ranged neutral reach + hull + stop)
 function STK.choose_exit(u, camp, members, start_pt)
 	local shelter = H.fountain(S.team)
 	local box = camp.box or STK.norm_box(nil, camp.pos)
@@ -4008,17 +4015,19 @@ function STK.choose_exit(u, camp, members, start_pt)
 		end
 	end
 	local anchor = (members and #members > 0) and start_pt or camp.pos
-	-- Enlarge box before ray intersection so ranged neutrals also exit the spawn box
-	local margin = STK.stop + hull + widest + 1
+	local margin = math.max(360, STK.stop + hull + widest + 1)
+	local fdx, fdy = H.norm2d((shelter and shelter.x or 0) - anchor.x, (shelter and shelter.y or 0) - anchor.y)
 	local cands = {}
 	for i = 0, 15 do
 		local a = i * math.pi / 8
 		local dx, dy = math.cos(a), math.sin(a)
-		local ext = math.max(STK.edge(box, anchor, dx, dy, margin), reach + STK.stop + hull, STK.edge(box, anchor, dx, dy, 280))
+		local ext = math.max(STK.edge(box, anchor, dx, dy, margin), reach + STK.stop + hull)
 		ext = math.min(ext, 1300)
 		local goal = STK.ground(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
 		if H.is_walkable(goal) then
-			local sc = ext + H.dist2d(goal, shelter) * 0.3
+			-- Strongly prefer clear exits directed toward own base/fountain (dot > 0)
+			local align = dx * fdx + dy * fdy
+			local sc = ext * 0.45 + H.dist2d(goal, shelter) * 0.65 - align * 260
 			cands[#cands + 1] = { point = goal, index = i, score = sc }
 		end
 	end
@@ -4031,54 +4040,23 @@ function STK.choose_exit(u, camp, members, start_pt)
 	return cands[1] and cands[1].point or camp.pull_pos
 end
 
--- Exact BOTinok.lua camps.stand (outside spawn box when camp is empty/fogged)
+-- ALWAYS stage safely OUTSIDE the spawn box along the pull direction (both melee and ranged!)
+-- Unit walks in via direct ATTACK_TARGET only when clock >= leave_at (~X:51.5..X:53.8).
 function STK.stand(u, camp, members, goal)
-	local target = STK.centre(camp, members)
 	local box = camp.box or STK.norm_box(nil, camp.pos)
-	local range = STK.atk_range(u)
 	local hull = STK.hull(u)
-	local dir = math.atan(goal.y - target.y, goal.x - target.x)
-	if not members or #members == 0 then
-		-- Camp is empty/fogged: stage safely OUTSIDE the spawn box so we never block X:00 spawn!
-		local base_ext = STK.edge(box, camp.pos, math.cos(dir), math.sin(dir), 55 + hull)
-		for _, pad in ipairs({ 0, 70, 140 }) do
-			for _, turn in ipairs({ 0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79 }) do
-				local a = dir + turn
-				local dx, dy = math.cos(a), math.sin(a)
-				local ext = math.min(math.max(STK.edge(box, camp.pos, dx, dy, 55 + hull + pad), base_ext), 760)
-				local pt = STK.ground(camp.pos.x + dx * ext, camp.pos.y + dy * ext, camp.pos.z)
-				if H.is_walkable(pt) and (not STK.in_box(box, pt, 35)) then
-					return pt
-				end
-			end
-		end
-		return camp.stand_pos
-	end
-	local firing = STK.firing_range(range)
-	local radii = (firing <= 150)
-		and { firing, firing * 0.7 }
-		or { math.max(150, range - 60), math.max(150, range - 220), math.min(firing, 220) }
-	local function in_reach(pt)
-		for _, m in ipairs(members) do
-			if H.alive_npc(m) and H.dist2d(pt, Entity.GetAbsOrigin(m)) <= range + 25 then return true end
-		end
-		return false
-	end
-	for _, reach in ipairs(radii) do
-		for _, turn in ipairs({ 0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79 }) do
+	local center = camp.pos
+	local dir = math.atan(goal.y - center.y, goal.x - center.x)
+	local base_pad = 60 + hull
+	for _, pad in ipairs({ base_pad, base_pad + 60, base_pad + 130 }) do
+		for _, turn in ipairs({ 0, 0.22, -0.22, 0.44, -0.44, 0.68, -0.68, 0.95, -0.95 }) do
 			local a = dir + turn
-			local pt = STK.ground(target.x + math.cos(a) * reach, target.y + math.sin(a) * reach, target.z)
-			if H.is_walkable(pt) and STK.clear_line(pt, target) and in_reach(pt) then
+			local dx, dy = math.cos(a), math.sin(a)
+			local ext = math.min(STK.edge(box, center, dx, dy, pad), 820)
+			local pt = STK.ground(center.x + dx * ext, center.y + dy * ext, center.z)
+			if H.is_walkable(pt) and (not STK.in_box(box, pt, 35)) then
 				return pt
 			end
-		end
-	end
-	-- Fallback: still keep point walkable near attack range along direction
-	for _, reach in ipairs(radii) do
-		for _, turn in ipairs({ 0, 0.35, -0.35, 0.7, -0.7 }) do
-			local a = dir + turn
-			local pt = STK.ground(target.x + math.cos(a) * reach, target.y + math.sin(a) * reach, target.z)
-			if H.is_walkable(pt) then return pt end
 		end
 	end
 	return camp.stand_pos
@@ -4118,31 +4096,31 @@ function STK.drag_time(u, camp, members, goal, origin)
 	return elapsed + 0.65
 end
 
--- Exact BOTinok.lua camps.targetFor (survives one max-damage roll)
+-- Pick closest neutral that survives one max-damage roll (ties: higher HP, lower idx)
 function STK.target_for(u, members, origin)
 	if H.muted(u) then return nil end
-	local reach = STK.atk_range(u)
 	local max_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 45
-	local target, best, best_idx = nil, -1, math.huge
+	local target, best_d, best_hp, best_idx = nil, math.huge, -1, math.huge
 	for _, m in ipairs(members) do
-		if H.alive_npc(m) and not (NPC.IsAttacking and NPC.IsAttacking(m)) and not (NPC.IsRunning and NPC.IsRunning(m)) then
+		if H.alive_npc(m) then
 			local mp = Entity.GetAbsOrigin(m)
-			local reachable = H.dist2d(origin, mp) <= reach + 40
-			if reachable and STK.clear_line(origin, mp) then
-				local rem = Entity.GetHealth(m) - math.ceil(max_dmg)
+			local hp = Entity.GetHealth(m)
+			local rem = hp - math.ceil(max_dmg)
+			if max_dmg > 0 and rem > 0 then
+				local d = H.dist2d(origin, mp)
 				local midx = H.idx(m)
-				if max_dmg > 0 and rem > 0 and (rem > best or (rem == best and midx < best_idx)) then
-					target, best, best_idx = m, rem, midx
+				if d < best_d - 30 or (math.abs(d - best_d) <= 30 and (rem > best_hp or (rem == best_hp and midx < best_idx))) then
+					target, best_d, best_hp, best_idx = m, d, rem, midx
 				end
 			end
 		end
 	end
 	if target then return target end
-	-- Relaxed fallback: closest living neutral even if slightly outside strict clear_line
+	-- Relaxed fallback: closest living neutral
 	for _, m in ipairs(members) do
 		if H.alive_npc(m) then
-			local rem = Entity.GetHealth(m)
-			if rem > best then target, best = m, rem end
+			local d = H.dist2d(origin, Entity.GetAbsOrigin(m))
+			if d < best_d then target, best_d = m, d end
 		end
 	end
 	return target
@@ -4293,8 +4271,8 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 	local up = Entity.GetAbsOrigin(u)
 	if task.phase == "stage" then
 		local members = STK.members(task.camp, 80)
-		-- Recompute stage/exit ONLY when camp transitions from empty/fogged -> visible neutrals
-		-- (prevents constant stage jitter when a neutral steps near the camp box edge)
+		-- Recompute exit/wait point ONLY when transitioning empty -> visible neutrals
+		-- (wait_pos stays strictly OUTSIDE the spawn box in BOTH cases!)
 		if #members > 0 and (not task.had_members) then
 			local anchor = STK.centre(task.camp, members)
 			local new_exit = STK.choose_exit(u, task.camp, members, anchor)
@@ -4303,55 +4281,61 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 			if new_stage then task.stage = new_stage end
 			task.had_members = true
 		elseif #members == 0 and task.had_members then
-			-- Neutrals disappeared (killed/pulled away): move safely outside spawn box
 			local out_stage = STK.stand(u, task.camp, {}, task.destination)
 			if out_stage then task.stage = out_stage end
 			task.had_members = false
 		end
 		task.members = members
-		local arrival, origin = STK.approach(u, task.stage, members)
+		local arrival, origin = STK.approach(u, task.stage, {})
 		if not arrival then return end
+		local target = (#members > 0) and STK.target_for(u, members, up) or nil
+		local tp = target and Entity.GetAbsOrigin(target) or task.camp.pos
+		local ms = STK.ms(u)
+		local atk_r = STK.atk_range(u)
+		local t_hull = target and STK.hull(target) or 24
+		local has_ranged_neut = (task.camp.tier == 3)
+		for _, m in ipairs(members) do
+			if H.alive_npc(m) and STK.atk_range(m) > 220 then has_ranged_neut = true; break end
+		end
 		local drag = STK.drag_time(u, task.camp, members, task.destination, origin)
-		local target = (#members > 0) and STK.target_for(u, members, origin) or nil
-		local delay = target and STK.delay(u, target, origin) or (STK.attack_point(u) + H.ping())
-		-- Clamp trigger so a weird outlier never pulls too early or too late
+		local delay = target and STK.delay(u, target, tp) or (STK.attack_point(u) + H.ping())
+		-- Exact Dota 2 pull window: hit lands around X:51.5..X:53.8 (max X:53.2 for ranged/ancients)
 		local raw_trig = task.spawn - drag - delay
 		local min_trig = task.spawn - 8.5
-		local max_trig = task.spawn - 4.5
+		local max_trig = task.spawn - (has_ranged_neut and 6.8 or 6.2)
 		task.trigger = H.clamp(raw_trig, min_trig, max_trig)
+		-- Walk-in lead time from outside wait_pos to attack range of chosen neutral
+		local walk_in = math.max(0, H.dist2d(up, tp) - atk_r - t_hull * 0.5) / ms
+		local leave_at = H.clamp(task.trigger - walk_in - 0.15, task.spawn - 10.5, max_trig)
 
-		-- Move to stage point first
+		-- If it's time to pull AND neutrals exist AND we're within reasonable approach distance, send direct ATTACK_TARGET!
+		if clock >= 50 and #members > 0 and target and clock >= leave_at and H.dist2d(up, tp) <= atk_r + 650 then
+			local sent = H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, tp, "stkhit" .. task.camp_id, 0.65, target, true)
+			if sent then
+				task.target = target
+				task.phase = "aggro"
+				task.aggro_at = now
+				task.swing_t = nil
+				task.deadline = now + walk_in + delay + 0.65
+				task.known = STK.known_neutrals()
+				task.atk_sent = true
+				task.hit = false
+				S.stack_hits[idx] = nil
+			end
+			return
+		end
+		-- Otherwise move to outside wait_pos and hold quietly outside spawn box
 		if arrival > 0 then
 			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.stage, "stkstg" .. task.camp_id, 0.9, nil, force_cmd)
 			return
 		end
-		-- Hold outside box until measured trigger time (also wait before 0:50 on minute 0)
-		if clock < 50 or clock < task.trigger then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkhold" .. task.camp_id, 2.0, nil, force_cmd)
-			return
-		end
-		-- If camp is empty in vision at trigger time, hold OUTSIDE box so X:00 spawn is never blocked
-		if #members == 0 or not target then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkwait" .. task.camp_id, 2.0, nil, false)
-			return
-		end
-		-- Issue exact single aggro attack; only enter "aggro" if order was ACTUALLY dispatched
-		local sent = H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(target), "stkhit" .. task.camp_id, 0.65, target, true)
-		if sent then
-			task.target = target
-			task.phase = "aggro"
-			task.aggro_at = now
-			task.deadline = now + delay + 0.35
-			task.known = STK.known_neutrals()
-			task.atk_sent = true
-			task.hit = false
-			S.stack_hits[idx] = nil
-		end
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkhold" .. task.camp_id, 2.0, nil, force_cmd)
 		return
 	end
 
 	if task.phase == "aggro" then
-		if not (task.target and H.alive_npc(task.target)) then
+		-- Safety cutoff so a bodyblocked creep never stays inside the box at X:00
+		if (not (task.target and H.alive_npc(task.target))) or clock >= task.spawn - 2.2 then
 			task.phase = "drag"
 			task.drag_sent = true
 			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.7, nil, true)
@@ -4359,9 +4343,17 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 		end
 		local ph = S.stack_hits[idx]
 		if ph and ph.at >= (task.aggro_at or 0) - 0.05 then task.hit = true end
-		local elapsed = now - (task.aggro_at or now)
+		-- Start swing timer ONLY once the unit actually reaches attack range or begins attacking!
+		-- (Otherwise a melee creep walking in from outside the box would abort before hitting!)
+		local in_swing_range = H.dist2d(up, Entity.GetAbsOrigin(task.target)) <= STK.atk_range(u) + STK.hull(task.target) + 55
+		local is_atk = (NPC.IsAttacking and NPC.IsAttacking(u)) == true
+		if (not task.swing_t) and (is_atk or in_swing_range) then
+			task.swing_t = now
+		end
 		local ap = STK.attack_point(u)
-		local done = task.hit or (elapsed >= ap + 0.16 and not (NPC.IsAttacking and NPC.IsAttacking(u))) or now >= task.deadline
+		local swing_done = task.swing_t and (now - task.swing_t >= ap + 0.14) and (not is_atk)
+		local melee_fallback = task.swing_t and (not STK.is_ranged(u)) and (now - task.swing_t >= ap + 0.25)
+		local done = task.hit or swing_done or melee_fallback or now >= task.deadline
 		if done then
 			task.phase = "drag"
 			task.drag_sent = true

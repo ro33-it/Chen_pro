@@ -1,3 +1,13 @@
+[v1.4.2]
+ru:
+- Автостакер: крипы ВСЕГДА ждут снаружи бокса кемпа (+60..+110u по линии отвода к своей базе), а не в 113u от нейтралов внутри бокса
+- Направление отвода к своей базе/фонтану с запасом >= 360u за границей бокса (или attackRange нейтрала + hull + 65)
+- Тайминг пулла сдвинут с поздних X:55.5 на X:51.5..X:53.8 (до X:53.2 для дальних/древних кемпов); добавлены расчёт времени захода leave_at, прямая команда ATTACK_TARGET и swing_t (без отмены тычки при подходе)
+en:
+- Auto-stacker: units ALWAYS wait outside the camp spawn box (+60..+110u along the base-ward pull line) instead of 113u from neutrals inside the box
+- Base-ward pull direction with >= 360u outside-box clearance (or ranged neutral range + hull + 65)
+- Pull timing shifted from late X:55.5 to X:51.5..X:53.8 (up to X:53.2 for ranged/ancient camps); added leave_at walk-in lead, direct ATTACK_TARGET, and swing_t tracking (never cancels melee swings while walking in)
+
 [v1.4.1]
 ru:
 - Исправлен спам stkflee (183 приказа force=true каждые 0.12с в debug.log): фонтан форсится 1 раз при входе в побег, дальше действует кулдаун 1.2с; не бросает стак в aggro/drag при HP > 8%
