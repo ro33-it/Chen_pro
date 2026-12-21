@@ -1,3 +1,11 @@
+[v1.3.1]
+ru:
+- Убраны: «Расставить панели», «Панель клавиш», «Уведомления» и раздел «Профили и Логи»
+- Оставлены: адаптивная контрастная палитра, плавные анимации и перетягивание панели «ЮНИТЫ ЧЕНА» вне открытого меню, подсказки при наведении (0,45 с), 13 стилей колец и спиральное анти-перекрытие меток
+en:
+- Removed: Arrange panels, Hotkey Panel, Event toasts, and Profiles & Logs section
+- Kept: adaptive WCAG contrast palette, smooth animations and open-menu dragging for Chen Units panel, 0.45s hover hints, 13 world ring styles, and spiral anti-overlap labels
+
 [v1.3.0]
 ru:
 - Адаптивная контрастная палитра (WCAG 4.5:1 под светлую и тёмную тему Umbrella), кэш TextSize (до 512), точная UTF-8 обрезка fit_text, пропорциональные иконки hud_image и плавные анимации HUD (smoothstep, сглаженные HP-бары, fade появления)
