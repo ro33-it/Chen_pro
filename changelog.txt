@@ -1,3 +1,15 @@
+[v1.4.1]
+ru:
+- Исправлен спам stkflee (183 приказа force=true каждые 0.12с в debug.log): фонтан форсится 1 раз при входе в побег, дальше действует кулдаун 1.2с; не бросает стак в aggro/drag при HP > 8%
+- Исправлена блокировка спавна кемпа: при пустом/невидимом кемпе юнит ждёт снаружи бокса вместо шага на 120u внутрь
+- Убрано дёргание stage при колебании числа нейтралов на границе бокса (пересчёт только 0 -> >0), расширен поиск нейтралов (margin=80..120 + NPCs.GetAll) и минимальный выход (widest >= 160)
+- Переход stage -> aggro только при реальной отправке атаки (H.order_one возвращает true/false); пустой кемп больше не запускает ложный drag на 214u
+en:
+- Fixed stkflee spam (183 forced fountain orders every 0.12s in debug.log): forces once on entering flee then respects 1.2s cooldown; skips flee during aggro/drag unless HP <= 8%
+- Fixed camp spawn blocking: empty/fogged camps stage outside the spawn box instead of walking 120u inside
+- Removed stage thrashing on border count flicker (recomputes only on 0 -> >0), broadened neutral lookup (margin=80..120 + NPCs.GetAll fallback), and enforced minimum exit clearance (widest >= 160)
+- stage -> aggro triggers only when H.order_one actually sent the attack (returns true/false); empty camps no longer trigger a fake 214u drag
+
 [v1.4.0]
 ru:
 - Полностью скопирован авто-стак кемпов из BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing), адаптированный под подконтрольных юнитов Чена (модуль STK)

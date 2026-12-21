@@ -1,4 +1,4 @@
--- Chen Pro v1.4.0 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.4.1 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.4.0 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.4.1 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.4.0",
+		chn_upd_status_lbl = "v1.4.1",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.4.0 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.4.1 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.4.0",
+		chn_upd_status_lbl = "v1.4.1",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.4.0",
-	DUP_GUARD_MIN_VER = { 1, 4, 0 },
+	VERSION = "v1.4.1",
+	DUP_GUARD_MIN_VER = { 1, 4, 1 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,15 +876,28 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Полностью скопирован авто-стак кемпов из BOTinok.lua (модули stack_route, support_camps, summon_stack, neutral_rules, attack_timing), адаптированный под подконтрольных юнитов Чена (модуль STK)",
-			"Использует JungleCampsManager.camps (с фолбэком на Camps.GetAll/FALLBACK_CAMPS), расширение бокса на widest_neutral_range + hull + 65, расчёт коридора/высот, точный timing.delay/reverseTurn/drag_time, выбор цели которая переживёт удар, подтверждение выстрела через OnProjectile и наблюдение за спавном",
+			"Исправлен спам stkflee (183 приказа force=true каждые 0.12с в debug.log): фонтан форсится только 1 раз при входе в побег, дальше действует кулдаун 1.2с; не бросает стак в фазах aggro/drag при HP > 8%",
+			"Исправлена блокировка спавна кемпа: когда нейтралов нет (#members == 0), юнит теперь ждёт снаружи бокса (раньше подходил на 120u внутрь и блокировал респавн X:00)",
+			"Убрано дёргание точки stage при колебании числа крипов на границе бокса (пересчёт только при переходе 0 -> >0), расширен поиск нейтралов (margin=80..120 + фолбэк NPCs.GetAll) и минимальная дистанция выхода (widest >= 160)",
+			"Переход stage -> aggro теперь выполняется только если H.order_one реально отправил атаку (true), а пустой кемп больше не запускает ложный drag на 214u от границы",
 		},
 		en = {
-			"Copied full auto-stack engine from BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing) adapted to drive Chen's controlled units (STK module)",
-			"Uses JungleCampsManager.camps (fallback: Camps.GetAll/FALLBACK_CAMPS), enlarged box margin (widest neutral range + hull + 65), corridor/height validation, exact timing.delay/reverseTurn/drag_time, hit-surviving aggro target, OnProjectile confirmation, and spawn observation",
+			"Fixed stkflee spam (183 forced fountain orders every 0.12s in debug.log): forces once on entering flee then respects 1.2s cooldown; skips flee during aggro/drag unless HP <= 8%",
+			"Fixed camp spawn blocking: when no neutrals are visible (#members == 0), unit now stages outside the spawn box instead of walking 120u inside and blocking X:00 spawn",
+			"Removed stage thrashing when neutral count flickers on box border (recomputes only on 0 -> >0 transition), broadened neutral detection (margin=80..120 + NPCs.GetAll fallback), and enforced minimum exit clearance (widest >= 160)",
+			"stage -> aggro now triggers only when H.order_one actually dispatched the attack (true); empty camps no longer trigger a fake 214u drag",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.4.1",
+			ru = {
+				"Фиксы авто-стакера STK по debug.log: убран спам stkflee, блокировка спавна внутри бокса, дёргание stage и ложный drag на пустом кемпе",
+			},
+			en = {
+				"STK auto-stacker fixes from debug.log: stopped stkflee spam, camp box blocking, stage thrashing, and fake empty-camp drag",
+			},
+		},
 		{
 			ver = "v1.4.0",
 			ru = {
@@ -2254,19 +2267,20 @@ end
 
 function H.order_one(u, kind, pos, tag, hold, target, force)
 	local idx = H.idx(u)
-	if idx < 0 or not S.units_map[idx] then return end
+	if idx < 0 or not S.units_map[idx] then return false end
 	S.busy[idx] = true
 	local now = H.now()
 	local f_now = (force == true) or (S.force_one[idx] == true)
 	local s = S.sent[idx]
 	if not f_now then
-		if s and s.key == tag and NPC.IsAttacking(u) then return end
-		if s and ((s.key == tag and (now - s.t) < (hold or 0.8)) or (now - s.t) < 0.42) then return end
+		if s and s.key == tag and NPC.IsAttacking(u) then return false end
+		if s and ((s.key == tag and (now - s.t) < (hold or 0.8)) or (now - s.t) < 0.42) then return false end
 	end
-	if not H.can_order() then return end
+	if not H.can_order() then return false end
 	S.force_one[idx] = nil
 	S.sent[idx] = { key = tag, t = now }
 	H.issue_unit(kind, target, pos, u, nil, f_now)
+	return true
 end
 
 function H.slot_of(u)
@@ -3848,15 +3862,20 @@ function STK.members(camp, margin)
 	local found, seen = {}, {}
 	if not camp or not camp.pos then return found end
 	local m = margin or 120
-	local all = NPCs.InRadius(camp.pos, 720, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}
-	for _, unit in ipairs(all) do
-		local uid = H.idx(unit)
-		if uid >= 0 and (not seen[uid]) and STK.is_neutral_creep(unit)
-			and (camp.tier == 3 or not (NPC.IsAncient and NPC.IsAncient(unit)))
-			and STK.in_box(camp.box, Entity.GetAbsOrigin(unit), m) then
-			seen[uid] = true
-			found[#found + 1] = unit
+	local function scan(list)
+		for _, unit in ipairs(list or {}) do
+			local uid = H.idx(unit)
+			if uid >= 0 and (not seen[uid]) and STK.is_neutral_creep(unit)
+				and (camp.tier == 3 or not (NPC.IsAncient and NPC.IsAncient(unit)))
+				and STK.in_box(camp.box, Entity.GetAbsOrigin(unit), m) then
+				seen[uid] = true
+				found[#found + 1] = unit
+			end
 		end
+	end
+	scan(NPCs.InRadius(camp.pos, 850, S.team, Enum.TeamType.TEAM_ENEMY, false, false))
+	if #found == 0 then
+		scan(NPCs.GetAll())
 	end
 	return found
 end
@@ -3981,22 +4000,23 @@ function STK.choose_exit(u, camp, members, start_pt)
 	local box = camp.box or STK.norm_box(nil, camp.pos)
 	local hull = STK.hull(u)
 	local reach = STK.atk_range(u)
-	local widest = 0
+	local widest = 160
 	for _, m in ipairs(members or {}) do
 		if H.alive_npc(m) then
 			local w = STK.atk_range(m) + STK.hull(m)
 			if w > widest then widest = w end
 		end
 	end
+	local anchor = (members and #members > 0) and start_pt or camp.pos
 	-- Enlarge box before ray intersection so ranged neutrals also exit the spawn box
 	local margin = STK.stop + hull + widest + 1
 	local cands = {}
 	for i = 0, 15 do
 		local a = i * math.pi / 8
 		local dx, dy = math.cos(a), math.sin(a)
-		local ext = math.max(STK.edge(box, start_pt, dx, dy, margin), reach + STK.stop + hull)
+		local ext = math.max(STK.edge(box, anchor, dx, dy, margin), reach + STK.stop + hull, STK.edge(box, anchor, dx, dy, 280))
 		ext = math.min(ext, 1300)
-		local goal = STK.ground(start_pt.x + dx * ext, start_pt.y + dy * ext, start_pt.z)
+		local goal = STK.ground(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
 		if H.is_walkable(goal) then
 			local sc = ext + H.dist2d(goal, shelter) * 0.3
 			cands[#cands + 1] = { point = goal, index = i, score = sc }
@@ -4006,22 +4026,39 @@ function STK.choose_exit(u, camp, members, start_pt)
 		return a.score < b.score or (a.score == b.score and a.index < b.index)
 	end)
 	for _, c in ipairs(cands) do
-		if STK.corridor(start_pt, c.point) then return c.point end
+		if STK.corridor(anchor, c.point) then return c.point end
 	end
 	return cands[1] and cands[1].point or camp.pull_pos
 end
 
--- Exact BOTinok.lua camps.stand
+-- Exact BOTinok.lua camps.stand (outside spawn box when camp is empty/fogged)
 function STK.stand(u, camp, members, goal)
 	local target = STK.centre(camp, members)
+	local box = camp.box or STK.norm_box(nil, camp.pos)
 	local range = STK.atk_range(u)
+	local hull = STK.hull(u)
 	local dir = math.atan(goal.y - target.y, goal.x - target.x)
+	if not members or #members == 0 then
+		-- Camp is empty/fogged: stage safely OUTSIDE the spawn box so we never block X:00 spawn!
+		local base_ext = STK.edge(box, camp.pos, math.cos(dir), math.sin(dir), 55 + hull)
+		for _, pad in ipairs({ 0, 70, 140 }) do
+			for _, turn in ipairs({ 0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79 }) do
+				local a = dir + turn
+				local dx, dy = math.cos(a), math.sin(a)
+				local ext = math.min(math.max(STK.edge(box, camp.pos, dx, dy, 55 + hull + pad), base_ext), 760)
+				local pt = STK.ground(camp.pos.x + dx * ext, camp.pos.y + dy * ext, camp.pos.z)
+				if H.is_walkable(pt) and (not STK.in_box(box, pt, 35)) then
+					return pt
+				end
+			end
+		end
+		return camp.stand_pos
+	end
 	local firing = STK.firing_range(range)
 	local radii = (firing <= 150)
 		and { firing, firing * 0.7 }
 		or { math.max(150, range - 60), math.max(150, range - 220), math.min(firing, 220) }
 	local function in_reach(pt)
-		if #members == 0 then return true end
 		for _, m in ipairs(members) do
 			if H.alive_npc(m) and H.dist2d(pt, Entity.GetAbsOrigin(m)) <= range + 25 then return true end
 		end
@@ -4134,7 +4171,7 @@ function STK.approach(u, stage, members)
 end
 
 function STK.prepare(u, camp, left, clock)
-	local members = STK.members(camp, 0)
+	local members = STK.members(camp, 80)
 	local anchor = STK.centre(camp, members)
 	local exit = STK.choose_exit(u, camp, members, anchor)
 	if not exit then return nil end
@@ -4145,11 +4182,12 @@ function STK.prepare(u, camp, left, clock)
 	local drag = STK.drag_time(u, camp, members, exit, origin)
 	local target = (#members > 0) and STK.target_for(u, members, origin) or nil
 	local delay = target and STK.delay(u, target, origin) or (STK.attack_point(u) + H.ping())
-	-- If we still have plenty of time (left > 12s), allow staging at any camp!
-	if left <= 12 and (arrival + delay + drag) > left + 0.35 then return nil end
+	-- Near spawn (left <= 18s), reject camps that can't be reached and pulled in time
+	if left <= 18 and (arrival + delay + drag) > left + 0.35 then return nil end
 	return {
 		camp = camp, members = members, stage = stage, destination = exit,
 		arrival = arrival, drag = drag, delay = delay, target = target,
+		has_members = (#members > 0),
 		score = arrival + (camp.team == S.team and 0 or 1200) + ((camp.tier == 3) and 220 or 0),
 	}
 end
@@ -4158,6 +4196,7 @@ function STK.choose(u, used, left, clock)
 	local up = Entity.GetAbsOrigin(u)
 	local best, best_sc = nil, math.huge
 	local camps = STK.camps()
+	local max_d = (left <= 18) and (STK.ms(u) * math.max(1, left) + 450) or math.huge
 	-- Pass 1: allied camps preferred (exact BOTinok.lua behavior)
 	for pass = 1, 2 do
 		for _, camp in ipairs(camps) do
@@ -4165,10 +4204,10 @@ function STK.choose(u, used, left, clock)
 				local team_ok = (pass == 2) or (camp.team == nil) or (camp.team == S.team)
 				if team_ok then
 					local d = H.dist2d(up, camp.pos)
-					if d < best_sc then
+					if d <= max_d and d < best_sc then
 						local plan = STK.prepare(u, camp, left, clock)
 						if plan then
-							local sc = d + (camp.team == S.team and 0 or 900)
+							local sc = d + (camp.team == S.team and 0 or 900) - (plan.has_members and 400 or 0)
 							if sc < best_sc then best = plan; best_sc = sc end
 						end
 					end
@@ -4184,20 +4223,29 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 	local idx = H.idx(u)
 	local now = H.now()
 	local clock = math.max(0, H.dota_time())
-	if H.should_flee(u, now, 18, 42, nil) then
-		STK.tasks[idx] = nil
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "stkflee", 1.2, nil, true)
-		return
-	end
 	local spawn = (math.floor(clock / 60) + 1) * 60
 	local left = spawn - clock
 	local task = STK.tasks[idx]
 
-	-- Expire completed/stale task once spawn observation finishes (spawn + 0.3..2.0s)
+	-- Safety retreat: never spam force=true every tick (caused 183 orders/22s in debug.log!)
+	-- During active aggro/drag only retreat if critically low (<= 8% HP)
+	local fleeing_active = (task and (task.phase == "aggro" or task.phase == "drag"))
+		and H.should_flee(u, now, 8, 35, nil)
+		or ((not task or task.phase == "stage") and H.should_flee(u, now, 18, 42, nil))
+	if fleeing_active then
+		STK.tasks[idx] = nil
+		local fs = S.flee_st[idx]
+		local first_flee = not (fs and fs.sent)
+		if fs then fs.sent = true end
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "stkflee", 1.2, nil, first_flee)
+		return
+	end
+
+	-- Expire completed/stale task once spawn observation finishes (spawn + 0.45..2.0s)
 	if task then
 		if task.phase == "drag" and clock >= task.spawn + 0.45 then
 			local spawned = false
-			for _, m in ipairs(STK.members(task.camp, 0)) do
+			for _, m in ipairs(STK.members(task.camp, 80)) do
 				if not task.known[H.idx(m)] then spawned = true; break end
 			end
 			if spawned or clock >= task.spawn + STK.spawn_timeout then
@@ -4222,6 +4270,7 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 			stage = plan.stage,
 			destination = plan.destination,
 			members = plan.members,
+			had_members = (#(plan.members or {}) > 0),
 			target = plan.target,
 			trigger = spawn - plan.drag - plan.delay,
 			known = {},
@@ -4243,19 +4292,23 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 
 	local up = Entity.GetAbsOrigin(u)
 	if task.phase == "stage" then
-		local members = STK.members(task.camp, 0)
-		if #members > 0 and #members ~= #(task.members or {}) then
+		local members = STK.members(task.camp, 80)
+		-- Recompute stage/exit ONLY when camp transitions from empty/fogged -> visible neutrals
+		-- (prevents constant stage jitter when a neutral steps near the camp box edge)
+		if #members > 0 and (not task.had_members) then
 			local anchor = STK.centre(task.camp, members)
 			local new_exit = STK.choose_exit(u, task.camp, members, anchor)
 			if new_exit then task.destination = new_exit end
 			local new_stage = STK.stand(u, task.camp, members, task.destination)
 			if new_stage then task.stage = new_stage end
-			task.members = members
+			task.had_members = true
+		elseif #members == 0 and task.had_members then
+			-- Neutrals disappeared (killed/pulled away): move safely outside spawn box
+			local out_stage = STK.stand(u, task.camp, {}, task.destination)
+			if out_stage then task.stage = out_stage end
+			task.had_members = false
 		end
-		-- If we are at stage with no visible neutrals yet, walk slightly closer into vision (exact BOTinok.lua)
-		if H.dist2d(up, task.stage) <= 60 and #members == 0 and H.dist2d(task.stage, task.camp.pos) > 260 then
-			task.stage = H.extend2d(task.stage, task.camp.pos, 120)
-		end
+		task.members = members
 		local arrival, origin = STK.approach(u, task.stage, members)
 		if not arrival then return end
 		local drag = STK.drag_time(u, task.camp, members, task.destination, origin)
@@ -4266,7 +4319,6 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 		local min_trig = task.spawn - 8.5
 		local max_trig = task.spawn - 4.5
 		task.trigger = H.clamp(raw_trig, min_trig, max_trig)
-		task.members = members
 
 		-- Move to stage point first
 		if arrival > 0 then
@@ -4278,24 +4330,23 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkhold" .. task.camp_id, 2.0, nil, force_cmd)
 			return
 		end
-		-- If camp is empty in vision at trigger time, abort & retry next minute
+		-- If camp is empty in vision at trigger time, hold OUTSIDE box so X:00 spawn is never blocked
 		if #members == 0 or not target then
-			if clock >= task.spawn - 2.0 then
-				task.phase = "drag"
-				task.known = STK.known_neutrals()
-			end
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkwait" .. task.camp_id, 2.0, nil, false)
 			return
 		end
-		-- Issue exact single aggro attack (forced once so prior stkhold never swallows it!)
-		task.target = target
-		task.phase = "aggro"
-		task.aggro_at = now
-		task.deadline = now + delay + 0.35
-		task.known = STK.known_neutrals()
-		task.atk_sent = true
-		task.hit = false
-		S.stack_hits[idx] = nil
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(target), "stkhit" .. task.camp_id, 0.65, target, true)
+		-- Issue exact single aggro attack; only enter "aggro" if order was ACTUALLY dispatched
+		local sent = H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(target), "stkhit" .. task.camp_id, 0.65, target, true)
+		if sent then
+			task.target = target
+			task.phase = "aggro"
+			task.aggro_at = now
+			task.deadline = now + delay + 0.35
+			task.known = STK.known_neutrals()
+			task.atk_sent = true
+			task.hit = false
+			S.stack_hits[idx] = nil
+		end
 		return
 	end
 
