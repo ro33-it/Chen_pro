@@ -1,3 +1,13 @@
+[v1.3.3]
+ru:
+- Исправлен конфликт между общим режимом «ВСЕ» и отдельными приказами юнитам: индивидуальный «Строй» теперь явно хранится и не перезаписывается общим режимом, а Комбо/Харасс не дёргают юнитов на Пуш/Макс/Стак/Фарм
+- Убран спам forced-приказами при дальнем переходе (съедал бюджет Humanizer и заставлял других крипов стоять на месте) + добавлен пер-юнитный флаг S.force_one (не теряется если тик заблокирован)
+- Смена режима сразу сбрасывает старый flee_st и int_chase; в Пуше добавлен фолбэк на фонтан врага
+en:
+- Fixed conflict between global ALL mode and per-unit overrides: individual Follow is now stored explicitly, and Combo/Harass no longer hijack units assigned to Push/Max/Stack/Farm
+- Removed per-tick forced order spam on long walks (was draining Humanizer budget and starving other creeps) and added per-unit S.force_one (never dropped when a tick is blocked)
+- Switching mode now clears stale flee/TP-chase locks immediately; added enemy fountain fallback in Push
+
 [v1.3.2]
 ru:
 - Умные стаки (по логике BOTinok.lua): расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар, проверка проходимости/высот и подтверждение выстрела через OnProjectile

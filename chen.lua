@@ -1,4 +1,4 @@
--- Chen Pro v1.3.2 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.3.3 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.3.2 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.3.3 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.3.2",
+		chn_upd_status_lbl = "v1.3.3",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.3.2 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.3.3 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.3.2",
+		chn_upd_status_lbl = "v1.3.3",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.3.2",
-	DUP_GUARD_MIN_VER = { 1, 3, 2 },
+	VERSION = "v1.3.3",
+	DUP_GUARD_MIN_VER = { 1, 3, 3 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,15 +876,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Умные стаки (по логике BOTinok.lua): расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар и подтверждение выстрела через OnProjectile",
-			"Умный пуш и фарм: исправлен режим «ВСЕ → Пуш» (теперь идёт на ближайшую линию, а «Макс» — на самую слабую вышку), защита от суицида под пустую вышку, гистерезис отхода, память врагов в тумане, анти-оверкилл, сохранение ластхита Чену и приоритет вардов/томбы/яйца Феникса",
+			"Исправлен конфликт между общим режимом «ВСЕ» и отдельными приказами юнитам: индивидуальный «Строй» теперь явно хранится и не перезаписывается общим режимом, а Комбо/Харасс больше не дёргают юнитов на Пуш/Макс/Стак/Фарм",
+			"Убран спам forced-приказами при дальнем переходе (раньше съедал весь бюджет Humanizer и заставлял других крипов стоять на месте) + добавлен гарантированный пер-юнитный флаг S.force_one (не теряется если тик заблокирован Humanizer)",
+			"Переключение режима теперь мгновенно сбрасывает старый флаг отхода (flee_st) и погони за TP (int_chase); добавлен фолбэк на фонтан врага в Пуше",
 		},
 		en = {
-			"Smart stacking (BOTinok.lua logic): enlarged-box exit accounting for ranged neutral attack range, dynamic pull timing from speed/range/windup, aggro target that survives one max hit, and OnProjectile swing confirmation",
-			"Smart push & farm: fixed ALL → Push (now picks nearest lane; Max picks weakest tower), tower-safe pushing (waits for allied wave), retreat hysteresis, fog enemy memory, anti-overkill claims, Chen last-hit protection, and priority on wards/tombstone/Supernova",
+			"Fixed conflict between global ALL mode and per-unit overrides: individual Follow is now stored explicitly instead of falling back to ALL, and Combo/Harass no longer hijack units assigned to Push/Max/Stack/Farm",
+			"Removed per-tick forced order spam on long walks (was draining Humanizer budget and starving other creeps) and replaced global force flag with per-unit S.force_one (never dropped when a tick is blocked)",
+			"Switching a unit's mode now clears stale flee/TP-chase locks immediately; added enemy fountain fallback in Push when no tower is found",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.3.3",
+			ru = {
+				"Исправлен конфликт общих и отдельных приказов юнитам, убран спам forced-приказами (голодание бюджета Humanizer) и добавлен надёжный S.force_one",
+			},
+			en = {
+				"Fixed global vs per-unit mode conflicts, eliminated forced-order budget starvation, and added guaranteed per-unit S.force_one",
+			},
+		},
 		{
 			ver = "v1.3.2",
 			ru = {
@@ -1543,6 +1554,7 @@ local S = {
 	tp_arrivals = {}, -- tracked enemy TP landings: [idx] = { pos, until_t }
 	unit_claims = {}, -- anti-overkill reserved HP per target idx within current tick
 	int_chase = {}, -- per-unit sprint-to-cancel-TP lock: { target, until_t }
+	force_one = {}, -- per-unit pending immediate order flag (cleared only when dispatched)
 	force_mode_tick = false,
 	combo_locked = nil,
 	mode = nil,     -- global mode: "push"|"push_max"|"stack"|"farm"|nil
@@ -2216,14 +2228,16 @@ function H.order_one(u, kind, pos, tag, hold, target, force)
 	if idx < 0 or not S.units_map[idx] then return end
 	S.busy[idx] = true
 	local now = H.now()
+	local f_now = (force == true) or (S.force_one[idx] == true)
 	local s = S.sent[idx]
-	if not force then
+	if not f_now then
 		if s and s.key == tag and NPC.IsAttacking(u) then return end
 		if s and ((s.key == tag and (now - s.t) < (hold or 0.8)) or (now - s.t) < 0.42) then return end
 	end
 	if not H.can_order() then return end
+	S.force_one[idx] = nil
 	S.sent[idx] = { key = tag, t = now }
-	H.issue_unit(kind, target, pos, u, nil, force == true)
+	H.issue_unit(kind, target, pos, u, nil, f_now)
 end
 
 function H.slot_of(u)
@@ -2826,6 +2840,7 @@ function H.collect_creeps(me, now)
 	for id in pairs(S.slot) do
 		if not map[id] then
 			S.slot[id], S.sent[id], S.spells[id], S.unit_mode[id], S.unit_camp[id] = nil, nil, nil, nil, nil
+			S.flee_st[id], S.force_one[id], S.stack_st[id], S.int_chase[id], S.stack_hits[id] = nil, nil, nil, nil, nil
 		end
 	end
 	return list, map
@@ -3224,6 +3239,9 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 		else
 			local lk = forced_lk or H.pick_lane(me, up, lane_mode)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
+			if not g_pos then
+				g_pos = H.fountain((S.team == Enum.TeamNum.TEAM_RADIANT) and Enum.TeamNum.TEAM_DIRE or Enum.TeamNum.TEAM_RADIANT)
+			end
 			local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 40
 			-- Priority: special wards/tombstone/egg -> enemy lane creeps (avoid overkill & Chen last-hit)
 			local best, best_sc = nil, -1e9
@@ -3281,7 +3299,7 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 						end
 					end
 				else
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.5, nil, force_cmd or (d_tw > 1200))
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.5, nil, force_cmd)
 				end
 			end
 		end
@@ -3653,7 +3671,7 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 		else
 			local d_wait = H.dist2d(up, stand_pt)
 			if d_wait > 75 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd or (d_wait > 240))
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
 			else
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, stand_pt, "stkhold" .. camp.id, 2.5, nil, force_cmd)
 			end
@@ -3668,10 +3686,10 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 		end
 		if #neut == 0 then
 			if H.dist2d(up, camp.pos) > 260 and sec < pull_sec + 1.0 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pos, "stkin" .. camp.id, 0.5, nil, true)
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pos, "stkin" .. camp.id, 0.6, nil, false)
 			else
 				st.phase = "pull"
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.4, nil, true)
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.6, nil, true)
 			end
 			return
 		end
@@ -3682,7 +3700,7 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 		local windup_done = st.hit or (elapsed >= (atk_pt + 0.16) and (not NPC.IsAttacking(u) or elapsed >= (atk_pt + flight_t + 0.25)))
 		if windup_done or now >= st.deadline or sec >= 57.0 then
 			st.phase = "pull"
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.4, nil, true)
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.6, nil, true)
 		elseif tgt then
 			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.65, tgt, false)
 		end
@@ -3691,7 +3709,7 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 
 	-- phase == "pull": sprint all the way past the enlarged exit point, NEVER fight back!
 	if H.dist2d(up, exit_pt) > 70 then
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.5, nil, true)
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, false)
 	else
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, exit_pt, "stkdone" .. camp.id, 2.0, nil, false)
 	end
@@ -3737,7 +3755,7 @@ function H.run_farm_unit(me, u, used, now, cur_min)
 		S.camp_cleared[camp.id] = cur_min
 		S.unit_camp[idx] = nil
 	else
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, camp.pos, "frmmv" .. camp.id, 1.5, nil, d > 900)
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, camp.pos, "frmmv" .. camp.id, 1.5, nil, false)
 	end
 end
 
@@ -4732,8 +4750,17 @@ function H.run_combo(me, t, now, harass)
 			end
 		end
 	end
-	H.attack_all(S.units, t)
-	H.cast_creep_spells(me, S.units, t, now, false)
+	local combo_units = {}
+	for _, u in ipairs(S.units or {}) do
+		local um = S.unit_mode[H.idx(u)]
+		if um == "follow" or (um == nil and S.mode == nil) then
+			combo_units[#combo_units + 1] = u
+		end
+	end
+	if #combo_units > 0 then
+		H.attack_all(combo_units, t)
+		H.cast_creep_spells(me, combo_units, t, now, false)
+	end
 	H.hitrun(me, t, now)
 end
 
@@ -4759,17 +4786,27 @@ function H.set_all_mode(mode)
 	S.unit_mode = {}
 	S.unit_camp = {}
 	S.stack_st = {}
+	S.flee_st = {}
+	S.int_chase = {}
 	S.sent = {}
+	S.force_one = {}
+	for _, u in ipairs(S.units or {}) do
+		S.force_one[H.idx(u)] = true
+	end
 	S.tick_t = 0
 	S.force_mode_tick = true
 	S.budget = math.max(S.budget or 0, #S.units + 6)
 end
 
 function H.set_one_mode(u_idx, mode)
-	S.unit_mode[u_idx] = (mode == "follow") and nil or mode
+	-- Store "follow" explicitly so per-unit Follow overrides global Push/Max/Stack/Farm!
+	S.unit_mode[u_idx] = mode
 	S.unit_camp[u_idx] = nil
 	S.stack_st[u_idx] = nil
+	S.flee_st[u_idx] = nil
+	S.int_chase[u_idx] = nil
 	S.sent[u_idx] = nil
+	S.force_one[u_idx] = true
 	S.tick_t = 0
 	S.force_mode_tick = true
 	S.budget = math.max(S.budget or 0, 6)
@@ -4777,7 +4814,6 @@ end
 
 function H.tick_creeps(me, now)
 	if (not S.force_mode_tick) and now < S.tick_t then return end
-	local force_cmd = S.force_mode_tick
 	S.force_mode_tick = false
 	S.tick_t = now + 0.1
 	H.refill_budget(now)
@@ -4794,6 +4830,7 @@ function H.tick_creeps(me, now)
 	end
 	local used_camps = {}
 	S.unit_claims = {}
+	local follow_list = {}
 	local auto_list = {}
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
@@ -4804,52 +4841,54 @@ function H.tick_creeps(me, now)
 		else
 			if ic then S.int_chase[id] = nil end
 			local um = S.unit_mode[id]
+			local fc = (S.force_one[id] == true)
 			if um == "push" then
-				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), force_cmd)
+				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), fc)
 			elseif um == "push_max" then
-				H.push_units(me, { u }, now, "max", force_cmd)
+				H.push_units(me, { u }, now, "max", fc)
 			elseif um == "stack" then
-				H.run_stack_unit(u, used_camps, cur_min, force_cmd)
+				H.run_stack_unit(u, used_camps, cur_min, fc)
 			elseif um == "farm" then
 				H.run_farm_unit(me, u, used_camps, now, cur_min)
+			elseif um == "follow" then
+				follow_list[#follow_list + 1] = u
 			else
 				auto_list[#auto_list + 1] = u
 			end
 		end
 	end
-	if #auto_list == 0 then return end
-	if S.mode == "push" then
-		S.active_target = H.push_units(me, auto_list, now, nil, force_cmd)
-		return
+	-- Apply global mode ONLY to units without an explicit per-unit override
+	if #auto_list > 0 then
+		if S.mode == "push" then
+			S.active_target = H.push_units(me, auto_list, now, nil, false)
+		elseif S.mode == "push_max" then
+			S.active_target = H.push_units(me, auto_list, now, "max", false)
+		elseif S.mode == "stack" then
+			for _, u in ipairs(auto_list) do H.run_stack_unit(u, used_camps, cur_min, S.force_one[H.idx(u)] == true) end
+		elseif S.mode == "farm" then
+			for _, u in ipairs(auto_list) do H.run_farm_unit(me, u, used_camps, now, cur_min) end
+		else
+			for _, u in ipairs(auto_list) do follow_list[#follow_list + 1] = u end
+		end
 	end
-	if S.mode == "push_max" then
-		S.active_target = H.push_units(me, auto_list, now, "max", force_cmd)
-		return
-	end
-	if S.mode == "stack" then
-		for _, u in ipairs(auto_list) do H.run_stack_unit(u, used_camps, cur_min, force_cmd) end
-		return
-	end
-	if S.mode == "farm" then
-		for _, u in ipairs(auto_list) do H.run_farm_unit(me, u, used_camps, now, cur_min) end
-		return
-	end
+	-- Run Follow / Combat / Formation for explicit-Follow units + global-Follow units
+	if #follow_list == 0 then return end
 	local mp = Entity.GetAbsOrigin(me)
 	if ui.uc_mytarget:Get() and H.attackable(S.hero_target) and not Entity.IsSameTeam(S.hero_target, me)
 		and H.dist2d(mp, Entity.GetAbsOrigin(S.hero_target)) <= K.MY_TARGET_RANGE then
 		S.active_target = S.hero_target
-		H.attack_all(auto_list, S.hero_target)
-		return H.cast_creep_spells(me, auto_list, S.hero_target, now, false)
+		H.attack_all(follow_list, S.hero_target)
+		return H.cast_creep_spells(me, follow_list, S.hero_target, now, false)
 	end
 	local t = ui.uc_fight:Get() and H.pick_fight_target(me) or nil
 	S.active_target = t
 	if t then
-		H.attack_all(auto_list, t)
-		return H.cast_creep_spells(me, auto_list, t, now, false)
+		H.attack_all(follow_list, t)
+		return H.cast_creep_spells(me, follow_list, t, now, false)
 	end
-	H.cast_creep_spells(me, auto_list, nil, now, false)
+	H.cast_creep_spells(me, follow_list, nil, now, false)
 	if ui.uc_follow:Get() then
-		H.formation(me, auto_list, ui.uc_spread:Get())
+		H.formation(me, follow_list, ui.uc_spread:Get())
 	end
 end
 
@@ -6915,7 +6954,7 @@ end
 function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
-	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims = {}, {}, {}, {}, {}
+	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
