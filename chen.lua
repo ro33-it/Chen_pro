@@ -1,4 +1,4 @@
--- Chen Pro v1.3.5 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.3.6 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.3.5 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.3.6 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.3.5",
+		chn_upd_status_lbl = "v1.3.6",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.3.5 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.3.6 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.3.5",
+		chn_upd_status_lbl = "v1.3.6",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.3.5",
-	DUP_GUARD_MIN_VER = { 1, 3, 5 },
+	VERSION = "v1.3.6",
+	DUP_GUARD_MIN_VER = { 1, 3, 6 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,26 +876,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Жёсткая защита от суицида под вышку в «Пуш» и «Макс»: H.tower_tanked теперь требует минимум 2 союзных крипов линии именно внутри радиуса атаки вышки (<= 710 ед.)",
-			"Крипы больше не забегают под вышку без танка даже за вражескими крипами/вардами, а если уже оказались под вышкой без волны — сразу отходят назад на 930 ед. к своей пачке",
+			"Полностью исправлена функция «Стак»: убрана блокировка до 0:56 (крип сразу идёт на точку ожидания), убран ложный стоп из-за H.camp_box_clear (thinker/dummy/союзники), и убрано бегство от врага в 750 ед.",
+			"Исправлен тайминг вытягивания (52.0–55.2с вместо слишком раннего 48.0с), гарантированная отправка 1 удара агра и 1 отвода без срыва задержкой 0.42с (st.atk_sent / st.pull_sent)",
 		},
 		en = {
-			"Strict tower-suicide protection in Push and Max: H.tower_tanked now requires >= 2 allied lane creeps actually inside tower attack range (<= 710u)",
-			"Controlled creeps never step under an untanked enemy tower to chase enemy creeps or wards, and immediately back out to 930u if caught under an untanked tower",
+			"Fully fixed Stack function: removed dt < 56 idle lock (creep walks to wait spot immediately), removed false freeze from camp_box_clear (thinkers/dummies/allies), and removed 750u enemy-hero flee trap",
+			"Fixed pull timing window (52.0–55.2s instead of overly early 48.0s), guaranteed single aggro attack and single pull move without being swallowed by 0.42s cooldown (st.atk_sent / st.pull_sent)",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
-			ver = "v1.3.5",
+			ver = "v1.3.6",
 			ru = {
-				"Усилена защита от вышки в Пуш/Макс: проверка союзных крипов в радиусе 710 ед., запрет захода за целью под пустую вышку и немедленный отход на 930 ед.",
+				"Исправлен Стак: убраны блокировка до 0:56, ложный стоп camp_box_clear, ранний тайминг 48с и потеря команды удара агра из-за задержки 0.42с",
 			},
 			en = {
-				"Hardened tower safety in Push/Max: checks allied lane creeps within 710u, forbids diving untanked towers for targets, and retreats to 930u",
+				"Fixed Stack: removed dt < 56 lock, false camp_box_clear freeze, early 48s timing, and swallowed aggro attack orders",
 			},
 		},
 		{
-			ver = "v1.3.4",
+			ver = "v1.3.5",
 			ru = {
 				"Пуш и Макс теперь ведут крипов с пачкой своей стороны (Radiant/Dire) с точным определением стороны и линии",
 			},
@@ -3620,14 +3620,14 @@ function H.camp_box_clear(camp, members, leaving_u)
 	local skip = {}
 	if leaving_u then skip[H.idx(leaving_u)] = true end
 	for _, m in ipairs(members or {}) do skip[H.idx(m)] = true end
-	for _, n in ipairs(NPCs.InRadius(camp.pos, 560, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
-		if H.alive_npc(n) and not skip[H.idx(n)] and not NPC.IsStructure(n) and H.in_camp_box(Entity.GetAbsOrigin(n), camp.box, 0) then
-			return false
-		end
-	end
-	for _, n in ipairs(NPCs.InRadius(camp.pos, 560, S.team, Enum.TeamType.TEAM_FRIEND, false, false) or {}) do
-		if H.alive_npc(n) and not skip[H.idx(n)] and not NPC.IsStructure(n) and H.in_camp_box(Entity.GetAbsOrigin(n), camp.box, 0) then
-			return false
+	for _, side_type in ipairs({ Enum.TeamType.TEAM_ENEMY, Enum.TeamType.TEAM_FRIEND }) do
+		for _, n in ipairs(NPCs.InRadius(camp.pos, 520, S.team, side_type, true, true) or {}) do
+			if H.alive_npc(n) and not skip[H.idx(n)] then
+				local is_ward = NPC.IsWard and NPC.IsWard(n)
+				if is_ward and H.in_camp_box(Entity.GetAbsOrigin(n), camp.box, 0) then
+					return false
+				end
+			end
 		end
 	end
 	return true
@@ -3652,34 +3652,37 @@ function H.compute_stack_route(u, camp, members)
 		end
 	end
 	local anchor = (ncnt > 0) and Vector((cx - camp.pos.x) / ncnt, (cy - camp.pos.y) / ncnt, (cz - (camp.pos.z or 128)) / ncnt) or camp.pos
-	-- Enlarge box by stop + hull + widest neutral attack range so ranged neutrals leave the spawn box!
-	local margin = stop_r + u_hull + widest + 10
+	-- Enlarge box by stop + hull + widest neutral attack range (capped so pull stays within leash)
+	local margin = math.min(540, stop_r + u_hull + widest + 10)
 	local best_exit, best_stand, best_sc = nil, nil, math.huge
-	local stand_d = (atk_r <= 200) and math.max(125, atk_r) or math.max(160, atk_r - 55)
-	for i = 0, 15 do
-		local a = i * (math.pi / 8)
-		local dx, dy = math.cos(a), math.sin(a)
-		local ext = math.max(H.camp_box_edge(box, anchor, dx, dy, margin), atk_r + stop_r + u_hull)
-		ext = math.min(ext, 1180)
-		local goal = Vector(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
-		if H.is_walkable(goal) and H.path_clear_flat(anchor, goal) then
-			-- Find a stand point right inside this creep's attack range (outside box if ranged)
-			local st = nil
-			for _, rd in ipairs({ stand_d, math.max(125, stand_d - 90), math.min(atk_r, stand_d + 40) }) do
-				local sp = Vector(anchor.x + dx * rd, anchor.y + dy * rd, anchor.z)
-				if H.is_walkable(sp) and H.path_clear_flat(sp, anchor) then
-					if atk_r <= 240 or not H.in_camp_box(sp, box, 15) then
-						st = sp; break
-					elseif not st then
-						st = sp
+	local stand_d = (atk_r <= 220) and math.max(150, atk_r + 20) or math.max(180, atk_r - 55)
+	for pass = 1, 2 do
+		for i = 0, 15 do
+			local a = i * (math.pi / 8)
+			local dx, dy = math.cos(a), math.sin(a)
+			local ext = math.max(H.camp_box_edge(box, anchor, dx, dy, margin), atk_r + stop_r + u_hull)
+			ext = H.clamp(ext, 680, 1080)
+			local goal = Vector(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
+			local ok_goal = H.is_walkable(goal) and ((pass == 2) or H.path_clear_flat(anchor, goal))
+			if ok_goal then
+				local st = nil
+				for _, rd in ipairs({ stand_d, math.max(150, stand_d - 80), math.min(math.max(200, atk_r), stand_d + 40), 340 }) do
+					local sp = Vector(anchor.x + dx * rd, anchor.y + dy * rd, anchor.z)
+					if H.is_walkable(sp) then
+						if not H.in_camp_box(sp, box, 10) then
+							st = sp; break
+						elseif not st then
+							st = sp
+						end
 					end
 				end
-			end
-			if st then
-				local sc = ext + H.dist2d(goal, fpos) * 0.25 + (H.in_camp_box(st, box, 0) and 420 or 0)
-				if sc < best_sc then best_sc = sc; best_exit = goal; best_stand = st end
+				if st then
+					local sc = ext + H.dist2d(goal, fpos) * 0.22 + (H.in_camp_box(st, box, 0) and 420 or 0)
+					if sc < best_sc then best_sc = sc; best_exit = goal; best_stand = st end
+				end
 			end
 		end
+		if best_exit then break end
 	end
 	if not best_exit then
 		return camp.stand_pos, camp.pull_pos
@@ -3763,8 +3766,7 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	local up = Entity.GetAbsOrigin(u)
 	local now = H.now()
 	local dt = H.dota_time()
-	if dt < 56 then return end
-	if H.should_flee(u, now, 18, 42, 750) then
+	if H.should_flee(u, now, 18, 42, nil) then
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "stkflee", 1.2, nil, true)
 		return
 	end
@@ -3777,10 +3779,14 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	if not camp or not camp.stand_pos or not camp.pull_pos then return end
 	used[camp.id] = true
 
-	local sec = dt % 60
+	local sec = (dt >= 0) and (dt % 60) or 0
 	local st = S.stack_st[idx]
 	if (not st) or st.camp_id ~= camp.id or st.min ~= cur_min then
-		st = { camp_id = camp.id, min = cur_min, phase = "wait", aggro_at = 0, stand = camp.stand_pos, exit = camp.pull_pos, hit = false, target = nil, deadline = 0 }
+		st = {
+			camp_id = camp.id, min = cur_min, phase = "wait", aggro_at = 0,
+			stand = camp.stand_pos, exit = camp.pull_pos, hit = false,
+			target = nil, deadline = 0, atk_sent = false, pull_sent = false,
+		}
 		S.stack_st[idx] = st
 	end
 
@@ -3794,36 +3800,48 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	local stand_pt = st.stand or camp.stand_pos
 	local exit_pt = st.exit or camp.pull_pos
 
-	-- Compute dynamic pull trigger time (60 - drag_time - attack_delay) instead of hardcoded 53s
+	-- Reliable Dota 2 pull window (52.0..55.2s) so neutrals never leash back before :00!
 	local atk_pt = (NPC.GetAttackAnimationPoint and NPC.GetAttackAnimationPoint(u)) or 0.42
-	local drag_t = (#neut > 0) and H.calc_stack_drag_time(u, camp, neut, exit_pt, stand_pt) or 5.8
-	local flight_t = is_ranged and (H.dist2d(stand_pt, camp.pos) / 900) or 0.12
-	local pull_sec = H.clamp(60 - drag_t - atk_pt - flight_t, 48.0, 56.4)
+	local ms = math.max(220, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
+	local d_stand_camp = H.dist2d(stand_pt, camp.pos)
+	local walk_up = is_ranged and math.max(0, d_stand_camp - atk_r) / ms or math.max(0, d_stand_camp - 140) / ms
+	local flight_t = is_ranged and (math.min(d_stand_camp, atk_r) / 900) or 0.08
+	local base_pull = is_ranged and 53.5 or 53.0
+	local pull_sec = H.clamp(base_pull - walk_up - flight_t * 0.5, 52.0, 55.2)
 
+	-- Reset state at start of every new minute
 	if sec < 44 then
 		st.phase = "wait"
 		st.hit = false
 		st.target = nil
+		st.atk_sent = false
+		st.pull_sent = false
+	end
+
+	-- Before 0:50 on minute 0 (before first neutrals spawn), just walk to stand_pt and wait
+	if dt < 50 then
+		local d_wait = H.dist2d(up, stand_pt)
+		if d_wait > 90 then
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
+		else
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, stand_pt, "stkhold" .. camp.id, 2.5, nil, force_cmd)
+		end
+		return
 	end
 
 	if st.phase == "wait" then
 		if sec >= pull_sec and sec < 57.6 then
-			if #neut > 0 and not H.camp_box_clear(camp, neut, u) then
-				-- Spawn box blocked by another unit: hold outside instead of wasting pull
-				if H.dist2d(up, stand_pt) > 95 then
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
-				end
-				return
-			end
 			st.phase = "aggro"
 			st.aggro_at = now
 			st.hit = false
+			st.atk_sent = false
+			st.pull_sent = false
 			st.target = (#neut > 0) and H.pick_stack_target(u, neut, up) or nil
-			st.deadline = now + atk_pt + flight_t + 0.85
+			st.deadline = now + walk_up + atk_pt + flight_t + 1.1
 			S.stack_hits[idx] = nil
 		else
 			local d_wait = H.dist2d(up, stand_pt)
-			if d_wait > 75 then
+			if d_wait > 85 then
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
 			else
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, stand_pt, "stkhold" .. camp.id, 2.5, nil, force_cmd)
@@ -3838,31 +3856,37 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 			st.hit = true
 		end
 		if #neut == 0 then
-			if H.dist2d(up, camp.pos) > 260 and sec < pull_sec + 1.0 then
+			if H.dist2d(up, camp.pos) > 260 and sec < pull_sec + 1.1 then
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pos, "stkin" .. camp.id, 0.6, nil, false)
 			else
 				st.phase = "pull"
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.6, nil, true)
+				st.pull_sent = true
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, true)
 			end
 			return
 		end
 		local tgt = (st.target and H.alive_npc(st.target)) and st.target or H.pick_stack_target(u, neut, up)
 		st.target = tgt
 		local elapsed = now - st.aggro_at
-		-- NEVER cancel the aggro windup before projectile launch or full attack point elapses!
-		local windup_done = st.hit or (elapsed >= (atk_pt + 0.16) and (not NPC.IsAttacking(u) or elapsed >= (atk_pt + flight_t + 0.25)))
+		local windup_done = st.hit or (st.atk_sent and elapsed >= (atk_pt + 0.16) and (not NPC.IsAttacking(u) or elapsed >= (atk_pt + flight_t + 0.30)))
 		if windup_done or now >= st.deadline or sec >= 57.0 then
 			st.phase = "pull"
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.6, nil, true)
+			st.pull_sent = true
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, true)
 		elseif tgt then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.65, tgt, false)
+			-- Force ONLY the very first aggro attack so it is NEVER blocked by prior stkhold cooldown!
+			local do_force = (not st.atk_sent)
+			st.atk_sent = true
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.65, tgt, do_force)
 		end
 		return
 	end
 
 	-- phase == "pull": sprint all the way past the enlarged exit point, NEVER fight back!
-	if H.dist2d(up, exit_pt) > 70 then
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, false)
+	if H.dist2d(up, exit_pt) > 75 then
+		local do_force = (not st.pull_sent)
+		st.pull_sent = true
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, do_force)
 	else
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, exit_pt, "stkdone" .. camp.id, 2.0, nil, false)
 	end

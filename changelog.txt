@@ -1,3 +1,11 @@
+[v1.3.6]
+ru:
+- Полностью исправлена функция «Стак»: убрана блокировка до 0:56 (крип сразу идёт на точку ожидания), убран ложный стоп из-за H.camp_box_clear и убрано бегство от врага в 750 ед.
+- Исправлен тайминг вытягивания (52.0–55.2с вместо слишком раннего 48.0с) и добавлена гарантированная отправка 1 удара агра и 1 отвода без срыва задержкой 0.42с (st.atk_sent / st.pull_sent)
+en:
+- Fully fixed Stack function: removed dt < 56 idle lock (creep walks to wait spot immediately), removed false freeze from camp_box_clear, and removed 750u enemy-hero flee trap
+- Fixed pull timing window (52.0–55.2s instead of overly early 48.0s) and guaranteed single aggro attack and single pull move without being swallowed by 0.42s cooldown (st.atk_sent / st.pull_sent)
+
 [v1.3.5]
 ru:
 - Жёсткая защита от суицида под вышку в «Пуш» и «Макс»: H.tower_tanked теперь требует >= 2 союзных крипов линии именно внутри радиуса атаки вышки (<= 710 ед.)
