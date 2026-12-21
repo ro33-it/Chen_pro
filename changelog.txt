@@ -1,3 +1,11 @@
+[v1.3.5]
+ru:
+- Жёсткая защита от суицида под вышку в «Пуш» и «Макс»: H.tower_tanked теперь требует >= 2 союзных крипов линии именно внутри радиуса атаки вышки (<= 710 ед.)
+- Крипы больше не заходят под вышку без танка даже за вражескими крипами/вардами, а если уже оказались под вышкой без волны — сразу отходят на 940 ед. к своей пачке
+en:
+- Strict tower-suicide protection in Push and Max: H.tower_tanked now requires >= 2 allied lane creeps actually inside tower attack range (<= 710u)
+- Controlled creeps never step under an untanked enemy tower for any target, and immediately back out to 940u if caught under an untanked tower
+
 [v1.3.4]
 ru:
 - В режимах «Пуш» и «Макс» крипы теперь идут вместе с пачкой своей стороны (на 260 ед. за передним союзным крипом, не бегут вперёд в соло и не умирают под вышкой без волны)
