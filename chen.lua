@@ -1,4 +1,4 @@
--- Chen Pro v1.3.6 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.4.0 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.3.6 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.4.0 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.3.6",
+		chn_upd_status_lbl = "v1.4.0",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.3.6 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.4.0 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.3.6",
+		chn_upd_status_lbl = "v1.4.0",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.3.6",
-	DUP_GUARD_MIN_VER = { 1, 3, 6 },
+	VERSION = "v1.4.0",
+	DUP_GUARD_MIN_VER = { 1, 4, 0 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,15 +876,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Полностью исправлена функция «Стак»: убрана блокировка до 0:56 (крип сразу идёт на точку ожидания), убран ложный стоп из-за H.camp_box_clear (thinker/dummy/союзники), и убрано бегство от врага в 750 ед.",
-			"Исправлен тайминг вытягивания (52.0–55.2с вместо слишком раннего 48.0с), гарантированная отправка 1 удара агра и 1 отвода без срыва задержкой 0.42с (st.atk_sent / st.pull_sent)",
+			"Полностью скопирован авто-стак кемпов из BOTinok.lua (модули stack_route, support_camps, summon_stack, neutral_rules, attack_timing), адаптированный под подконтрольных юнитов Чена (модуль STK)",
+			"Использует JungleCampsManager.camps (с фолбэком на Camps.GetAll/FALLBACK_CAMPS), расширение бокса на widest_neutral_range + hull + 65, расчёт коридора/высот, точный timing.delay/reverseTurn/drag_time, выбор цели которая переживёт удар, подтверждение выстрела через OnProjectile и наблюдение за спавном",
 		},
 		en = {
-			"Fully fixed Stack function: removed dt < 56 idle lock (creep walks to wait spot immediately), removed false freeze from camp_box_clear (thinkers/dummies/allies), and removed 750u enemy-hero flee trap",
-			"Fixed pull timing window (52.0–55.2s instead of overly early 48.0s), guaranteed single aggro attack and single pull move without being swallowed by 0.42s cooldown (st.atk_sent / st.pull_sent)",
+			"Copied full auto-stack engine from BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing) adapted to drive Chen's controlled units (STK module)",
+			"Uses JungleCampsManager.camps (fallback: Camps.GetAll/FALLBACK_CAMPS), enlarged box margin (widest neutral range + hull + 65), corridor/height validation, exact timing.delay/reverseTurn/drag_time, hit-surviving aggro target, OnProjectile confirmation, and spawn observation",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.4.0",
+			ru = {
+				"Полный порт авто-стака кемпов из BOTinok.lua для подконтрольных юнитов Чена (STK: stage/aggro/drag/observe)",
+			},
+			en = {
+				"Full port of BOTinok.lua auto-stack engine for Chen's controlled units (STK: stage/aggro/drag/observe)",
+			},
+		},
 		{
 			ver = "v1.3.6",
 			ru = {
@@ -1725,6 +1734,7 @@ local R = {
 
 local H = {}
 local Z = {}
+local STK = { stop = 65, stage_tol = 28, spawn_timeout = 2.0, attempts = {}, tasks = {} }
 local ui = {}
 
 -- ============================================================================
@@ -3761,135 +3771,566 @@ function H.pick_camp(pos, used, for_farm, cur_min, now)
 	return best
 end
 
-function H.run_stack_unit(u, used, cur_min, force_cmd)
-	local idx = H.idx(u)
+-- ============================================================================
+-- BOTinok.lua Auto-Stack Engine (adapted from stack_route / support_camps /
+-- summon_stack / neutral_rules / attack_timing for controlled Chen units)
+-- ============================================================================
+function STK.in_box(box, pt, margin)
+	if not box or not pt then return false end
+	local m = margin or 0
+	return pt.x >= box.min_x - m and pt.x <= box.max_x + m
+		and pt.y >= box.min_y - m and pt.y <= box.max_y + m
+end
+
+function STK.edge(box, pt, dx, dy, margin)
+	local ex = (dx > 0) and (box.max_x - pt.x) or (pt.x - box.min_x)
+	local ey = (dy > 0) and (box.max_y - pt.y) or (pt.y - box.min_y)
+	return math.min(
+		(math.abs(dx) > 1e-6) and ((ex + margin) / math.abs(dx)) or math.huge,
+		(math.abs(dy) > 1e-6) and ((ey + margin) / math.abs(dy)) or math.huge
+	)
+end
+
+function STK.norm_box(raw_box, pos)
+	if raw_box then
+		local ok, bmin, bmax = pcall(function() return raw_box.min, raw_box.max end)
+		if ok and bmin and bmax then
+			return { min_x = bmin.x, min_y = bmin.y, max_x = bmax.x, max_y = bmax.y }
+		end
+		if raw_box.min_x and raw_box.max_x then return raw_box end
+	end
+	if pos then
+		return { min_x = pos.x - 360, min_y = pos.y - 360, max_x = pos.x + 360, max_y = pos.y + 360 }
+	end
+	return nil
+end
+
+function STK.is_neutral_creep(unit)
+	if not H.alive_npc(unit) then return false end
+	if not (NPC.IsNeutral and NPC.IsNeutral(unit)) then return false end
+	if NPC.IsCreep and not NPC.IsCreep(unit) then return false end
+	if NPC.IsRoshan and NPC.IsRoshan(unit) then return false end
+	if NPC.IsTormentor and NPC.IsTormentor(unit) then return false end
+	if NPC.IsWaitingToSpawn and NPC.IsWaitingToSpawn(unit) then return false end
+	return true
+end
+
+function STK.camps()
+	local mgr = _G and _G.JungleCampsManager or JungleCampsManager
+	if type(mgr) == "table" and type(mgr.camps) == "table" then
+		local out = {}
+		local fpos = H.fountain(S.team)
+		for k, c in pairs(mgr.camps) do
+			if type(c) == "table" and c.position_ then
+				local b = STK.norm_box(c.box, c.position_)
+				local idx = tonumber(c.index_) or tonumber(k) or (#out + 1)
+				local stand, pull = H.compute_camp_points(c.position_, b, fpos)
+				out[#out + 1] = {
+					id = idx,
+					raw = c,
+					pos = c.position_,
+					tier = tonumber(c.camp_type) or 1,
+					team = c.team_,
+					is_farmed = (c.is_farmed_ == true),
+					box = b,
+					stand_pos = stand,
+					pull_pos = pull,
+				}
+			end
+		end
+		if #out > 0 then return out end
+	end
+	H.load_camps()
+	return S.camps
+end
+
+function STK.members(camp, margin)
+	local found, seen = {}, {}
+	if not camp or not camp.pos then return found end
+	local m = margin or 120
+	local all = NPCs.InRadius(camp.pos, 720, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}
+	for _, unit in ipairs(all) do
+		local uid = H.idx(unit)
+		if uid >= 0 and (not seen[uid]) and STK.is_neutral_creep(unit)
+			and (camp.tier == 3 or not (NPC.IsAncient and NPC.IsAncient(unit)))
+			and STK.in_box(camp.box, Entity.GetAbsOrigin(unit), m) then
+			seen[uid] = true
+			found[#found + 1] = unit
+		end
+	end
+	return found
+end
+
+function STK.centre(camp, members)
+	if not members or #members == 0 then return camp.pos end
+	local x, y, z = 0, 0, 0
+	for _, u in ipairs(members) do
+		local p = Entity.GetAbsOrigin(u)
+		x, y, z = x + p.x, y + p.y, z + (p.z or 128)
+	end
+	local n = #members
+	return Vector(x / n, y / n, z / n)
+end
+
+function STK.ground(x, y, z)
+	local gz = z or 128
+	if World and type(World.GetGroundZ) == "function" then
+		local ok, v = pcall(World.GetGroundZ, x, y)
+		if ok and type(v) == "number" then gz = v end
+	end
+	return Vector(x, y, gz)
+end
+
+function STK.clear_line(from, to)
+	if not from or not to then return false end
+	local dist = H.dist2d(from, to)
+	for off = 50, dist - 80, 50 do
+		if not H.is_walkable(H.extend2d(from, to, off)) then return false end
+	end
+	if World and type(World.GetGroundZ) == "function" then
+		local ok1, z1 = pcall(World.GetGroundZ, from.x, from.y)
+		local ok2, z2 = pcall(World.GetGroundZ, to.x, to.y)
+		if ok1 and ok2 and type(z1) == "number" and type(z2) == "number" then
+			if z1 < z2 - 60 then return false end
+		end
+	end
+	return true
+end
+
+function STK.corridor(start_pt, goal_pt)
+	local dist = H.dist2d(start_pt, goal_pt)
+	for off = 80, dist - 60, 80 do
+		if not H.is_walkable(H.extend2d(start_pt, goal_pt, off)) then return false end
+	end
+	return true
+end
+
+function STK.atk_range(u)
+	return (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
+end
+
+function STK.hull(u)
+	return (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 24
+end
+
+function STK.ms(u)
+	return math.max(180, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
+end
+
+function STK.is_ranged(u)
+	if NPC.IsRanged then
+		local ok, v = pcall(NPC.IsRanged, u)
+		if ok then return v == true end
+	end
+	return STK.atk_range(u) > 220
+end
+
+function STK.firing_range(range)
+	return math.max(150, range)
+end
+
+function STK.reverse_turn(u, origin)
+	if NPC.GetTimeToFacePosition and Entity.GetRotation then
+		local ok, fwd = pcall(function() return Entity.GetRotation(u):GetForward() end)
+		if ok and fwd then
+			local behind = Vector(origin.x - fwd.x * 100, origin.y - fwd.y * 100, origin.z or 128)
+			local ok2, t = pcall(NPC.GetTimeToFacePosition, u, behind)
+			if ok2 and type(t) == "number" then return H.clamp(t, 0.05, 0.65) end
+		end
+	end
+	return 0.25
+end
+
+function STK.turn_time(u, target)
+	if NPC.GetTimeToFacePosition then
+		local ok, t = pcall(NPC.GetTimeToFacePosition, u, Entity.GetAbsOrigin(target))
+		if ok and type(t) == "number" then return H.clamp(t, 0.0, 0.65) end
+	end
+	return 0.15
+end
+
+function STK.attack_point(u)
+	if NPC.GetAttackAnimationPoint then
+		local ok, v = pcall(NPC.GetAttackAnimationPoint, u)
+		if ok and type(v) == "number" and v > 0 then return v end
+	end
+	return 0.42
+end
+
+function STK.flight_time(u, target, origin)
+	if not STK.is_ranged(u) then return 0 end
+	local speed = (NPC.GetAttackProjectileSpeed and NPC.GetAttackProjectileSpeed(u)) or 900
+	if speed <= 0 then return 0 end
+	local tp = Entity.GetAbsOrigin(target)
+	local dist = math.max(0, H.dist2d(origin, tp) - STK.hull(target))
+	return dist / speed
+end
+
+-- Exact BOTinok.lua timing.delay (attack_point + turn + latency + projectile flight)
+function STK.delay(u, target, origin)
+	local point = STK.attack_point(u)
+	local turn = STK.turn_time(u, target)
+	local windup = point + turn + H.ping()
+	local flight = STK.flight_time(u, target, origin)
+	return windup + flight, windup, point
+end
+
+-- Exact BOTinok.lua stack_route.choose
+function STK.choose_exit(u, camp, members, start_pt)
+	local shelter = H.fountain(S.team)
+	local box = camp.box or STK.norm_box(nil, camp.pos)
+	local hull = STK.hull(u)
+	local reach = STK.atk_range(u)
+	local widest = 0
+	for _, m in ipairs(members or {}) do
+		if H.alive_npc(m) then
+			local w = STK.atk_range(m) + STK.hull(m)
+			if w > widest then widest = w end
+		end
+	end
+	-- Enlarge box before ray intersection so ranged neutrals also exit the spawn box
+	local margin = STK.stop + hull + widest + 1
+	local cands = {}
+	for i = 0, 15 do
+		local a = i * math.pi / 8
+		local dx, dy = math.cos(a), math.sin(a)
+		local ext = math.max(STK.edge(box, start_pt, dx, dy, margin), reach + STK.stop + hull)
+		ext = math.min(ext, 1300)
+		local goal = STK.ground(start_pt.x + dx * ext, start_pt.y + dy * ext, start_pt.z)
+		if H.is_walkable(goal) then
+			local sc = ext + H.dist2d(goal, shelter) * 0.3
+			cands[#cands + 1] = { point = goal, index = i, score = sc }
+		end
+	end
+	table.sort(cands, function(a, b)
+		return a.score < b.score or (a.score == b.score and a.index < b.index)
+	end)
+	for _, c in ipairs(cands) do
+		if STK.corridor(start_pt, c.point) then return c.point end
+	end
+	return cands[1] and cands[1].point or camp.pull_pos
+end
+
+-- Exact BOTinok.lua camps.stand
+function STK.stand(u, camp, members, goal)
+	local target = STK.centre(camp, members)
+	local range = STK.atk_range(u)
+	local dir = math.atan(goal.y - target.y, goal.x - target.x)
+	local firing = STK.firing_range(range)
+	local radii = (firing <= 150)
+		and { firing, firing * 0.7 }
+		or { math.max(150, range - 60), math.max(150, range - 220), math.min(firing, 220) }
+	local function in_reach(pt)
+		if #members == 0 then return true end
+		for _, m in ipairs(members) do
+			if H.alive_npc(m) and H.dist2d(pt, Entity.GetAbsOrigin(m)) <= range + 25 then return true end
+		end
+		return false
+	end
+	for _, reach in ipairs(radii) do
+		for _, turn in ipairs({ 0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79 }) do
+			local a = dir + turn
+			local pt = STK.ground(target.x + math.cos(a) * reach, target.y + math.sin(a) * reach, target.z)
+			if H.is_walkable(pt) and STK.clear_line(pt, target) and in_reach(pt) then
+				return pt
+			end
+		end
+	end
+	-- Fallback: still keep point walkable near attack range along direction
+	for _, reach in ipairs(radii) do
+		for _, turn in ipairs({ 0, 0.35, -0.35, 0.7, -0.7 }) do
+			local a = dir + turn
+			local pt = STK.ground(target.x + math.cos(a) * reach, target.y + math.sin(a) * reach, target.z)
+			if H.is_walkable(pt) then return pt end
+		end
+	end
+	return camp.stand_pos
+end
+
+-- Exact BOTinok.lua stack_route.duration + camps.dragTime (+0.65)
+function STK.drag_time(u, camp, members, goal, origin)
+	local ms = STK.ms(u)
+	local hull = STK.hull(u)
+	local box = camp.box or STK.norm_box(nil, camp.pos)
+	local pivot = STK.reverse_turn(u, origin)
+	local elapsed = pivot + math.max(0, H.dist2d(origin, goal) - STK.stop) / ms
+	if #members == 0 then
+		elapsed = math.max(elapsed, H.dist2d(camp.pos, goal) / ms)
+	end
+	for _, m in ipairs(members) do
+		if H.alive_npc(m) then
+			local from = Entity.GetAbsOrigin(m)
+			local size = STK.hull(m)
+			local pace = STK.ms(m)
+			local reach = STK.atk_range(m) + size + hull
+			if STK.in_box(box, goal, reach + STK.stop) then
+				-- Goal still inside ranged neutral's reach, keep walking estimate safe
+				elapsed = math.max(elapsed, H.dist2d(from, goal) / pace + 0.35)
+			else
+				local dx, dy = H.norm2d(goal.x - from.x, goal.y - from.y)
+				local len = STK.edge(box, from, dx, dy, size + STK.stop)
+				local gap = H.dist2d(from, origin)
+				local wait = 0
+				if gap <= reach then
+					wait = math.max(STK.attack_point(m), pivot + (reach - gap) / ms)
+				end
+				elapsed = math.max(elapsed, len / pace + wait)
+			end
+		end
+	end
+	return elapsed + 0.65
+end
+
+-- Exact BOTinok.lua camps.targetFor (survives one max-damage roll)
+function STK.target_for(u, members, origin)
+	if H.muted(u) then return nil end
+	local reach = STK.atk_range(u)
+	local max_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 45
+	local target, best, best_idx = nil, -1, math.huge
+	for _, m in ipairs(members) do
+		if H.alive_npc(m) and not (NPC.IsAttacking and NPC.IsAttacking(m)) and not (NPC.IsRunning and NPC.IsRunning(m)) then
+			local mp = Entity.GetAbsOrigin(m)
+			local reachable = H.dist2d(origin, mp) <= reach + 40
+			if reachable and STK.clear_line(origin, mp) then
+				local rem = Entity.GetHealth(m) - math.ceil(max_dmg)
+				local midx = H.idx(m)
+				if max_dmg > 0 and rem > 0 and (rem > best or (rem == best and midx < best_idx)) then
+					target, best, best_idx = m, rem, midx
+				end
+			end
+		end
+	end
+	if target then return target end
+	-- Relaxed fallback: closest living neutral even if slightly outside strict clear_line
+	for _, m in ipairs(members) do
+		if H.alive_npc(m) then
+			local rem = Entity.GetHealth(m)
+			if rem > best then target, best = m, rem end
+		end
+	end
+	return target
+end
+
+function STK.known_neutrals()
+	local known = {}
+	for _, n in ipairs(NPCs.GetAll() or {}) do
+		if STK.is_neutral_creep(n) then known[H.idx(n)] = true end
+	end
+	return known
+end
+
+function STK.approach(u, stage, members)
+	if not stage or not H.is_walkable(stage) then return nil, nil end
 	local up = Entity.GetAbsOrigin(u)
+	local gap = H.dist2d(up, stage)
+	if gap <= STK.stage_tol then return 0, up end
+	if gap <= 65 and #members > 0 then
+		local r = STK.atk_range(u)
+		for _, m in ipairs(members) do
+			if H.alive_npc(m) and H.dist2d(up, Entity.GetAbsOrigin(m)) <= r then return 0, up end
+		end
+	end
+	return gap / STK.ms(u), stage
+end
+
+function STK.prepare(u, camp, left, clock)
+	local members = STK.members(camp, 0)
+	local anchor = STK.centre(camp, members)
+	local exit = STK.choose_exit(u, camp, members, anchor)
+	if not exit then return nil end
+	local stage = STK.stand(u, camp, members, exit)
+	if not stage then return nil end
+	local arrival, origin = STK.approach(u, stage, members)
+	if not arrival then return nil end
+	local drag = STK.drag_time(u, camp, members, exit, origin)
+	local target = (#members > 0) and STK.target_for(u, members, origin) or nil
+	local delay = target and STK.delay(u, target, origin) or (STK.attack_point(u) + H.ping())
+	-- If we still have plenty of time (left > 12s), allow staging at any camp!
+	if left <= 12 and (arrival + delay + drag) > left + 0.35 then return nil end
+	return {
+		camp = camp, members = members, stage = stage, destination = exit,
+		arrival = arrival, drag = drag, delay = delay, target = target,
+		score = arrival + (camp.team == S.team and 0 or 1200) + ((camp.tier == 3) and 220 or 0),
+	}
+end
+
+function STK.choose(u, used, left, clock)
+	local up = Entity.GetAbsOrigin(u)
+	local best, best_sc = nil, math.huge
+	local camps = STK.camps()
+	-- Pass 1: allied camps preferred (exact BOTinok.lua behavior)
+	for pass = 1, 2 do
+		for _, camp in ipairs(camps) do
+			if (not used[camp.id]) and (not camp.is_farmed) then
+				local team_ok = (pass == 2) or (camp.team == nil) or (camp.team == S.team)
+				if team_ok then
+					local d = H.dist2d(up, camp.pos)
+					if d < best_sc then
+						local plan = STK.prepare(u, camp, left, clock)
+						if plan then
+							local sc = d + (camp.team == S.team and 0 or 900)
+							if sc < best_sc then best = plan; best_sc = sc end
+						end
+					end
+				end
+			end
+		end
+		if best then break end
+	end
+	return best
+end
+
+function STK.run_unit(u, used, cur_min, force_cmd)
+	local idx = H.idx(u)
 	local now = H.now()
-	local dt = H.dota_time()
+	local clock = math.max(0, H.dota_time())
 	if H.should_flee(u, now, 18, 42, nil) then
+		STK.tasks[idx] = nil
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "stkflee", 1.2, nil, true)
 		return
 	end
-	local camp = S.unit_camp[idx]
-	if (not camp) or used[camp.id] then
-		camp = H.pick_camp(up, used, false, cur_min, now)
-		S.unit_camp[idx] = camp
-		S.stack_st[idx] = nil
-	end
-	if not camp or not camp.stand_pos or not camp.pull_pos then return end
-	used[camp.id] = true
+	local spawn = (math.floor(clock / 60) + 1) * 60
+	local left = spawn - clock
+	local task = STK.tasks[idx]
 
-	local sec = (dt >= 0) and (dt % 60) or 0
-	local st = S.stack_st[idx]
-	if (not st) or st.camp_id ~= camp.id or st.min ~= cur_min then
-		st = {
-			camp_id = camp.id, min = cur_min, phase = "wait", aggro_at = 0,
-			stand = camp.stand_pos, exit = camp.pull_pos, hit = false,
-			target = nil, deadline = 0, atk_sent = false, pull_sent = false,
+	-- Expire completed/stale task once spawn observation finishes (spawn + 0.3..2.0s)
+	if task then
+		if task.phase == "drag" and clock >= task.spawn + 0.45 then
+			local spawned = false
+			for _, m in ipairs(STK.members(task.camp, 0)) do
+				if not task.known[H.idx(m)] then spawned = true; break end
+			end
+			if spawned or clock >= task.spawn + STK.spawn_timeout then
+				STK.tasks[idx] = nil
+				task = nil
+			end
+		elseif task.phase ~= "drag" and (clock >= task.spawn or used[task.camp.id]) then
+			STK.tasks[idx] = nil
+			task = nil
+		end
+	end
+
+	-- Plan new stack task if none active
+	if not task then
+		local plan = STK.choose(u, used, left, clock)
+		if not plan then return end
+		task = {
+			camp = plan.camp,
+			camp_id = plan.camp.id,
+			spawn = spawn,
+			phase = "stage",
+			stage = plan.stage,
+			destination = plan.destination,
+			members = plan.members,
+			target = plan.target,
+			trigger = spawn - plan.drag - plan.delay,
+			known = {},
+			atk_sent = false,
+			drag_sent = false,
+			hit = false,
+			deadline = 0,
 		}
-		S.stack_st[idx] = st
+		STK.tasks[idx] = task
 	end
 
-	local neut = H.camp_neutrals(camp)
-	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
-	local is_ranged = atk_r > 240
-	if #neut > 0 and st.phase == "wait" and (not st.routed_cnt or st.routed_cnt ~= #neut) then
-		st.routed_cnt = #neut
-		st.stand, st.exit = H.compute_stack_route(u, camp, neut)
+	used[task.camp.id] = true
+	-- Mirror into S.unit_camp & S.stack_st so H.draw_world renders BOTinok's exact stage/exit/phase
+	S.unit_camp[idx] = {
+		id = task.camp.id, pos = task.camp.pos, tier = task.camp.tier,
+		box = task.camp.box, stand_pos = task.stage, pull_pos = task.destination,
+	}
+	S.stack_st[idx] = { camp_id = task.camp.id, min = cur_min, phase = task.phase }
+
+	local up = Entity.GetAbsOrigin(u)
+	if task.phase == "stage" then
+		local members = STK.members(task.camp, 0)
+		if #members > 0 and #members ~= #(task.members or {}) then
+			local anchor = STK.centre(task.camp, members)
+			local new_exit = STK.choose_exit(u, task.camp, members, anchor)
+			if new_exit then task.destination = new_exit end
+			local new_stage = STK.stand(u, task.camp, members, task.destination)
+			if new_stage then task.stage = new_stage end
+			task.members = members
+		end
+		-- If we are at stage with no visible neutrals yet, walk slightly closer into vision (exact BOTinok.lua)
+		if H.dist2d(up, task.stage) <= 60 and #members == 0 and H.dist2d(task.stage, task.camp.pos) > 260 then
+			task.stage = H.extend2d(task.stage, task.camp.pos, 120)
+		end
+		local arrival, origin = STK.approach(u, task.stage, members)
+		if not arrival then return end
+		local drag = STK.drag_time(u, task.camp, members, task.destination, origin)
+		local target = (#members > 0) and STK.target_for(u, members, origin) or nil
+		local delay = target and STK.delay(u, target, origin) or (STK.attack_point(u) + H.ping())
+		-- Clamp trigger so a weird outlier never pulls too early or too late
+		local raw_trig = task.spawn - drag - delay
+		local min_trig = task.spawn - 8.5
+		local max_trig = task.spawn - 4.5
+		task.trigger = H.clamp(raw_trig, min_trig, max_trig)
+		task.members = members
+
+		-- Move to stage point first
+		if arrival > 0 then
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.stage, "stkstg" .. task.camp_id, 0.9, nil, force_cmd)
+			return
+		end
+		-- Hold outside box until measured trigger time (also wait before 0:50 on minute 0)
+		if clock < 50 or clock < task.trigger then
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkhold" .. task.camp_id, 2.0, nil, force_cmd)
+			return
+		end
+		-- If camp is empty in vision at trigger time, abort & retry next minute
+		if #members == 0 or not target then
+			if clock >= task.spawn - 2.0 then
+				task.phase = "drag"
+				task.known = STK.known_neutrals()
+			end
+			return
+		end
+		-- Issue exact single aggro attack (forced once so prior stkhold never swallows it!)
+		task.target = target
+		task.phase = "aggro"
+		task.aggro_at = now
+		task.deadline = now + delay + 0.35
+		task.known = STK.known_neutrals()
+		task.atk_sent = true
+		task.hit = false
+		S.stack_hits[idx] = nil
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(target), "stkhit" .. task.camp_id, 0.65, target, true)
+		return
 	end
-	local stand_pt = st.stand or camp.stand_pos
-	local exit_pt = st.exit or camp.pull_pos
 
-	-- Reliable Dota 2 pull window (52.0..55.2s) so neutrals never leash back before :00!
-	local atk_pt = (NPC.GetAttackAnimationPoint and NPC.GetAttackAnimationPoint(u)) or 0.42
-	local ms = math.max(220, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
-	local d_stand_camp = H.dist2d(stand_pt, camp.pos)
-	local walk_up = is_ranged and math.max(0, d_stand_camp - atk_r) / ms or math.max(0, d_stand_camp - 140) / ms
-	local flight_t = is_ranged and (math.min(d_stand_camp, atk_r) / 900) or 0.08
-	local base_pull = is_ranged and 53.5 or 53.0
-	local pull_sec = H.clamp(base_pull - walk_up - flight_t * 0.5, 52.0, 55.2)
-
-	-- Reset state at start of every new minute
-	if sec < 44 then
-		st.phase = "wait"
-		st.hit = false
-		st.target = nil
-		st.atk_sent = false
-		st.pull_sent = false
-	end
-
-	-- Before 0:50 on minute 0 (before first neutrals spawn), just walk to stand_pt and wait
-	if dt < 50 then
-		local d_wait = H.dist2d(up, stand_pt)
-		if d_wait > 90 then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
-		else
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, stand_pt, "stkhold" .. camp.id, 2.5, nil, force_cmd)
+	if task.phase == "aggro" then
+		if not (task.target and H.alive_npc(task.target)) then
+			task.phase = "drag"
+			task.drag_sent = true
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.7, nil, true)
+			return
+		end
+		local ph = S.stack_hits[idx]
+		if ph and ph.at >= (task.aggro_at or 0) - 0.05 then task.hit = true end
+		local elapsed = now - (task.aggro_at or now)
+		local ap = STK.attack_point(u)
+		local done = task.hit or (elapsed >= ap + 0.16 and not (NPC.IsAttacking and NPC.IsAttacking(u))) or now >= task.deadline
+		if done then
+			task.phase = "drag"
+			task.drag_sent = true
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.7, nil, true)
 		end
 		return
 	end
 
-	if st.phase == "wait" then
-		if sec >= pull_sec and sec < 57.6 then
-			st.phase = "aggro"
-			st.aggro_at = now
-			st.hit = false
-			st.atk_sent = false
-			st.pull_sent = false
-			st.target = (#neut > 0) and H.pick_stack_target(u, neut, up) or nil
-			st.deadline = now + walk_up + atk_pt + flight_t + 1.1
-			S.stack_hits[idx] = nil
-		else
-			local d_wait = H.dist2d(up, stand_pt)
-			if d_wait > 85 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
-			else
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, stand_pt, "stkhold" .. camp.id, 2.5, nil, force_cmd)
-			end
-			return
-		end
-	end
-
-	if st.phase == "aggro" then
-		local proj_hit = S.stack_hits[idx]
-		if proj_hit and proj_hit.at >= st.aggro_at - 0.05 then
-			st.hit = true
-		end
-		if #neut == 0 then
-			if H.dist2d(up, camp.pos) > 260 and sec < pull_sec + 1.1 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pos, "stkin" .. camp.id, 0.6, nil, false)
-			else
-				st.phase = "pull"
-				st.pull_sent = true
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, true)
-			end
-			return
-		end
-		local tgt = (st.target and H.alive_npc(st.target)) and st.target or H.pick_stack_target(u, neut, up)
-		st.target = tgt
-		local elapsed = now - st.aggro_at
-		local windup_done = st.hit or (st.atk_sent and elapsed >= (atk_pt + 0.16) and (not NPC.IsAttacking(u) or elapsed >= (atk_pt + flight_t + 0.30)))
-		if windup_done or now >= st.deadline or sec >= 57.0 then
-			st.phase = "pull"
-			st.pull_sent = true
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, true)
-		elseif tgt then
-			-- Force ONLY the very first aggro attack so it is NEVER blocked by prior stkhold cooldown!
-			local do_force = (not st.atk_sent)
-			st.atk_sent = true
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.65, tgt, do_force)
-		end
-		return
-	end
-
-	-- phase == "pull": sprint all the way past the enlarged exit point, NEVER fight back!
-	if H.dist2d(up, exit_pt) > 75 then
-		local do_force = (not st.pull_sent)
-		st.pull_sent = true
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.8, nil, do_force)
+	-- phase == "drag": move straight to enlarged exit and hold until spawn confirms
+	if H.dist2d(up, task.destination) > STK.stop then
+		local df = (not task.drag_sent)
+		task.drag_sent = true
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.8, nil, df)
 	else
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, exit_pt, "stkdone" .. camp.id, 2.0, nil, false)
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.destination, "stkdone" .. task.camp_id, 2.0, nil, false)
 	end
+end
+
+function H.run_stack_unit(u, used, cur_min, force_cmd)
+	return STK.run_unit(u, used, cur_min, force_cmd)
 end
 
 function H.run_farm_unit(me, u, used, now, cur_min)
@@ -4963,6 +5404,7 @@ function H.set_all_mode(mode)
 	S.unit_mode = {}
 	S.unit_camp = {}
 	S.stack_st = {}
+	STK.tasks = {}
 	S.flee_st = {}
 	S.int_chase = {}
 	S.sent = {}
@@ -4980,6 +5422,7 @@ function H.set_one_mode(u_idx, mode)
 	S.unit_mode[u_idx] = mode
 	S.unit_camp[u_idx] = nil
 	S.stack_st[u_idx] = nil
+	STK.tasks[u_idx] = nil
 	S.flee_st[u_idx] = nil
 	S.int_chase[u_idx] = nil
 	S.sent[u_idx] = nil
@@ -7133,6 +7576,7 @@ function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
 	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
+	STK.tasks = {}
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil

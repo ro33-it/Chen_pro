@@ -1,3 +1,11 @@
+[v1.4.0]
+ru:
+- Полностью скопирован авто-стак кемпов из BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing), адаптированный под подконтрольных юнитов Чена (модуль STK)
+- Использует JungleCampsManager.camps (фолбэк: Camps.GetAll/FALLBACK_CAMPS), расширение бокса (widest neutral range + hull + 65), проверку коридора/высот, точный delay/reverseTurn/drag_time, выбор цели переживающей удар, подтверждение через OnProjectile и наблюдение за спавном
+en:
+- Copied full auto-stack engine from BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing) adapted to drive Chen's controlled units (STK module)
+- Uses JungleCampsManager.camps (fallback: Camps.GetAll/FALLBACK_CAMPS), enlarged box margin (widest neutral range + hull + 65), corridor/height validation, exact delay/reverseTurn/drag_time, hit-surviving aggro target, OnProjectile confirmation, and spawn observation
+
 [v1.3.6]
 ru:
 - Полностью исправлена функция «Стак»: убрана блокировка до 0:56 (крип сразу идёт на точку ожидания), убран ложный стоп из-за H.camp_box_clear и убрано бегство от врага в 750 ед.
