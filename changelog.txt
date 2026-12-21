@@ -1,3 +1,11 @@
+[v1.3.2]
+ru:
+- Умные стаки (по логике BOTinok.lua): расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар, проверка проходимости/высот и подтверждение выстрела через OnProjectile
+- Умный пуш и фарм: исправлен режим «ВСЕ → Пуш» (теперь идёт на ближайшую линию, а «Макс» — на самую слабую вышку), ожидание союзных крипов перед атакой вышки, гистерезис отхода, память врагов в тумане, анти-оверкилл, защита ластхита Чена и приоритет вардов/томбы/яйца Феникса
+en:
+- Smart stacking (BOTinok.lua logic): enlarged-box exit accounting for ranged neutral attack range, dynamic pull timing from speed/range/windup, aggro target that survives one max hit, terrain/height checks, and OnProjectile swing confirmation
+- Smart push & farm: fixed ALL → Push (now picks nearest lane; Max picks weakest tower), tower-safe pushing (waits for allied wave), retreat hysteresis, fog enemy memory, anti-overkill claims, Chen last-hit protection, and priority on wards/tombstone/Supernova
+
 [v1.3.1]
 ru:
 - Убраны: «Расставить панели», «Панель клавиш», «Уведомления» и раздел «Профили и Логи»

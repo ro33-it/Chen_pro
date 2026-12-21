@@ -1,4 +1,4 @@
--- Chen Pro v1.3.1 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.3.2 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.3.1 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.3.2 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.3.1",
+		chn_upd_status_lbl = "v1.3.2",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.3.1 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.3.2 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.3.1",
+		chn_upd_status_lbl = "v1.3.2",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.3.1",
-	DUP_GUARD_MIN_VER = { 1, 3, 1 },
+	VERSION = "v1.3.2",
+	DUP_GUARD_MIN_VER = { 1, 3, 2 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,15 +876,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Убраны: «Расставить панели», «Панель клавиш», «Уведомления» и раздел «Профили и Логи»",
-			"Оставлены: адаптивная контрастная палитра, плавные анимации и перетягивание панели «ЮНИТЫ ЧЕНА» вне открытого меню, подсказки при наведении (0,45 с), 13 стилей колец и спиральное анти-перекрытие меток",
+			"Умные стаки (по логике BOTinok.lua): расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар и подтверждение выстрела через OnProjectile",
+			"Умный пуш и фарм: исправлен режим «ВСЕ → Пуш» (теперь идёт на ближайшую линию, а «Макс» — на самую слабую вышку), защита от суицида под пустую вышку, гистерезис отхода, память врагов в тумане, анти-оверкилл, сохранение ластхита Чену и приоритет вардов/томбы/яйца Феникса",
 		},
 		en = {
-			"Removed: Arrange panels, Hotkey Panel, Event toasts, and Profiles & Logs section",
-			"Kept: adaptive WCAG contrast palette, smooth animations and open-menu dragging for Chen Units panel, 0.45s hover hints, 13 world ring styles, and spiral anti-overlap labels",
+			"Smart stacking (BOTinok.lua logic): enlarged-box exit accounting for ranged neutral attack range, dynamic pull timing from speed/range/windup, aggro target that survives one max hit, and OnProjectile swing confirmation",
+			"Smart push & farm: fixed ALL → Push (now picks nearest lane; Max picks weakest tower), tower-safe pushing (waits for allied wave), retreat hysteresis, fog enemy memory, anti-overkill claims, Chen last-hit protection, and priority on wards/tombstone/Supernova",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.3.2",
+			ru = {
+				"Улучшено управление юнитами по логике BOTinok.lua: точные стаки, безопасный пуш/фарм, память врагов, гистерезис отхода, анти-оверкилл и приоритет спец-целей",
+			},
+			en = {
+				"Upgraded unit control inspired by BOTinok.lua: accurate stacking, tower-safe push/farm, fog enemy memory, retreat hysteresis, anti-overkill, and special target priority",
+			},
+		},
 		{
 			ver = "v1.3.1",
 			ru = {
@@ -1272,6 +1281,21 @@ local K = {
 		chen_anoint = true,
 		chen_test_of_faith_teleport = true,
 	},
+	SPECIAL_TARGETS = {
+		npc_dota_phoenix_sun = 5,
+		npc_dota_juggernaut_healing_ward = 4,
+		npc_dota_unit_tombstone = 4,
+		npc_dota_pugna_nether_ward = 3,
+		npc_dota_gyrocopter_homing_missile = 3,
+		npc_dota_techies_land_mine = 3,
+		npc_dota_ignis_fatuus = 3,
+		npc_dota_shadow_shaman_ward = 2,
+		npc_dota_lich_ice_spire = 2,
+		npc_dota_unit_roshans_banner = 2,
+		npc_dota_venomancer_plague_ward = 1,
+		npc_dota_zeus_cloud = 1,
+		npc_dota_templar_assassin_psionic_trap = 1,
+	},
 	SPELL_PRIO = {
 		dark_troll_warlord_ensnare = 100,
 		centaur_khan_war_stomp = 96,
@@ -1512,7 +1536,12 @@ local S = {
 	cast_cd = {},
 	unit_mode = {}, -- per-unit override: "follow"|"push"|"push_max"|"stack"|"farm"
 	unit_camp = {},
-	stack_st = {},  -- per-unit 3-phase stack FSM: { camp_id, min, phase, aggro_at }
+	stack_st = {},  -- per-unit 3-phase stack FSM: { camp_id, min, phase, aggro_at, hit, target, deadline, exit, stage }
+	stack_hits = {}, -- per-unit OnProjectile/attack confirmation: { target_idx, at }
+	flee_st = {},   -- per-unit retreat hysteresis: { active, until_t }
+	enemy_mem = {}, -- fog sightings memory: [idx] = { pos, at, speed, unit }
+	tp_arrivals = {}, -- tracked enemy TP landings: [idx] = { pos, until_t }
+	unit_claims = {}, -- anti-overkill reserved HP per target idx within current tick
 	int_chase = {}, -- per-unit sprint-to-cancel-TP lock: { target, until_t }
 	force_mode_tick = false,
 	combo_locked = nil,
@@ -3060,34 +3089,199 @@ function H.pick_lane(me, pos, mode_idx)
 	return best_k
 end
 
-function H.push_units(me, list, now, lane_override, force_cmd)
-	local r = 950
-	local low_first = true
-	local hit_tw = true
-	local flee_hp = 18
-	local pack_t = nil
-	for _, u in ipairs(list) do
-		local up = Entity.GetAbsOrigin(u)
-		if flee_hp > 0 and H.hp_pct(u) <= flee_hp then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "pflee", 1.2, nil, true)
-		else
-			local lk = lane_override or H.pick_lane(me, up, 1)
-			local g_unit, g_pos = H.lane_goal_for(me, lk)
-			local best, bv = nil, nil
-			for _, n in ipairs(NPCs.InRadius(up, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-				if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsWard(n) and not NPC.IsCourier(n) and not (NPC.IsNeutral and NPC.IsNeutral(n)) then
-					local v = low_first and Entity.GetHealth(n) or H.dist2d(up, Entity.GetAbsOrigin(n))
-					if not bv or v < bv then best, bv = n, v end
+function H.special_target_prio(u)
+	if not u then return 0 end
+	local nm = NPC.GetUnitName(u) or ""
+	if nm == "" then return 0 end
+	local p = K.SPECIAL_TARGETS[nm]
+	if p then return p end
+	if nm:find("%d$") then
+		local base = nm:match("^(.-)_?%d+$")
+		if base and K.SPECIAL_TARGETS[base] then return K.SPECIAL_TARGETS[base] end
+	end
+	return 0
+end
+
+function H.is_walkable(pt)
+	if not pt then return false end
+	if not GridNav or type(GridNav.IsTraversable) ~= "function" then return true end
+	local ok, v = pcall(GridNav.IsTraversable, pt)
+	return (not ok) or (v == true)
+end
+
+function H.path_clear_flat(from, to)
+	if not from or not to then return false end
+	local d = H.dist2d(from, to)
+	if d > 100 then
+		for off = 60, d - 60, 60 do
+			local p = H.extend2d(from, to, off)
+			if not H.is_walkable(p) then return false end
+		end
+	end
+	if World and type(World.GetGroundZ) == "function" then
+		local ok1, z1 = pcall(World.GetGroundZ, from.x, from.y)
+		local ok2, z2 = pcall(World.GetGroundZ, to.x, to.y)
+		if ok1 and ok2 and type(z1) == "number" and type(z2) == "number" then
+			if z1 < z2 - 65 then return false end
+		end
+	end
+	return true
+end
+
+function H.danger_score(pos, now)
+	if not pos then return 0 end
+	local score = 0
+	for id, tr in pairs(S.enemies or {}) do
+		if tr.alive and tr.vis and tr.pos and not tr.invuln and not tr.out then
+			local d = H.dist2d(pos, tr.pos)
+			if d < 1450 then
+				score = score + (1 - d / 1450) * 1.6
+			end
+		elseif tr.alive then
+			local mem = S.enemy_mem[id]
+			if mem and mem.pos then
+				local age = now - (mem.at or now)
+				if age >= 0 and age < 18 then
+					local reach = 900 + age * math.min(mem.speed or 320, 360) * 0.7
+					local d = H.dist2d(pos, mem.pos)
+					if d < reach then
+						local wt = math.max(0.22, 1 - age / 24)
+						score = score + (1 - d / reach) * wt
+					end
 				end
 			end
-			if best then
+		end
+	end
+	for _, tp in pairs(S.tp_arrivals or {}) do
+		if tp and tp.pos and now <= (tp.until_t or 0) then
+			local d = H.dist2d(pos, tp.pos)
+			if d < 1500 then score = score + (1 - d / 1500) * 1.2 end
+		end
+	end
+	-- Enemy-side risk grows when enemies are missing from the map
+	if S.threat_state == "DARK" or S.threat_state == "RISK" then
+		local own_f = H.fountain(S.team)
+		local en_f = H.fountain((S.team == Enum.TeamNum.TEAM_RADIANT) and Enum.TeamNum.TEAM_DIRE or Enum.TeamNum.TEAM_RADIANT)
+		local d_own = H.dist2d(pos, own_f)
+		local d_en = H.dist2d(pos, en_f)
+		local depth = d_own / math.max(1, d_own + d_en)
+		if depth > 0.52 then
+			score = score + (depth - 0.52) * ((S.threat_state == "DARK") and 1.35 or 0.7)
+		end
+	end
+	return score
+end
+
+function H.should_flee(u, now, enter_hp, exit_hp, threat_rad)
+	local idx = H.idx(u)
+	local hp = H.hp_pct(u)
+	local up = Entity.GetAbsOrigin(u)
+	local st = S.flee_st[idx]
+	local en_cnt = threat_rad and H.count_enemies(up, threat_rad) or 0
+	if st and st.active then
+		if hp >= exit_hp and en_cnt == 0 and now >= (st.until_t or 0) then
+			S.flee_st[idx] = nil
+			return false
+		end
+		return true
+	end
+	if hp <= enter_hp or (threat_rad and en_cnt > 0) then
+		S.flee_st[idx] = { active = true, until_t = now + 1.8 }
+		return true
+	end
+	return false
+end
+
+function H.tower_tanked(me, tw)
+	if not tw or not H.alive_npc(tw) then return true end
+	local hp_r = Entity.GetHealth(tw) / math.max(1, Entity.GetMaxHealth(tw))
+	if hp_r < 0.18 then return true end
+	local tp = Entity.GetAbsOrigin(tw)
+	local allies = 0
+	for _, n in ipairs(NPCs.InRadius(tp, 820, S.team, Enum.TeamType.TEAM_FRIEND, true, true) or {}) do
+		if H.alive_npc(n) and not NPC.IsStructure(n) and not NPC.IsWard(n) and not NPC.IsCourier(n)
+			and (NPC.IsLaneCreep(n) or (NPC.IsHero(n) and not NPC.IsIllusion(n))) then
+			allies = allies + 1
+			if allies >= 2 then return true end
+		end
+	end
+	return false
+end
+
+function H.push_units(me, list, now, lane_override, force_cmd)
+	local r = 980
+	local pack_t = nil
+	local mp = Entity.GetAbsOrigin(me)
+	local chen_r = (NPC.GetAttackRange and NPC.GetAttackRange(me)) or 650
+	local chen_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(me)) or 55
+	local lane_mode = (lane_override == "max") and 1 or 0
+	local forced_lk = (lane_override and lane_override ~= "max") and lane_override or nil
+	local claims = S.unit_claims
+	for _, u in ipairs(list) do
+		local up = Entity.GetAbsOrigin(u)
+		if H.should_flee(u, now, 18, 42, nil) then
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "pflee", 1.2, nil, true)
+		else
+			local lk = forced_lk or H.pick_lane(me, up, lane_mode)
+			local g_unit, g_pos = H.lane_goal_for(me, lk)
+			local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 40
+			-- Priority: special wards/tombstone/egg -> enemy lane creeps (avoid overkill & Chen last-hit)
+			local best, best_sc = nil, -1e9
+			for _, n in ipairs(NPCs.InRadius(up, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+				if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsCourier(n) and not (NPC.IsNeutral and NPC.IsNeutral(n)) then
+					local sp = H.special_target_prio(n)
+					local is_ward = NPC.IsWard and NPC.IsWard(n)
+					if sp > 0 or not is_ward then
+						local nid = H.idx(n)
+						local hp = Entity.GetHealth(n)
+						local rem = hp - (claims[nid] or 0)
+						if sp > 0 or rem > 0 or #list == 1 then
+							local np = Entity.GetAbsOrigin(n)
+							local d = H.dist2d(up, np)
+							local sc = 0
+							if sp > 0 then
+								sc = 4000 + sp * 400 - d * 0.5
+							elseif NPC.IsHero(n) then
+								sc = 900 - d * 0.6 - hp * 0.25
+							else
+								-- Keep Chen's last-hit if Chen is standing nearby
+								local protect_cs = (H.dist2d(mp, np) <= chen_r + 140) and (hp <= chen_dmg * 1.15)
+								if protect_cs and rem <= chen_dmg then
+									sc = -500
+								else
+									sc = 600 - math.max(0, rem) * 0.45 - d * 0.35
+								end
+							end
+							if sc > best_sc then best_sc = sc; best = n end
+						end
+					end
+				end
+			end
+			if best and best_sc > 0 then
 				pack_t = pack_t or best
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. H.idx(best), 1.0, best, force_cmd)
+				local bid = H.idx(best)
+				claims[bid] = (claims[bid] or 0) + u_dmg
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. bid, 1.0, best, force_cmd)
 			elseif g_pos then
-				if hit_tw and g_unit and H.alive_npc(g_unit) and H.dist2d(up, g_pos) <= r then
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 2.0, g_unit, force_cmd)
+				local d_tw = H.dist2d(up, g_pos)
+				if g_unit and H.alive_npc(g_unit) and d_tw <= r + 140 then
+					if H.tower_tanked(me, g_unit) then
+						if d_tw <= r then
+							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 1.8, g_unit, force_cmd)
+						else
+							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.4, nil, force_cmd)
+						end
+					else
+						-- Wait safely outside tower range until allied lane wave tanks it
+						local wait_pt = H.extend2d(g_pos, H.fountain(S.team), 930)
+						if H.dist2d(up, wait_pt) > 130 then
+							H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wait_pt, "pwait" .. H.cell(wait_pt), 1.2, nil, force_cmd)
+						else
+							H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, wait_pt, "phold", 1.6, nil, false)
+						end
+					end
 				else
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.5, nil, true)
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.5, nil, force_cmd or (d_tw > 1200))
 				end
 			end
 		end
@@ -3113,7 +3307,14 @@ function H.formation(me, list, r)
 	for k = 1, n do
 		local u = list[(S.rr + k - 1) % n + 1]
 		local slot = H.slot_of(u)
-		local p = H.turned(pos, dx, dy, math.pi + ((slot - 0.5) / K.SLOTS - 0.5) * math.pi * 1.4, r)
+		local base_ang = math.pi + ((slot - 0.5) / K.SLOTS - 0.5) * math.pi * 1.4
+		local p = H.turned(pos, dx, dy, base_ang, r)
+		if not H.is_walkable(p) then
+			for _, off in ipairs({ 0.35, -0.35, 0.7, -0.7, 1.05, -1.05 }) do
+				local cand = H.turned(pos, dx, dy, base_ang + off, r)
+				if H.is_walkable(cand) then p = cand; break end
+			end
+		end
 		if H.dist2d(Entity.GetAbsOrigin(u), p) > 220 then
 			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, p, "f" .. H.cell(p), 1.2)
 		end
@@ -3221,26 +3422,163 @@ function H.load_camps()
 	S.camps_loaded = true
 end
 
+function H.camp_box_edge(box, pt, dx, dy, margin)
+	local ex = (dx > 0) and (box.max_x - pt.x) or (pt.x - box.min_x)
+	local ey = (dy > 0) and (box.max_y - pt.y) or (pt.y - box.min_y)
+	local tx = (math.abs(dx) > 1e-5) and ((ex + margin) / math.abs(dx)) or math.huge
+	local ty = (math.abs(dy) > 1e-5) and ((ey + margin) / math.abs(dy)) or math.huge
+	return math.min(tx, ty)
+end
+
 function H.camp_neutrals(camp)
 	local res = {}
 	if not camp or not camp.pos then return res end
-	for _, n in ipairs(NPCs.InRadius(camp.pos, 520, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
+	for _, n in ipairs(NPCs.InRadius(camp.pos, 600, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
 		if H.alive_npc(n) and (NPC.IsNeutral and NPC.IsNeutral(n)) and not (NPC.IsRoshan and NPC.IsRoshan(n)) then
-			res[#res + 1] = n
+			local np = Entity.GetAbsOrigin(n)
+			if (not camp.box) or H.in_camp_box(np, camp.box, 140) or H.dist2d(np, camp.pos) <= 440 then
+				res[#res + 1] = n
+			end
 		end
 	end
 	return res
 end
 
-function H.pick_camp(pos, used, for_farm, cur_min)
+function H.camp_box_clear(camp, members, leaving_u)
+	if not camp or not camp.box then return true end
+	local skip = {}
+	if leaving_u then skip[H.idx(leaving_u)] = true end
+	for _, m in ipairs(members or {}) do skip[H.idx(m)] = true end
+	for _, n in ipairs(NPCs.InRadius(camp.pos, 560, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
+		if H.alive_npc(n) and not skip[H.idx(n)] and not NPC.IsStructure(n) and H.in_camp_box(Entity.GetAbsOrigin(n), camp.box, 0) then
+			return false
+		end
+	end
+	for _, n in ipairs(NPCs.InRadius(camp.pos, 560, S.team, Enum.TeamType.TEAM_FRIEND, false, false) or {}) do
+		if H.alive_npc(n) and not skip[H.idx(n)] and not NPC.IsStructure(n) and H.in_camp_box(Entity.GetAbsOrigin(n), camp.box, 0) then
+			return false
+		end
+	end
+	return true
+end
+
+function H.compute_stack_route(u, camp, members)
+	local stop_r = 65
+	local box = camp.box or { min_x = camp.pos.x - 360, min_y = camp.pos.y - 360, max_x = camp.pos.x + 360, max_y = camp.pos.y + 360 }
+	local fpos = H.fountain(S.team)
+	local u_hull = (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 24
+	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
+	-- Average living neutral position as camp anchor
+	local cx, cy, cz, ncnt = camp.pos.x, camp.pos.y, camp.pos.z or 128, 0
+	local widest = 120
+	for _, m in ipairs(members or {}) do
+		if H.alive_npc(m) then
+			local mp = Entity.GetAbsOrigin(m)
+			cx, cy, cz, ncnt = cx + mp.x, cy + mp.y, cz + (mp.z or 128), ncnt + 1
+			local mh = (NPC.GetHullRadius and NPC.GetHullRadius(m)) or 24
+			local mr = (NPC.GetAttackRange and NPC.GetAttackRange(m)) or 100
+			if mr + mh > widest then widest = mr + mh end
+		end
+	end
+	local anchor = (ncnt > 0) and Vector((cx - camp.pos.x) / ncnt, (cy - camp.pos.y) / ncnt, (cz - (camp.pos.z or 128)) / ncnt) or camp.pos
+	-- Enlarge box by stop + hull + widest neutral attack range so ranged neutrals leave the spawn box!
+	local margin = stop_r + u_hull + widest + 10
+	local best_exit, best_stand, best_sc = nil, nil, math.huge
+	local stand_d = (atk_r <= 200) and math.max(125, atk_r) or math.max(160, atk_r - 55)
+	for i = 0, 15 do
+		local a = i * (math.pi / 8)
+		local dx, dy = math.cos(a), math.sin(a)
+		local ext = math.max(H.camp_box_edge(box, anchor, dx, dy, margin), atk_r + stop_r + u_hull)
+		ext = math.min(ext, 1180)
+		local goal = Vector(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
+		if H.is_walkable(goal) and H.path_clear_flat(anchor, goal) then
+			-- Find a stand point right inside this creep's attack range (outside box if ranged)
+			local st = nil
+			for _, rd in ipairs({ stand_d, math.max(125, stand_d - 90), math.min(atk_r, stand_d + 40) }) do
+				local sp = Vector(anchor.x + dx * rd, anchor.y + dy * rd, anchor.z)
+				if H.is_walkable(sp) and H.path_clear_flat(sp, anchor) then
+					if atk_r <= 240 or not H.in_camp_box(sp, box, 15) then
+						st = sp; break
+					elseif not st then
+						st = sp
+					end
+				end
+			end
+			if st then
+				local sc = ext + H.dist2d(goal, fpos) * 0.25 + (H.in_camp_box(st, box, 0) and 420 or 0)
+				if sc < best_sc then best_sc = sc; best_exit = goal; best_stand = st end
+			end
+		end
+	end
+	if not best_exit then
+		return camp.stand_pos, camp.pull_pos
+	end
+	return best_stand or camp.stand_pos, best_exit
+end
+
+function H.calc_stack_drag_time(u, camp, members, exit_pos, origin)
+	local ms = math.max(200, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
+	local box = camp.box or { min_x = camp.pos.x - 360, min_y = camp.pos.y - 360, max_x = camp.pos.x + 360, max_y = camp.pos.y + 360 }
+	local u_hull = (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 24
+	local stop_r = 65
+	local pivot = 0.25
+	local elapsed = pivot + math.max(0, H.dist2d(origin, exit_pos) - stop_r) / ms
+	for _, m in ipairs(members or {}) do
+		if H.alive_npc(m) then
+			local mp = Entity.GetAbsOrigin(m)
+			local mh = (NPC.GetHullRadius and NPC.GetHullRadius(m)) or 24
+			local mm = math.max(180, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(m)) or 270)
+			local mr = ((NPC.GetAttackRange and NPC.GetAttackRange(m)) or 100) + mh + u_hull
+			local dx, dy = H.norm2d(exit_pos.x - mp.x, exit_pos.y - mp.y)
+			local len = H.camp_box_edge(box, mp, dx, dy, mh + stop_r)
+			local wait = 0
+			local gap = H.dist2d(mp, origin)
+			if gap <= mr then
+				wait = math.max(0.35, pivot + (mr - gap) / ms)
+			end
+			elapsed = math.max(elapsed, len / mm + wait)
+		end
+	end
+	return elapsed + 0.65
+end
+
+function H.pick_stack_target(u, members, origin)
+	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
+	local max_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 45
+	local best, best_rem = nil, -1
+	for _, m in ipairs(members or {}) do
+		if H.alive_npc(m) and not NPC.IsAttacking(m) then
+			local mp = Entity.GetAbsOrigin(m)
+			if H.dist2d(origin, mp) <= atk_r + 65 then
+				local rem = Entity.GetHealth(m) - math.ceil(max_dmg)
+				-- Prefer a target that survives one max hit so aggro always connects reliably
+				if rem > 0 and rem > best_rem then
+					best, best_rem = m, rem
+				end
+			end
+		end
+	end
+	if best then return best end
+	-- Fallback: highest HP living neutral in camp
+	for _, m in ipairs(members or {}) do
+		if H.alive_npc(m) then
+			local hp = Entity.GetHealth(m)
+			if hp > best_rem then best, best_rem = m, hp end
+		end
+	end
+	return best
+end
+
+function H.pick_camp(pos, used, for_farm, cur_min, now)
 	H.load_camps()
+	local t_now = now or H.now()
 	local best, bsc = nil, math.huge
 	for _, c in ipairs(S.camps) do
 		if not used[c.id] then
 			if for_farm and S.camp_cleared[c.id] == cur_min then goto next_c end
 			local d = H.dist2d(pos, c.pos)
-			local en = H.count_enemies(c.pos, 900)
-			if en > 0 then d = d + 3500 end
+			local dng = H.danger_score(c.pos, t_now)
+			if dng > 0.35 then d = d + dng * 3200 end
 			if c.tier == 3 and for_farm then d = d + 350 end
 			if d < bsc then bsc = d; best = c end
 		end
@@ -3254,12 +3592,14 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	local up = Entity.GetAbsOrigin(u)
 	local now = H.now()
 	local dt = H.dota_time()
-	if dt < 56 then
+	if dt < 56 then return end
+	if H.should_flee(u, now, 18, 42, 750) then
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "stkflee", 1.2, nil, true)
 		return
 	end
 	local camp = S.unit_camp[idx]
 	if (not camp) or used[camp.id] then
-		camp = H.pick_camp(up, used, false, cur_min)
+		camp = H.pick_camp(up, used, false, cur_min, now)
 		S.unit_camp[idx] = camp
 		S.stack_st[idx] = nil
 	end
@@ -3269,87 +3609,105 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	local sec = dt % 60
 	local st = S.stack_st[idx]
 	if (not st) or st.camp_id ~= camp.id or st.min ~= cur_min then
-		st = { camp_id = camp.id, min = cur_min, phase = "wait", aggro_at = 0 }
+		st = { camp_id = camp.id, min = cur_min, phase = "wait", aggro_at = 0, stand = camp.stand_pos, exit = camp.pull_pos, hit = false, target = nil, deadline = 0 }
 		S.stack_st[idx] = st
 	end
 
+	local neut = H.camp_neutrals(camp)
 	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
-	local is_ranged = atk_r > 250
-	local ms = math.max(240, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
-	local base_sec = 53
-	-- Adjust pull second for ranged projectile vs melee walk time from stand_pos to camp
-	local pull_sec = base_sec + (is_ranged and 0.45 or -0.35)
-	if ms < 295 then pull_sec = pull_sec - 0.35 end
-	pull_sec = H.clamp(pull_sec, 49.0, 56.2)
+	local is_ranged = atk_r > 240
+	if #neut > 0 and st.phase == "wait" and (not st.routed_cnt or st.routed_cnt ~= #neut) then
+		st.routed_cnt = #neut
+		st.stand, st.exit = H.compute_stack_route(u, camp, neut)
+	end
+	local stand_pt = st.stand or camp.stand_pos
+	local exit_pt = st.exit or camp.pull_pos
 
-	if sec < 45 then
+	-- Compute dynamic pull trigger time (60 - drag_time - attack_delay) instead of hardcoded 53s
+	local atk_pt = (NPC.GetAttackAnimationPoint and NPC.GetAttackAnimationPoint(u)) or 0.42
+	local drag_t = (#neut > 0) and H.calc_stack_drag_time(u, camp, neut, exit_pt, stand_pt) or 5.8
+	local flight_t = is_ranged and (H.dist2d(stand_pt, camp.pos) / 900) or 0.12
+	local pull_sec = H.clamp(60 - drag_t - atk_pt - flight_t, 48.0, 56.4)
+
+	if sec < 44 then
 		st.phase = "wait"
+		st.hit = false
+		st.target = nil
 	end
 
 	if st.phase == "wait" then
-		if sec >= pull_sec and sec < 57.8 then
+		if sec >= pull_sec and sec < 57.6 then
+			if #neut > 0 and not H.camp_box_clear(camp, neut, u) then
+				-- Spawn box blocked by another unit: hold outside instead of wasting pull
+				if H.dist2d(up, stand_pt) > 95 then
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd)
+				end
+				return
+			end
 			st.phase = "aggro"
 			st.aggro_at = now
+			st.hit = false
+			st.target = (#neut > 0) and H.pick_stack_target(u, neut, up) or nil
+			st.deadline = now + atk_pt + flight_t + 0.85
+			S.stack_hits[idx] = nil
 		else
-			local d_wait = H.dist2d(up, camp.stand_pos)
-			if d_wait > 95 then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.stand_pos, "stkwait" .. camp.id, 1.0, nil, force_cmd or (d_wait > 260))
+			local d_wait = H.dist2d(up, stand_pt)
+			if d_wait > 75 then
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, stand_pt, "stkwait" .. camp.id, 1.0, nil, force_cmd or (d_wait > 240))
 			else
-				-- Hold position outside spawn box so creep NEVER auto-attacks early or blocks spawn!
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, camp.stand_pos, "stkhold" .. camp.id, 3.0, nil, force_cmd)
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, stand_pt, "stkhold" .. camp.id, 2.5, nil, force_cmd)
 			end
 			return
 		end
 	end
 
 	if st.phase == "aggro" then
-		local neut = H.camp_neutrals(camp)
+		local proj_hit = S.stack_hits[idx]
+		if proj_hit and proj_hit.at >= st.aggro_at - 0.05 then
+			st.hit = true
+		end
 		if #neut == 0 then
-			-- No vision or camp empty: run close to trigger spawn check, then pull
 			if H.dist2d(up, camp.pos) > 260 and sec < pull_sec + 1.0 then
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pos, "stkin" .. camp.id, 0.5, nil, true)
 			else
 				st.phase = "pull"
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pull_pos, "stkpull" .. camp.id, 0.5, nil, true)
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.4, nil, true)
 			end
 			return
 		end
-		table.sort(neut, function(a, b) return H.dist2d(up, Entity.GetAbsOrigin(a)) < H.dist2d(up, Entity.GetAbsOrigin(b)) end)
-		local tgt = neut[1]
-		local d_tgt = H.dist2d(up, Entity.GetAbsOrigin(tgt))
-		local hit_started = NPC.IsAttacking(u) and (now - st.aggro_at) >= 0.18
-		if hit_started or (now - st.aggro_at) >= 0.65 or (d_tgt <= (is_ranged and (atk_r - 15) or 190) and (now - st.aggro_at) >= 0.25) or sec >= 56.8 then
+		local tgt = (st.target and H.alive_npc(st.target)) and st.target or H.pick_stack_target(u, neut, up)
+		st.target = tgt
+		local elapsed = now - st.aggro_at
+		-- NEVER cancel the aggro windup before projectile launch or full attack point elapses!
+		local windup_done = st.hit or (elapsed >= (atk_pt + 0.16) and (not NPC.IsAttacking(u) or elapsed >= (atk_pt + flight_t + 0.25)))
+		if windup_done or now >= st.deadline or sec >= 57.0 then
 			st.phase = "pull"
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pull_pos, "stkpull" .. camp.id, 0.5, nil, true)
-		else
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.8, tgt, true)
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.4, nil, true)
+		elseif tgt then
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "stkhit" .. camp.id, 0.65, tgt, false)
 		end
 		return
 	end
 
-	-- phase == "pull": sprint all the way out of spawn box, NEVER fight back!
-	if H.dist2d(up, camp.pull_pos) > 95 then
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, camp.pull_pos, "stkpull" .. camp.id, 0.6, nil, true)
+	-- phase == "pull": sprint all the way past the enlarged exit point, NEVER fight back!
+	if H.dist2d(up, exit_pt) > 70 then
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, exit_pt, "stkpull" .. camp.id, 0.5, nil, true)
 	else
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, camp.pull_pos, "stkdone" .. camp.id, 2.0, nil, false)
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, exit_pt, "stkdone" .. camp.id, 2.0, nil, false)
 	end
 end
 
 function H.run_farm_unit(me, u, used, now, cur_min)
 	local idx = H.idx(u)
 	local up = Entity.GetAbsOrigin(u)
-	local flee_hp = 22
-	if flee_hp > 0 and H.hp_pct(u) <= flee_hp then
+	if H.should_flee(u, now, 22, 48, 850) then
 		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmflee", 1.2, nil, true)
 		return
 	end
-	if H.count_enemies(up, 850) > 0 then
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmsafe", 1.0, nil, true)
-		return
-	end
 	local camp = S.unit_camp[idx]
-	if (not camp) or used[camp.id] or S.camp_cleared[camp.id] == cur_min then
-		camp = H.pick_camp(up, used, true, cur_min)
+	local camp_dng = camp and H.danger_score(camp.pos, now) or 0
+	if (not camp) or used[camp.id] or S.camp_cleared[camp.id] == cur_min or camp_dng > 0.75 then
+		camp = H.pick_camp(up, used, true, cur_min, now)
 		S.unit_camp[idx] = camp
 	end
 	if not camp then return end
@@ -3357,15 +3715,29 @@ function H.run_farm_unit(me, u, used, now, cur_min)
 	local neut = H.camp_neutrals(camp)
 	local d = H.dist2d(up, camp.pos)
 	if #neut > 0 then
-		table.sort(neut, function(a, b) return Entity.GetHealth(a) < Entity.GetHealth(b) end)
+		local claims = S.unit_claims
+		local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 40
+		table.sort(neut, function(a, b)
+			local ra = Entity.GetHealth(a) - (claims[H.idx(a)] or 0)
+			local rb = Entity.GetHealth(b) - (claims[H.idx(b)] or 0)
+			return ra < rb
+		end)
 		local tgt = neut[1]
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "frmhit" .. H.idx(tgt), 1.0, tgt)
-		H.cast_creep_spells(me, { u }, tgt, now, true)
-	elseif d < 280 then
+		for _, cand in ipairs(neut) do
+			if (Entity.GetHealth(cand) - (claims[H.idx(cand)] or 0)) > 0 then tgt = cand; break end
+		end
+		local tid = H.idx(tgt)
+		claims[tid] = (claims[tid] or 0) + u_dmg
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "frmhit" .. tid, 1.0, tgt)
+		-- Only cast farm AoE/nuke spells when camp has >= 2 creeps or a tanky creep
+		if #neut >= 2 or Entity.GetHealth(tgt) >= 220 then
+			H.cast_creep_spells(me, { u }, tgt, now, true)
+		end
+	elseif d < 220 then
 		S.camp_cleared[camp.id] = cur_min
 		S.unit_camp[idx] = nil
 	else
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, camp.pos, "frmmv" .. camp.id, 1.5, nil, true)
+		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, camp.pos, "frmmv" .. camp.id, 1.5, nil, d > 900)
 	end
 end
 
@@ -3627,7 +3999,15 @@ function H.update_trackers(me, now)
 					tot_a = tot_a + 1
 					if rec.vis and pos then
 						vis_a = vis_a + 1
+						local spd = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(h)) or 320
+						S.enemy_mem[id] = { pos = pos, at = now, speed = spd, unit = h }
 					end
+					if (not dorm) and pos and NPC.HasModifier(h, "modifier_teleporting") then
+						S.tp_arrivals[id] = { pos = pos, until_t = now + 3.5 }
+					end
+				else
+					S.enemy_mem[id] = nil
+					S.tp_arrivals[id] = nil
 				end
 			end
 		end
@@ -3641,6 +4021,12 @@ function H.update_trackers(me, now)
 
 	for k, p in pairs(S.projs) do
 		if now > (p.impact_at or 0) + 0.3 then S.projs[k] = nil end
+	end
+	for id, tp in pairs(S.tp_arrivals) do
+		if now > (tp.until_t or 0) then S.tp_arrivals[id] = nil end
+	end
+	for id, sh in pairs(S.stack_hits) do
+		if now > (sh.at or 0) + 4.0 then S.stack_hits[id] = nil end
 	end
 end
 
@@ -4407,6 +4793,7 @@ function H.tick_creeps(me, now)
 		S.stack_st = {}
 	end
 	local used_camps = {}
+	S.unit_claims = {}
 	local auto_list = {}
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
@@ -4420,7 +4807,7 @@ function H.tick_creeps(me, now)
 			if um == "push" then
 				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), force_cmd)
 			elseif um == "push_max" then
-				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 1), force_cmd)
+				H.push_units(me, { u }, now, "max", force_cmd)
 			elseif um == "stack" then
 				H.run_stack_unit(u, used_camps, cur_min, force_cmd)
 			elseif um == "farm" then
@@ -4436,7 +4823,7 @@ function H.tick_creeps(me, now)
 		return
 	end
 	if S.mode == "push_max" then
-		S.active_target = H.push_units(me, auto_list, now, H.pick_lane(me, Entity.GetAbsOrigin(me), 1), force_cmd)
+		S.active_target = H.push_units(me, auto_list, now, "max", force_cmd)
 		return
 	end
 	if S.mode == "stack" then
@@ -6352,10 +6739,18 @@ end
 function script.OnProjectile(proj)
 	if not proj then return end
 	local now = H.now()
-	-- Track Chen's own attack projectile launch for exact Hit & Run / Kite backswing cancelling
+	-- Track Chen's own and controlled creeps' attack projectile launch (for Hit & Run + stack aggro confirmation)
 	local me = H.local_chen()
-	if me and proj.source and H.same(proj.source, me) and (proj.isAttack == true or (proj.isAttack == nil and proj.ability == nil)) then
-		S.last_atk_launch_at = now
+	local is_atk = (proj.isAttack == true or (proj.isAttack == nil and proj.ability == nil))
+	if me and proj.source and is_atk then
+		if H.same(proj.source, me) then
+			S.last_atk_launch_at = now
+		else
+			local sid = H.idx(proj.source)
+			if S.units_map[sid] then
+				S.stack_hits[sid] = { target_idx = proj.target and H.idx(proj.target) or -1, at = now }
+			end
+		end
 	end
 	if not proj.target then return end
 	local tid = H.idx(proj.target)
@@ -6520,6 +6915,7 @@ end
 function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
+	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims = {}, {}, {}, {}, {}
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
