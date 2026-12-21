@@ -1,3 +1,11 @@
+[v1.3.4]
+ru:
+- В режимах «Пуш» и «Макс» крипы теперь идут вместе с пачкой своей стороны (на 260 ед. за передним союзным крипом, не бегут вперёд в соло и не умирают под вышкой без волны)
+- Автоопределение стороны (Radiant / Dire) с автосбросом кэша вышек и волн при смене команды; точный выбор линии по диагонали карты (top/mid/bot), а «Макс» учитывает прогресс союзной волны
+en:
+- Push and Max modes now escort your team's allied lane creep wave (260u behind front creep, never rushing solo into enemy towers without a wave)
+- Automatic Radiant/Dire side detection with team-safe tower/wave caches; accurate lane classification (top/mid/bot), and Max prioritizes lanes where your allied wave is furthest ahead
+
 [v1.3.3]
 ru:
 - Исправлен конфликт между общим режимом «ВСЕ» и отдельными приказами юнитам: индивидуальный «Строй» теперь явно хранится и не перезаписывается общим режимом, а Комбо/Харасс не дёргают юнитов на Пуш/Макс/Стак/Фарм

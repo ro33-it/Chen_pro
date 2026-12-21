@@ -1,4 +1,4 @@
--- Chen Pro v1.3.3 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.3.4 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.3.3 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.3.4 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.3.3",
+		chn_upd_status_lbl = "v1.3.4",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.3.3 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.3.4 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.3.3",
+		chn_upd_status_lbl = "v1.3.4",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.3.3",
-	DUP_GUARD_MIN_VER = { 1, 3, 3 },
+	VERSION = "v1.3.4",
+	DUP_GUARD_MIN_VER = { 1, 3, 4 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,17 +876,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен конфликт между общим режимом «ВСЕ» и отдельными приказами юнитам: индивидуальный «Строй» теперь явно хранится и не перезаписывается общим режимом, а Комбо/Харасс больше не дёргают юнитов на Пуш/Макс/Стак/Фарм",
-			"Убран спам forced-приказами при дальнем переходе (раньше съедал весь бюджет Humanizer и заставлял других крипов стоять на месте) + добавлен гарантированный пер-юнитный флаг S.force_one (не теряется если тик заблокирован Humanizer)",
-			"Переключение режима теперь мгновенно сбрасывает старый флаг отхода (flee_st) и погони за TP (int_chase); добавлен фолбэк на фонтан врага в Пуше",
+			"В режимах «Пуш» и «Макс» крипы теперь идут вместе с пачкой своей стороны (за передним союзным крипом на 260 ед., не бегут вперёд в соло и не умирают под вышкой без волны)",
+			"Автоопределение стороны (Radiant / Dire) с автосбросом кэша вышек и волн при смене команды; точный выбор линии по координатам карты (top/mid/bot), а «Макс» учитывает прогресс союзной волны",
 		},
 		en = {
-			"Fixed conflict between global ALL mode and per-unit overrides: individual Follow is now stored explicitly instead of falling back to ALL, and Combo/Harass no longer hijack units assigned to Push/Max/Stack/Farm",
-			"Removed per-tick forced order spam on long walks (was draining Humanizer budget and starving other creeps) and replaced global force flag with per-unit S.force_one (never dropped when a tick is blocked)",
-			"Switching a unit's mode now clears stale flee/TP-chase locks immediately; added enemy fountain fallback in Push when no tower is found",
+			"Push and Max modes now escort your team's allied lane creep wave (260u behind front creep, never rushing solo into enemy towers without a wave)",
+			"Automatic Radiant/Dire side detection with team-safe tower/wave caches; accurate lane classification (top/mid/bot), and Max prioritizes lanes where your allied wave is furthest ahead",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.3.4",
+			ru = {
+				"Пуш и Макс теперь ведут крипов с пачкой своей стороны (Radiant/Dire) с точным определением стороны и линии",
+			},
+			en = {
+				"Push and Max now escort your team's lane wave with automatic Radiant/Dire side and lane detection",
+			},
+		},
 		{
 			ver = "v1.3.3",
 			ru = {
@@ -1569,6 +1576,9 @@ local S = {
 	guard_t = 0,
 	goal_t = 0,
 	goal_cache = {},
+	wave_cache = {},
+	wave_cache_t = 0,
+	wave_team = nil,
 	-- Jungle Camps (for Auto-Stack / Auto-Farm)
 	camps = {},
 	camps_loaded = false,
@@ -3056,11 +3066,106 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 	end
 end
 
+function H.enemy_team(team)
+	local t = team or S.team
+	return (t == Enum.TeamNum.TEAM_RADIANT) and Enum.TeamNum.TEAM_DIRE or Enum.TeamNum.TEAM_RADIANT
+end
+
+function H.ensure_team(me)
+	local t = (me and Entity.GetTeamNum and Entity.GetTeamNum(me)) or S.team
+	if t == Enum.TeamNum.TEAM_RADIANT or t == Enum.TeamNum.TEAM_DIRE then
+		if S.wave_team ~= t then
+			S.team = t
+			S.wave_team = t
+			S.goal_cache = {}
+			S.wave_cache = {}
+			S.wave_cache_t = 0
+		end
+	end
+	return S.team
+end
+
+function H.lane_key_of(pos)
+	if not pos then return "mid" end
+	-- Symmetric for both Radiant and Dire on Dota 2 diagonal map
+	local diff = pos.y - pos.x
+	if diff >= 2600 then return "top" end
+	if diff <= -2600 then return "bot" end
+	return "mid"
+end
+
+function H.refresh_wave_cache(me, now)
+	local team = H.ensure_team(me)
+	if S.wave_cache_t > 0 and now < S.wave_cache_t then return S.wave_cache end
+	S.wave_cache_t = now + 0.35
+	local own_f = H.fountain(team)
+	local by_lane = { top = {}, mid = {}, bot = {} }
+	local furthest = { top = nil, mid = nil, bot = nil }
+	local furthest_d = { top = -1, mid = -1, bot = -1 }
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if H.alive_npc(u) and Entity.IsSameTeam(u, me) and NPC.IsLaneCreep and NPC.IsLaneCreep(u)
+			and not (NPC.IsNeutral and NPC.IsNeutral(u))
+			and not (NPC.IsSummoned and NPC.IsSummoned(u))
+			and not (NPC.IsIllusion and NPC.IsIllusion(u)) then
+			local p = Entity.GetAbsOrigin(u)
+			if p then
+				local lk = H.lane_key_of(p)
+				local d_f = H.dist2d(p, own_f)
+				local bucket = by_lane[lk]
+				bucket[#bucket + 1] = { u = u, p = p, d_f = d_f }
+				if d_f > furthest_d[lk] then
+					furthest_d[lk] = d_f
+					furthest[lk] = p
+				end
+			end
+		end
+	end
+	local out = {}
+	for _, lk in ipairs({ "top", "mid", "bot" }) do
+		local fp = furthest[lk]
+		if fp then
+			local sx, sy, sz, cnt = 0, 0, 0, 0
+			for _, it in ipairs(by_lane[lk]) do
+				if H.dist2d(it.p, fp) <= 750 then
+					sx, sy, sz, cnt = sx + it.p.x, sy + it.p.y, sz + (it.p.z or 128), cnt + 1
+				end
+			end
+			local center = (cnt > 0) and Vector(sx / cnt, sy / cnt, sz / cnt) or fp
+			-- Position controlled creeps slightly behind the front allied wave toward own fountain
+			local escort = H.extend2d(fp, own_f, 260)
+			if not H.is_walkable(escort) then
+				escort = H.clamp_traversable(fp, escort)
+			end
+			out[lk] = { front = fp, center = center, escort = escort, count = cnt, d_from_own = furthest_d[lk] }
+		end
+	end
+	S.wave_cache = out
+	return out
+end
+
+function H.own_outer_tower(me, lane_key)
+	local team = H.ensure_team(me)
+	local en_team = H.enemy_team(team)
+	local names = K.GOALS[en_team] and K.GOALS[en_team][lane_key]
+	if not names then return nil, nil end
+	local rank = {}
+	for i, nm in ipairs(names) do rank[nm] = i end
+	local best, br = nil, nil
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if H.alive_npc(u) and NPC.IsStructure(u) and Entity.IsSameTeam(u, me) then
+			local r = rank[NPC.GetUnitName(u) or ""]
+			if r and (not br or r < br) then best, br = u, r end
+		end
+	end
+	return best, best and Entity.GetAbsOrigin(best) or nil
+end
+
 function H.lane_goal_for(me, lane_key)
 	local now = H.now()
+	local team = H.ensure_team(me)
 	local c = S.goal_cache[lane_key]
-	if c and now < c.t then return c.unit, c.pos end
-	local names = K.GOALS[S.team] and K.GOALS[S.team][lane_key]
+	if c and c.team == team and now < c.t then return c.unit, c.pos end
+	local names = K.GOALS[team] and K.GOALS[team][lane_key]
 	if not names then return nil, nil end
 	local rank = {}
 	for i, nm in ipairs(names) do rank[nm] = i end
@@ -3072,7 +3177,7 @@ function H.lane_goal_for(me, lane_key)
 		end
 	end
 	local pos = best and Entity.GetAbsOrigin(best) or nil
-	S.goal_cache[lane_key] = { t = now + 2.0, unit = best, pos = pos }
+	S.goal_cache[lane_key] = { team = team, t = now + 2.0, unit = best, pos = pos }
 	return best, pos
 end
 
@@ -3080,24 +3185,34 @@ function H.pick_lane(me, pos, mode_idx)
 	if mode_idx == 2 then return "top"
 	elseif mode_idx == 3 then return "mid"
 	elseif mode_idx == 4 then return "bot" end
-	if mode_idx == 1 then -- most pushed / weakest non-backdoored tower
+	local team = H.ensure_team(me)
+	local waves = H.refresh_wave_cache(me, H.now())
+	if mode_idx == 1 then -- most pushed / weakest non-backdoored tower (weighted by allied wave progress)
 		local best_k, best_sc = "mid", -1e9
 		for _, lk in ipairs({ "top", "mid", "bot" }) do
 			local tw = H.lane_goal_for(me, lk)
 			if tw and H.alive_npc(tw) then
 				local bd = NPC.HasModifier(tw, "modifier_backdoor_protection_active") or NPC.HasModifier(tw, "modifier_backdoor_protection_in_base")
 				local hp_r = Entity.GetHealth(tw) / math.max(1, Entity.GetMaxHealth(tw))
-				local sc = (bd and -500 or 0) + (1.0 - hp_r) * 1000
+				local w = waves and waves[lk]
+				local w_bonus = w and math.min(450, (w.d_from_own or 0) * 0.04) or 0
+				local sc = (bd and -500 or 0) + (1.0 - hp_r) * 1000 + w_bonus
 				if sc > best_sc then best_sc = sc; best_k = lk end
 			end
 		end
 		return best_k
 	end
+	-- mode_idx == 0 (nearest lane): classify by map side/diagonal so creeps on your half stay on their own lane!
+	local own_f = H.fountain(team)
+	if pos and H.dist2d(pos, own_f) >= 2400 then
+		return H.lane_key_of(pos)
+	end
 	local best_k, bd = "mid", math.huge
 	for _, lk in ipairs({ "top", "mid", "bot" }) do
-		local _, g = H.lane_goal_for(me, lk)
-		if g then
-			local d = H.dist2d(pos, g)
+		local w = waves and waves[lk]
+		local ref = (w and w.front) or select(2, H.lane_goal_for(me, lk))
+		if ref then
+			local d = H.dist2d(pos, ref)
 			if d < bd then bd = d; best_k = lk end
 		end
 	end
@@ -3226,6 +3341,10 @@ end
 function H.push_units(me, list, now, lane_override, force_cmd)
 	local r = 980
 	local pack_t = nil
+	local team = H.ensure_team(me)
+	local own_f = H.fountain(team)
+	local en_f = H.fountain(H.enemy_team(team))
+	local waves = H.refresh_wave_cache(me, now)
 	local mp = Entity.GetAbsOrigin(me)
 	local chen_r = (NPC.GetAttackRange and NPC.GetAttackRange(me)) or 650
 	local chen_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(me)) or 55
@@ -3235,42 +3354,44 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 	for _, u in ipairs(list) do
 		local up = Entity.GetAbsOrigin(u)
 		if H.should_flee(u, now, 18, 42, nil) then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "pflee", 1.2, nil, true)
+			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "pflee", 1.2, nil, true)
 		else
 			local lk = forced_lk or H.pick_lane(me, up, lane_mode)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
-			if not g_pos then
-				g_pos = H.fountain((S.team == Enum.TeamNum.TEAM_RADIANT) and Enum.TeamNum.TEAM_DIRE or Enum.TeamNum.TEAM_RADIANT)
-			end
+			if not g_pos then g_pos = en_f end
+			local wave = waves and waves[lk]
+			local near_wave = wave and (H.dist2d(up, wave.front) <= 950)
 			local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 40
-			-- Priority: special wards/tombstone/egg -> enemy lane creeps (avoid overkill & Chen last-hit)
+			-- Priority: special wards/tombstone/egg -> enemy creeps (with own wave or close self-defense)
 			local best, best_sc = nil, -1e9
-			for _, n in ipairs(NPCs.InRadius(up, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+			for _, n in ipairs(NPCs.InRadius(up, r, team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
 				if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsCourier(n) and not (NPC.IsNeutral and NPC.IsNeutral(n)) then
 					local sp = H.special_target_prio(n)
 					local is_ward = NPC.IsWard and NPC.IsWard(n)
 					if sp > 0 or not is_ward then
-						local nid = H.idx(n)
-						local hp = Entity.GetHealth(n)
-						local rem = hp - (claims[nid] or 0)
-						if sp > 0 or rem > 0 or #list == 1 then
-							local np = Entity.GetAbsOrigin(n)
-							local d = H.dist2d(up, np)
-							local sc = 0
-							if sp > 0 then
-								sc = 4000 + sp * 400 - d * 0.5
-							elseif NPC.IsHero(n) then
-								sc = 900 - d * 0.6 - hp * 0.25
-							else
-								-- Keep Chen's last-hit if Chen is standing nearby
-								local protect_cs = (H.dist2d(mp, np) <= chen_r + 140) and (hp <= chen_dmg * 1.15)
-								if protect_cs and rem <= chen_dmg then
-									sc = -500
+						local np = Entity.GetAbsOrigin(n)
+						local d = H.dist2d(up, np)
+						-- Engage freely when escorted by allied wave, or defend/kill wards when right next to unit
+						if near_wave or sp > 0 or d <= 520 then
+							local nid = H.idx(n)
+							local hp = Entity.GetHealth(n)
+							local rem = hp - (claims[nid] or 0)
+							if sp > 0 or rem > 0 or #list == 1 then
+								local sc = 0
+								if sp > 0 then
+									sc = 4000 + sp * 400 - d * 0.5
+								elseif NPC.IsHero(n) then
+									sc = 900 - d * 0.6 - hp * 0.25
 								else
-									sc = 600 - math.max(0, rem) * 0.45 - d * 0.35
+									local protect_cs = (H.dist2d(mp, np) <= chen_r + 140) and (hp <= chen_dmg * 1.15)
+									if protect_cs and rem <= chen_dmg then
+										sc = -500
+									else
+										sc = 600 - math.max(0, rem) * 0.45 - d * 0.35
+									end
 								end
+								if sc > best_sc then best_sc = sc; best = n end
 							end
-							if sc > best_sc then best_sc = sc; best = n end
 						end
 					end
 				end
@@ -3280,8 +3401,9 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 				local bid = H.idx(best)
 				claims[bid] = (claims[bid] or 0) + u_dmg
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. bid, 1.0, best, force_cmd)
-			elseif g_pos then
+			elseif wave and wave.escort then
 				local d_tw = H.dist2d(up, g_pos)
+				local d_w = H.dist2d(up, wave.escort)
 				if g_unit and H.alive_npc(g_unit) and d_tw <= r + 140 then
 					if H.tower_tanked(me, g_unit) then
 						if d_tw <= r then
@@ -3290,16 +3412,33 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.4, nil, force_cmd)
 						end
 					else
-						-- Wait safely outside tower range until allied lane wave tanks it
-						local wait_pt = H.extend2d(g_pos, H.fountain(S.team), 930)
+						local wait_pt = H.extend2d(g_pos, own_f, 930)
 						if H.dist2d(up, wait_pt) > 130 then
 							H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wait_pt, "pwait" .. H.cell(wait_pt), 1.2, nil, force_cmd)
 						else
 							H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, wait_pt, "phold", 1.6, nil, false)
 						end
 					end
+				elseif d_w > 340 then
+					-- Catch up directly behind allied lane wave (avoid fighting neutrals along the way)
+					local kind = (d_w <= 950 and near_wave) and ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE or ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION
+					H.order_one(u, kind, wave.escort, "pwv" .. lk .. H.cell(wave.escort), 1.0, nil, force_cmd)
 				else
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.5, nil, force_cmd)
+					-- Already escorting allied wave: march smoothly right behind front creep
+					if d_w > 140 then
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wave.escort, "pwv" .. lk .. H.cell(wave.escort), 0.9, nil, force_cmd)
+					else
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, wave.escort, "pwhold" .. lk, 1.2, nil, false)
+					end
+				end
+			else
+				-- No allied wave on this lane right now: wait safely near our outer tower on this lane instead of suiciding
+				local _, own_tw_pos = H.own_outer_tower(me, lk)
+				local safe_wait = own_tw_pos and H.extend2d(own_tw_pos, g_pos, 260) or H.extend2d(g_pos, own_f, 1180)
+				if H.dist2d(up, safe_wait) > 180 then
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, safe_wait, "pwtw" .. lk .. H.cell(safe_wait), 1.2, nil, force_cmd)
+				else
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, safe_wait, "phwait" .. lk, 1.6, nil, false)
 				end
 			end
 		end
@@ -6952,6 +7091,7 @@ function script.OnDraw()
 end
 
 function script.OnGameEnd()
+	S.goal_cache, S.wave_cache, S.wave_cache_t, S.wave_team = {}, {}, 0, nil
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
 	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
