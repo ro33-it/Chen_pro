@@ -1,4 +1,4 @@
--- Chen Pro v1.5.0 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.1 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -285,11 +285,12 @@ local localization = qLocalization.new({
 		chn_group_target = "Target Selection",
 		chn_group_hitrun = "Hit and Run",
 		chn_group_hud = "HUD & Unit Panel",
+		chn_group_stk = "Auto-Stacker",
 		chn_group_ind = "Indicators & Visuals",
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.0 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.1 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.0",
+		chn_upd_status_lbl = "v1.5.1",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -515,6 +516,24 @@ local localization = qLocalization.new({
 		chn_badge_on = "ON",
 		chn_badge_off = "OFF",
 
+		-- Auto-Stacker (Panels tab)
+		chn_stk_mode = "Timing mode",
+		chn_stk_mode_tip = "Auto (Fade): solver window with late-safe pull. Classic (x2-x6): multi-stack table (:55/:54/:53/:52/:51.5).",
+		chn_stk_m_auto = "Auto (Fade)",
+		chn_stk_m_cls = "Classic (x2-x6)",
+		chn_stk_offset = "Timing offset",
+		chn_stk_offset_tip = "Shift pull time earlier (<0) or later (>0) in seconds.",
+		chn_stk_double = "Double stacks (ranged)",
+		chn_stk_double_tip = "Allow ranged Chen creeps to stack 2 visible adjacent camps at once.",
+		chn_stk_learn = "Auto-learn timing",
+		chn_stk_learn_tip = "Adjust camp timing automatically after observing failed pulls.",
+		chn_stk_avoid = "Avoid enemies (850u)",
+		chn_stk_avoid_tip = "Skip camps and pull routes near visible enemy heroes.",
+		chn_stk_box = "Show spawn boxes",
+		chn_stk_route = "Show route & exit",
+		chn_stk_reset = "Reset learned timings",
+		chn_stk_reset_tip = "Clear automatic timing adjustments learned in this match.",
+
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
 		chn_pnl_all = "ALL",
@@ -573,11 +592,12 @@ local localization = qLocalization.new({
 		chn_group_target = "Выбор цели",
 		chn_group_hitrun = "Атака и движение",
 		chn_group_hud = "HUD и Панель юнитов",
+		chn_group_stk = "Автостакер",
 		chn_group_ind = "Индикаторы и Визуалы",
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.0 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.1 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +696,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.0",
+		chn_upd_status_lbl = "v1.5.1",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -803,6 +823,24 @@ local localization = qLocalization.new({
 		chn_badge_on = "ВКЛ",
 		chn_badge_off = "ВЫКЛ",
 
+		-- Автостакер (вкладка Панели)
+		chn_stk_mode = "Расчёт тайминга",
+		chn_stk_mode_tip = "Авто (Fade): окно солвера с поздним безопасным пуллом. Классика (x2–x6): таблица мультистаков (:55/:54/:53/:52/:51.5).",
+		chn_stk_m_auto = "Авто (Fade)",
+		chn_stk_m_cls = "Классика (x2–x6)",
+		chn_stk_offset = "Поправка тайминга",
+		chn_stk_offset_tip = "Сдвинуть удар раньше (<0) или позже (>0) в секундах.",
+		chn_stk_double = "Двойные стаки (дальники)",
+		chn_stk_double_tip = "Разрешить дальнобойным крипам Чена стакать 2 соседних видимых кемпа сразу.",
+		chn_stk_learn = "Самообучение тайминга",
+		chn_stk_learn_tip = "Автоматически подправлять тайминг кемпа после наблюдения за неудачным стаком.",
+		chn_stk_avoid = "Обходить врагов (850u)",
+		chn_stk_avoid_tip = "Избегать кемпов и маршрутов отвода рядом с видимыми вражескими героями.",
+		chn_stk_box = "Границы спавн-боксов",
+		chn_stk_route = "Маршрут и выход",
+		chn_stk_reset = "Сбросить обучение",
+		chn_stk_reset_tip = "Очистить накопленные поправки тайминга за текущий матч.",
+
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
 		chn_pnl_all = "ВСЕ",
@@ -858,8 +896,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.0",
-	DUP_GUARD_MIN_VER = { 1, 5, 0 },
+	VERSION = "v1.5.1",
+	DUP_GUARD_MIN_VER = { 1, 5, 1 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,17 +914,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер полностью переписан на основе Fade_Stacker.lua и адаптирован под юнитов Чена",
-			"Добавлены 28 эталонных маршрутов кемпов, 10 пар двойных стаков (для дальников), проверка коридоров/соседних боксов (crosses/clearCamps) и обход врагов/вышек (safe)",
-			"Точный солвер таймингов (XHelpers.XGridNav / GridNav fallback), распределение нескольких крипов без конфликтов (augmenting paths), разведка в тумане, подтверждение агра (OnProjectile/OnEntityHurt/OnUnitAnimation) и самообучение по видимому паку (OnJungleCampStackSuccess)",
+			"Автостакер: исправлен краш XHelpers.XGridNav из-за отсутствия NPC.GetTrueAttackRange в Umbrella (теперь используется безопасный atk_reach)",
+			"Исправлен слишком ранний тайминг пулла (в debug.log было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлена настройка Авто (Fade) с поздним безопасным весом и Классика (x2–x6)",
+			"Добавлен раздел настроек «Автостакер» во вкладку «Панели»: режим тайминга, поправка (±2.0с), двойные стаки, самообучение, обход врагов, границы боксов, маршрут и сброс обучения",
 		},
 		en = {
-			"Auto-stacker fully rewritten on the Fade_Stacker.lua engine core and adapted for controlled Chen units",
-			"Added 28 preset camp routes, 10 double-stack camp pairs (for ranged units), segment-AABB neighbor-box clipping (crosses/clearCamps), and tower/enemy avoidance (safe)",
-			"Exact timing solver (XHelpers.XGridNav / GridNav fallback), conflict-free multi-unit augmenting-path scheduling, fog scouting, strike confirmation (OnProjectile/OnEntityHurt/OnUnitAnimation), and visible-pack self-learning (OnJungleCampStackSuccess)",
+			"Auto-stacker: fixed XHelpers.XGridNav crash caused by missing NPC.GetTrueAttackRange in Umbrella (replaced with safe atk_reach helper)",
+			"Fixed overly early pull timing (debug.log showed :52.05 inside :51.41..:57.83 -> neutrals returned before :00); added late-safe Auto (Fade) weighting and Classic (x2-x6) multi-stack mode",
+			"Added Auto-Stacker settings group under the Panels tab: timing mode, offset (±2.0s), double stacks, auto-learn, enemy avoidance, spawn boxes, route lines, and reset learning button",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.1",
+			ru = {
+				"Фикс NPC.GetTrueAttackRange в XGridNav-солвере, исправление раннего тайминга стака (:52.05 -> ~:54.8 для x2) и добавление группы «Автостакер» во вкладку «Панели»",
+			},
+			en = {
+				"Fixed NPC.GetTrueAttackRange in XGridNav solver, fixed early stack pull timing (:52.05 -> ~:54.8 for x2), and added Auto-Stacker group under Panels tab",
+			},
+		},
 		{
 			ver = "v1.5.0",
 			ru = {
@@ -1993,8 +2040,9 @@ do
 	ui.sup_save_hp = g_sup_cfg:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
 	ui.sup_aoe_min = g_sup_cfg:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
 
-	-- Tab 3: Panels (HUD & Unit Panel + Indicators & Visuals)
+	-- Tab 3: Panels (HUD & Unit Panel + Auto-Stacker + Indicators & Visuals)
 	local g_hud = p_panels:Create("chn_group_hud", Enum.GroupSide.Left)
+	local g_stk = p_panels:Create("chn_group_stk", Enum.GroupSide.Left)
 	local g_ind = p_panels:Create("chn_group_ind", Enum.GroupSide.Right)
 
 	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
@@ -2005,6 +2053,26 @@ do
 	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
+
+	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
+	ui.stk_mode:Icon("\u{f017}")
+	ui.stk_mode:ToolTip("chn_stk_mode_tip")
+	ui.stk_offset = g_stk:Slider("chn_stk_offset", -2.0, 2.0, 0.0, "%+.2f s")
+	ui.stk_offset:Icon("\u{f2f2}")
+	ui.stk_offset:ToolTip("chn_stk_offset_tip")
+	ui.stk_double = g_stk:Switch("chn_stk_double", true, "\u{f24d}")
+	ui.stk_double:ToolTip("chn_stk_double_tip")
+	ui.stk_auto_learn = g_stk:Switch("chn_stk_learn", true, "\u{f5dc}")
+	ui.stk_auto_learn:ToolTip("chn_stk_learn_tip")
+	ui.stk_avoid_enemies = g_stk:Switch("chn_stk_avoid", true, "\u{f3ed}")
+	ui.stk_avoid_enemies:ToolTip("chn_stk_avoid_tip")
+	ui.stk_show_box = g_stk:Switch("chn_stk_box", true, "\u{f247}")
+	ui.stk_show_route = g_stk:Switch("chn_stk_route", true, "\u{f4d7}")
+	ui.stk_reset_learn = g_stk:Button("chn_stk_reset", function()
+		if STK and STK.reset_learning then STK.reset_learning() end
+	end)
+	ui.stk_reset_learn:Icon("\u{f0e2}")
+	ui.stk_reset_learn:ToolTip("chn_stk_reset_tip")
 
 	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
 	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
@@ -2121,6 +2189,14 @@ local function refresh_disabled()
 	if ui.keep_dist then ui.keep_dist:Disabled(not on or not ui.hitrun:Get()) end
 	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
 	if ui.vis_ring_fx then ui.vis_ring_fx:Disabled(not (on and ui.vis_on and ui.vis_on:Get())) end
+	if ui.stk_mode then ui.stk_mode:Disabled(not on) end
+	if ui.stk_offset then ui.stk_offset:Disabled(not on) end
+	if ui.stk_double then ui.stk_double:Disabled(not on) end
+	if ui.stk_auto_learn then ui.stk_auto_learn:Disabled(not on) end
+	if ui.stk_avoid_enemies then ui.stk_avoid_enemies:Disabled(not on) end
+	if ui.stk_show_box then ui.stk_show_box:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
+	if ui.stk_show_route then ui.stk_show_route:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
+	if ui.stk_reset_learn then ui.stk_reset_learn:Disabled(not on) end
 end
 
 ui.enable:SetCallback(refresh_disabled, true)
@@ -2133,6 +2209,7 @@ ui.z_show:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
 ui.hide_menu:SetCallback(refresh_disabled)
 ui.pnl_on:SetCallback(refresh_disabled)
+ui.vis_camps:SetCallback(refresh_disabled)
 ui.vis_on:SetCallback(refresh_disabled)
 
 -- ============================================================================
@@ -4011,6 +4088,12 @@ do
 		return (read(N.GetAttackRange, u) or 0) + (read(N.GetAttackRangeBonus, u) or 0)
 	end
 
+	local function atk_reach(u)
+		local tr = (N.GetTrueAttackRange and read(N.GetTrueAttackRange, u)) or 0
+		if tr and tr > 0 then return tr end
+		return range(u)
+	end
+
 	local function safe(a, b, avoid)
 		if not a or not b then return false end
 		local dx, dy = b.x - a.x, b.y - a.y
@@ -4025,7 +4108,7 @@ do
 		for _, v in ipairs(STK.towers) do
 			if not clear(v, v.r) then return false end
 		end
-		if avoid then
+		if avoid and ((not ui.stk_avoid_enemies) or ui.stk_avoid_enemies:Get() == true) then
 			for _, v in ipairs(STK.foes) do
 				if not clear(v, 850) then return false end
 			end
@@ -4443,8 +4526,7 @@ do
 				s.melee = not (read(N.IsRanged, u) == true)
 				local speed = read(N.GetMoveSpeed, u) or 0
 				s.speed = speed > 0 and speed or 300
-				local reach = read(N.GetTrueAttackRange, u) or 0
-				if reach <= 0 then reach = range(u) end
+				local reach = atk_reach(u)
 				s.r = reach > 0 and reach or (s.melee and 130 or 450)
 				s.life = E.GetHealth(u) / max(1, E.GetMaxHealth(u) or 1)
 				s.ttl = math.huge
@@ -4672,25 +4754,34 @@ do
 		local speed = guards:GetNeutralsMovespeed(pack) or {}
 		for _, entry in ipairs(pack) do
 			local u = entry.ref
-			local hull = lib.HullSize.DOTA_HULL_SIZE_HERO
+			local hull = (lib.HullSize and lib.HullSize.DOTA_HULL_SIZE_HERO) or 24
+			local ms = speed[u] or read(N.GetMoveSpeed, u) or 300
+			if ms <= 0 then ms = 300 end
+			local ar = atk_reach(u)
+			local backswing = (lib.GetAttackBackswingTime and read(lib.GetAttackBackswingTime, lib, u))
+				or read(N.GetAttackBackswingTime, u) or 0.3
+			local rot = read(E.GetRotation, u)
+			local fwd = (rot and rot.GetForward and read(rot.GetForward, rot)) or Vector(1, 0, 0)
 			statsByHandle[u] = {
 				origin = pos_fn(u),
-				movespeed = speed[u] or N.GetMoveSpeed(u),
-				turn_rate = N.GetTurnRate(u),
-				attack_range = N.GetTrueAttackRange(u),
-				forward_direction = E.GetRotation(u):GetForward(),
+				movespeed = ms,
+				turn_rate = read(N.GetTurnRate, u) or 0.6,
+				attack_range = ar,
+				forward_direction = fwd,
 				hull_size = hull,
-				collision_size = lib.GetHullCollisionSize(hull),
+				collision_size = (lib.GetHullCollisionSize and read(lib.GetHullCollisionSize, lib, hull)) or hull,
 				attack_time = anim(u),
-				attack_backswing_time = lib:GetAttackBackswingTime(u),
+				attack_backswing_time = backswing,
 			}
 		end
 		table.sort(pack, function(a, b)
 			return dist(statsByHandle[a.ref].origin, j.wait) < dist(statsByHandle[b.ref].origin, j.wait)
 		end)
 		local points = j.via and { j.via, j.out } or { j.out }
-		return calculateCamp(j.c, j.wait, points, s.speed, N.GetTurnRate(s.u), s.r,
-			lib:GetCurrentVisionRange(s.u), pack, statsByHandle, attackSlows(s.u, pack[1].ref), map)
+		local sight = (lib.GetCurrentVisionRange and read(lib.GetCurrentVisionRange, lib, s.u))
+			or read(N.GetCurrentVisionRange, s.u) or 800
+		return calculateCamp(j.c, j.wait, points, s.speed, read(N.GetTurnRate, s.u) or 0.6, s.r,
+			sight, pack, statsByHandle, attackSlows(s.u, pack[1].ref), map)
 	end
 
 	local function referenceWindow(s, j)
@@ -4730,11 +4821,22 @@ do
 		if not force and j.calcAt and t < j.calcAt then return j.impact end
 		local c = j.c
 		local back, exit, n = math.huge, 0, 0
+		local pack_n, has_ranged_mob, has_slow_mob = 0, false, false
+		for _, v in ipairs(STK.neutrals) do
+			if inside(c, v.p, 35) then
+				pack_n = pack_n + 1
+				if read(N.IsRanged, v.u) or atk_reach(v.u) > 220 then has_ranged_mob = true end
+				local nm = (read(N.GetUnitName, v.u) or ""):lower()
+				if nm:find("ghost", 1, true) or nm:find("frost", 1, true) or nm:find("ice_shaman", 1, true) or nm:find("chill", 1, true) then
+					has_slow_mob = true
+				end
+			end
+		end
 		j.profile = timingKey(s, c)
 		local lower, upper = referenceWindow(s, j)
 		if lower == false then return nil end
 		if lower then
-			back, exit, n = j.minute - lower, j.minute - upper, 1
+			back, exit, n = j.minute - lower, j.minute - upper, max(1, pack_n)
 		else
 			for _, v in ipairs(STK.neutrals) do
 				if inside(c, v.p, 35) then
@@ -4749,8 +4851,7 @@ do
 					n = n + 1
 					local speed = read(N.GetMoveSpeed, v.u) or 0
 					if speed <= 0 then speed = 300 end
-					local r = read(N.GetTrueAttackRange, v.u) or 0
-					if r <= 0 then r = range(v.u) end
+					local r = atk_reach(v.u)
 					local attackDelay = 0
 					local gap = min(s.r, dist(j.wait, v.p))
 					if r >= max(280, gap) and read(N.IsRanged, v.u) then
@@ -4775,22 +4876,44 @@ do
 		end
 		if n == 0 then
 			-- Unknown in fog: reserve and approach, never blindly attack this estimate
-			j.impact, j.latest, j.calcAt = j.minute - 5.5, j.minute - 3.3, t + 0.21
+			j.impact, j.latest, j.calcAt = j.minute - 5.2, j.minute - 3.3, t + 0.21
 			j.earliest = j.minute - 7.0
 			j.known = false
 			return j.impact
 		end
-		j.solver = lower and "XGridNav" or "GridNav"
+		local est_cur = max(1, (c.count or 0) > 0 and (c.count + 1) or math.ceil(max(1, pack_n) / 3))
+		local next_st = min(6, est_cur + 1)
+		local wide_box = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
+		j.solver = (lower and "XGridNav" or "GridNav") .. " x" .. next_st
 		local earliest = j.minute - back
 		local latest = j.minute - exit - 0.18 - max(0, n - 3) * 0.10 - min(0.28, ping() + 0.04)
-		local weight = s.melee and 0.1 or 0.35
-		local reaction = s.melee and 0.25 or 0
+		local reaction = s.melee and 0.18 or 0
 		local lo, hi = earliest - reaction, latest - reaction
 		if hi <= lo + 0.12 then return nil end
-		local aim = lo + (hi - lo) * weight + (s.melee and 0 or 0.30)
-		local bias = (STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
+		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or 0
+		local use_classic = (ui.stk_mode and ui.stk_mode:Get() == 1)
+		local aim
+		if use_classic then
+			local sec = (next_st == 2) and (wide_box and 54.0 or 55.0)
+				or (next_st == 3 and 54.0)
+				or (next_st == 4 and 53.0)
+				or (next_st == 5 and 52.0)
+				or 51.5
+			if has_ranged_mob then sec = sec - 0.75 end
+			if has_slow_mob then sec = sec - 0.5 end
+			sec = max(51.0, min(55.4, sec))
+			aim = (j.minute - 60) + sec
+		else
+			-- Late-safe weighting: prevents pulling at :52.05 on an x2 camp where neutrals return before :00
+			local weight = s.melee and 0.52 or 0.58
+			local stack_shift = max(0, next_st - 2) * 0.55 + (has_ranged_mob and 0.45 or 0) + (has_slow_mob and 0.35 or 0)
+			aim = lo + (hi - lo) * weight - stack_shift
+			local min_aim = (j.minute - 60) + 51.0
+			if aim < min_aim then aim = min_aim end
+		end
+		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
 		j.earliest, j.latest = lo, hi
-		j.impact = max(lo + 0.06, min(hi - 0.06, j.fixed or (aim + bias)))
+		j.impact = max(lo + 0.08, min(hi - 0.08, j.fixed or (aim + bias + user_offset)))
 		j.calcAt, j.known = t + 0.48, true
 		return j.impact
 	end
@@ -4929,6 +5052,7 @@ do
 	end
 
 	local function upgradePairs(minute)
+		if ui.stk_double and not ui.stk_double:Get() then return end
 		local slots = {}
 		for _, c in ipairs(STK.camps) do
 			if c.slot then slots[c.slot] = c end
@@ -5382,6 +5506,7 @@ do
 	end
 
 	local function learn(r)
+		if ui.stk_auto_learn and not ui.stk_auto_learn:Get() then return end
 		if r.cancelled or not r.profile or r.confirmed then return end
 		local early, late = 0, 0
 		for _, p in pairs(r.pack) do
@@ -5451,6 +5576,14 @@ do
 			ids = old_ids,
 			nextId = old_next,
 		}
+	end
+
+	function STK.reset_learning()
+		if STK.cache then STK.cache.tuning = {} end
+		for _, s in pairs(STK.states or {}) do
+			if s.job then s.job.calcAt = nil end
+		end
+		report("tuning reset")
 	end
 
 	function STK.on_game_end()
@@ -7679,7 +7812,9 @@ function H.draw_world(me, scr, now)
 				local um = S.unit_mode[uid] or S.mode
 				local p1, v1 = Render.WorldToScreen(Entity.GetAbsOrigin(u))
 				if um == "stack" and cmp.stand_pos and cmp.pull_pos then
-					if cmp.corners and #cmp.corners == 4 then
+					local show_box = (not ui.stk_show_box) or ui.stk_show_box:Get()
+					local show_route = (not ui.stk_show_route) or ui.stk_show_route:Get()
+					if show_box and cmp.corners and #cmp.corners == 4 then
 						for i = 1, 4 do
 							local c1, v_c1 = Render.WorldToScreen(cmp.corners[i])
 							local c2, v_c2 = Render.WorldToScreen(cmp.corners[i % 4 + 1])
@@ -7689,17 +7824,19 @@ function H.draw_world(me, scr, now)
 					local ps, vs = Render.WorldToScreen(cmp.stand_pos)
 					local pp, vp = Render.WorldToScreen(cmp.pull_pos)
 					local pc, vc = Render.WorldToScreen(cmp.pos)
-					if cmp.via_pos then
-						local pv, vv = Render.WorldToScreen(cmp.via_pos)
-						if vs and vv then Render.Line(ps, pv, Color(255, 205, 75, 220), 2.0) end
-						if vv and vp then Render.Line(pv, pp, Color(255, 205, 75, 220), 2.0) end
-						if vv then Render.Circle(pv, 7, Color(255, 165, 85, 230), 1.6) end
-					elseif vs and vp then
-						Render.Line(ps, pp, Color(255, 205, 75, 220), 2.0)
+					if show_route then
+						if cmp.via_pos then
+							local pv, vv = Render.WorldToScreen(cmp.via_pos)
+							if vs and vv then Render.Line(ps, pv, Color(255, 205, 75, 220), 2.0) end
+							if vv and vp then Render.Line(pv, pp, Color(255, 205, 75, 220), 2.0) end
+							if vv then Render.Circle(pv, 7, Color(255, 165, 85, 230), 1.6) end
+						elseif vs and vp then
+							Render.Line(ps, pp, Color(255, 205, 75, 220), 2.0)
+						end
+						if v1 and vs then Render.Line(p1, ps, Color(90, 215, 255, 200), 1.6) end
+						if vs then Render.Circle(ps, 12, Color(90, 215, 255, 230), 1.8) end
+						if vp then Render.FilledCircle(pp, 5, Color(255, 205, 75, 240)) end
 					end
-					if v1 and vs then Render.Line(p1, ps, Color(90, 215, 255, 200), 1.6) end
-					if vs then Render.Circle(ps, 12, Color(90, 215, 255, 230), 1.8) end
-					if vp then Render.FilledCircle(pp, 5, Color(255, 205, 75, 240)) end
 					if vc then
 						local st = S.stack_st[uid]
 						local txt = (st and st.text) or (L("chn_lbl_stack") .. " • " .. (st and st.phase:upper() or "WAIT"))

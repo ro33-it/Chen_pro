@@ -1,3 +1,13 @@
+[v1.5.1]
+ru:
+- Автостакер: исправлен краш XHelpers.XGridNav из-за отсутствия NPC.GetTrueAttackRange в Umbrella (безопасный atk_reach и обёртки read() в runCalculation)
+- Исправлен слишком ранний тайминг пулла (в debug.log было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлен поздний безопасный расчёт Авто (Fade) (вес 0.52/0.58) и режим Классика (x2–x6) с поправками на дальников/замедление
+- Добавлена группа настроек «Автостакер» во вкладку «Панели»: расчёт тайминга, поправка (±2.0с), двойные стаки, самообучение, обход врагов (850u), границы боксов, маршрут и выход, кнопка сброса обучения
+en:
+- Auto-stacker: fixed XHelpers.XGridNav crash caused by missing NPC.GetTrueAttackRange in Umbrella (safe atk_reach helper and read() guards in runCalculation)
+- Fixed overly early pull timing (debug.log showed :52.05 inside :51.41..:57.83 -> neutrals returned before :00); added late-safe Auto (Fade) weighting (0.52/0.58) and Classic (x2-x6) mode with ranged/slow offsets
+- Added Auto-Stacker settings group under the Panels tab: timing mode, offset (±2.0s), double stacks, auto-learn, enemy avoidance (850u), spawn boxes, route & exit, and reset learned timings button
+
 [v1.5.0]
 ru:
 - Автостакер полностью переписан на движке Fade_Stacker.lua и адаптирован под подконтрольных юнитов Чена
