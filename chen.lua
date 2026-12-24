@@ -1,4 +1,4 @@
--- Chen Pro v1.5.19 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.20 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.19 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.20 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.19",
+		chn_upd_status_lbl = "v1.5.20",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.19 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.20 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.19",
+		chn_upd_status_lbl = "v1.5.20",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.19",
-	DUP_GUARD_MIN_VER = { 1, 5, 19 },
+	VERSION = "v1.5.20",
+	DUP_GUARD_MIN_VER = { 1, 5, 20 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Режим «Стак» без атак: крипы больше не бьют нейтралов вообще — жёсткий запрет ATTACK_TARGET/ATTACK_MOVE в H.order_one для режима stack",
-			"Агр кемпа переведён на сближение (proximity/body-aggro ~190u через MOVE_TO_POSITION вместо hit()), а ожидание hold() переведено на ORDER_STOP с авто-отменой любой автоатаки Dota (IsAttacking/GetAttackTarget)",
+			"Исправлено отображение стаков в активном режиме «Стак»: метка теперь читает живой STK.camp_stacks[cmp.id] (как и пассивная метка) вместо устаревшего снимка st.cur_st с ограничением max(1, ...)",
+			"Исправлен reconcileCampCounts возле кемпа: убран ложный сброс в 0 из тумана на дистанции 650u (проверяет реальный обзор FogOfWar.IsPointVisible или дистанцию <= 320u), и добавлен флаг c.has_count для точного подсчёта пачек (c.count + 1) на 4-мобовых свежих кемпах",
 		},
 		en = {
-			"No-attack Stack mode: stack-mode creeps never attack neutrals at all — hard guard blocks ATTACK_TARGET/ATTACK_MOVE in H.order_one for stack mode",
-			"Camp pull switched to proximity/body-aggro (~190u via MOVE_TO_POSITION instead of hit()), and hold() switched to ORDER_STOP with automatic cancellation of Dota auto-attacks (IsAttacking/GetAttackTarget)",
+			"Fixed stack count display while Stack mode is active: badge now reads live STK.camp_stacks[cmp.id] (matching the passive badge) instead of stale st.cur_st clamped with max(1, ...)",
+			"Fixed reconcileCampCounts near camps: stops wiping occupied fogged camps to 0 from 650u (checks real FogOfWar.IsPointVisible or <= 320u fallback) and adds c.has_count so visible 4-mob fresh camps trust Dota's exact (c.count + 1) count",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.20",
+			ru = {
+				"Живой STK.camp_stacks на активной метке стака, проверка видимости FogOfWar и c.has_count в reconcileCampCounts",
+			},
+			en = {
+				"Live STK.camp_stacks on active stack badge, FogOfWar visibility check, and c.has_count in reconcileCampCounts",
+			},
+		},
 		{
 			ver = "v1.5.19",
 			ru = {
@@ -4772,7 +4781,7 @@ do
 		end
 		local c = j.c
 		local ph = (j.flee or j.strike) and "drag" or (j.shot and "aggro") or "stage"
-		local cur_st = max(1, campStacks(c))
+		local cur_st = campStacks(c)
 		local cap = maxStacks()
 		local base_txt = s.text or ("СТАК " .. (j.tag or ""))
 		S.unit_camp[s.k] = {
@@ -5000,7 +5009,14 @@ do
 					c.clear = (u.is_farmed and read(u.is_farmed, u)) or (u.is_farmed_ == true) or false
 				elseif Camp then
 					c.clear = (Camp.IsKnownClear and read(Camp.IsKnownClear, u)) or false
-					c.count = (Camp.GetKnownStackCount and read(Camp.GetKnownStackCount, u)) or 0
+					local raw_cnt = Camp.GetKnownStackCount and read(Camp.GetKnownStackCount, u)
+					if type(raw_cnt) == "number" then
+						c.count = raw_cnt
+						c.has_count = true
+					else
+						c.count = 0
+						c.has_count = false
+					end
 				end
 				c.epoch = math.floor(t / 60)
 				c.p = inside(c, c.spawn, 0) and c.spawn or mid
@@ -6608,20 +6624,23 @@ do
 				if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
 			elseif live_n > 0 then
 				local vis_st = max(1, math.ceil(live_n / 3))
-				local c_packs = campPacks(c)
+				local eng_packs = c.has_count and ((c.count or 0) + 1) or 0
 				if is_pulling or locked then
-					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, vis_st, c_packs)
-				elseif c_packs > 0 and c_packs <= vis_st + 1 then
-					STK.camp_stacks[c.number] = c_packs
+					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, (eng_packs > 0) and eng_packs or vis_st)
+				elseif eng_packs > 0 then
+					STK.camp_stacks[c.number] = eng_packs
 				else
 					STK.camp_stacks[c.number] = vis_st
 				end
 			elseif not is_pulling and not locked then
-				local near_obs = false
-				for _, op in ipairs(observers) do
-					if dist(op, c.mid) <= 650 then
-						near_obs = true
-						break
+				local fog_vis = (FogOfWar and FogOfWar.IsPointVisible) and read(FogOfWar.IsPointVisible, c.mid)
+				local near_obs = (fog_vis == true)
+				if fog_vis == nil then
+					for _, op in ipairs(observers) do
+						if dist(op, c.mid) <= 320 then
+							near_obs = true
+							break
+						end
 					end
 				end
 				if near_obs then
@@ -9119,12 +9138,14 @@ function H.draw_world(me, scr, now)
 						if show_time and st and st.trig_sec then
 							parts[#parts + 1] = string.format(":%.1f", st.trig_sec)
 						end
-						local cur_st = (st and st.cur_st) or (cmp.id and STK.camp_stacks[cmp.id]) or 1
+						local live_tr = cmp.id and STK.camp_stacks and STK.camp_stacks[cmp.id]
+						local cur_st = (live_tr ~= nil) and live_tr or (st and st.cur_st) or 0
 						local st_cap = (st and st.cap) or cap
 						if show_count then
 							parts[#parts + 1] = (cur_st >= 2)
 								and string.format("x%d/%d (+%d)", cur_st, st_cap, cur_st - 1)
-								or string.format("x%d/%d", cur_st, st_cap)
+								or (cur_st == 1) and string.format("x1/%d", st_cap)
+								or string.format("0/%d", st_cap)
 						end
 						local txt = table.concat(parts, "  ")
 						local tcol = (cur_st >= st_cap) and Color(112, 248, 152, 245)
