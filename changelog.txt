@@ -1,3 +1,11 @@
+[v1.5.24]
+ru:
+- Кемп #25 (-1453, -3356): заменён длинный диагональный ЮВ-выход (701u внутри бокса до угла -988,-3881, где крипы упирались в leash pk≈1050 и возвращались в 59.7-59.9) на короткий прямой ЮГ (525u до границы -3881, out -1360,-4680 с запасом ~260u восточнее #17)
+- learn(): сброс положительного сдвига после 2 промахов теперь выполняется только при реальном опоздании (late > 0 / o=no), а не при раннем возврате (r=59.x)
+en:
+- Camp #25 (-1453, -3356): replaced the long diagonal SE exit (701u inside the box to corner -988,-3881, where creeps hit leash pk~1050 and re-entered at 59.7-59.9) with the shorter straight-South exit (525u to border -3881, out -1360,-4680 clearing #17 east by ~260u)
+- learn(): 2-fail positive-bias reset now only triggers when late > 0 (o=no), instead of snapping backward on early re-entry misses (r=59.x)
+
 [v1.5.23]
 ru:
 - Фикс широких кемпов (по debug.log на #25: 1048x847u, крипы выходили к 57.3-58.8 и возвращались в 59.5-59.9): удлинение выхода j.ext_out теперь работает и на x2/x3 широких боксов с подбором дистанции {280/340, 200, 140}
