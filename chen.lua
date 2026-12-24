@@ -1,4 +1,4 @@
--- Chen Pro v1.5.7 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.8 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.7 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.8 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.7",
+		chn_upd_status_lbl = "v1.5.8",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -609,7 +609,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.7 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.8 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -708,7 +708,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.7",
+		chn_upd_status_lbl = "v1.5.8",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -920,8 +920,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.7",
-	DUP_GUARD_MIN_VER = { 1, 5, 7 },
+	VERSION = "v1.5.8",
+	DUP_GUARD_MIN_VER = { 1, 5, 8 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -938,15 +938,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: исправлено обновление числа стаков сразу после успешного стака (добавлена проверка прироста живых крипов live_now > before_live, блокировка отката camp_lock_until на 5с и окно возврата sec <= 5.0 в reconcileCampCounts; при убийстве крипа блокировка снимается мгновенно)",
-			"Добавлена настройка «Задержка возврата к кемпу» (0.0–12.0с, по умолчанию 4.5с) во вкладке «Панели → Автостакер» — крип ждёт снаружи до X:04.5, чтобы возвращающиеся нейтралы не агрились на него и не убивали",
+			"Автостакер (x3+/x4/x5+): убрана ранняя отмена атаки через 66–200мс ([Reset FrontOrder: 1] на #25 x4 и #01 x4/x5) — runUnit ждёт shot.point перед выходом",
+			"Оптимизирован вывод по дуге и дальность отвода: проверка corridor(arc->out), мягкий сдвиг 115u (вместо 185u), ранний выход на прямую после края бокса и автоудлинение точки выхода (+220u на x4, +320u на x5+)",
+			"Откалиброван тайминг x3/x4/x5+ (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; потолок x4 :54.25, x5+ :53.65) и убран ложный p.reentry → +дрейф в самообучении learn() на /mid и /high",
 		},
 		en = {
-			"Auto-stacker: fixed stack count update right after a successful stack (checks live_now > before_live growth, adds 5s camp_lock_until anti-rollback guard, and widens settle window to sec <= 5.0; killing a neutral clears the lock immediately)",
-			"Added Return delay after pull slider (0.0-12.0s, default 4.5s) under Panels -> Auto-Stacker so the unit waits outside until X:04.5 instead of walking into returning neutrals and dying",
+			"Auto-stacker (x3+/x4/x5+): fixed premature 66-200ms attack cancellation ([Reset FrontOrder: 1] on #25 x4 and #01 x4/x5) — runUnit now waits for shot.point before exiting",
+			"Tightened arc exit and extended pull-out distance: verifies corridor(arc->out), reduces lateral offset 185u -> 115u, exits straight once past the box edge, and extends exit point (+220u on x4, +320u on x5+)",
+			"Recalibrated x3/x4/x5+ timing (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; caps x4 :54.25, x5+ :53.65) and fixed false p.reentry positive drift in learn() for /mid and /high tiers",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.8",
+			ru = {
+				"Исправлен вывод крипов из бокса на x3+/x4/x5+: без отмены удара, мягкая дуга 115u, удлинение выхода +220/+320u и калибровка таймингов/learn()",
+			},
+			en = {
+				"Fixed x3+/x4/x5+ spawn-box pull-outs: no early swing cancel, tighter 115u arc, +220/+320u exit extension, and recalibrated timing/learn()",
+			},
+		},
 		{
 			ver = "v1.5.7",
 			ru = {
@@ -4305,17 +4316,21 @@ do
 		return campStacks(c) >= maxStacks()
 	end
 
-	local function arcPoint(c, start_pt, dest_pt)
+	local function arcPoint(c, start_pt, dest_pt, speed, rem_t)
 		if not c or not start_pt or not dest_pt then return nil end
 		local d = max(1, dist(start_pt, dest_pt))
+		if d < 320 then return nil end
 		local dx, dy = (dest_pt.x - start_pt.x) / d, (dest_pt.y - start_pt.y) / d
 		local nx, ny = -dy, dx
-		local mx = start_pt.x + (dest_pt.x - start_pt.x) * 0.42
-		local my = start_pt.y + (dest_pt.y - start_pt.y) * 0.42
+		local mx = start_pt.x + (dest_pt.x - start_pt.x) * 0.36
+		local my = start_pt.y + (dest_pt.y - start_pt.y) * 0.36
 		for _, sign in ipairs({ 1, -1 }) do
-			local pt = ground(mx + nx * 185 * sign, my + ny * 185 * sign, start_pt.z)
-			if not inside(c, pt, 45) and clearCamps(start_pt, pt, c.key, 95)
-				and clearCamps(pt, dest_pt, c.key, 95) and corridor(start_pt, pt, c.key, 95) then
+			local pt = ground(mx + nx * 115 * sign, my + ny * 115 * sign, start_pt.z)
+			local total_len = dist(start_pt, pt) + dist(pt, dest_pt)
+			local time_ok = (not speed or not rem_t) or (total_len / max(150, speed) <= rem_t - 1.25)
+			if time_ok and total_len <= d + 120 and not inside(c, pt, 20)
+				and clearCamps(start_pt, pt, c.key, 95) and clearCamps(pt, dest_pt, c.key, 95)
+				and corridor(start_pt, pt, c.key, 95) and corridor(pt, dest_pt, c.key, 95) then
 				return pt
 			end
 		end
@@ -5064,8 +5079,8 @@ do
 			aim = (j.minute - 60) + sec
 		else
 			-- Balanced weights inside [lo, hi] calibrated from debug.log:
-			-- x2 (:55.08 OK), x3 (:54.65 OK), x4 (:54.34 w/ arc_pt OK), x5 (:53.92 too late -> ~:52.7..:53.2)
-			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.56, [4] = 0.50, [5] = 0.24, [6] = 0.16 }
+			-- x2 (:55.08 OK), x3 (:54.65 OK), x4 (:54.51-54.82 borderline on #25/#01 -> ~:53.7..:54.0), x5 (:53.35-53.49 OK)
+			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.50, [4] = 0.36, [5] = 0.22, [6] = 0.15 }
 			local weight = w_table[next_st] or 0.50
 			if not s.melee then weight = min(0.68, weight + 0.05) end
 			local mob_shift = (has_ranged_mob and 0.25 or 0) + (has_slow_mob and 0.20 or 0)
@@ -5075,9 +5090,14 @@ do
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
 		local tuned = aim + bias
-		if next_st >= 5 and (not use_classic) then
-			local max_x5 = (j.minute - 60) + 53.85
-			if tuned > max_x5 then tuned = max_x5 end
+		if not use_classic then
+			if next_st >= 5 then
+				local max_x5 = (j.minute - 60) + 53.65
+				if tuned > max_x5 then tuned = max_x5 end
+			elseif next_st == 4 then
+				local max_x4 = (j.minute - 60) + 54.25
+				if tuned > max_x4 then tuned = max_x4 end
+			end
 		end
 		j.earliest, j.latest = lo, hi
 		j.impact = max(lo + 0.08, min(hi - 0.08, j.fixed or (tuned + user_offset)))
@@ -5387,21 +5407,35 @@ do
 		local c = j.c
 		local f = (j.force_exit == true)
 		j.force_exit = false
+		-- On x4+ stacks, extend the exit waypoint further past the box so dense packs don't clog at the border
+		local goal_out = j.ext_out or j.out
+		if j.strike and (j.next_st or 0) >= 4 and not j.ext_tried and not j.via then
+			j.ext_tried = true
+			local extra = (j.next_st >= 5) and 320 or 220
+			local dir_d = max(1, dist(c.mid, j.out))
+			local dx, dy = (j.out.x - c.mid.x) / dir_d, (j.out.y - c.mid.y) / dir_d
+			local cand = ground(j.out.x + dx * extra, j.out.y + dy * extra, j.out.z)
+			if not inside(c, cand, 240) and clearCamps(j.out, cand, c.key, 95)
+				and walk(j.out, cand, c.key, 95) and safe(j.out, cand, true) then
+				j.ext_out = cand
+				goal_out = cand
+			end
+		end
 		if j.strike and t >= j.minute then
 			local ret_delay = (ui.stk_return_delay and ui.stk_return_delay:Get()) or 4.5
 			local rem = (j.minute + ret_delay) - t
-			if rem > 0 and (not inside(c, s.p, 160) or dist(s.p, j.out) < 120) then
+			if rem > 0 and (not inside(c, s.p, 160) or dist(s.p, goal_out) < 120) then
 				return hold(s, string.format("ЖДУ ВОЗВРАТ %s · %d С", j.tag, math.ceil(rem)), false)
 			end
 		end
-		-- On x4+ stacks, briefly arc sideways so rear creeps bypass front creeps instead of clogging
+		-- On x4+ stacks, gently curve sideways only when clear and fast enough, then sprint straight past the border
 		if ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
 				j.arc_tried = true
-				j.arc_pt = arcPoint(c, s.p, j.out)
+				j.arc_pt = arcPoint(c, s.p, goal_out, s.speed, j.minute - t)
 			end
 			if j.arc_pt then
-				if dist(s.p, j.arc_pt) <= 165 or t >= j.minute - 3.6 then
+				if dist(s.p, j.arc_pt) <= 135 or not inside(c, s.p, 35) or t >= j.minute - 4.2 then
 					j.arc_done = true
 					f = true
 				else
@@ -5409,14 +5443,14 @@ do
 				end
 			end
 		end
-		if not inside(c, s.p, 190) and dist(s.p, j.out) < 75 and clearCamps(s.p, s.p, c.key, 110) then
+		if not inside(c, s.p, 190) and dist(s.p, goal_out) < 75 and clearCamps(s.p, s.p, c.key, 110) then
 			return hold(s, (j.strike and "ВНЕ КЕМПА " or "БЕЗ АГРА ") .. j.tag, false)
 		end
-		if (not f) and j.recheck and t < j.recheck and safe(s.p, j.out, true) then
-			return move(s, j.out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, false)
+		if (not f) and j.recheck and t < j.recheck and safe(s.p, goal_out, true) then
+			return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, false)
 		end
 		j.recheck = t + 0.45
-		if not walk(s.p, j.out, c.key, 115) then
+		if not walk(s.p, goal_out, c.key, 115) then
 			if j.blockedUntil and t < j.blockedUntil then
 				j.recheck = nil
 				return hold(s, "НЕТ ВЫХОДА " .. j.tag, false)
@@ -5437,9 +5471,9 @@ do
 				j.recheck, j.blockedUntil = nil, t + 0.25
 				return hold(s, "НЕТ ВЫХОДА " .. j.tag, false)
 			end
-			j.out = best
+			j.out, j.ext_out, goal_out = best, nil, best
 		end
-		return move(s, j.out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, f)
+		return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, f)
 	end
 
 	local function stackStep(s)
@@ -5454,7 +5488,7 @@ do
 			local target = STK.history[shot.k]
 			if target and ((s.melee and shot.swing and t >= shot.point)
 				or (target.hp < shot.hp and t >= shot.point)
-				or (N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u))) then
+				or (t >= shot.point and N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u))) then
 				j.strike = true
 			elseif t < shot.timeout and t < (j.latest or j.minute) then
 				return label(s, "ЖДУ УДАР" .. tag)
@@ -5653,7 +5687,7 @@ do
 				end
 			end
 		end
-		if j.shot and not j.strike and j.pack and N.GetAttackTarget then
+		if j.shot and not j.strike and j.pack and N.GetAttackTarget and t >= (j.shot.point or 0) then
 			for k in pairs(j.pack) do
 				local mob = STK.history[k]
 				if mob and same(read(N.GetAttackTarget, mob.u), s.u) then
@@ -5700,8 +5734,11 @@ do
 						local d = dist(v.p, p.origin)
 						local pad = max(12, read(N.GetHullRadius, v.u) or 24)
 						local within = inside(c, v.p, pad)
-						if not within then p.outside = t end
-						if p.outside and within and not p.reentry and (p.peak or 0) > d + 35 then p.reentry = t end
+						local clearly_out = not inside(c, v.p, max(60, pad + 35))
+						if clearly_out and not p.outside then p.outside = t end
+						if p.outside and within and not p.reentry and (p.peak or 0) > d + 90 and (t - p.outside) >= 0.35 then
+							p.reentry = t
+						end
 						if p.last and t > p.last and t - p.last < 0.40 then
 							p.speed = (d - p.d) / (t - p.last)
 						else
@@ -5722,9 +5759,10 @@ do
 		STK.cache.tuning_fails[r.profile] = fails
 		local cur_bias = STK.cache.tuning[r.profile] or 0
 		local is_high = r.profile:find("/high", 1, true) ~= nil
-		-- If x5+ misses twice while drifted late (positive bias), snap back early instead of spiraling to :55.5
-		if is_high and fails >= 2 and cur_bias > 0 then
-			local reset_bias = max(-0.85, -0.25)
+		local is_mid = r.profile:find("/mid", 1, true) ~= nil
+		-- If x4/x5+ misses twice while drifted late (positive bias), snap back early instead of spiraling late
+		if (is_high or is_mid) and fails >= 2 and cur_bias > 0 then
+			local reset_bias = -0.25
 			STK.cache.tuning[r.profile] = reset_bias
 			STK.cache.tuning_fails[r.profile] = 0
 			report(string.format("learn %s reset %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, reset_bias))
@@ -5745,7 +5783,7 @@ do
 		end
 		if (early > 0) == (late > 0) then return end
 		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.30, late * 0.40)
-		local max_pos = is_high and 0.25 or 0.85
+		local max_pos = (is_high or is_mid) and 0.20 or 0.85
 		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		STK.cache.tuning[r.profile] = bias
 		report(string.format("learn %s %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, bias))

@@ -1,3 +1,13 @@
+[v1.5.8]
+ru:
+- Автостакер (x3+/x4/x5+): убрана ранняя отмена атаки через 66–200мс ([Reset FrontOrder: 1] на #25 x4 и #01 x4/x5) — runUnit и stackStep ждут shot.point перед выходом
+- Оптимизирован вывод по дуге и дальность отвода: проверка corridor(arc->out), мягкий сдвиг 115u (вместо 185u), ранний выход на прямую после края бокса и автоудлинение точки выхода (+220u на x4, +320u на x5+)
+- Откалиброван тайминг x3/x4/x5+ (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; потолок x4 :54.25, x5+ :53.65) и убран ложный p.reentry → +дрейф в самообучении learn() на /mid и /high
+en:
+- Auto-stacker (x3+/x4/x5+): fixed premature 66-200ms attack cancellation ([Reset FrontOrder: 1] on #25 x4 and #01 x4/x5) — runUnit and stackStep now wait for shot.point before exiting
+- Tightened arc exit and extended pull-out distance: verifies corridor(arc->out), reduces lateral offset 185u -> 115u, exits straight once past the box edge, and extends exit point (+220u on x4, +320u on x5+)
+- Recalibrated x3/x4/x5+ timing (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; caps x4 :54.25, x5+ :53.65) and fixed false p.reentry positive drift in learn() for /mid and /high tiers
+
 [v1.5.7]
 ru:
 - Автостакер: исправлено обновление числа стаков сразу после успешного стака (проверка прироста живых крипов live_now >= before_live + 2, блокировка отката camp_lock_until на 5с и окно возврата sec <= 5.0 в reconcileCampCounts; при убийстве крипа блокировка снимается мгновенно)
