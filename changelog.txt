@@ -1,3 +1,13 @@
+[v1.4.4]
+ru:
+- Автостакер: таблица таймингов мультистаков (x2: :55 / широкие боксы :54, x3: :54, x4: :53, x5: :52, x6+: :51.5) с жёстким полом :51.0 (чтобы не агрить на :50 и не возвращать крипов до :00)
+- Поправки на дальнобойных (-0.75с) и замедляющих нейтралов (ghost/frost/ice_shaman, -0.5с), приоритет кратчайшего выхода к ближайшей границе спавн-бокса (вместо длинной стороны) с сохранением обхода соседних боксов
+- Маршрут по дуге (arc_pt) для стаков x5+, чтобы задние крипы обходили передних и не стопились
+en:
+- Auto-stacker: multi-stack timing table (x2: :55 / wide boxes :54, x3: :54, x4: :53, x5: :52, x6+: :51.5) with a :51.0 hard floor (prevents :50 early pulls returning before :00)
+- Adjustments for ranged (-0.75s) and slowing neutrals (ghost/frost/ice_shaman, -0.5s), nearest spawn-box border exit priority while keeping neighbor-box avoidance
+- Curved arc pull waypoint (arc_pt) on x5+ stacks so rear creeps flow around front creeps instead of clogging
+
 [v1.4.3]
 ru:
 - Автостакер: увеличена дистанция отвода за границу спавн-бокса с 360u до 640u (740u для древних/дальнобойных кемпов, лимит ext 1300 -> 1850), чтобы крипы полностью выходили из бокса
