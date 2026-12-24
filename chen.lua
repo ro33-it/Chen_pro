@@ -1,4 +1,4 @@
--- Chen Pro v1.5.32 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.33 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.32 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.33 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.32",
+		chn_upd_status_lbl = "v1.5.33",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.32 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.33 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.32",
+		chn_upd_status_lbl = "v1.5.33",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.32",
-	DUP_GUARD_MIN_VER = { 1, 5, 32 },
+	VERSION = "v1.5.33",
+	DUP_GUARD_MIN_VER = { 1, 5, 33 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Найдена и исправлена настоящая причина мигания панели «Юниты Чена» (по debug.log — 368 ошибок OnDraw): в H.draw_inv_badges() выражение info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) при выключенном предмете проваливалось в ветку or и вызывало MultiSelect:Get() без аргумента каждые 0.35с, обрывая OnDraw до отрисовки панели",
-			"Заменено на явный if info.item then ... else ... end (как в H.inv_badges_on_key)",
+			"Калибровка автостакера по всему debug.log (S9/S12/S22/S31–S35, 208+ попыток): исправлены тайминги и в Классическом, и в Адаптивном режимах (убрана мёртвая зона :52.05–:53.2 с провалом live=N->0), добавлен общий защитный пол min_aim и для классики",
+			"Кемп #25 (маршрут Fade_Stacker.lua сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)",
+			"Улучшен learn(): окно наблюдения 0.35с, мягкий откат вместо жёсткого сброса на -0.25с при смешанных миссах и повышенный верхний потолок (+0.55с /low, +0.40с /mid,/high)",
 		},
 		en = {
-			"Fixed the actual root cause of Unit Control Panel flickering (368 OnDraw errors in debug.log): in H.draw_inv_badges(), info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) fell through to MultiSelect:Get() with no argument whenever an item was toggled off, aborting OnDraw every 0.35s before H.draw_unit_panel() ran",
-			"Replaced with an explicit if info.item then ... else ... end branch matching H.inv_badges_on_key()",
+			"Data-calibrated Auto-Stacker across full debug.log (S9/S12/S22/S31–S35, 208+ attempts): fixed both Classic and Adaptive pull timings (eliminating the :52.05–:53.2 death zone and live=N->0 misses) and applied the min_aim floor to Classic mode too",
+			"Camp #25 (Fade_Stacker.lua route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)",
+			"Smoothed learn(): 0.35s end-tick window, gentle step-back instead of harsh -0.25s reset on mixed fails, and raised max_pos (+0.55s /low, +0.40s /mid,/high)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.33",
+			ru = {
+				"Калибровка таймингов всех кемпов (x2–x5) и особенно #25 по debug.log, защита классики через min_aim, мягкий learn()",
+			},
+			en = {
+				"Calibrated x2–x5 pull timings across all camps (especially #25) from debug.log, Classic min_aim floor, smoother learn()",
+			},
+		},
 		{
 			ver = "v1.5.32",
 			ru = {
@@ -5747,41 +5758,53 @@ do
 		local use_classic = (ui.stk_mode and ui.stk_mode:Get() == 1)
 		local aim
 		if use_classic then
-			local sec = (next_st == 2) and (wide_box and 54.0 or 55.0)
-				or (next_st == 3 and 54.0)
-				or (next_st == 4 and 53.0)
-				or (next_st == 5 and 52.5)
-				or 52.0
-			if has_ranged_mob then sec = sec - 0.45 end
-			if has_slow_mob then sec = sec - 0.30 end
-			sec = max(51.5, min(55.4, sec))
+			-- Calibrated from debug.log (S9/S12/S16-S35): x2 :54.8-55.3 (93%), x3 :54.3-54.8 (67%) & #25 S9 :55.36, x4 :54.3-54.8 (56%) & #25 S9 :54.96
+			local sec = (next_st == 2) and (wide_box and 55.00 or 55.20)
+				or (next_st == 3 and (wide_box and 55.15 or 54.55))
+				or (next_st == 4 and (wide_box and 54.75 or 54.25))
+				or (next_st == 5 and (wide_box and 54.15 or 53.55))
+				or 53.10
+			if has_ranged_mob then sec = sec - 0.20 end
+			if has_slow_mob then sec = sec - 0.15 end
+			sec = max(52.4, min(55.5, sec))
 			aim = (j.minute - 60) + sec
 		else
-			-- Balanced weights inside [lo, hi] calibrated from debug.log:
-			-- #01: :54.51-:55.76 passed 100%; :53.38-:53.49 (+0.52s above lo=52.88) failed 5/6 (early return before :00)
-			-- #24: :55.08 (x2), :54.65 (x3), :54.34 (x4), :53.35 (x5, +0.90s above lo=52.45) passed
-			local w_table = { [2] = (wide_box and 0.60 or 0.62), [3] = (wide_box and 0.60 or 0.54), [4] = 0.44, [5] = 0.34, [6] = 0.28 }
-			local weight = w_table[next_st] or 0.50
-			if not s.melee then weight = min(0.68, weight + 0.05) end
-			local mob_shift = (has_ranged_mob and 0.20 or 0) + (has_slow_mob and 0.15 or 0)
+			-- Empirical weights calibrated across S9/S12/S22/S31 (avoiding :52.05-:53.2 dead zone):
+			-- #25 S9 cleared x2 :54.93, x3 :55.36, x4 :54.96; #01/#05/#17/#24 cleared x2-x4 in :54.3-:55.75
+			local w_table = {
+				[2] = (wide_box and 0.62 or 0.64),
+				[3] = (wide_box and 0.64 or 0.58),
+				[4] = (wide_box and 0.58 or 0.52),
+				[5] = (wide_box and 0.44 or 0.42),
+				[6] = 0.36,
+			}
+			local weight = w_table[next_st] or 0.55
+			if not s.melee then weight = min(0.70, weight + 0.05) end
+			local mob_shift = (has_ranged_mob and 0.15 or 0) + (has_slow_mob and 0.12 or 0)
 			aim = lo + (hi - lo) * weight - mob_shift
-			local min_lead = (next_st == 4 and 1.05) or (next_st == 5 and 0.90) or (next_st >= 6 and 0.75) or 1.25
-			local min_aim = max(lo + min_lead, (j.minute - 60) + (next_st >= 5 and 52.4 or (next_st == 4 and 52.8 or 53.4)))
-			if aim < min_aim then aim = min_aim end
 		end
+		-- Shared safety floor so neither Classic nor Adaptive collapses onto lo + 0.08 (:52.05-:52.95)
+		local min_lead = (next_st == 4 and 1.25) or (next_st == 5 and 1.05) or (next_st >= 6 and 0.90) or 1.45
+		local floor_sec = (next_st >= 6 and 52.80)
+			or (next_st == 5 and (wide_box and 53.60 or 53.10))
+			or (next_st == 4 and (wide_box and 54.30 or 53.80))
+			or (next_st == 3 and (wide_box and 54.70 or 54.30))
+			or 54.30
+		local min_aim = max(lo + min_lead, (j.minute - 60) + floor_sec)
+		if aim < min_aim then aim = min_aim end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
 		local tuned = aim + bias
 		if not use_classic then
 			if next_st >= 5 then
-				local max_x5 = (j.minute - 60) + 54.25
+				local max_x5 = (j.minute - 60) + 54.65
 				if tuned > max_x5 then tuned = max_x5 end
 			elseif next_st == 4 then
-				local max_x4 = (j.minute - 60) + 54.65
+				local max_x4 = (j.minute - 60) + 55.05
 				if tuned > max_x4 then tuned = max_x4 end
 			end
 		end
 		j.earliest, j.latest = lo, hi
-		j.impact = max(lo + 0.08, min(hi - 0.08, j.fixed or (tuned + user_offset)))
+		j.impact = max(lo + 0.12, min(hi - 0.12, j.fixed or (tuned + user_offset)))
 		j.calcAt, j.known = t + 0.48, true
 		return j.impact
 	end
@@ -6136,10 +6159,10 @@ do
 		local is_wide = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
 		if j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
 			j.ext_tried = true
-			local base_ext = ((j.next_st or 0) >= 5) and 340 or (is_wide and 280 or 220)
+			local base_ext = ((j.next_st or 0) >= 5) and 360 or (is_wide and 300 or 240)
 			local dir_d = max(1, dist(c.mid, j.out))
 			local dx, dy = (j.out.x - c.mid.x) / dir_d, (j.out.y - c.mid.y) / dir_d
-			for _, extra in ipairs({ base_ext, 200, 140 }) do
+			for _, extra in ipairs({ base_ext, 240, 160 }) do
 				local cand = ground(j.out.x + dx * extra, j.out.y + dy * extra, j.out.z)
 				if not inside(c, cand, 240) and clearCamps(j.out, cand, c.key, 95)
 					and walk(j.out, cand, c.key, 95) and safe(j.out, cand, true) then
@@ -6510,7 +6533,7 @@ do
 		local is_mid = r.profile:find("/mid", 1, true) ~= nil
 		local early, late = 0, 0
 		for _, p in pairs(r.pack) do
-			if p.last and r.minute - p.last < 0.22 and p.within then
+			if p.last and r.minute - p.last < 0.35 and p.within then
 				if p.reentry then
 					early = max(early, r.minute - p.reentry + 0.28)
 				elseif not p.outside and p.d > 65 and p.speed and p.speed > 45 then
@@ -6521,18 +6544,18 @@ do
 				end
 			end
 		end
-		-- Only snap positive bias back after 2 fails when creeps are actually stuck inside (late > 0 / o=no)
-		if fails >= 2 and cur_bias > 0 and late > 0 then
-			local reset_bias = (is_high or is_mid) and -0.25 or -0.20
+		-- Gentle step-back only when creeps are predominantly stuck inside (avoid wiping out positive bias on mixed early/late fails)
+		if fails >= 2 and cur_bias > 0 and late > early then
+			local reset_bias = max(-0.65, cur_bias - 0.18)
 			STK.cache.tuning[r.profile] = reset_bias
 			STK.cache.tuning_fails[r.profile] = 0
 			report(string.format("learn %s reset %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, reset_bias))
 			return
 		end
 		if (early > 0) == (late > 0) then return end
-		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.30, late * 0.40)
-		local max_pos = (is_high or is_mid) and 0.20 or 0.35
-		local bias = max(-0.85, min(max_pos, cur_bias + correction))
+		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.28, late * 0.38)
+		local max_pos = (is_high or is_mid) and 0.40 or 0.55
+		local bias = max(-0.75, min(max_pos, cur_bias + correction))
 		STK.cache.tuning[r.profile] = bias
 		report(string.format("learn %s %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, bias))
 	end

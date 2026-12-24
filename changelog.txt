@@ -1,3 +1,13 @@
+[v1.5.33]
+ru:
+- Калибровка автостакера по всему debug.log (S9/S12/S22/S31–S35, 208+ попыток): исправлены тайминги и в Классическом, и в Адаптивном режимах (убрана мёртвая зона :52.05–:53.2 с провалом live=N->0), добавлен общий защитный пол min_aim и для классики
+- Кемп #25 (маршрут Fade_Stacker.lua сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)
+- Улучшен learn(): окно наблюдения 0.35с, мягкий откат вместо жёсткого сброса на -0.25с при смешанных миссах и повышенный верхний потолок (+0.55с /low, +0.40с /mid,/high)
+en:
+- Data-calibrated Auto-Stacker across full debug.log (S9/S12/S22/S31–S35, 208+ attempts): fixed both Classic and Adaptive pull timings (eliminating the :52.05–:53.2 death zone and live=N->0 misses) and applied the min_aim floor to Classic mode too
+- Camp #25 (Fade_Stacker.lua route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)
+- Smoothed learn(): 0.35s end-tick window, gentle step-back instead of harsh -0.25s reset on mixed fails, and raised max_pos (+0.55s /low, +0.40s /mid,/high)
+
 [v1.5.32]
 ru:
 - Найдена и исправлена настоящая причина мигания панели «Юниты Чена» (по debug.log — 368 ошибок OnDraw): в H.draw_inv_badges() выражение info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) при выключенном предмете проваливалось в ветку or и вызывало MultiSelect:Get() без аргумента каждые 0.35с, обрывая OnDraw до отрисовки панели
