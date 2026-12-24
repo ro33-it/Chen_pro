@@ -1,4 +1,4 @@
--- Chen Pro v1.5.33 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.34 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.33 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.34 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.33",
+		chn_upd_status_lbl = "v1.5.34",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.33 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.34 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.33",
+		chn_upd_status_lbl = "v1.5.34",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.33",
-	DUP_GUARD_MIN_VER = { 1, 5, 33 },
+	VERSION = "v1.5.34",
+	DUP_GUARD_MIN_VER = { 1, 5, 34 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,17 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Калибровка автостакера по всему debug.log (S9/S12/S22/S31–S35, 208+ попыток): исправлены тайминги и в Классическом, и в Адаптивном режимах (убрана мёртвая зона :52.05–:53.2 с провалом live=N->0), добавлен общий защитный пол min_aim и для классики",
-			"Кемп #25 (маршрут Fade_Stacker.lua сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)",
-			"Улучшен learn(): окно наблюдения 0.35с, мягкий откат вместо жёсткого сброса на -0.25с при смешанных миссах и повышенный верхний потолок (+0.55с /low, +0.40с /mid,/high)",
+			"Кемп #25: точка вывода изменена на координаты со скриншота (162.63, -4046.80), основная точка ожидания выровнена по прямой линии от спавна (-938.78, -3576.23), старая точка ожидания (-1164.52, -3740.0) оставлена как резервная; остальные 27 кемпов и пары pairsOfCamps без изменений",
 		},
 		en = {
-			"Data-calibrated Auto-Stacker across full debug.log (S9/S12/S22/S31–S35, 208+ attempts): fixed both Classic and Adaptive pull timings (eliminating the :52.05–:53.2 death zone and live=N->0 misses) and applied the min_aim floor to Classic mode too",
-			"Camp #25 (Fade_Stacker.lua route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)",
-			"Smoothed learn(): 0.35s end-tick window, gentle step-back instead of harsh -0.25s reset on mixed fails, and raised max_pos (+0.55s /low, +0.40s /mid,/high)",
+			"Camp #25: updated exit point to the screenshot coordinates (162.63, -4046.80), aligned primary staging point along the exit vector (-938.78, -3576.23), and kept the previous staging point (-1164.52, -3740.0) as fallback; all other 27 camps and pairsOfCamps unchanged",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.34",
+			ru = {
+				"Кемп #25: вывод в сторону (162.63, -4046.80) по координатам со скриншота",
+			},
+			en = {
+				"Camp #25: pull exit set to (162.63, -4046.80) from user coordinates",
+			},
+		},
 		{
 			ver = "v1.5.33",
 			ru = {
@@ -4611,7 +4616,7 @@ do
 		{ -852.0, 4940.0, -838.75, 4506.84, -865.79, 3278.52, -279.21, 4089.07 },
 		{ -8023.0, -1838.0, -7615.07, -1541.57, -6527.31, -669.67, -8264.24, -1187.86 },
 		{ 186.0, -5197.16, 297.39, -4658.47, 288.11, -3413.49, -303.8, -5045.9 },
-		{ -1453.75, -3356.22, -1164.52, -3740.0, -194.73, -4530.46, -1443.97, -4236.46 },
+		{ -1453.75, -3356.22, -938.78, -3576.23, 162.63, -4046.8, -1164.52, -3740.0 },
 		{ 4416.0, -8432.0, 4155.08, -7883.85, 3657.93, -7127.89, 4931.08, -8035.1 },
 		{ 4649.25, -3698.84, 4380.87, -4261.12, 2486.53, -5408.68, 4499.13, -4531.69 },
 		{ -2595.53, 3850.06, -2539.14, 4206.5, -2631.73, 5303.1, -2348.41, 4546.47 },
