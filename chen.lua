@@ -1,4 +1,4 @@
--- Chen Pro v1.5.30 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.31 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.30 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.31 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.30",
+		chn_upd_status_lbl = "v1.5.31",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.30 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.31 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.30",
+		chn_upd_status_lbl = "v1.5.31",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.30",
-	DUP_GUARD_MIN_VER = { 1, 5, 30 },
+	VERSION = "v1.5.31",
+	DUP_GUARD_MIN_VER = { 1, 5, 31 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25: отключён старый диагональный ЮВ-пресет (701u до угла внутри бокса, на x3 крипы не успевали выйти за край — pk=606..713 / o=no); теперь #25 автоматически выбирает кратчайший проходимый перпендикулярный выход через GridNav candidate() (приоритет Север 322u / Восток 465u / Запад 583u, штраф +2200 на проблемные ЮВ и Юг)",
-			"Таблица routes и пары pairsOfCamps не сдвигались (остальные 27 кемпов полностью без изменений); добавлен лог [STK] #25 ray=... out=... для проверки выбранного направления",
+			"Кемп #25: возвращён исходный маршрут из Fade_Stacker.lua (убран обход в reference() и специальные штрафы/логи #25 в candidate())",
 		},
 		en = {
-			"Camp #25: bypassed the failing SE diagonal preset (701u inside the box to the corner, where x3 creeps stalled at pk=606..713 / o=no); #25 now dynamically picks the shortest walkable perpendicular exit via GridNav candidate() (favors North 322u / East 465u / West 583u, +2200 penalty on the failing SE/South rays)",
-			"routes indices and pairsOfCamps remain untouched (all other 27 camps unchanged); added [STK] #25 ray=... out=... log line to confirm the chosen direction",
+			"Camp #25: restored the exact Fade_Stacker.lua route selection (removed #25 bypass in reference() and #25 overrides/log in candidate())",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.31",
+			ru = {
+				"Возвращён маршрут кемпа #25 как в Fade_Stacker.lua",
+			},
+			en = {
+				"Restored camp #25 route to match Fade_Stacker.lua",
+			},
+		},
 		{
 			ver = "v1.5.30",
 			ru = {
@@ -5771,8 +5778,6 @@ do
 	local function reference(s, c, minute, first)
 		local r = c.route
 		if not r then return nil end
-		-- Camp #25's 701u SE diagonal corner stalls x3 packs; let GridNav candidate() pick the shortest clear exit
-		if r.index == 25 then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
 		if inside(c, out, 150) or not clearCamps(c.p, out, c.key, 115) then return nil end
 		for i = first, 7, 4 do
@@ -5823,13 +5828,7 @@ do
 				for _, extra in ipairs({ 940, 760, 610, 485 }) do
 					local out = at(edge + extra)
 					if corridor(wait, out, c.key, 145) and clearCamps(c.p, out, c.key, 145) then
-						local edge_w = (c.slot == 25) and 4.5 or 1.6
-						local exit_pt = at(edge)
-						local exit_d = (c.slot == 25) and dist(c.p, exit_pt) or edge
-						local value = dist(s.p, wait) + exit_d * edge_w + dist(home, out) * 0.1 + (940 - extra) * 1.8
-						if c.slot == 25 and ((x > 0.4 and y < -0.4) or y < -0.85) then
-							value = value + 2200
-						end
+						local value = dist(s.p, wait) + edge * 1.6 + dist(home, out) * 0.1 + (940 - extra) * 1.8
 						for _, v in ipairs(STK.neutrals) do
 							if inside(c, v.p, 60) and not clearCamps(v.p, out, c.key, 145) then
 								value = math.huge
@@ -5853,12 +5852,7 @@ do
 			option.length = pathLen(s.p, option.wait)
 			if option.length then
 				local job = evaluateRoute(s, c, option)
-				if job then
-					if c.slot == 25 then
-						report(string.format("#25 ray=%d deg=%d out=%.0f,%.0f", option.ray or -1, (option.ray or 0) * 30, option.out.x, option.out.y))
-					end
-					return job
-				end
+				if job then return job end
 			end
 		end
 		return nil
