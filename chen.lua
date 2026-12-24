@@ -1,4 +1,4 @@
--- Chen Pro v1.5.9 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.10 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.9 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.10 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.9",
+		chn_upd_status_lbl = "v1.5.10",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -609,7 +609,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.9 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.10 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -708,7 +708,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.9",
+		chn_upd_status_lbl = "v1.5.10",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -920,8 +920,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.9",
-	DUP_GUARD_MIN_VER = { 1, 5, 9 },
+	VERSION = "v1.5.10",
+	DUP_GUARD_MIN_VER = { 1, 5, 10 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -938,15 +938,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер (#01 и x3/5): исправлено завышение числа стаков от math.ceil(pack_n / 3) (на x3 с Ограми и Дикокрылами 10–12 крипов давали next_st=5 и слишком ранний отвод :53.40 вместо :54.54, крипы успевали вернуться в бокс до :00) — теперь window() доверяет реальному c.count",
-			"Откалиброваны веса x3–x6 (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), добавлен безопасный зазор над earliest (lo + 1.05с на x4, lo + 0.90с на x5, lo + 0.75с на x6) и подняты потолки (x4 :54.65, x5+ :54.25), чтобы mob_shift не уводил отвод в зону раннего возврата",
+			"Автостакер: исправлен ранний выход из бокса на 0.45–0.55с раньше j.impact (on_entity_hurt / on_unit_animation / runUnit сбрасывали s.lock через 66мс после ATTACK_TARGET -> на #01 крип убегал в :53.03 / :53.80 вместо :53.42 / :54.24) — добавлен strikeLock(s, j)",
+			"Добавлен компактный диагностический лог [STK] miss ... в verify(): при промахе пишет точное время выхода (exit=), число стаков/крипов (cnt/live) и каждого крипа-блокера в боксе (out/re/peak/d)",
 		},
 		en = {
-			"Auto-stacker (#01 & x3/5): fixed math.ceil(pack_n / 3) inflating x3 Ogre+Wildwing packs into next_st=5 (:53.40 pull, only +0.52s above earliest :52.88 -> creeps returned before :00) — window() now trusts real c.count when > 0",
-			"Recalibrated x3-x6 weights (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), added safe floor above earliest (lo + 1.05s on x4, lo + 0.90s on x5, lo + 0.75s on x6), and raised ceilings (x4 :54.65, x5+ :54.25) so mob_shift cannot push pulls into early return",
+			"Auto-stacker: fixed 0.45-0.55s premature box exit (on_entity_hurt / on_unit_animation / runUnit cleared s.lock 66ms after ATTACK_TARGET -> on #01 the unit bolted at :53.03 / :53.80 instead of :53.42 / :54.24) — added strikeLock(s, j)",
+			"Added compact [STK] miss diagnostic log in verify(): on miss, prints exact exit time (exit=), stack/creep counts (cnt/live), and every neutral still blocking the box (out/re/peak/d)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.10",
+			ru = {
+				"Удержание выхода до j.impact при раннем агре (strikeLock) и точный лог блокеров [STK] miss при промахе",
+			},
+			en = {
+				"Hold exit until j.impact on early aggro (strikeLock) and exact [STK] miss blocker diagnostic logging",
+			},
+		},
 		{
 			ver = "v1.5.9",
 			ru = {
@@ -5417,11 +5426,28 @@ do
 		if next(owner) then upgradePairs(minute) end
 	end
 
+	local function strikeLock(s, j)
+		local now = clock()
+		local lock_t = now + 0.03
+		if j and j.impact and now < j.impact - 0.10 then
+			local hp = (s and s.u and read(E.GetHealth, s.u)) or 1
+			local mhp = (s and s.u and read(E.GetMaxHealth, s.u)) or 1
+			if (hp / max(1, mhp)) >= 0.25 then
+				lock_t = min(j.impact - 0.06, (j.latest or j.minute) - 0.10)
+			end
+		end
+		return max(now + 0.03, lock_t)
+	end
+
 	local function exitCamp(s, j)
 		local t = STK.t
 		local c = j.c
 		local f = (j.force_exit == true)
 		j.force_exit = false
+		if j.strike and not j.exit_t then
+			j.exit_t = t
+			if STK.results[c.key] then STK.results[c.key].exit_t = t end
+		end
 		-- On x4+ stacks, extend the exit waypoint further past the box so dense packs don't clog at the border
 		local goal_out = j.ext_out or j.out
 		if j.strike and (j.next_st or 0) >= 4 and not j.ext_tried and not j.via then
@@ -5706,7 +5732,7 @@ do
 			for k in pairs(j.pack) do
 				local mob = STK.history[k]
 				if mob and same(read(N.GetAttackTarget, mob.u), s.u) then
-					j.strike, s.pending, s.lock = true, nil, t
+					j.strike, s.pending, s.lock = true, nil, strikeLock(s, j)
 					break
 				end
 			end
@@ -5730,6 +5756,7 @@ do
 				pack = rj.pack or {},
 				c = rj.c,
 				impact = rj.impact,
+				exit_t = rj.exit_t,
 				unit = s.k,
 			}
 		end
@@ -5828,6 +5855,20 @@ do
 						STK.camp_lock_until[c.number] = t + 5.0
 					end
 				elseif t >= r.minute + 3.4 then
+					local blk = {}
+					for pk, pv in pairs(r.pack or {}) do
+						if pv.last and r.minute - pv.last < 0.5 and pv.within then
+							local nm = (pv.name or "?"):gsub("npc_dota_neutral_", "")
+							local out_s = pv.outside and string.format("%.1f", pv.outside % 60) or "no"
+							local re_s = pv.reentry and string.format("%.1f", pv.reentry % 60) or "-"
+							blk[#blk + 1] = string.format("%s(o=%s,r=%s,pk=%.0f,d=%.0f)", nm, out_s, re_s, pv.peak or 0, pv.d or 0)
+						end
+					end
+					report(string.format("miss %s st=%s cnt=%s->%s live=%s->%d ev=%s imp=%.2f exit=%.2f blk=%d[%s]",
+						(r.c and r.c.tag) or "?", tostring(r.before_st), tostring(r.before),
+						tostring(c and c.count or "?"), tostring(r.before_live), live_now,
+						tostring(r.event == true), (r.impact or 0) % 60, (r.exit_t or 0) % 60,
+						#blk, table.concat(blk, ", ")))
 					learn(r)
 					r.checked, changed = true, true
 				end
@@ -5904,7 +5945,7 @@ do
 		if j and j.shot and j.shot.k == sid then
 			j.strike = true
 			recipient.pending = nil
-			recipient.lock = clock() + 0.035
+			recipient.lock = strikeLock(recipient, j)
 		end
 		local s = sid and STK.states[sid]
 		if not s or not s.pending or s.pending.target ~= tid then return end
@@ -5924,7 +5965,7 @@ do
 			local s = uid and STK.states[uid]
 			local j = s and s.job
 			if j and j.shot and j.shot.k == vid and (not own or s.melee) then
-				j.strike, s.lock, s.pending = true, clock() + 0.025, nil
+				j.strike, s.lock, s.pending = true, strikeLock(s, j), nil
 			end
 		end
 		confirm(e.source, e.target, true)
@@ -5947,7 +5988,7 @@ do
 			local victim = vid and STK.states[vid]
 			local j = victim and victim.job
 			if j and j.shot and j.shot.k == uid then
-				j.strike, victim.lock, victim.pending = true, clock() + 0.025, nil
+				j.strike, victim.lock, victim.pending = true, strikeLock(victim, j), nil
 			end
 		end
 	end

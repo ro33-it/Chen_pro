@@ -1,3 +1,11 @@
+[v1.5.10]
+ru:
+- Автостакер: исправлен ранний выход из бокса на 0.45–0.55с раньше j.impact (on_entity_hurt / on_unit_animation / runUnit сбрасывали s.lock через 66мс после ATTACK_TARGET -> на #01 крип убегал в :53.03 / :53.80 вместо :53.42 / :54.24) — добавлен strikeLock(s, j)
+- Добавлен компактный диагностический лог [STK] miss ... в verify(): при промахе пишет точное время выхода (exit=), число стаков/крипов (cnt/live) и каждого крипа-блокера в боксе (out/re/peak/d)
+en:
+- Auto-stacker: fixed 0.45-0.55s premature box exit (on_entity_hurt / on_unit_animation / runUnit cleared s.lock 66ms after ATTACK_TARGET -> on #01 the unit bolted at :53.03 / :53.80 instead of :53.42 / :54.24) — added strikeLock(s, j)
+- Added compact [STK] miss diagnostic log in verify(): on miss, prints exact exit time (exit=), stack/creep counts (cnt/live), and every neutral still blocking the box (out/re/peak/d)
+
 [v1.5.9]
 ru:
 - Автостакер (#01 и x3/5): исправлено завышение числа стаков от math.ceil(pack_n / 3) (на x3 с Ограми и Дикокрылами 10–12 крипов давали next_st=5 и слишком ранний отвод :53.40 вместо :54.54, крипы успевали вернуться в бокс до :00) — теперь window() доверяет реальному c.count
