@@ -1,4 +1,4 @@
--- Chen Pro v1.5.16 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.17 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.16 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.17 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.16",
+		chn_upd_status_lbl = "v1.5.17",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.16 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.17 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.16",
+		chn_upd_status_lbl = "v1.5.17",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.16",
-	DUP_GUARD_MIN_VER = { 1, 5, 16 },
+	VERSION = "v1.5.17",
+	DUP_GUARD_MIN_VER = { 1, 5, 17 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Режим «Блок» на кемпе: назначает ТОЛЬКО подконтрольных НПЦ в режиме «Строй» (строго 1 юнит на 1 кемп; при переключении юнита в другой режим он сразу освобождается от блока)",
-			"Устранён бег туда-обратно, если в кемпе есть крипы: добавлена память занятого кемпа STK.block_seen_creeps на текущую минуту (сбрасывается при очистке/убийстве всех крипов или новой минуте) и мгновенный возврат в свой режим («Строй»)",
+			"Исправлен подсчёт стаков кемпа: Camp.GetKnownStackCount возвращает 0-базовое число доп. стаков (0=1 пачка, 1=2 пачки, 3=4 пачки) — добавлен единый конвертер campPacks(c) во всех местах (campStacks, scanCamps, window, verify, reconcileCampCounts, draw_world), убрано откатывание и мерцание x3/5 <-> x4/5",
+			"Улучшено отображение на метке кемпа: показывает и общее число пачек, и количество сделанных стаков в формате xN/M (+K), например x4/5 (+3)",
+			"Расширено сопоставление события STK.on_stack_success (окно 5.0с, радиус 260u от spawn/mid или внутри бокса +120u) и добавлен лог [STK] event для подтверждения в debug.log",
 		},
 		en = {
-			"Camp Block mode: only assigns controlled NPCs currently in Follow mode (strictly 1 unit per blocked camp; switching a unit to another mode releases it immediately)",
-			"Fixed ping-ponging when creeps are spotted in a blocked camp: added per-minute STK.block_seen_creeps memory (cleared when camp clears / last neutral dies / next minute) and immediate return to Follow mode",
+			"Fixed camp stack counting: Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs) — added unified campPacks(c) conversion across campStacks, scanCamps, window, verify, reconcileCampCounts, and draw_world to stop off-by-1 rollbacks and x3/5 <-> x4/5 flicker",
+			"Clearer world camp badge: shows both total packs and extra stacks made as xN/M (+K), e.g. x4/5 (+3)",
+			"Widened STK.on_stack_success event matching (5.0s window, 260u around spawn/mid or inside box +120u) and added [STK] event logging for debug.log confirmation",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.17",
+			ru = {
+				"Единая 1-базовая конверсия Camp.GetKnownStackCount (+1 пачка), формат метки xN/M (+K) и расширенный матч on_stack_success",
+			},
+			en = {
+				"Unified 1-based Camp.GetKnownStackCount (+1 pack) conversion, xN/M (+K) badge format, and wider on_stack_success matching",
+			},
+		},
 		{
 			ver = "v1.5.16",
 			ru = {
@@ -4690,11 +4701,17 @@ do
 		return (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 5
 	end
 
+	-- Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs)
+	local function campPacks(c)
+		if not c or c.clear then return 0 end
+		return (c.count and c.count > 0) and (c.count + 1) or 0
+	end
+
 	local function campStacks(c)
 		if not c then return 0 end
 		local tracked = STK.camp_stacks[c.number]
 		if tracked ~= nil then return tracked end
-		return c.count or 0
+		return campPacks(c)
 	end
 
 	local function campFull(c)
@@ -5012,14 +5029,15 @@ do
 			c.number = c.slot or cache.ids[c.key]
 			c.tag = string.format("#%02d", c.number)
 			local locked = t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)
+			local c_packs = campPacks(c)
 			if c.clear then
 				STK.camp_stacks[c.number] = 0
 				if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
-			elseif c.count and c.count > 0 then
+			elseif c_packs > 0 then
 				if locked then
-					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c.count)
+					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c_packs)
 				else
-					STK.camp_stacks[c.number] = c.count
+					STK.camp_stacks[c.number] = c_packs
 				end
 			elseif STK.camp_stacks[c.number] == nil then
 				STK.camp_stacks[c.number] = 0
@@ -5388,7 +5406,8 @@ do
 			end
 		end
 		local vis_stacks_pre = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
-		local pre_cur = (c.count and c.count > 0) and max(c.count, (t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)) and campStacks(c) or 0)
+		local c_packs_pre = campPacks(c)
+		local pre_cur = (c_packs_pre > 0) and max(c_packs_pre, (t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)) and campStacks(c) or 0)
 			or max(1, campStacks(c), vis_stacks_pre)
 		local pre_next = min(6, pre_cur + 1)
 		j.profile = timingKey(s, c, pre_next)
@@ -5442,13 +5461,14 @@ do
 		end
 		local vis_stacks = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
 		local locked_c = t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)
-		if c.count and c.count > 0 then
-			STK.camp_stacks[c.number] = locked_c and max(STK.camp_stacks[c.number] or 0, c.count) or c.count
+		local c_packs = campPacks(c)
+		if c_packs > 0 then
+			STK.camp_stacks[c.number] = locked_c and max(STK.camp_stacks[c.number] or 0, c_packs) or c_packs
 		elseif vis_stacks > 0 and not locked_c then
 			STK.camp_stacks[c.number] = vis_stacks
 		end
-		-- Trust real camp stack count when available so 3-stack packs with 4-mob spawns (Ogres/Wildwings) don't inflate into x5 timing
-		local est_cur = (c.count and c.count > 0) and (locked_c and max(c.count, campStacks(c)) or c.count)
+		-- Trust real camp stack count (+1 pack offset) so 3-stack packs with 4-mob spawns (Ogres/Wildwings) don't inflate into x5 timing
+		local est_cur = (c_packs > 0) and (locked_c and max(c_packs, campStacks(c)) or c_packs)
 			or max(1, campStacks(c), vis_stacks)
 		local next_st = min(6, est_cur + 1)
 		j.next_st = next_st
@@ -6245,7 +6265,7 @@ do
 					end
 					if c then
 						local vis_st = (live_now > 0) and max(1, math.ceil(live_now / 3)) or 0
-						local next_val = max(c.count or 0, vis_st, (r.before_st or STK.camp_stacks[c.number] or 0) + 1)
+						local next_val = max(campPacks(c), vis_st, (r.before_st or STK.camp_stacks[c.number] or 0) + 1)
 						STK.camp_stacks[c.number] = next_val
 						STK.camp_lock_until = STK.camp_lock_until or {}
 						STK.camp_lock_until[c.number] = t + 5.0
@@ -6481,8 +6501,9 @@ do
 		if not p then return end
 		local now_c = clock()
 		for _, r in pairs(STK.results) do
-			if not r.checked and abs(now_c - r.minute) < 3.5 and dist(p, r.c.spawn) < 80 then
+			if not r.checked and abs(now_c - r.minute) < 5.0 and (min(dist(p, r.c.spawn), dist(p, r.c.mid)) < 260 or inside(r.c, p, 120)) then
 				r.event = true
+				report("event " .. (r.c.tag or "?"))
 			end
 		end
 	end
@@ -6514,10 +6535,11 @@ do
 				if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
 			elseif live_n > 0 then
 				local vis_st = max(1, math.ceil(live_n / 3))
+				local c_packs = campPacks(c)
 				if is_pulling or locked then
-					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, vis_st, c.count or 0)
-				elseif c.count and c.count > 0 and c.count <= vis_st + 1 then
-					STK.camp_stacks[c.number] = c.count
+					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, vis_st, c_packs)
+				elseif c_packs > 0 and c_packs <= vis_st + 1 then
+					STK.camp_stacks[c.number] = c_packs
 				else
 					STK.camp_stacks[c.number] = vis_st
 				end
@@ -6531,8 +6553,11 @@ do
 				end
 				if near_obs then
 					STK.camp_stacks[c.number] = 0
-				elseif c.count and c.count > 0 then
-					STK.camp_stacks[c.number] = c.count
+				else
+					local c_packs = campPacks(c)
+					if c_packs > 0 then
+						STK.camp_stacks[c.number] = c_packs
+					end
 				end
 			end
 		end
@@ -9024,7 +9049,9 @@ function H.draw_world(me, scr, now)
 						local cur_st = (st and st.cur_st) or (cmp.id and STK.camp_stacks[cmp.id]) or 1
 						local st_cap = (st and st.cap) or cap
 						if show_count then
-							parts[#parts + 1] = string.format("x%d/%d", cur_st, st_cap)
+							parts[#parts + 1] = (cur_st >= 2)
+								and string.format("x%d/%d (+%d)", cur_st, st_cap, cur_st - 1)
+								or string.format("x%d/%d", cur_st, st_cap)
 						end
 						local txt = table.concat(parts, "  ")
 						local tcol = (cur_st >= st_cap) and Color(112, 248, 152, 245)
@@ -9093,7 +9120,10 @@ function H.draw_world(me, scr, now)
 						local badge_y = pc.y - 18
 						if (not drawn_camps[c.number]) and (show_count or cmode ~= "stack") then
 							local tracked = STK.camp_stacks and STK.camp_stacks[c.number]
-							local cs = (tracked ~= nil) and tracked or (c.count or 0)
+							local cs = (tracked ~= nil) and tracked or ((not c.clear and c.count and c.count > 0) and (c.count + 1) or 0)
+							local cs_lbl = (cs >= 2) and string.format("x%d/%d (+%d)", cs, cap, cs - 1)
+								or (cs == 1) and string.format("x1/%d", cap)
+								or string.format("0/%d", cap)
 							local tag = c.tag or ("#" .. tostring(c.number))
 							local txt, tcol
 							if cmode == "block" then
@@ -9114,12 +9144,12 @@ function H.draw_world(me, scr, now)
 									blbl = L("chn_cm_block_wait")
 									tcol = Color(255, 112, 114, 248)
 								end
-								txt = show_count and string.format("%s  %s  %d/%d", tag, blbl, cs, cap) or string.format("%s  %s", tag, blbl)
+								txt = show_count and string.format("%s  %s  %s", tag, blbl, cs_lbl) or string.format("%s  %s", tag, blbl)
 							elseif cmode == "skip" then
-								txt = show_count and string.format("%s  %s  %d/%d", tag, L("chn_cm_skip_lbl"), cs, cap) or string.format("%s  %s", tag, L("chn_cm_skip_lbl"))
+								txt = show_count and string.format("%s  %s  %s", tag, L("chn_cm_skip_lbl"), cs_lbl) or string.format("%s  %s", tag, L("chn_cm_skip_lbl"))
 								tcol = Color(255, 198, 96, 235)
 							else
-								txt = (cs > 0) and string.format("%s  x%d/%d", tag, cs, cap) or string.format("%s  0/%d", tag, cap)
+								txt = string.format("%s  %s", tag, cs_lbl)
 								tcol = (cs >= cap) and Color(112, 248, 152, 245)
 									or (cs >= 2) and Color(255, 212, 110, 238)
 									or (cs == 1) and Color(215, 232, 245, 225)

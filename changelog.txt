@@ -1,3 +1,13 @@
+[v1.5.17]
+ru:
+- Исправлен подсчёт стаков кемпа: Camp.GetKnownStackCount возвращает 0-базовое число доп. стаков (0=1 пачка, 1=2 пачки, 3=4 пачки) — добавлен единый конвертер campPacks(c) во всех местах (campStacks, scanCamps, window, verify, reconcileCampCounts, draw_world), убрано откатывание и мерцание x3/5 <-> x4/5
+- Улучшено отображение на метке кемпа: показывает и общее число пачек, и количество сделанных стаков в формате xN/M (+K), например x4/5 (+3)
+- Расширено сопоставление события STK.on_stack_success (окно 5.0с, радиус 260u от spawn/mid или внутри бокса +120u) и добавлен лог [STK] event для подтверждения в debug.log
+en:
+- Fixed camp stack counting: Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs) — added unified campPacks(c) conversion across campStacks, scanCamps, window, verify, reconcileCampCounts, and draw_world to stop off-by-1 rollbacks and x3/5 <-> x4/5 flicker
+- Clearer world camp badge: shows both total packs and extra stacks made as xN/M (+K), e.g. x4/5 (+3)
+- Widened STK.on_stack_success event matching (5.0s window, 260u around spawn/mid or inside box +120u) and added [STK] event logging for debug.log confirmation
+
 [v1.5.16]
 ru:
 - Режим «Блок» на кемпе: назначает ТОЛЬКО подконтрольных НПЦ в режиме «Строй» (строго 1 юнит на 1 кемп; при переключении юнита в другой режим он сразу освобождается от блока)
