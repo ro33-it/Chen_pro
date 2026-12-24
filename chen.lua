@@ -1,4 +1,4 @@
--- Chen Pro v1.5.8 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.9 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.8 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.9 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.8",
+		chn_upd_status_lbl = "v1.5.9",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -609,7 +609,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.8 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.9 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -708,7 +708,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.8",
+		chn_upd_status_lbl = "v1.5.9",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -920,8 +920,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.8",
-	DUP_GUARD_MIN_VER = { 1, 5, 8 },
+	VERSION = "v1.5.9",
+	DUP_GUARD_MIN_VER = { 1, 5, 9 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -938,17 +938,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер (x3+/x4/x5+): убрана ранняя отмена атаки через 66–200мс ([Reset FrontOrder: 1] на #25 x4 и #01 x4/x5) — runUnit ждёт shot.point перед выходом",
-			"Оптимизирован вывод по дуге и дальность отвода: проверка corridor(arc->out), мягкий сдвиг 115u (вместо 185u), ранний выход на прямую после края бокса и автоудлинение точки выхода (+220u на x4, +320u на x5+)",
-			"Откалиброван тайминг x3/x4/x5+ (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; потолок x4 :54.25, x5+ :53.65) и убран ложный p.reentry → +дрейф в самообучении learn() на /mid и /high",
+			"Автостакер (#01 и x3/5): исправлено завышение числа стаков от math.ceil(pack_n / 3) (на x3 с Ограми и Дикокрылами 10–12 крипов давали next_st=5 и слишком ранний отвод :53.40 вместо :54.54, крипы успевали вернуться в бокс до :00) — теперь window() доверяет реальному c.count",
+			"Откалиброваны веса x3–x6 (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), добавлен безопасный зазор над earliest (lo + 1.05с на x4, lo + 0.90с на x5, lo + 0.75с на x6) и подняты потолки (x4 :54.65, x5+ :54.25), чтобы mob_shift не уводил отвод в зону раннего возврата",
 		},
 		en = {
-			"Auto-stacker (x3+/x4/x5+): fixed premature 66-200ms attack cancellation ([Reset FrontOrder: 1] on #25 x4 and #01 x4/x5) — runUnit now waits for shot.point before exiting",
-			"Tightened arc exit and extended pull-out distance: verifies corridor(arc->out), reduces lateral offset 185u -> 115u, exits straight once past the box edge, and extends exit point (+220u on x4, +320u on x5+)",
-			"Recalibrated x3/x4/x5+ timing (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; caps x4 :54.25, x5+ :53.65) and fixed false p.reentry positive drift in learn() for /mid and /high tiers",
+			"Auto-stacker (#01 & x3/5): fixed math.ceil(pack_n / 3) inflating x3 Ogre+Wildwing packs into next_st=5 (:53.40 pull, only +0.52s above earliest :52.88 -> creeps returned before :00) — window() now trusts real c.count when > 0",
+			"Recalibrated x3-x6 weights (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), added safe floor above earliest (lo + 1.05s on x4, lo + 0.90s on x5, lo + 0.75s on x6), and raised ceilings (x4 :54.65, x5+ :54.25) so mob_shift cannot push pulls into early return",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.9",
+			ru = {
+				"Реальный c.count в window() вместо завышенного pack_n/3 + безопасный зазор над earliest (x4 :54.54, x5 :54.10 на #01)",
+			},
+			en = {
+				"Real c.count in window() instead of inflated pack_n/3 + safe floor above earliest (x4 :54.54, x5 :54.10 on #01)",
+			},
+		},
 		{
 			ver = "v1.5.8",
 			ru = {
@@ -4999,7 +5006,8 @@ do
 			end
 		end
 		local vis_stacks_pre = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
-		local pre_cur = max(1, campStacks(c), vis_stacks_pre)
+		local pre_cur = (c.count and c.count > 0) and max(c.count, (t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)) and campStacks(c) or 0)
+			or max(1, campStacks(c), vis_stacks_pre)
 		local pre_next = min(6, pre_cur + 1)
 		j.profile = timingKey(s, c, pre_next)
 		local lower, upper = referenceWindow(s, j)
@@ -5051,10 +5059,15 @@ do
 			return j.impact
 		end
 		local vis_stacks = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
-		if vis_stacks > 0 then
-			STK.camp_stacks[c.number] = (c.count and c.count > 0 and c.count <= vis_stacks + 1) and c.count or vis_stacks
+		local locked_c = t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)
+		if c.count and c.count > 0 then
+			STK.camp_stacks[c.number] = locked_c and max(STK.camp_stacks[c.number] or 0, c.count) or c.count
+		elseif vis_stacks > 0 and not locked_c then
+			STK.camp_stacks[c.number] = vis_stacks
 		end
-		local est_cur = max(1, campStacks(c), vis_stacks)
+		-- Trust real camp stack count when available so 3-stack packs with 4-mob spawns (Ogres/Wildwings) don't inflate into x5 timing
+		local est_cur = (c.count and c.count > 0) and (locked_c and max(c.count, campStacks(c)) or c.count)
+			or max(1, campStacks(c), vis_stacks)
 		local next_st = min(6, est_cur + 1)
 		j.next_st = next_st
 		local wide_box = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
@@ -5079,23 +5092,25 @@ do
 			aim = (j.minute - 60) + sec
 		else
 			-- Balanced weights inside [lo, hi] calibrated from debug.log:
-			-- x2 (:55.08 OK), x3 (:54.65 OK), x4 (:54.51-54.82 borderline on #25/#01 -> ~:53.7..:54.0), x5 (:53.35-53.49 OK)
-			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.50, [4] = 0.36, [5] = 0.22, [6] = 0.15 }
+			-- #01: :54.51-:55.76 passed 100%; :53.38-:53.49 (+0.52s above lo=52.88) failed 5/6 (early return before :00)
+			-- #24: :55.08 (x2), :54.65 (x3), :54.34 (x4), :53.35 (x5, +0.90s above lo=52.45) passed
+			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.54, [4] = 0.44, [5] = 0.34, [6] = 0.28 }
 			local weight = w_table[next_st] or 0.50
 			if not s.melee then weight = min(0.68, weight + 0.05) end
-			local mob_shift = (has_ranged_mob and 0.25 or 0) + (has_slow_mob and 0.20 or 0)
+			local mob_shift = (has_ranged_mob and 0.20 or 0) + (has_slow_mob and 0.15 or 0)
 			aim = lo + (hi - lo) * weight - mob_shift
-			local min_aim = (j.minute - 60) + (next_st >= 5 and 51.8 or (next_st == 4 and 52.2 or 53.0))
+			local min_lead = (next_st == 4 and 1.05) or (next_st == 5 and 0.90) or (next_st >= 6 and 0.75) or 1.25
+			local min_aim = max(lo + min_lead, (j.minute - 60) + (next_st >= 5 and 52.4 or (next_st == 4 and 52.8 or 53.4)))
 			if aim < min_aim then aim = min_aim end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
 		local tuned = aim + bias
 		if not use_classic then
 			if next_st >= 5 then
-				local max_x5 = (j.minute - 60) + 53.65
+				local max_x5 = (j.minute - 60) + 54.25
 				if tuned > max_x5 then tuned = max_x5 end
 			elseif next_st == 4 then
-				local max_x4 = (j.minute - 60) + 54.25
+				local max_x4 = (j.minute - 60) + 54.65
 				if tuned > max_x4 then tuned = max_x4 end
 			end
 		end

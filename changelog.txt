@@ -1,3 +1,11 @@
+[v1.5.9]
+ru:
+- Автостакер (#01 и x3/5): исправлено завышение числа стаков от math.ceil(pack_n / 3) (на x3 с Ограми и Дикокрылами 10–12 крипов давали next_st=5 и слишком ранний отвод :53.40 вместо :54.54, крипы успевали вернуться в бокс до :00) — теперь window() доверяет реальному c.count
+- Откалиброваны веса x3–x6 (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), добавлен безопасный зазор над earliest (lo + 1.05с на x4, lo + 0.90с на x5, lo + 0.75с на x6) и подняты потолки (x4 :54.65, x5+ :54.25), чтобы mob_shift не уводил отвод в зону раннего возврата
+en:
+- Auto-stacker (#01 & x3/5): fixed math.ceil(pack_n / 3) inflating x3 Ogre+Wildwing packs into next_st=5 (:53.40 pull, only +0.52s above earliest :52.88 -> creeps returned before :00) — window() now trusts real c.count when > 0
+- Recalibrated x3-x6 weights (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), added safe floor above earliest (lo + 1.05s on x4, lo + 0.90s on x5, lo + 0.75s on x6), and raised ceilings (x4 :54.65, x5+ :54.25) so mob_shift cannot push pulls into early return
+
 [v1.5.8]
 ru:
 - Автостакер (x3+/x4/x5+): убрана ранняя отмена атаки через 66–200мс ([Reset FrontOrder: 1] на #25 x4 и #01 x4/x5) — runUnit и stackStep ждут shot.point перед выходом
