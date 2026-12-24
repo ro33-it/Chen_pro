@@ -1,3 +1,11 @@
+[v1.5.6]
+ru:
+- Автостакер: счётчик стаков теперь точно уменьшается и сбрасывается в 0 при убийстве крипов на кемпе (reconcileCampCounts + мгновенный пересчёт в OnEntityKilled, убрано залипание max())
+- Визуал кол-ва стаков теперь отображается на всех кемпах, включая нестакнутые (x1/5) и пустые (0/5), с цветовой индикацией (серый/голубой/жёлтый/зелёный) и фоновым обновлением STK.refresh_visuals
+en:
+- Auto-stacker: camp stack counter now accurately decrements and resets to 0 when creeps are killed (reconcileCampCounts + instant OnEntityKilled refresh, removed sticky max())
+- Stack-count visual now displays on all camps including unstacked (x1/5) and empty (0/5) with color coding (gray/light-blue/amber/green) and lightweight STK.refresh_visuals updater
+
 [v1.5.5]
 ru:
 - Во вкладку «Панели → Автостакер» добавлены настройки «Показывать время стака» (:XX.X) и «Показывать кол-во стаков» (xN/5)

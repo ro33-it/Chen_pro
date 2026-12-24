@@ -1,4 +1,4 @@
--- Chen Pro v1.5.5 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.6 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.5 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.6 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.5",
+		chn_upd_status_lbl = "v1.5.6",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -607,7 +607,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.5 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.6 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -706,7 +706,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.5",
+		chn_upd_status_lbl = "v1.5.6",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -916,8 +916,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.5",
-	DUP_GUARD_MIN_VER = { 1, 5, 5 },
+	VERSION = "v1.5.6",
+	DUP_GUARD_MIN_VER = { 1, 5, 6 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -934,15 +934,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Во вкладку «Панели → Автостакер» добавлены настройки «Показывать время стака» (секунда пулла :XX.X) и «Показывать кол-во стаков» (xN/5)",
-			"На всех уже застаканных кемпах (x2+) в мире отображается компактный бейдж #XX xN/5 с зелёной подсветкой при достижении лимита",
+			"Автостакер: счётчик стаков теперь точно обновляется и сбрасывается вниз/в 0 при убийстве крипов на кемпе (reconcileCampCounts + мгновенное обновление в OnEntityKilled, без залипания max())",
+			"Визуал кол-ва стаков теперь отображается и на нестакнутых (x1/5) и пустых (0/5) кемпах (серая/голубая/жёлтая/зелёная подсветка); добавлено лёгкое фоновое обновление STK.refresh_visuals",
 		},
 		en = {
-			"Added Show pull time (:XX.X) and Show stack count (xN/5) toggles under Panels -> Auto-Stacker",
-			"Added compact #XX xN/5 badges on already-stacked camps (x2+) in world view, highlighted green when full",
+			"Auto-stacker: camp stack counter now accurately decrements and resets to 0 when creeps are killed (reconcileCampCounts + instant OnEntityKilled refresh, removed sticky max())",
+			"Stack-count visual now displays even on unstacked (x1/5) and empty (0/5) camps (gray/light-blue/amber/green tint); added lightweight STK.refresh_visuals updater",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.6",
+			ru = {
+				"Сброс/пересчёт счётчика стаков при убийстве крипов на кемпе и отображение бейджа на всех кемпах (включая 0/5 и x1/5)",
+			},
+			en = {
+				"Live stack count decrement/reset when creeps die and camp badges shown on all camps (including 0/5 and x1/5)",
+			},
+		},
 		{
 			ver = "v1.5.5",
 			ru = {
@@ -4268,7 +4277,9 @@ do
 
 	local function campStacks(c)
 		if not c then return 0 end
-		return max(c.count or 0, STK.camp_stacks[c.number] or 0)
+		local tracked = STK.camp_stacks[c.number]
+		if tracked ~= nil then return tracked end
+		return c.count or 0
 	end
 
 	local function campFull(c)
@@ -4581,9 +4592,11 @@ do
 			end
 			c.number = c.slot or cache.ids[c.key]
 			c.tag = string.format("#%02d", c.number)
-			if c.count and c.count > 0 then
-				STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c.count)
-			elseif c.clear and not getMob(c, c.p) then
+			if c.clear then
+				STK.camp_stacks[c.number] = 0
+			elseif c.count and c.count > 0 then
+				STK.camp_stacks[c.number] = c.count
+			elseif STK.camp_stacks[c.number] == nil then
 				STK.camp_stacks[c.number] = 0
 			end
 		end
@@ -5000,7 +5013,7 @@ do
 		end
 		local vis_stacks = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
 		if vis_stacks > 0 then
-			STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c.count or 0, vis_stacks)
+			STK.camp_stacks[c.number] = (c.count and c.count > 0 and c.count <= vis_stacks + 1) and c.count or vis_stacks
 		end
 		local est_cur = max(1, campStacks(c), vis_stacks)
 		local next_st = min(6, est_cur + 1)
@@ -5854,17 +5867,128 @@ do
 		end
 	end
 
+	-- Reconcile live camp stack counts downward & reset to 0 when creeps are killed/cleared
+	local function reconcileCampCounts(me)
+		local t = STK.t or clock()
+		local sec = t % 60
+		local observers = {}
+		if me and read(E.IsAlive, me) then
+			local mp = read(pos_fn, me)
+			if mp then observers[#observers + 1] = mp end
+		end
+		for _, u in ipairs(S.units or {}) do
+			if H.alive_npc(u) then
+				local up = read(pos_fn, u)
+				if up then observers[#observers + 1] = up end
+			end
+		end
+		for _, c in ipairs(STK.camps or {}) do
+			local live_n = 0
+			for _, v in ipairs(STK.neutrals or {}) do
+				if inside(c, v.p, 110) then live_n = live_n + 1 end
+			end
+			local is_pulling = (STK.booked[c.key] ~= nil) and (sec >= 50.5 or sec <= 2.5)
+			if c.clear and live_n == 0 then
+				STK.camp_stacks[c.number] = 0
+			elseif live_n > 0 then
+				local vis_st = max(1, math.ceil(live_n / 3))
+				if is_pulling then
+					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, vis_st)
+				elseif c.count and c.count > 0 and c.count <= vis_st + 1 then
+					STK.camp_stacks[c.number] = c.count
+				else
+					STK.camp_stacks[c.number] = vis_st
+				end
+			elseif not is_pulling then
+				local near_obs = false
+				for _, op in ipairs(observers) do
+					if dist(op, c.mid) <= 650 then
+						near_obs = true
+						break
+					end
+				end
+				if near_obs then
+					STK.camp_stacks[c.number] = 0
+				elseif c.count and c.count > 0 then
+					STK.camp_stacks[c.number] = c.count
+				end
+			end
+		end
+	end
+
 	function STK.on_entity_killed(e)
-		local k = e and e.target and read(id_fn, e.target)
+		local target = e and e.target
+		local k = target and read(id_fn, target)
 		if not k then return end
 		local s = STK.states[k]
-		if s and same(e.target, s.u) then
+		if s and same(target, s.u) then
 			discard(s)
 			STK.states[k] = nil
 			STK.brainTick = 0
 		end
+		-- Trigger instant camp stack recount whenever a neutral creep dies near a camp
+		local nm = (read(N.GetUnitName, target) or ""):lower()
+		local is_neut = (read(N.IsNeutral, target) == true) or nm:find("npc_dota_neutral_", 1, true)
+		if is_neut or STK.history[k] then
+			local kp = (STK.history[k] and STK.history[k].p) or read(pos_fn, target)
+			STK.refresh = -1
+			if STK.cache then STK.cache.scanAt = -1 end
+			STK.vis_refresh_at = 0
+			if kp then
+				for _, c in ipairs(STK.camps or {}) do
+					if inside(c, kp, 150) then
+						local cur = STK.camp_stacks[c.number] or 0
+						if cur > 0 then
+							-- Check if any other living neutral remains inside this camp right now
+							local rem = 0
+							for hk, hv in pairs(STK.history or {}) do
+								if hk ~= k and hv.p and inside(c, hv.p, 120) then rem = rem + 1 end
+							end
+							if rem == 0 then
+								STK.camp_stacks[c.number] = 0
+							else
+								local est = max(1, math.ceil(rem / 3))
+								STK.camp_stacks[c.number] = min(cur, est)
+							end
+						end
+					end
+				end
+			end
+		end
 		STK.history[k] = nil
 		if STK.cache.entities then STK.cache.entities[k] = nil end
+	end
+
+	function STK.refresh_visuals(me)
+		if not me then return end
+		local t = clock()
+		if t < (STK.vis_refresh_at or 0) then return end
+		STK.vis_refresh_at = t + 0.35
+		STK.hero = me
+		STK.team = S.team or read(E.GetTeamNum, me)
+		STK.t = t
+		pcall(scanCamps)
+		local list = {}
+		local hist = {}
+		local team = STK.team
+		for _, u in pairs(read(NPCs.GetAll) or {}) do
+			if u and read(E.IsAlive, u) and not read(E.IsDormant, u) and read(N.IsVisible, u)
+				and not read(N.IsWaitingToSpawn, u) then
+				local side = read(E.GetTeamNum, u)
+				if side ~= team and (side == 4 or read(N.IsNeutral, u)) and not read(N.IsBoss, u) then
+					local nm = read(N.GetUnitName, u) or ""
+					if read(N.IsCreep, u) or nm:find("npc_dota_neutral_", 1, true) then
+						local k = read(id_fn, u)
+						local v = { u = u, k = k, p = pos_fn(u), hp = read(E.GetHealth, u) or 0 }
+						list[#list + 1] = v
+						if k then hist[k] = v end
+					end
+				end
+			end
+		end
+		STK.neutrals = list
+		STK.history = hist
+		pcall(reconcileCampCounts, me)
 	end
 
 	function STK.on_entity_destroy(u)
@@ -5913,6 +6037,7 @@ do
 		end
 
 		local units = scanEnv(stack_list, force_ids)
+		pcall(reconcileCampCounts, me)
 		observe()
 		schedule(units)
 		for _, s in ipairs(units) do
@@ -7041,7 +7166,14 @@ function H.tick_creeps(me, now)
 	H.update_gate()
 	local list = H.collect_creeps(me, now)
 	S.busy = {}
-	if #list == 0 then S.active_target = nil; return end
+	if #list == 0 then
+		S.active_target = nil
+		if ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get()
+			and ((ui.stk_show_count and ui.stk_show_count:Get()) or (ui.stk_show_time and ui.stk_show_time:Get())) then
+			STK.refresh_visuals(me)
+		end
+		return
+	end
 	local dt = H.dota_time()
 	local cur_min = math.floor(dt / 60)
 	if cur_min ~= S.last_min then
@@ -7105,6 +7237,9 @@ function H.tick_creeps(me, now)
 		if (dt % 60) >= 49 then S.tick_t = now + 0.04 end
 	elseif next(STK.states) then
 		STK.tick(me, {}, now, cur_min, nil)
+	elseif ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get()
+		and ((ui.stk_show_count and ui.stk_show_count:Get()) or (ui.stk_show_time and ui.stk_show_time:Get())) then
+		STK.refresh_visuals(me)
 	end
 	-- Run Follow / Combat / Formation for explicit-Follow units + global-Follow units
 	if #follow_list == 0 then return end
@@ -8053,22 +8188,25 @@ function H.draw_world(me, scr, now)
 				end
 			end
 		end
-		-- Compact stack-count badges on all already-stacked camps (x2+) not currently active
+		-- Stack-count badges on ALL visible camps (including empty 0/5 and unstacked x1/5)
 		if show_count and STK and STK.camps then
 			for _, c in ipairs(STK.camps) do
 				if c.mid and not drawn_camps[c.number] then
-					local cs = math.max(c.count or 0, (STK.camp_stacks and STK.camp_stacks[c.number]) or 0)
-					if cs >= 2 then
-						local pc, vc = Render.WorldToScreen(c.mid)
-						if vc then
-							local txt = string.format("%s  x%d/%d", c.tag or ("#" .. tostring(c.number)), cs, cap)
-							local tcol = (cs >= cap) and Color(112, 248, 152, 245) or Color(255, 212, 110, 235)
-							local tsz = H.text_size(R.font_b, 11, txt)
-							local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
-							local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
-							H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.80), 4)
-							Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
-						end
+					local tracked = STK.camp_stacks and STK.camp_stacks[c.number]
+					local cs = (tracked ~= nil) and tracked or (c.count or 0)
+					local pc, vc = Render.WorldToScreen(c.mid)
+					if vc then
+						local tag = c.tag or ("#" .. tostring(c.number))
+						local txt = (cs > 0) and string.format("%s  x%d/%d", tag, cs, cap) or string.format("%s  0/%d", tag, cap)
+						local tcol = (cs >= cap) and Color(112, 248, 152, 245)
+							or (cs >= 2) and Color(255, 212, 110, 238)
+							or (cs == 1) and Color(215, 232, 245, 225)
+							or Color(165, 175, 190, 195)
+						local tsz = H.text_size(R.font_b, 11, txt)
+						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
+						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
+						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, cs > 0 and 0.80 or 0.65), 4)
+						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
 					end
 				end
 			end
