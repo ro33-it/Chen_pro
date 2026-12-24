@@ -1,3 +1,11 @@
+[v1.5.16]
+ru:
+- Режим «Блок» на кемпе: назначает ТОЛЬКО подконтрольных НПЦ в режиме «Строй» (строго 1 юнит на 1 кемп; при переключении юнита в другой режим он сразу освобождается от блока)
+- Устранён бег туда-обратно, если в кемпе есть крипы: добавлена память занятого кемпа STK.block_seen_creeps на текущую минуту (сбрасывается при очистке/убийстве всех крипов или новой минуте) и мгновенный возврат в свой режим («Строй»)
+en:
+- Camp Block mode: only assigns controlled NPCs currently in Follow mode (strictly 1 unit per blocked camp; switching a unit to another mode releases it immediately)
+- Fixed ping-ponging when creeps are spotted in a blocked camp: added per-minute STK.block_seen_creeps memory (cleared when camp clears / last neutral dies / next minute) and immediate return to Follow mode
+
 [v1.5.15]
 ru:
 - Логика режима «Блок» на кемпе: до 45-й секунды назначенный крип действует как в режиме «Строй» (рядом с Ченом, бьёт и кастует), а с :45 до :02 бежит внутрь спавн-бокса и удерживает позицию
