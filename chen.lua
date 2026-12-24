@@ -1,4 +1,4 @@
--- Chen Pro v1.5.3 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.4 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.3 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.4 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.3",
+		chn_upd_status_lbl = "v1.5.4",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -603,7 +603,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.3 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.4 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -702,7 +702,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.3",
+		chn_upd_status_lbl = "v1.5.4",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -908,8 +908,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.3",
-	DUP_GUARD_MIN_VER = { 1, 5, 3 },
+	VERSION = "v1.5.4",
+	DUP_GUARD_MIN_VER = { 1, 5, 4 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -926,17 +926,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: по данным debug.log (x2 :55.08, x3 :54.65, x4 :54.34 с arc_pt — ОК; x5 :53.92 — поздно) сдвинут тайминг x5 (вес 0.48 -> 0.24, цель ~:52.7–:53.2) и x6+ (0.16)",
-			"Удержание снаружи кемпа продлено с X:00.00 до X:00.55, чтобы крип не возвращался в бокс на тике спавна",
-			"Добавлен переключатель «Отвод по дуге на x4+» (по умолчанию вкл — подтверждён на x4) во вкладку «Панели»",
+			"Автостакер: устранено отравление тайминга x5 самообучением learn() на всех кемпах (на #25 поправка +0.48с с x3 утащила x5 на 53.90 -> 55.57 и дала 14 промахов подряд, тогда как #24 x5 :53.35, #24 x6 :52.98 и #01 x5 :53.55 прошли с первой попытки)",
+			"timingKey теперь разделён по уровням стаков (low: x2–x3, mid: x4, high: x5+) — поправки с x2/x3 больше никогда не влияют на x4/x5",
+			"Ограничено самообучение: плавный шаг (±0.25с вместо ±1.5с), предел ±0.85с (вместо ±2.2с), потолок для x5+ не позже :53.85 (до ручной поправки) и авто-откат положительного смещения после 2 промахов на x5+",
 		},
 		en = {
-			"Auto-stacker: tuned x5 pull timing from debug.log evidence (x2 :55.08, x3 :54.65, x4 :54.34 w/ arc_pt passed; x5 :53.92 was too late -> weight 0.48 -> 0.24, ~:52.7-:53.2) and x6+ (0.16)",
-			"Extended outside-box hold from X:00.00 to X:00.55 so creeps never step back toward the box on the spawn tick",
-			"Added Arc exit on x4+ toggle (default ON — verified on x4) under the Panels tab",
+			"Auto-stacker: fixed learn() cross-tier poisoning on x5 across all camps (on #25 a +0.48s bias learned on x3 dragged x5 to 53.90 -> 55.57 causing 14 straight misses, while #24 x5 :53.35, #24 x6 :52.98, and #01 x5 :53.55 all passed first try)",
+			"Split timingKey by stack tier (low: x2-x3, mid: x4, high: x5+) so x2/x3 biases can never corrupt x4/x5 pulls",
+			"Damped auto-learning: max step ±0.25s (was ±1.5s), clamp ±0.85s (was ±2.2s), x5+ ceiling :53.85 (before manual offset), and auto-reset positive drift after 2 consecutive x5+ misses",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.4",
+			ru = {
+				"Разделение timingKey по тирам стаков (x2–x3/x4/x5+), демпфирование learn() (±0.25с / ±0.85с) и потолок x5+ :53.85 для всех кемпов",
+			},
+			en = {
+				"Tier-scoped timingKey (x2-x3/x4/x5+), damped learn() (±0.25s / ±0.85s), and x5+ :53.85 ceiling across all camps",
+			},
+		},
 		{
 			ver = "v1.5.3",
 			ru = {
@@ -4713,8 +4722,9 @@ do
 	end
 
 	-- Per-pack envelope: latest exit and earliest return (XHelpers solver + standalone GridNav fallback)
-	local function timingKey(s, c)
-		return c.key .. (s.melee and "/melee" or "/ranged")
+	local function timingKey(s, c, next_st)
+		local tier = (next_st and next_st >= 5) and "high" or (next_st == 4 and "mid" or "low")
+		return c.key .. (s.melee and "/melee/" or "/ranged/") .. tier
 	end
 
 	local function attackSlows(unit, target)
@@ -4914,7 +4924,10 @@ do
 				end
 			end
 		end
-		j.profile = timingKey(s, c)
+		local vis_stacks_pre = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
+		local pre_cur = max(1, campStacks(c), vis_stacks_pre)
+		local pre_next = min(6, pre_cur + 1)
+		j.profile = timingKey(s, c, pre_next)
 		local lower, upper = referenceWindow(s, j)
 		if lower == false then return nil end
 		if lower then
@@ -5002,8 +5015,13 @@ do
 			if aim < min_aim then aim = min_aim end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
+		local tuned = aim + bias
+		if next_st >= 5 and (not use_classic) then
+			local max_x5 = (j.minute - 60) + 53.85
+			if tuned > max_x5 then tuned = max_x5 end
+		end
 		j.earliest, j.latest = lo, hi
-		j.impact = max(lo + 0.08, min(hi - 0.08, j.fixed or (aim + bias + user_offset)))
+		j.impact = max(lo + 0.08, min(hi - 0.08, j.fixed or (tuned + user_offset)))
 		j.calcAt, j.known = t + 0.48, true
 		return j.impact
 	end
@@ -5626,6 +5644,19 @@ do
 	local function learn(r)
 		if ui.stk_auto_learn and not ui.stk_auto_learn:Get() then return end
 		if r.cancelled or not r.profile or r.confirmed then return end
+		STK.cache.tuning_fails = STK.cache.tuning_fails or {}
+		local fails = (STK.cache.tuning_fails[r.profile] or 0) + 1
+		STK.cache.tuning_fails[r.profile] = fails
+		local cur_bias = STK.cache.tuning[r.profile] or 0
+		local is_high = r.profile:find("/high", 1, true) ~= nil
+		-- If x5+ misses twice while drifted late (positive bias), snap back early instead of spiraling to :55.5
+		if is_high and fails >= 2 and cur_bias > 0 then
+			local reset_bias = max(-0.85, -0.25)
+			STK.cache.tuning[r.profile] = reset_bias
+			STK.cache.tuning_fails[r.profile] = 0
+			report(string.format("learn %s reset %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, reset_bias))
+			return
+		end
 		local early, late = 0, 0
 		for _, p in pairs(r.pack) do
 			if p.last and r.minute - p.last < 0.22 and p.within then
@@ -5640,8 +5671,9 @@ do
 			end
 		end
 		if (early > 0) == (late > 0) then return end
-		local correction = early > 0 and min(1.5, early) or -min(1.25, late)
-		local bias = max(-2.2, min(2.2, (STK.cache.tuning[r.profile] or 0) + correction))
+		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.30, late * 0.40)
+		local max_pos = is_high and 0.25 or 0.85
+		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		STK.cache.tuning[r.profile] = bias
 		report(string.format("learn %s %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, bias))
 	end
@@ -5654,6 +5686,7 @@ do
 				local c = STK.cache.camps[k]
 				if r.event or (c and r.before and c.count > r.before) then
 					r.checked, r.confirmed, changed = true, true, true
+					if r.profile and STK.cache.tuning_fails then STK.cache.tuning_fails[r.profile] = 0 end
 					if c then STK.camp_stacks[c.number] = max(c.count or 0, (STK.camp_stacks[c.number] or 0) + 1) end
 				elseif t >= r.minute + 3.4 then
 					learn(r)
@@ -5697,7 +5730,10 @@ do
 	end
 
 	function STK.reset_learning()
-		if STK.cache then STK.cache.tuning = {} end
+		if STK.cache then
+			STK.cache.tuning = {}
+			STK.cache.tuning_fails = {}
+		end
 		for _, s in pairs(STK.states or {}) do
 			if s.job then s.job.calcAt = nil end
 		end

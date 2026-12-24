@@ -1,3 +1,13 @@
+[v1.5.4]
+ru:
+- Автостакер: устранено отравление тайминга x5 самообучением learn() на всех кемпах (на #25 поправка +0.48с с x3 утащила x5 на 53.90 -> 55.57 и дала 14 промахов подряд, при этом #24 x5 :53.35, #24 x6 :52.98 и #01 x5 :53.55 прошли с первой попытки)
+- timingKey разделён по тирам стаков (low: x2–x3, mid: x4, high: x5+) — поправки с x2/x3 больше никогда не влияют на x4/x5
+- Ограничено самообучение: шаг ±0.25с (вместо ±1.5с), предел ±0.85с (вместо ±2.2с), потолок для x5+ не позже :53.85 (до ручной поправки) и авто-откат положительного смещения после 2 промахов на x5+
+en:
+- Auto-stacker: fixed learn() cross-tier poisoning on x5 across all camps (on #25 a +0.48s bias learned on x3 dragged x5 to 53.90 -> 55.57 causing 14 straight misses, while #24 x5 :53.35, #24 x6 :52.98, and #01 x5 :53.55 all passed first try)
+- Split timingKey by stack tier (low: x2-x3, mid: x4, high: x5+) so x2/x3 biases can never corrupt x4/x5 pulls
+- Damped auto-learning: max step ±0.25s (was ±1.5s), clamp ±0.85s (was ±2.2s), x5+ ceiling :53.85 (before manual offset), and auto-reset positive drift after 2 consecutive x5+ misses
+
 [v1.5.3]
 ru:
 - Автостакер: по данным debug.log (x2 :55.08, x3 :54.65, x4 :54.34 с arc_pt — ОК; x5 :53.92 — поздно) сдвинут вес x5 (0.48 -> 0.24, цель ~:52.7–:53.2) и x6+ (0.16), пол на x5+ :51.8
