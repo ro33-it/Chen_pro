@@ -1,4 +1,4 @@
--- Chen Pro v1.5.35 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.36 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.35 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.36 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.35",
+		chn_upd_status_lbl = "v1.5.36",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.35 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.36 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.35",
+		chn_upd_status_lbl = "v1.5.36",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.35",
-	DUP_GUARD_MIN_VER = { 1, 5, 35 },
+	VERSION = "v1.5.36",
+	DUP_GUARD_MIN_VER = { 1, 5, 36 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25: возвращены исходные начальные точки ожидания (-1164.52, -3740.0) и (-1443.97, -4236.46), изменена только точка вывода (162.63, -4046.80)",
+			"Исправлен реальный баг из debug.log (26946s): reference() тихо отбрасывал routes[25] из-за строгой проверки walk()/clearCamps(), и candidate() уводил #25 на Восток (-848, -3457) / ЮВ (-1197, -4002) вместо (162.63, -4046.80)",
+			"Для кемпа #25 добавлен pin_out=true: жёсткая фиксация исходных точек ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и вывода (162.63, -4046.80) в reference(), window() и exitCamp() (без дуги arcPoint и без подмены направления), плюс лог [STK] #25 preset=...",
 		},
 		en = {
-			"Camp #25: restored original staging points (-1164.52, -3740.0) and (-1443.97, -4236.46), keeping only the new exit point (162.63, -4046.80)",
+			"Fixed the real bug proved in debug.log (26946s): reference() silently rejected routes[25] on strict walk()/clearCamps(), causing candidate() to send #25 East (-848, -3457) / SE (-1197, -4002) instead of (162.63, -4046.80)",
+			"Added pin_out=true for camp #25: locks original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and exit (162.63, -4046.80) across reference(), window(), and exitCamp() (skips arcPoint curve and blocks exit redirection), plus [STK] #25 preset=... log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.36",
+			ru = {
+				"Жёсткая фиксация маршрута #25 (pin_out=true) в reference()/window()/exitCamp() на (162.63, -4046.80)",
+			},
+			en = {
+				"Locked camp #25 route (pin_out=true) across reference()/window()/exitCamp() to (162.63, -4046.80)",
+			},
+		},
 		{
 			ver = "v1.5.35",
 			ru = {
@@ -5714,6 +5725,19 @@ do
 						if not tail or not edge then return nil end
 						len = len + tail
 					end
+					if not edge and j.pin_out then
+						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 exit (162.63, -4046.80)
+						local dst = j.via or j.out
+						local dx, dy = dst.x - v.p.x, dst.y - v.p.y
+						local pad = 2 * hull
+						local function cut(x, d, lo, hi)
+							if abs(d) < 0.001 then return math.huge end
+							return ((d > 0 and hi + pad or lo - pad) - x) / d
+						end
+						local f = min(1, max(0, min(cut(v.p.x, dx, c.lo.x, c.hi.x), cut(v.p.y, dy, c.lo.y, c.hi.y))))
+						local tot_d = max(1, dist(v.p, dst))
+						edge, len = max(1, tot_d * f), tot_d
+					end
 					if not edge then return nil end
 					n = n + 1
 					local speed = read(N.GetMoveSpeed, v.u) or 0
@@ -5827,6 +5851,25 @@ do
 		local r = c.route
 		if not r then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
+		if r.index == 25 then
+			-- Pinned user route for #25: keep original staging points (-1164.52,-3740 / -1443.97,-4236.46) and exit (162.63,-4046.8)
+			if inside(c, out, 150) then
+				report("#25 preset rejected: exit inside box")
+				return nil
+			end
+			for i = first, 7, 4 do
+				local wait = ground(r[i], r[i + 1], c.mid.z)
+				local len = pathLen(s.p, wait) or dist(s.p, wait)
+				local reach = dist(wait, c.p)
+				local eta = STK.t + len / s.speed + max(0, reach - s.r) / s.speed + flight(s, min(reach, s.r)) + 0.35
+				if eta <= minute - 3.2 and safe(wait, out, true) then
+					report(string.format("#25 preset=%d wait=%.0f,%.0f out=%.0f,%.0f", i, wait.x, wait.y, out.x, out.y))
+					return { c = c, wait = wait, out = out, minute = minute, preset = i, length = len, pin_out = true }
+				end
+			end
+			report(string.format("#25 preset rejected: t=%.1f min=%.1f (late/unsafe)", STK.t % 60, minute % 60))
+			return nil
+		end
 		if inside(c, out, 150) or not clearCamps(c.p, out, c.key, 115) then return nil end
 		for i = first, 7, 4 do
 			local wait = ground(r[i], r[i + 1], c.mid.z)
@@ -6194,7 +6237,7 @@ do
 			end
 		end
 		-- On x4+ stacks, gently curve sideways only when clear and fast enough, then sprint straight past the border
-		if ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
+		if (not j.pin_out) and ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
 				j.arc_tried = true
 				j.arc_pt = arcPoint(c, s.p, goal_out, s.speed, j.minute - t)
@@ -6215,7 +6258,7 @@ do
 			return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, false)
 		end
 		j.recheck = t + 0.45
-		if not walk(s.p, goal_out, c.key, 115) then
+		if (not j.pin_out) and (not walk(s.p, goal_out, c.key, 115)) then
 			if j.blockedUntil and t < j.blockedUntil then
 				j.recheck = nil
 				return hold(s, "НЕТ ВЫХОДА " .. j.tag, false)

@@ -1,3 +1,11 @@
+[v1.5.36]
+ru:
+- Исправлен реальный баг из debug.log (26946s): reference() тихо отбрасывал routes[25] из-за строгой проверки walk()/clearCamps(), и candidate() уводил #25 на Восток (-848, -3457) / ЮВ (-1197, -4002) вместо (162.63, -4046.80)
+- Для кемпа #25 добавлен pin_out=true: жёсткая фиксация исходных точек ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и вывода (162.63, -4046.80) в reference(), window() и exitCamp() (без дуги arcPoint и без подмены направления), плюс лог [STK] #25 preset=...
+en:
+- Fixed the real bug proved in debug.log (26946s): reference() silently rejected routes[25] on strict walk()/clearCamps(), causing candidate() to send #25 East (-848, -3457) / SE (-1197, -4002) instead of (162.63, -4046.80)
+- Added pin_out=true for camp #25: locks original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and exit (162.63, -4046.80) across reference(), window(), and exitCamp() (skips arcPoint curve and blocks exit redirection), plus [STK] #25 preset=... log
+
 [v1.5.35]
 ru:
 - Кемп #25: возвращены исходные начальные точки ожидания (-1164.52, -3740.0) и (-1443.97, -4236.46), изменена только точка вывода (162.63, -4046.80)
