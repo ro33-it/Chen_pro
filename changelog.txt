@@ -1,3 +1,9 @@
+[v1.5.27]
+ru:
+- Фикс отсутствия агра в prox-режиме (по debug.log: radigull pk=0, d=0 — разворот на 230u без паузы не доходил до радиуса агра): точка сближения возвращена на d-140 (pull_r=180), проверка любого нейтрала кемпа на GetAttackTarget==unit и подтверждение касания <=185u в течение 0.14с (100% без атак)
+en:
+- Fixed missed aggro in prox mode (debug.log: radigull pk=0, d=0 — instant turnaround at 230u never entered neutral aggro radius): restored approach to d-140 (pull_r=180), checks all camp neutrals for GetAttackTarget==unit, and holds <=185u for 0.14s fallback (still zero attacks)
+
 [v1.5.26]
 ru:
 - Калибровка широких кемпов (по v1.5.25 debug.log на #25: prox прибыл точно в 54.83, но крипы вернулись в 59.8-60.0): подняты веса w_table[2]/[3] для wide_box (>=900u) до 0.60 (на #25 :54.81 -> :55.08, ровно в окно :55.00-:55.15)

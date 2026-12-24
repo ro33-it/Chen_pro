@@ -1,4 +1,4 @@
--- Chen Pro v1.5.26 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.27 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.26 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.27 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.26",
+		chn_upd_status_lbl = "v1.5.27",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.26 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.27 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.26",
+		chn_upd_status_lbl = "v1.5.27",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.26",
-	DUP_GUARD_MIN_VER = { 1, 5, 26 },
+	VERSION = "v1.5.27",
+	DUP_GUARD_MIN_VER = { 1, 5, 27 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Калибровка широких кемпов (по v1.5.25 debug.log на #25: prox прибыл точно в 54.83, но крипы вернулись в 59.8-60.0): подняты веса w_table[2]/[3] для wide_box (>=900u) до 0.60 (на #25 :54.81 -> :55.08, ровно в окно :55.00-:55.15)",
+			"Фикс отсутствия агра в prox-режиме (по debug.log: radigull pk=0, d=0 — разворот на 230u без паузы не доходил до радиуса агра): точка сближения возвращена на d-140 (pull_r=180), проверка любого нейтрала кемпа на GetAttackTarget==unit и подтверждение касания <=185u в течение 0.14с (100% без атак)",
 		},
 		en = {
-			"Wide-box timing calibration (from v1.5.25 debug.log on #25: prox hit right on time at 54.83, creeps returned at 59.8-60.0): raised wide_box (>=900u) w_table[2]/[3] to 0.60 (shifting #25 from :54.81 to :55.08, center of :55.00-:55.15)",
+			"Fixed missed aggro in prox mode (debug.log: radigull pk=0, d=0 — instant turnaround at 230u never entered neutral aggro radius): restored approach to d-140 (pull_r=180), checks all camp neutrals for GetAttackTarget==unit, and holds <=185u for 0.14s fallback (still zero attacks)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.27",
+			ru = {
+				"Фикс prox-агра: d-140, триггер <=185u + 0.14с и проверка GetAttackTarget по всем нейтралам кемпа",
+			},
+			en = {
+				"Fixed prox aggro: d-140, <=185u + 0.14s hold, and all-neutral GetAttackTarget check",
+			},
+		},
 		{
 			ver = "v1.5.26",
 			ru = {
@@ -6160,10 +6169,25 @@ do
 			if shot.prox then
 				local td = target and dist(s.p, target.p) or math.huge
 				local targeted = target and N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u)
-				if targeted or td <= 230 then
+				if (not targeted) and N.GetAttackTarget then
+					for _, mob in ipairs(STK.neutrals) do
+						if inside(j.c, mob.p, 75) and same(read(N.GetAttackTarget, mob.u), s.u) then
+							targeted = true
+							break
+						end
+					end
+				end
+				if targeted then
 					j.strike, j.flee, j.force_exit = true, true, true
+				elseif td <= 185 then
+					if not j.prox_touch then j.prox_touch = t end
+					if t - j.prox_touch >= 0.14 then
+						j.strike, j.flee, j.force_exit = true, true, true
+					else
+						return label(s, "АГР" .. tag)
+					end
 				elseif t < shot.timeout and t < (j.latest or j.minute) and target then
-					local q = step(s.p, target.p, max(0, td - 205))
+					local q = step(s.p, target.p, max(0, td - 140))
 					local need_f = (s.order ~= "move") or (s.dest ~= nil and dist(q, s.dest) > 45)
 					return move(s, q, "АГР" .. tag, false, need_f)
 				else
@@ -6306,18 +6330,18 @@ do
 		j.noSight = nil
 		j.approach = true
 		-- No-attack Stack mode: pull neutrals by walking close (proximity body-aggro) instead of issuing ATTACK orders
-		local pull_r = 220
+		local pull_r = 180
 		local run_in = max(0, d - pull_r) / s.speed
 		if t + run_in > (j.latest or j.minute) or t + run_in > j.minute - 1.45 then
 			j.flee, j.force_exit = true, true
 			return exitCamp(s, j)
 		end
-		local due = j.impact - run_in - 0.06
+		local due = j.impact - run_in - 0.08
 		if t < due then
 			return hold(s, "СТАК • ЖДУ" .. tag, false)
 		end
-		local q = step(s.p, v.p, max(0, d - 205))
-		if d > 230 and not walk(s.p, q, j.c.key, 70) then
+		local q = step(s.p, v.p, max(0, d - 140))
+		if d > 185 and not walk(s.p, q, j.c.key, 70) then
 			release(s, 1)
 			return hold(s, "ПУТЬ ЗАКРЫТ" .. tag, false)
 		end
@@ -6328,12 +6352,12 @@ do
 			if inside(j.c, mob.p, 55) then j.pack[mob.k] = { origin = mob.p, name = read(N.GetUnitName, mob.u) } end
 		end
 		j.tries = (j.tries or 0) + 1
-		j.shot = { k = v.k, hp = v.hp, prox = true, point = t, timeout = min(j.latest or j.minute, t + 1.15) }
-		if d > 230 then
+		j.prox_touch = (d <= 185) and t or nil
+		j.shot = { k = v.k, hp = v.hp, prox = true, point = t, timeout = min(j.latest or j.minute, t + 1.30) }
+		if d > 185 then
 			return move(s, q, "АГР" .. tag, false, true)
 		end
-		j.strike, j.flee, j.force_exit = true, true, true
-		return exitCamp(s, j)
+		return label(s, "АГР" .. tag)
 	end
 
 	local function runUnit(s)
