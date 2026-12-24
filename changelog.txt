@@ -1,3 +1,11 @@
+[v1.5.29]
+ru:
+- Убрано мигание панели контроля НПЦ: отключён мерцающий Render.Blur (no_blur=true) и убрано двойное умножение прозрачности фона в H.panel_frame
+- R.pnl_motion больше не сбрасывается при кратких миганиях S.is_hero_active в OnDraw, а начальное появление presence стартует с 1 при включённой панели (без вспышки 0->1)
+en:
+- Fixed Unit Control Panel flickering: disabled shimmering Render.Blur (no_blur=true) and removed double-multiplied background alpha in H.panel_frame
+- Preserved R.pnl_motion across transient S.is_hero_active false ticks in OnDraw and initialized presence to 1 when enabled (no 0->1 flash)
+
 [v1.5.28]
 ru:
 - Режим «Стак» переведён на схему «1 атака для агра -> атака выключена»: возвращён точный hit() с полной дистанции (для ближников и дальников), в H.order_one разрешены только приказы stkhit* во время агра, а до удара и сразу после отвода любые автоатаки гасятся ORDER_STOP

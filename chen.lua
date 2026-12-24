@@ -1,4 +1,4 @@
--- Chen Pro v1.5.28 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.29 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.28 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.29 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.28",
+		chn_upd_status_lbl = "v1.5.29",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.28 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.29 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.28",
+		chn_upd_status_lbl = "v1.5.29",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.28",
-	DUP_GUARD_MIN_VER = { 1, 5, 28 },
+	VERSION = "v1.5.29",
+	DUP_GUARD_MIN_VER = { 1, 5, 29 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Режим «Стак» переведён на схему «1 атака для агра -> атака выключена»: возвращён точный hit() с полной дистанции (для ближников и дальников), в H.order_one разрешены только приказы stkhit* во время агра, а до удара и сразу после отвода любые автоатаки гасятся ORDER_STOP",
+			"Убрано мигание панели контроля НПЦ: отключён мерцающий Render.Blur (no_blur=true) и убрано двойное умножение прозрачности фона в H.panel_frame",
+			"R.pnl_motion больше не сбрасывается при кратких миганиях S.is_hero_active в OnDraw, а начальное появление presence стартует с 1 при включённой панели (без вспышки 0->1)",
 		},
 		en = {
-			"Stack mode switched to single-attack aggro -> attack off: restored full-range hit() (works cleanly for melee and ranged creeps), H.order_one permits only stkhit* during the single pull attack, and ORDER_STOP cancels any auto-attacks before and after the pull",
+			"Fixed Unit Control Panel flickering: disabled shimmering Render.Blur (no_blur=true) and removed double-multiplied background alpha in H.panel_frame",
+			"Preserved R.pnl_motion across transient S.is_hero_active false ticks in OnDraw and initialized presence to 1 when enabled (no 0->1 flash)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.29",
+			ru = {
+				"Фикс мигания панели контроля НПЦ (no_blur, без двойной прозрачности, стабильный presence)",
+			},
+			en = {
+				"Fixed Unit Control Panel flicker (no_blur, no double alpha, stable presence)",
+			},
+		},
 		{
 			ver = "v1.5.28",
 			ru = {
@@ -3228,7 +3239,7 @@ function H.panel_theme()
 		end
 		local bval = R.panel_blur and R.panel_blur:Get() or 0
 		R.panel_blur_strength = H.clamp(tonumber(bval) or 0, 0, 1.5)
-		R.panel_theme_at = clk + ((Menu and Menu.Opened and Menu.Opened()) and 0.15 or 1.50)
+		R.panel_theme_at = clk + ((Menu and Menu.Opened and Menu.Opened()) and 0.50 or 1.50)
 		R.clone_colors = nil
 	end
 	return R.panel_theme
@@ -8437,7 +8448,7 @@ function H.draw_unit_panel(scr, now_t)
 	local clk = os.clock()
 	local motion = R.pnl_motion or {}
 	R.pnl_motion = motion
-	local presence = H.hud_tween(motion, "presence", enabled and 1 or 0, clk, enabled and 0.18 or 0.14, 0)
+	local presence = H.hud_tween(motion, "presence", enabled and 1 or 0, clk, enabled and 0.18 or 0.14, enabled and 1 or 0)
 	if presence < 1 then
 		h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}
 	end
@@ -8506,9 +8517,9 @@ function H.draw_unit_panel(scr, now_t)
 	h.pnl_btns = {}
 	h.rs_rows = n_rows
 
-	-- Panel frame with smooth fade & adaptive WCAG contrast palette
-	local bg_col = H.panel_alpha(pal.bg, 0.96 * presence)
-	H.panel_frame(px, py, w, vis_h, th, bg_col, math.min(10, vis_h * 0.5), 0.96 * presence, false, presence < 1)
+	-- Panel frame with solid alpha (no double-multiply & no DX11 blur shimmer)
+	local bg_col = H.panel_alpha(pal.bg, 0.96)
+	H.panel_frame(px, py, w, vis_h, th, bg_col, math.min(10, vis_h * 0.5), presence, false, true)
 	if presence < 1 then
 		Render.PushClip(Vec2(px, py), Vec2(px + w, py + vis_h), false)
 	end
@@ -10655,7 +10666,9 @@ end
 
 function script.OnDraw()
 	if not S.is_hero_active then
-		R.pnl_motion, R.hint_motion = nil, nil
+		if not (ui.enable and ui.enable:Get()) then
+			R.pnl_motion, R.hint_motion = nil, nil
+		end
 		return
 	end
 	local menu_open = (Menu and Menu.Opened and Menu.Opened()) or false
