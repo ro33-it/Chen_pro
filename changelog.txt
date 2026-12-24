@@ -1,3 +1,11 @@
+[v1.5.7]
+ru:
+- Автостакер: исправлено обновление числа стаков сразу после успешного стака (проверка прироста живых крипов live_now >= before_live + 2, блокировка отката camp_lock_until на 5с и окно возврата sec <= 5.0 в reconcileCampCounts; при убийстве крипа блокировка снимается мгновенно)
+- Добавлена настройка «Задержка возврата к кемпу» (0.0–12.0с, по умолчанию 4.5с) во вкладке «Панели → Автостакер» — крип ждёт снаружи до X:04.5, чтобы возвращающиеся нейтралы не агрились на него и не убивали
+en:
+- Auto-stacker: fixed stack count update right after a successful stack (checks live_now >= before_live + 2 growth, adds 5s camp_lock_until anti-rollback guard, and widens settle window to sec <= 5.0; killing a neutral clears the lock immediately)
+- Added Return delay after pull slider (0.0-12.0s, default 4.5s) under Panels -> Auto-Stacker so the unit waits outside until X:04.5 instead of walking into returning neutrals and dying
+
 [v1.5.6]
 ru:
 - Автостакер: счётчик стаков теперь точно уменьшается и сбрасывается в 0 при убийстве крипов на кемпе (reconcileCampCounts + мгновенный пересчёт в OnEntityKilled, убрано залипание max())

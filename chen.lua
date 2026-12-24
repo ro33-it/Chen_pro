@@ -1,4 +1,4 @@
--- Chen Pro v1.5.6 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.7 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.6 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.7 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.6",
+		chn_upd_status_lbl = "v1.5.7",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -543,6 +543,8 @@ local localization = qLocalization.new({
 		chn_stk_time_tip = "Display the calculated pull second (e.g. :53.4) above the camp being stacked.",
 		chn_stk_count = "Show stack count",
 		chn_stk_count_tip = "Display current stacks vs limit (e.g. x4/5) on active and stacked camps.",
+		chn_stk_ret_delay = "Return delay after pull",
+		chn_stk_ret_delay_tip = "Wait this many seconds after X:00 before returning to the camp so returning neutrals do not re-aggro and kill the unit.",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -607,7 +609,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.6 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.7 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -706,7 +708,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.6",
+		chn_upd_status_lbl = "v1.5.7",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -860,6 +862,8 @@ local localization = qLocalization.new({
 		chn_stk_time_tip = "Отображать расчётную секунду отвода (например, :53.4) над кемпом.",
 		chn_stk_count = "Показывать кол-во стаков",
 		chn_stk_count_tip = "Отображать текущее число стаков (например, x4/5) на активных и уже застаканных кемпах.",
+		chn_stk_ret_delay = "Задержка возврата к кемпу",
+		chn_stk_ret_delay_tip = "Сколько секунд после X:00 ждать снаружи перед возвратом, чтобы не сагрить возвращающихся крипов и не умереть.",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -916,8 +920,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.6",
-	DUP_GUARD_MIN_VER = { 1, 5, 6 },
+	VERSION = "v1.5.7",
+	DUP_GUARD_MIN_VER = { 1, 5, 7 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -934,15 +938,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: счётчик стаков теперь точно обновляется и сбрасывается вниз/в 0 при убийстве крипов на кемпе (reconcileCampCounts + мгновенное обновление в OnEntityKilled, без залипания max())",
-			"Визуал кол-ва стаков теперь отображается и на нестакнутых (x1/5) и пустых (0/5) кемпах (серая/голубая/жёлтая/зелёная подсветка); добавлено лёгкое фоновое обновление STK.refresh_visuals",
+			"Автостакер: исправлено обновление числа стаков сразу после успешного стака (добавлена проверка прироста живых крипов live_now > before_live, блокировка отката camp_lock_until на 5с и окно возврата sec <= 5.0 в reconcileCampCounts; при убийстве крипа блокировка снимается мгновенно)",
+			"Добавлена настройка «Задержка возврата к кемпу» (0.0–12.0с, по умолчанию 4.5с) во вкладке «Панели → Автостакер» — крип ждёт снаружи до X:04.5, чтобы возвращающиеся нейтралы не агрились на него и не убивали",
 		},
 		en = {
-			"Auto-stacker: camp stack counter now accurately decrements and resets to 0 when creeps are killed (reconcileCampCounts + instant OnEntityKilled refresh, removed sticky max())",
-			"Stack-count visual now displays even on unstacked (x1/5) and empty (0/5) camps (gray/light-blue/amber/green tint); added lightweight STK.refresh_visuals updater",
+			"Auto-stacker: fixed stack count update right after a successful stack (checks live_now > before_live growth, adds 5s camp_lock_until anti-rollback guard, and widens settle window to sec <= 5.0; killing a neutral clears the lock immediately)",
+			"Added Return delay after pull slider (0.0-12.0s, default 4.5s) under Panels -> Auto-Stacker so the unit waits outside until X:04.5 instead of walking into returning neutrals and dying",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.7",
+			ru = {
+				"Стабильное обновление счётчика после стака (anti-rollback lock + live_now) и задержка возврата крипа (по умолчанию 4.5с)",
+			},
+			en = {
+				"Reliable post-stack counter update (anti-rollback lock + live_now) and configurable return delay (default 4.5s)",
+			},
+		},
 		{
 			ver = "v1.5.6",
 			ru = {
@@ -1894,6 +1907,7 @@ local Z = {}
 local STK = {
 	tasks = {},
 	camp_stacks = {},
+	camp_lock_until = {},
 	states = {},
 	camps = {},
 	history = {},
@@ -2130,6 +2144,9 @@ do
 	ui.stk_offset = g_stk:Slider("chn_stk_offset", -2.0, 2.0, 0.0, "%+.2f s")
 	ui.stk_offset:Icon("\u{f2f2}")
 	ui.stk_offset:ToolTip("chn_stk_offset_tip")
+	ui.stk_return_delay = g_stk:Slider("chn_stk_ret_delay", 0.0, 12.0, 4.5, "%.1f s")
+	ui.stk_return_delay:Icon("\u{f252}")
+	ui.stk_return_delay:ToolTip("chn_stk_ret_delay_tip")
 	ui.stk_double = g_stk:Switch("chn_stk_double", true, "\u{f24d}")
 	ui.stk_double:ToolTip("chn_stk_double_tip")
 	ui.stk_auto_learn = g_stk:Switch("chn_stk_learn", true, "\u{f5dc}")
@@ -2268,6 +2285,7 @@ local function refresh_disabled()
 	if ui.stk_sticky then ui.stk_sticky:Disabled(not on) end
 	if ui.stk_arc then ui.stk_arc:Disabled(not on) end
 	if ui.stk_offset then ui.stk_offset:Disabled(not on) end
+	if ui.stk_return_delay then ui.stk_return_delay:Disabled(not on) end
 	if ui.stk_double then ui.stk_double:Disabled(not on) end
 	if ui.stk_auto_learn then ui.stk_auto_learn:Disabled(not on) end
 	if ui.stk_avoid_enemies then ui.stk_avoid_enemies:Disabled(not on) end
@@ -4592,10 +4610,16 @@ do
 			end
 			c.number = c.slot or cache.ids[c.key]
 			c.tag = string.format("#%02d", c.number)
+			local locked = t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)
 			if c.clear then
 				STK.camp_stacks[c.number] = 0
+				if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
 			elseif c.count and c.count > 0 then
-				STK.camp_stacks[c.number] = c.count
+				if locked then
+					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c.count)
+				else
+					STK.camp_stacks[c.number] = c.count
+				end
 			elseif STK.camp_stacks[c.number] == nil then
 				STK.camp_stacks[c.number] = 0
 			end
@@ -5230,7 +5254,8 @@ do
 			if j then
 				local c = cache.camps[j.c.key]
 				if c then j.c = c end
-				if t >= j.minute + (j.strike and 0.55 or 0.0) or not s.free then
+				local ret_delay = j.strike and ((ui.stk_return_delay and ui.stk_return_delay:Get()) or 4.5) or 0.5
+				if t >= j.minute + ret_delay or not s.free then
 					release(s)
 				elseif not c then
 					release(s)
@@ -5362,6 +5387,13 @@ do
 		local c = j.c
 		local f = (j.force_exit == true)
 		j.force_exit = false
+		if j.strike and t >= j.minute then
+			local ret_delay = (ui.stk_return_delay and ui.stk_return_delay:Get()) or 4.5
+			local rem = (j.minute + ret_delay) - t
+			if rem > 0 and (not inside(c, s.p, 160) or dist(s.p, j.out) < 120) then
+				return hold(s, string.format("ЖДУ ВОЗВРАТ %s · %d С", j.tag, math.ceil(rem)), false)
+			end
+		end
 		-- On x4+ stacks, briefly arc sideways so rear creeps bypass front creeps instead of clogging
 		if ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
@@ -5636,9 +5668,15 @@ do
 		if s.job and s.job.strike and not s.job.recorded then
 			local rj = s.job
 			rj.recorded = true
+			local bl = 0
+			for _, mv in ipairs(STK.neutrals or {}) do
+				if inside(rj.c, mv.p, 120) then bl = bl + 1 end
+			end
 			STK.results[rj.c.key] = {
 				minute = rj.minute,
 				before = rj.initial,
+				before_st = campStacks(rj.c),
+				before_live = bl,
 				profile = rj.profile,
 				pack = rj.pack or {},
 				c = rj.c,
@@ -5719,10 +5757,23 @@ do
 		for k, r in pairs(STK.results) do
 			if t >= r.minute + 0.30 and not r.checked then
 				local c = STK.cache.camps[k]
-				if r.event or (c and r.before and c.count > r.before) then
+				local live_now = 0
+				if c then
+					for _, nv in ipairs(STK.neutrals or {}) do
+						if inside(c, nv.p, 120) then live_now = live_now + 1 end
+					end
+				end
+				local grew_live = (r.before_live and r.before_live > 0 and live_now >= r.before_live + 2)
+				if r.event or (c and r.before and c.count > r.before) or grew_live then
 					r.checked, r.confirmed, changed = true, true, true
 					if r.profile and STK.cache.tuning_fails then STK.cache.tuning_fails[r.profile] = 0 end
-					if c then STK.camp_stacks[c.number] = max(c.count or 0, (STK.camp_stacks[c.number] or 0) + 1) end
+					if c then
+						local vis_st = (live_now > 0) and max(1, math.ceil(live_now / 3)) or 0
+						local next_val = max(c.count or 0, vis_st, (r.before_st or STK.camp_stacks[c.number] or 0) + 1)
+						STK.camp_stacks[c.number] = next_val
+						STK.camp_lock_until = STK.camp_lock_until or {}
+						STK.camp_lock_until[c.number] = t + 5.0
+					end
 				elseif t >= r.minute + 3.4 then
 					learn(r)
 					r.checked, changed = true, true
@@ -5753,6 +5804,7 @@ do
 		if not keep_tuning then
 			STK.camps = {}
 			STK.camp_stacks = {}
+			STK.camp_lock_until = {}
 			STK.refresh = -100
 			STK.t, STK.hero, STK.player, STK.pid, STK.home, STK.team = nil, nil, nil, nil, nil, nil
 		end
@@ -5887,19 +5939,21 @@ do
 			for _, v in ipairs(STK.neutrals or {}) do
 				if inside(c, v.p, 110) then live_n = live_n + 1 end
 			end
-			local is_pulling = (STK.booked[c.key] ~= nil) and (sec >= 50.5 or sec <= 2.5)
+			local is_pulling = (STK.booked[c.key] ~= nil) and (sec >= 49.5 or sec <= 5.0)
+			local locked = t < ((STK.camp_lock_until and STK.camp_lock_until[c.number]) or 0)
 			if c.clear and live_n == 0 then
 				STK.camp_stacks[c.number] = 0
+				if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
 			elseif live_n > 0 then
 				local vis_st = max(1, math.ceil(live_n / 3))
-				if is_pulling then
-					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, vis_st)
+				if is_pulling or locked then
+					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, vis_st, c.count or 0)
 				elseif c.count and c.count > 0 and c.count <= vis_st + 1 then
 					STK.camp_stacks[c.number] = c.count
 				else
 					STK.camp_stacks[c.number] = vis_st
 				end
-			elseif not is_pulling then
+			elseif not is_pulling and not locked then
 				local near_obs = false
 				for _, op in ipairs(observers) do
 					if dist(op, c.mid) <= 650 then
@@ -5937,6 +5991,7 @@ do
 			if kp then
 				for _, c in ipairs(STK.camps or {}) do
 					if inside(c, kp, 150) then
+						if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
 						local cur = STK.camp_stacks[c.number] or 0
 						if cur > 0 then
 							-- Check if any other living neutral remains inside this camp right now
