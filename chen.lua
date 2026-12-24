@@ -1,4 +1,4 @@
--- Chen Pro v1.5.10 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.14 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.10 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.14 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.10",
+		chn_upd_status_lbl = "v1.5.14",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -548,6 +548,14 @@ local localization = qLocalization.new({
 		chn_stk_all_key = "Send all to stack",
 		chn_stk_all_key_tip = "Hotkey to switch ALL controlled NPCs to Stack mode and update the Unit Control Panel.",
 		chn_stk_all_toast = "Chen Pro: All NPCs -> Stack",
+		chn_stk_camp_btns = "Camp action buttons",
+		chn_stk_camp_btns_tip = "Show clickable Stack / Skip / Block buttons directly on every visible neutral camp.",
+		chn_cm_stack = "Stack",
+		chn_cm_skip = "Skip",
+		chn_cm_block = "Block",
+		chn_cm_skip_lbl = "SKIP",
+		chn_cm_block_lbl = "BLOCK",
+		chn_cm_block_wait = "BLOCK (NO UNIT)",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -612,7 +620,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.10 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.14 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -711,7 +719,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.10",
+		chn_upd_status_lbl = "v1.5.14",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -870,6 +878,14 @@ local localization = qLocalization.new({
 		chn_stk_all_key = "Отправить всех стакать",
 		chn_stk_all_key_tip = "Кнопка/бинд, который отправляет всех подконтрольных НПЦ стакать кемпы и переключает команду в панели управления.",
 		chn_stk_all_toast = "Chen Pro: Все НПЦ -> Стак",
+		chn_stk_camp_btns = "Кнопки выбора на кемпах",
+		chn_stk_camp_btns_tip = "Показывать кликабельные кнопки Стакать / Не стакать / Блок прямо на каждом видимом кемпе.",
+		chn_cm_stack = "Стакать",
+		chn_cm_skip = "Не стакать",
+		chn_cm_block = "Блок",
+		chn_cm_skip_lbl = "ПРОПУСК",
+		chn_cm_block_lbl = "БЛОК",
+		chn_cm_block_wait = "БЛОК (НЕТ ЮНИТА)",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -926,8 +942,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.13",
-	DUP_GUARD_MIN_VER = { 1, 5, 13 },
+	VERSION = "v1.5.14",
+	DUP_GUARD_MIN_VER = { 1, 5, 14 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -944,17 +960,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Логика каста спеллов крипами: точные AoE-радиусы из KV/таблицы вместо общего 420u (Centaur War Stomp 250u, Clap/Stomp 300u, Slam 250u) — крипы больше не станят пустой воздух на краю",
-			"Предсказание движения цели (вектор скорости врага из S.vel, cast_point, время поворота и скорость снаряда) для point/line/aoe спеллов, Ogre Seal Flop и векторного Wildwing Hurricane",
-			"Защита фазы каста (S.cast_lock + проверка IsInAbilityPhase в H.order_one и H.cast_creep_spells): приказы атаки/движения больше не сбивают анимацию спелла крипа; добавлен фильтр BKB/Debuff Immune и фоллбэк на ближайших вражеских героев",
+			"На каждом видимом кемпе добавлены кликабельные кнопки выбора: «Стакать» / «Не стакать» / «Блок» (с переключателем «Кнопки выбора на кемпах» во вкладке «Панели → Автостакер»)",
+			"Добавлена функция блока спавн-бокса: при выборе «Блок» ближайший свободный подконтрольный крип бежит внутрь бокса кемпа и удерживает позицию (HOLD_POSITION), блокируя спавн нейтралов; при переключении обратно на «Стакать» или «Не стакать» юнит сразу возвращается в свой режим",
 		},
 		en = {
-			"Creep spell casting: real per-spell AoE radii from KV/spec instead of generic 420u fallback (War Stomp 250u, Clap/Stomp 300u, Slam 250u) so creeps stop whiffing out-of-range",
-			"Velocity-vector target lead prediction (S.vel, Ability.GetCastPoint, turn time, projectile speed) for point/line/AoE spells, Ogre Seal Flop facing check, and Wildwing Hurricane vector targeting",
-			"Cast-animation lock (S.cast_lock + IsInAbilityPhase guard in H.order_one and H.cast_creep_spells) prevents attack/move orders from cancelling creep spell windups, plus BKB/Debuff-Immune filtering and nearby enemy hero fallback",
+			"Added clickable Stack / Skip / Block buttons directly on every visible camp (with Camp action buttons toggle under Panels -> Auto-Stacker)",
+			"Added spawn-box blocking: setting a camp to Block sends the nearest free controlled creep straight inside the spawn box to hold position and block neutral spawns; switching back releases the unit immediately",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.14",
+			ru = {
+				"Кликабельные кнопки «Стакать / Не стакать / Блок» на каждом кемпе и автоблок спавн-бокса подконтрольным крипом",
+			},
+			en = {
+				"Clickable Stack / Skip / Block buttons on every camp and automatic spawn-box blocking by a controlled creep",
+			},
+		},
 		{
 			ver = "v1.5.13",
 			ru = {
@@ -1987,6 +2010,8 @@ local R = {
 	inv_swallow_up = false,
 	inv_last_at = 0,
 	inv_last_w = nil,
+	camp_btns = {},
+	camp_swallow_up = false,
 }
 
 local H = {}
@@ -1995,6 +2020,9 @@ local STK = {
 	tasks = {},
 	camp_stacks = {},
 	camp_lock_until = {},
+	camp_mode = {},
+	block_assign = {},
+	block_unit = {},
 	states = {},
 	camps = {},
 	history = {},
@@ -2248,6 +2276,8 @@ do
 	ui.stk_show_time:ToolTip("chn_stk_time_tip")
 	ui.stk_show_count = g_stk:Switch("chn_stk_count", true, "\u{f5fd}")
 	ui.stk_show_count:ToolTip("chn_stk_count_tip")
+	ui.stk_camp_btns = g_stk:Switch("chn_stk_camp_btns", true, "\u{f245}")
+	ui.stk_camp_btns:ToolTip("chn_stk_camp_btns_tip")
 	ui.stk_reset_learn = g_stk:Button("chn_stk_reset", function()
 		if STK and STK.reset_learning then STK.reset_learning() end
 	end)
@@ -2382,6 +2412,7 @@ local function refresh_disabled()
 	if ui.stk_show_route then ui.stk_show_route:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
 	if ui.stk_show_time then ui.stk_show_time:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
 	if ui.stk_show_count then ui.stk_show_count:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
+	if ui.stk_camp_btns then ui.stk_camp_btns:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
 	if ui.stk_reset_learn then ui.stk_reset_learn:Disabled(not on) end
 end
 
@@ -5623,6 +5654,9 @@ do
 				elseif not c then
 					release(s)
 					if j.sentAt then hold(s, "ОТМЕНА", false) end
+				elseif not j.shot and not j.flee and STK.camp_mode and (STK.camp_mode[c.key] == "skip" or STK.camp_mode[c.key] == "block") then
+					release(s)
+					if j.sentAt then hold(s, "ОТМЕНА", false) end
 				elseif not j.shot and not j.flee and (near(c.p, STK.foes, 780) or not safe(s.p, j.wait, true)) then
 					release(s, 1)
 					if j.sentAt then hold(s, "ПАУЗА", false) end
@@ -5631,7 +5665,8 @@ do
 					if j.previous then booked[j.previous] = s.k end
 					if j.second then
 						local other = cache.camps[j.second.c.key]
-						if other and not near(other.p, STK.foes, 850) and (not other.clear or getMob(other, other.p)) then
+						local other_m = other and (STK.camp_mode and STK.camp_mode[other.key]) or "stack"
+						if other and other_m == "stack" and not near(other.p, STK.foes, 850) and (not other.clear or getMob(other, other.p)) then
 							j.second.c, booked[other.key] = other, s.k
 						else
 							j.second, j.fixed, j.via, j.tag, j.calcAt = nil, nil, nil, c.tag, nil
@@ -5657,7 +5692,10 @@ do
 				local full_seen = false
 				for _, c in ipairs(STK.camps) do
 					local d = dist(s.p, c.p)
-					if campFull(c) then
+					local cmode = (STK.camp_mode and STK.camp_mode[c.key]) or "stack"
+					if cmode == "skip" or cmode == "block" then
+						if s.sticky_camp == c.key then s.sticky_camp = nil end
+					elseif campFull(c) then
 						if s.sticky_camp == c.key then s.sticky_camp = nil end
 						if d <= 9000 then full_seen = true end
 					else
@@ -6249,6 +6287,9 @@ do
 			STK.camps = {}
 			STK.camp_stacks = {}
 			STK.camp_lock_until = {}
+			STK.camp_mode = {}
+			STK.block_assign = {}
+			STK.block_unit = {}
 			STK.refresh = -100
 			STK.t, STK.hero, STK.player, STK.pid, STK.home, STK.team = nil, nil, nil, nil, nil, nil
 		end
@@ -6284,6 +6325,63 @@ do
 		STK.tasks[u_idx] = nil
 		S.unit_camp[u_idx] = nil
 		S.stack_st[u_idx] = nil
+	end
+
+	function STK.get_camp_mode(key)
+		return (key and STK.camp_mode and STK.camp_mode[key]) or "stack"
+	end
+
+	function STK.release_blocker(key)
+		if not key or not STK.block_assign then return end
+		local uid = STK.block_assign[key]
+		STK.block_assign[key] = nil
+		if uid then
+			if STK.block_unit and STK.block_unit[uid] == key then STK.block_unit[uid] = nil end
+			S.unit_camp[uid] = nil
+			S.sent[uid] = nil
+			S.force_one[uid] = true
+			S.tick_t = 0
+			S.force_mode_tick = true
+		end
+	end
+
+	function STK.release_blocker_unit(uid)
+		if not uid or not STK.block_unit then return end
+		local key = STK.block_unit[uid]
+		STK.block_unit[uid] = nil
+		if key and STK.block_assign and STK.block_assign[key] == uid then
+			STK.block_assign[key] = nil
+		end
+	end
+
+	function STK.set_camp_mode(key, mode)
+		if not key then return end
+		if mode ~= "stack" and mode ~= "skip" and mode ~= "block" then mode = "stack" end
+		STK.camp_mode = STK.camp_mode or {}
+		local prev = STK.camp_mode[key] or "stack"
+		if prev == mode then return end
+		STK.camp_mode[key] = (mode == "stack") and nil or mode
+		if prev == "block" and mode ~= "block" then
+			STK.release_blocker(key)
+		end
+		if mode == "skip" or mode == "block" then
+			for uid, s in pairs(STK.states or {}) do
+				if s.sticky_camp == key then s.sticky_camp = nil end
+				if s.job and s.job.c and s.job.c.key == key and not s.job.shot then
+					release(s)
+				end
+			end
+		end
+		STK.brainTick = 0
+		S.tick_t = 0
+		S.force_mode_tick = true
+		local c = STK.cache and STK.cache.camps and STK.cache.camps[key]
+		local tag = (c and c.tag) or key
+		local mlbl = (mode == "block") and L("chn_cm_block") or ((mode == "skip") and L("chn_cm_skip") or L("chn_cm_stack"))
+		report(string.format("camp %s -> %s", tag, mode))
+		if Render and type(Render.CenteredNotification) == "function" then
+			Render.CenteredNotification(string.format("%s: %s", tag, mlbl), 1.8)
+		end
 	end
 
 	function STK.on_projectile(p)
@@ -7676,6 +7774,7 @@ end
 
 function H.set_one_mode(u_idx, mode)
 	-- Store "follow" explicitly so per-unit Follow overrides global Push/Max/Stack/Farm!
+	if STK and STK.release_blocker_unit then STK.release_blocker_unit(u_idx) end
 	S.unit_mode[u_idx] = mode
 	S.unit_camp[u_idx] = nil
 	S.stack_st[u_idx] = nil
@@ -7689,6 +7788,134 @@ function H.set_one_mode(u_idx, mode)
 	S.budget = math.max(S.budget or 0, 6)
 end
 
+function H.camp_block_pos(c)
+	if not c or not c.mid then return nil end
+	if c.block_pos then return c.block_pos end
+	local x1 = (c.lo and c.lo.x or (c.mid.x - 200)) + 40
+	local x2 = (c.hi and c.hi.x or (c.mid.x + 200)) - 40
+	local y1 = (c.lo and c.lo.y or (c.mid.y - 200)) + 40
+	local y2 = (c.hi and c.hi.y or (c.mid.y + 200)) - 40
+	local function clamp_in(x, y)
+		return Vector(H.clamp(x, math.min(x1, x2), math.max(x1, x2)), H.clamp(y, math.min(y1, y2), math.max(y1, y2)), c.mid.z or 128)
+	end
+	if H.is_walkable(c.mid) then
+		c.block_pos = c.mid
+		return c.mid
+	end
+	for _, r in ipairs({ 65, 130, 195, 260 }) do
+		for i = 0, 7 do
+			local a = i * (math.pi / 4)
+			local cand = clamp_in(c.mid.x + math.cos(a) * r, c.mid.y + math.sin(a) * r)
+			if H.is_walkable(cand) then
+				c.block_pos = cand
+				return cand
+			end
+		end
+	end
+	c.block_pos = c.mid
+	return c.mid
+end
+
+function H.run_block_camps(me, list, now)
+	local blocked_units = {}
+	STK.camp_mode = STK.camp_mode or {}
+	STK.block_assign = STK.block_assign or {}
+	STK.block_unit = STK.block_unit or {}
+	-- 1. Collect active block camps
+	local block_keys = {}
+	local cache_camps = (STK.cache and STK.cache.camps) or {}
+	for key, mode in pairs(STK.camp_mode) do
+		if mode == "block" and cache_camps[key] then
+			block_keys[#block_keys + 1] = key
+		elseif STK.block_assign[key] then
+			STK.release_blocker(key)
+		end
+	end
+	if #block_keys == 0 then
+		for uid in pairs(STK.block_unit) do STK.block_unit[uid] = nil end
+		return blocked_units
+	end
+	table.sort(block_keys)
+	-- 2. Prune dead / invalid blocker assignments
+	local map = {}
+	for _, u in ipairs(list) do map[H.idx(u)] = u end
+	for uid, key in pairs(STK.block_unit) do
+		if (not map[uid]) or STK.camp_mode[key] ~= "block" then
+			STK.block_unit[uid] = nil
+			if STK.block_assign[key] == uid then STK.block_assign[key] = nil end
+		end
+	end
+	for key, uid in pairs(STK.block_assign) do
+		if (not map[uid]) or STK.camp_mode[key] ~= "block" then
+			STK.block_assign[key] = nil
+		end
+	end
+	-- 3. Assign closest available unit to each unassigned block camp
+	local function pick_tier(u)
+		local uid = H.idx(u)
+		local st_s = STK.states and STK.states[uid]
+		if st_s and st_s.job and (st_s.job.shot or st_s.job.flee) then return 9 end
+		local um = S.unit_mode[uid] or S.mode or "follow"
+		if um == "stack" then return 1 end
+		if um == "follow" then return 2 end
+		return 3
+	end
+	for _, key in ipairs(block_keys) do
+		local c = cache_camps[key]
+		if c and not STK.block_assign[key] then
+			local best_u, best_t, best_d = nil, 9, math.huge
+			for _, u in ipairs(list) do
+				local uid = H.idx(u)
+				if H.alive_npc(u) and not STK.block_unit[uid] and H.hp_pct(u) > 20 then
+					local tier = pick_tier(u)
+					if tier < 9 then
+						local d = H.dist2d(Entity.GetAbsOrigin(u), c.mid)
+						if tier < best_t or (tier == best_t and d < best_d) then
+							best_u, best_t, best_d = u, tier, d
+						end
+					end
+				end
+			end
+			if best_u then
+				local buid = H.idx(best_u)
+				STK.block_assign[key] = buid
+				STK.block_unit[buid] = key
+				STK.clear_unit(buid)
+				S.sent[buid] = nil
+				S.force_one[buid] = true
+			end
+		end
+	end
+	-- 4. Drive every assigned blocker unit straight into its spawn box and hold position
+	local own_f = H.fountain(S.team)
+	for _, key in ipairs(block_keys) do
+		local uid = STK.block_assign[key]
+		local u = uid and map[uid]
+		local c = cache_camps[key]
+		if u and c and H.alive_npc(u) then
+			blocked_units[uid] = true
+			S.busy[uid] = true
+			local bpos = H.camp_block_pos(c)
+			local up = Entity.GetAbsOrigin(u)
+			if H.should_flee(u, now, 18, 42, nil) then
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "blkflee", 1.2, nil, true)
+			elseif bpos and up then
+				local in_box = c.lo and c.hi
+					and up.x >= c.lo.x + 10 and up.x <= c.hi.x - 10
+					and up.y >= c.lo.y + 10 and up.y <= c.hi.y - 10
+				local d = H.dist2d(up, bpos)
+				if (not in_box) or d > 55 then
+					local fc = (S.force_one[uid] == true)
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, bpos, "blkmov" .. c.number, 0.75, nil, fc)
+				else
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, bpos, "blkhold" .. c.number, 1.8, nil, false)
+				end
+			end
+		end
+	end
+	return blocked_units
+end
+
 function H.tick_creeps(me, now)
 	if (not S.force_mode_tick) and now < S.tick_t then return end
 	S.force_mode_tick = false
@@ -7700,7 +7927,8 @@ function H.tick_creeps(me, now)
 	if #list == 0 then
 		S.active_target = nil
 		if ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get()
-			and ((ui.stk_show_count and ui.stk_show_count:Get()) or (ui.stk_show_time and ui.stk_show_time:Get())) then
+			and ((ui.stk_show_count and ui.stk_show_count:Get()) or (ui.stk_show_time and ui.stk_show_time:Get())
+			or (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()) then
 			STK.refresh_visuals(me)
 		end
 		return
@@ -7718,29 +7946,34 @@ function H.tick_creeps(me, now)
 	local auto_list = {}
 	local stack_list = {}
 	local stack_force = {}
+	local blocked_units = H.run_block_camps(me, list, now)
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
-		local ic = S.int_chase[id]
-		if ic and now < (ic.until_t or 0) and H.attackable(ic.target)
-			and (NPC.HasModifier(ic.target, "modifier_teleporting") or NPC.IsChannellingAbility(ic.target)) then
-			S.busy[id] = true
+		if blocked_units[id] then
+			-- Controlled by camp Spawn-Block assignment
 		else
-			if ic then S.int_chase[id] = nil end
-			local um = S.unit_mode[id]
-			local fc = (S.force_one[id] == true)
-			if um == "push" then
-				H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), fc)
-			elseif um == "push_max" then
-				H.push_units(me, { u }, now, "max", fc)
-			elseif um == "stack" then
-				stack_list[#stack_list + 1] = u
-				if fc then stack_force[id] = true end
-			elseif um == "farm" then
-				H.run_farm_unit(me, u, used_camps, now, cur_min)
-			elseif um == "follow" then
-				follow_list[#follow_list + 1] = u
+			local ic = S.int_chase[id]
+			if ic and now < (ic.until_t or 0) and H.attackable(ic.target)
+				and (NPC.HasModifier(ic.target, "modifier_teleporting") or NPC.IsChannellingAbility(ic.target)) then
+				S.busy[id] = true
 			else
-				auto_list[#auto_list + 1] = u
+				if ic then S.int_chase[id] = nil end
+				local um = S.unit_mode[id]
+				local fc = (S.force_one[id] == true)
+				if um == "push" then
+					H.push_units(me, { u }, now, H.pick_lane(me, Entity.GetAbsOrigin(u), 0), fc)
+				elseif um == "push_max" then
+					H.push_units(me, { u }, now, "max", fc)
+				elseif um == "stack" then
+					stack_list[#stack_list + 1] = u
+					if fc then stack_force[id] = true end
+				elseif um == "farm" then
+					H.run_farm_unit(me, u, used_camps, now, cur_min)
+				elseif um == "follow" then
+					follow_list[#follow_list + 1] = u
+				else
+					auto_list[#auto_list + 1] = u
+				end
 			end
 		end
 	end
@@ -7769,7 +8002,8 @@ function H.tick_creeps(me, now)
 	elseif next(STK.states) then
 		STK.tick(me, {}, now, cur_min, nil)
 	elseif ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get()
-		and ((ui.stk_show_count and ui.stk_show_count:Get()) or (ui.stk_show_time and ui.stk_show_time:Get())) then
+		and ((ui.stk_show_count and ui.stk_show_count:Get()) or (ui.stk_show_time and ui.stk_show_time:Get())
+		or (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()) then
 		STK.refresh_visuals(me)
 	end
 	-- Run Follow / Combat / Formation for explicit-Follow units + global-Follow units
@@ -8596,6 +8830,7 @@ function H.draw_world(me, scr, now)
 	H.ensure_render()
 	R.fx_frame = (R.fx_frame or 0) + 1
 	R.timer_count = 0
+	R.camp_btns = {}
 	local fid = R.fx_frame
 	local th = H.panel_theme()
 	local pal = H.clone_palette(th)
@@ -8719,25 +8954,107 @@ function H.draw_world(me, scr, now)
 				end
 			end
 		end
-		-- Stack-count badges on ALL visible camps (including empty 0/5 and unstacked x1/5)
-		if show_count and STK and STK.camps then
+		-- Stack-count badges + clickable Stack / Skip / Block buttons on ALL visible camps
+		local show_btns = (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()
+		local show_box_all = (not ui.stk_show_box) or ui.stk_show_box:Get()
+		local mx, my = Input.GetCursorPos()
+		local camp_modes = show_btns and {
+			{ k = "stack", lbl = L("chn_cm_stack"), col = Color(90, 215, 255, 255) },
+			{ k = "skip", lbl = L("chn_cm_skip"), col = Color(255, 188, 72, 255) },
+			{ k = "block", lbl = L("chn_cm_block"), col = Color(242, 96, 98, 255) },
+		} or nil
+		if STK and STK.camps then
+			local unit_by_id = {}
+			for _, u in ipairs(S.units or {}) do unit_by_id[H.idx(u)] = u end
 			for _, c in ipairs(STK.camps) do
-				if c.mid and not drawn_camps[c.number] then
-					local tracked = STK.camp_stacks and STK.camp_stacks[c.number]
-					local cs = (tracked ~= nil) and tracked or (c.count or 0)
+				if c.mid then
+					local cmode = (STK.get_camp_mode and STK.get_camp_mode(c.key)) or "stack"
 					local pc, vc = Render.WorldToScreen(c.mid)
+					-- Highlight blocked camp box & draw line from assigned blocker creep
+					if cmode == "block" then
+						if show_box_all and c.corners and #c.corners == 4 then
+							for i = 1, 4 do
+								local c1, vc1 = Render.WorldToScreen(c.corners[i])
+								local c2, vc2 = Render.WorldToScreen(c.corners[i % 4 + 1])
+								if vc1 and vc2 then Render.Line(c1, c2, Color(242, 96, 98, 175), 1.6) end
+							end
+						end
+						local bpos = H.camp_block_pos(c)
+						local pb, vb = bpos and Render.WorldToScreen(bpos)
+						local buid = STK.block_assign and STK.block_assign[c.key]
+						local bu = buid and unit_by_id[buid]
+						if vb then
+							Render.Circle(pb, 11, Color(242, 96, 98, 235), 2.0)
+							Render.FilledCircle(pb, 4, Color(242, 96, 98, 245))
+							if bu and H.alive_npc(bu) then
+								local pu, vu = Render.WorldToScreen(Entity.GetAbsOrigin(bu))
+								if vu then Render.Line(pu, pb, Color(242, 96, 98, 210), 1.8) end
+							end
+						end
+					end
 					if vc then
-						local tag = c.tag or ("#" .. tostring(c.number))
-						local txt = (cs > 0) and string.format("%s  x%d/%d", tag, cs, cap) or string.format("%s  0/%d", tag, cap)
-						local tcol = (cs >= cap) and Color(112, 248, 152, 245)
-							or (cs >= 2) and Color(255, 212, 110, 238)
-							or (cs == 1) and Color(215, 232, 245, 225)
-							or Color(165, 175, 190, 195)
-						local tsz = H.text_size(R.font_b, 11, txt)
-						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
-						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
-						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, cs > 0 and 0.80 or 0.65), 4)
-						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
+						local badge_y = pc.y - 18
+						if (not drawn_camps[c.number]) and (show_count or cmode ~= "stack") then
+							local tracked = STK.camp_stacks and STK.camp_stacks[c.number]
+							local cs = (tracked ~= nil) and tracked or (c.count or 0)
+							local tag = c.tag or ("#" .. tostring(c.number))
+							local txt, tcol
+							if cmode == "block" then
+								local buid = STK.block_assign and STK.block_assign[c.key]
+								local blbl = (buid and unit_by_id[buid]) and L("chn_cm_block_lbl") or L("chn_cm_block_wait")
+								txt = show_count and string.format("%s  %s  %d/%d", tag, blbl, cs, cap) or string.format("%s  %s", tag, blbl)
+								tcol = Color(255, 112, 114, 248)
+							elseif cmode == "skip" then
+								txt = show_count and string.format("%s  %s  %d/%d", tag, L("chn_cm_skip_lbl"), cs, cap) or string.format("%s  %s", tag, L("chn_cm_skip_lbl"))
+								tcol = Color(255, 198, 96, 235)
+							else
+								txt = (cs > 0) and string.format("%s  x%d/%d", tag, cs, cap) or string.format("%s  0/%d", tag, cap)
+								tcol = (cs >= cap) and Color(112, 248, 152, 245)
+									or (cs >= 2) and Color(255, 212, 110, 238)
+									or (cs == 1) and Color(215, 232, 245, 225)
+									or Color(165, 175, 190, 195)
+							end
+							local tsz = H.text_size(R.font_b, 11, txt)
+							local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
+							local lx, ly = H.timer_position(pc.x - lw * 0.5, badge_y, lw, lh)
+							H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, (cmode == "block" or cs > 0) and 0.84 or 0.68), 4)
+							if cmode == "block" then
+								Render.Rect(Vec2(lx, ly), Vec2(lx + lw, ly + lh), Color(242, 96, 98, 190), 4, Enum.DrawFlags.RoundCornersAll, 1)
+							end
+							Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
+							badge_y = ly + lh + 3
+						else
+							badge_y = pc.y + 8
+						end
+						-- 3-button selector bar: Stack / Skip / Block
+						if camp_modes then
+							local b_fs, b_h, b_pad, b_gap = 10, 17, 6, 3
+							local bws, tot_w = {}, 0
+							for bi, bm in ipairs(camp_modes) do
+								local bw = math.max(38, math.ceil(H.text_size(R.font_b, b_fs, bm.lbl).x + b_pad * 2))
+								bws[bi] = bw
+								tot_w = tot_w + bw + ((bi > 1) and b_gap or 0)
+							end
+							local row_x, row_y = H.timer_position(pc.x - tot_w * 0.5, badge_y, tot_w, b_h)
+							local cx_btn = row_x
+							for bi, bm in ipairs(camp_modes) do
+								local bw = bws[bi]
+								local act = (cmode == bm.k)
+								local hov = mx >= cx_btn and mx <= cx_btn + bw and my >= row_y and my <= row_y + b_h
+								local bg = act and H.panel_alpha(bm.col, hov and 0.36 or 0.26)
+									or H.panel_alpha(pal.bg, hov and 0.94 or 0.72)
+								local bdr = act and H.panel_alpha(bm.col, 0.92)
+									or H.panel_alpha(hov and bm.col or pal.card_bdr, hov and 0.72 or 0.65)
+								local tc = act and Color(255, 255, 255, 255)
+									or (hov and pal.readable(bm.col) or pal.muted)
+								H.panel_fill(cx_btn, row_y, bw, b_h, bg, 4)
+								Render.Rect(Vec2(cx_btn, row_y), Vec2(cx_btn + bw, row_y + b_h), bdr, 4, Enum.DrawFlags.RoundCornersAll, 1)
+								local bsz = H.text_size(R.font_b, b_fs, bm.lbl)
+								Render.Text(R.font_b, b_fs, bm.lbl, Vec2(math.floor(cx_btn + (bw - bsz.x) * 0.5), math.floor(row_y + (b_h - bsz.y) * 0.5)), tc)
+								R.camp_btns[#R.camp_btns + 1] = { key = c.key, mode = bm.k, x = cx_btn, y = row_y, w = bw, h = b_h }
+								cx_btn = cx_btn + bw + b_gap
+							end
+						end
 					end
 				end
 			end
@@ -8845,6 +9162,27 @@ function H.draw_inv_badges(me)
 			local _ = ic
 		end
 	end
+end
+
+function H.camp_btns_on_key(data)
+	if not S.is_hero_active or not data then return true end
+	if not (ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get()) then return true end
+	if ui.stk_camp_btns and not ui.stk_camp_btns:Get() then return true end
+	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
+	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+		if R.camp_swallow_up then R.camp_swallow_up = false; return false end
+		return true
+	end
+	if data.event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN or Input.IsInputCaptured() then return true end
+	local mx, my = Input.GetCursorPos()
+	for _, b in ipairs(R.camp_btns or {}) do
+		if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
+			if STK and STK.set_camp_mode then STK.set_camp_mode(b.key, b.mode) end
+			R.camp_swallow_up = true
+			return false
+		end
+	end
+	return true
 end
 
 function H.inv_badges_on_key(data)
@@ -9820,6 +10158,7 @@ function script.OnKeyEvent(data)
 		end
 	end
 	if (S.hud.drag_target or S.hud.pending_btn) and not H.hud_on_key(data, false) then return false end
+	if not H.camp_btns_on_key(data) then return false end
 	if not H.inv_badges_on_key(data) then return false end
 	if not H.hud_on_key(data, false) then return false end
 	return true
@@ -9959,6 +10298,7 @@ function script.OnGameEnd()
 	S.hud.menu_lmb, S.hud.menu_press, S.hud.drag_target, S.hud.pending_btn = nil, nil, nil, nil
 	R.pnl_motion, R.hint_motion, R.ring_world = nil, nil, {}
 	R.hover_id, R.timer_count = nil, 0
+	R.camp_btns, R.camp_swallow_up = {}, false
 end
 
 return script

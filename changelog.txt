@@ -1,3 +1,11 @@
+[v1.5.14]
+ru:
+- На каждом видимом кемпе добавлены кликабельные кнопки выбора: «Стакать» / «Не стакать» / «Блок» (с переключателем «Кнопки выбора на кемпах» во вкладке «Панели → Автостакер»)
+- Добавлена функция блока спавн-бокса: при выборе «Блок» ближайший свободный подконтрольный крип бежит внутрь бокса кемпа и удерживает позицию (HOLD_POSITION), блокируя спавн нейтралов; при переключении обратно на «Стакать» или «Не стакать» юнит сразу возвращается в свой режим
+en:
+- Added clickable Stack / Skip / Block buttons directly on every visible camp (with Camp action buttons toggle under Panels -> Auto-Stacker)
+- Added spawn-box blocking: setting a camp to Block sends the nearest free controlled creep straight inside the spawn box to hold position and block neutral spawns; switching back releases the unit immediately
+
 [v1.5.13]
 ru:
 - Логика каста спеллов крипами: точные AoE-радиусы из KV/таблицы вместо общего 420u (Centaur War Stomp 250u, Clap/Stomp 300u, Slam 250u) — крипы больше не станят пустой воздух на краю
