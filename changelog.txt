@@ -1,3 +1,13 @@
+[v1.5.2]
+ru:
+- Автостакер: исправлен краш XHelpers.XNeutralCamps:GetCampPullType (чистый откат на GridNav без спама ошибок в debug.log)
+- Улучшен вывод крупных стаков (x3–x5): убрано двойное вычитание stack_shift (было :52.93 на x4), сбалансированы веса под x2–x6 и добавлен отвод по дуге (arc_pt) на x4+, чтобы задние крипы обходили передних
+- Добавлен лимит стаков на каждом кемпе (по умолчанию 5) и режим «Добивать кемп до лимита» во вкладке «Панели» (отображение [xN/5] на метке кемпа и автоматический переход к следующему кемпу после 5/5)
+en:
+- Auto-stacker: fixed XHelpers.XNeutralCamps:GetCampPullType crash (clean GridNav fallback with zero debug.log error spam)
+- Improved 3-5 stack pull-outs: removed double stack_shift subtraction (fixed :52.93 pull on x4), balanced x2-x6 weights, and added curved arc exit waypoint (arc_pt) on x4+ packs so rear creeps bypass front creeps
+- Added per-camp stack cap (default 5) and Stay on camp until full toggle under Panels (shows [xN/5] on camp labels and automatically rotates to the next camp at 5/5)
+
 [v1.5.1]
 ru:
 - Автостакер: исправлен краш XHelpers.XGridNav из-за отсутствия NPC.GetTrueAttackRange в Umbrella (безопасный atk_reach и обёртки read() в runCalculation)

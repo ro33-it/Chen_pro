@@ -1,4 +1,4 @@
--- Chen Pro v1.5.1 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.2 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.1 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.2 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.1",
+		chn_upd_status_lbl = "v1.5.2",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -533,6 +533,10 @@ local localization = qLocalization.new({
 		chn_stk_route = "Show route & exit",
 		chn_stk_reset = "Reset learned timings",
 		chn_stk_reset_tip = "Clear automatic timing adjustments learned in this match.",
+		chn_stk_max = "Max stacks per camp",
+		chn_stk_max_tip = "Stop stacking a camp once it reaches this count and move to the next camp.",
+		chn_stk_sticky = "Stay on camp until full",
+		chn_stk_sticky_tip = "Keep each unit stacking the same camp until it reaches the stack limit.",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -597,7 +601,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.1 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.2 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -696,7 +700,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.1",
+		chn_upd_status_lbl = "v1.5.2",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -840,6 +844,10 @@ local localization = qLocalization.new({
 		chn_stk_route = "Маршрут и выход",
 		chn_stk_reset = "Сбросить обучение",
 		chn_stk_reset_tip = "Очистить накопленные поправки тайминга за текущий матч.",
+		chn_stk_max = "Лимит стаков на кемпе",
+		chn_stk_max_tip = "После достижения этого числа стаков крип автоматически перейдёт на следующий кемп.",
+		chn_stk_sticky = "Добивать кемп до лимита",
+		chn_stk_sticky_tip = "Удерживать крипа на одном кемпе, пока не наберётся заданное число стаков.",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -896,8 +904,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.1",
-	DUP_GUARD_MIN_VER = { 1, 5, 1 },
+	VERSION = "v1.5.2",
+	DUP_GUARD_MIN_VER = { 1, 5, 2 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -914,17 +922,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: исправлен краш XHelpers.XGridNav из-за отсутствия NPC.GetTrueAttackRange в Umbrella (теперь используется безопасный atk_reach)",
-			"Исправлен слишком ранний тайминг пулла (в debug.log было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлена настройка Авто (Fade) с поздним безопасным весом и Классика (x2–x6)",
-			"Добавлен раздел настроек «Автостакер» во вкладку «Панели»: режим тайминга, поправка (±2.0с), двойные стаки, самообучение, обход врагов, границы боксов, маршрут и сброс обучения",
+			"Автостакер: исправлен краш XHelpers.XNeutralCamps:GetCampPullType (чистый переход на GridNav без спама ошибок в debug.log)",
+			"Улучшен вывод крупных стаков (x3–x5): убрано двойное вычитание stack_shift (было :52.93 на x4), сбалансированы веса под x2–x6 и добавлен отвод по дуге (arc_pt) на x4+, чтобы задние крипы не стопились",
+			"Добавлен лимит стаков на каждом кемпе (по умолчанию 5) и режим «Добивать кемп до лимита» во вкладке «Панели»: крип доводит кемп до 5/5 и автоматически переходит к следующему",
 		},
 		en = {
-			"Auto-stacker: fixed XHelpers.XGridNav crash caused by missing NPC.GetTrueAttackRange in Umbrella (replaced with safe atk_reach helper)",
-			"Fixed overly early pull timing (debug.log showed :52.05 inside :51.41..:57.83 -> neutrals returned before :00); added late-safe Auto (Fade) weighting and Classic (x2-x6) multi-stack mode",
-			"Added Auto-Stacker settings group under the Panels tab: timing mode, offset (±2.0s), double stacks, auto-learn, enemy avoidance, spawn boxes, route lines, and reset learning button",
+			"Auto-stacker: fixed XHelpers.XNeutralCamps:GetCampPullType crash (clean fallback to GridNav with zero debug.log error spam)",
+			"Improved 3-5 stack pull-outs: removed double stack_shift subtraction (fixed :52.93 pull on x4), balanced x2-x6 weights, and added curved arc exit waypoint (arc_pt) on x4+ packs to prevent single-file clogging",
+			"Added per-camp stack cap (default 5) and Stay on camp until full toggle under Panels: units finish each camp to 5/5 then rotate automatically to the next camp",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.2",
+			ru = {
+				"Фикс GetCampPullType, улучшенный вывод x3–x5 (без двойного stack_shift + дуга arc_pt на x4+) и лимит до 5 стаков на каждом кемпе",
+			},
+			en = {
+				"Fixed GetCampPullType, improved x3-x5 pull-outs (no double stack_shift + x4+ arc_pt), and added 5-stack per-camp cap",
+			},
+		},
 		{
 			ver = "v1.5.1",
 			ru = {
@@ -2057,6 +2074,11 @@ do
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
+	ui.stk_max_stacks = g_stk:Slider("chn_stk_max", 2, 6, 5, "%d")
+	ui.stk_max_stacks:Icon("\u{f5fd}")
+	ui.stk_max_stacks:ToolTip("chn_stk_max_tip")
+	ui.stk_sticky = g_stk:Switch("chn_stk_sticky", true, "\u{f08d}")
+	ui.stk_sticky:ToolTip("chn_stk_sticky_tip")
 	ui.stk_offset = g_stk:Slider("chn_stk_offset", -2.0, 2.0, 0.0, "%+.2f s")
 	ui.stk_offset:Icon("\u{f2f2}")
 	ui.stk_offset:ToolTip("chn_stk_offset_tip")
@@ -2190,6 +2212,8 @@ local function refresh_disabled()
 	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
 	if ui.vis_ring_fx then ui.vis_ring_fx:Disabled(not (on and ui.vis_on and ui.vis_on:Get())) end
 	if ui.stk_mode then ui.stk_mode:Disabled(not on) end
+	if ui.stk_max_stacks then ui.stk_max_stacks:Disabled(not on) end
+	if ui.stk_sticky then ui.stk_sticky:Disabled(not on) end
 	if ui.stk_offset then ui.stk_offset:Disabled(not on) end
 	if ui.stk_double then ui.stk_double:Disabled(not on) end
 	if ui.stk_auto_learn then ui.stk_auto_learn:Disabled(not on) end
@@ -4192,6 +4216,37 @@ do
 		return edge, length
 	end
 
+	local function maxStacks()
+		return (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 5
+	end
+
+	local function campStacks(c)
+		if not c then return 0 end
+		return max(c.count or 0, STK.camp_stacks[c.number] or 0)
+	end
+
+	local function campFull(c)
+		if not c then return false end
+		return campStacks(c) >= maxStacks()
+	end
+
+	local function arcPoint(c, start_pt, dest_pt)
+		if not c or not start_pt or not dest_pt then return nil end
+		local d = max(1, dist(start_pt, dest_pt))
+		local dx, dy = (dest_pt.x - start_pt.x) / d, (dest_pt.y - start_pt.y) / d
+		local nx, ny = -dy, dx
+		local mx = start_pt.x + (dest_pt.x - start_pt.x) * 0.42
+		local my = start_pt.y + (dest_pt.y - start_pt.y) * 0.42
+		for _, sign in ipairs({ 1, -1 }) do
+			local pt = ground(mx + nx * 185 * sign, my + ny * 185 * sign, start_pt.z)
+			if not inside(c, pt, 45) and clearCamps(start_pt, pt, c.key, 95)
+				and clearCamps(pt, dest_pt, c.key, 95) and corridor(start_pt, pt, c.key, 95) then
+				return pt
+			end
+		end
+		return nil
+	end
+
 	local function mirrorUnit(s)
 		if not s then return end
 		local j = s.job
@@ -4203,6 +4258,10 @@ do
 		end
 		local c = j.c
 		local ph = (j.flee or j.strike) and "drag" or (j.shot and "aggro") or "stage"
+		local cur_st = max(1, campStacks(c))
+		local cap = maxStacks()
+		local base_txt = s.text or ("СТАК " .. (j.tag or ""))
+		local disp_txt = string.format("%s  [x%d/%d]", base_txt, cur_st, cap)
 		S.unit_camp[s.k] = {
 			id = c.number,
 			pos = c.mid,
@@ -4210,7 +4269,7 @@ do
 			box = { min_x = c.lo.x, min_y = c.lo.y, max_x = c.hi.x, max_y = c.hi.y },
 			stand_pos = j.wait,
 			pull_pos = j.out,
-			via_pos = j.via,
+			via_pos = j.arc_pt or j.via,
 			second_pos = j.second and j.second.c and j.second.c.mid or nil,
 			corners = c.corners,
 			tag = j.tag,
@@ -4219,13 +4278,13 @@ do
 			camp_id = c.number,
 			min = math.floor((j.minute or STK.t or 0) / 60),
 			phase = ph,
-			text = s.text or ("СТАК " .. (j.tag or "")),
+			text = disp_txt,
 			solver = j.solver,
 			impact = j.impact,
 			earliest = j.earliest,
 			latest = j.latest,
 			trig_sec = j.impact and (j.impact % 60) or nil,
-			next_st = (c.count or 0) + 2,
+			next_st = j.next_st or min(cap, cur_st + 1),
 		}
 		STK.tasks[s.k] = j
 	end
@@ -4476,7 +4535,9 @@ do
 			c.number = c.slot or cache.ids[c.key]
 			c.tag = string.format("#%02d", c.number)
 			if c.count and c.count > 0 then
-				STK.camp_stacks[c.number] = c.count
+				STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c.count)
+			elseif c.clear and not getMob(c, c.p) then
+				STK.camp_stacks[c.number] = 0
 			end
 		end
 		table.sort(camps, function(a, b) return a.number < b.number end)
@@ -4789,6 +4850,11 @@ do
 		if not XHelpers or not XHelpers.XNPC or not XHelpers.XGridNav or not XHelpers.XNeutralCamps
 			or not XHelpers.xmath or not GridNav or not GridNav.CreateNpcMap or not GridNav.ReleaseNpcMap
 			or (STK.cache.retrySolver or 0) > t then return nil end
+		local guards = XHelpers.XNeutralCamps
+		if not guards.GetCampPullType or not guards.GetPullTypeMaxDistance then
+			STK.cache.retrySolver = math.huge
+			return nil
+		end
 		local pack, ignore = {}, { s.u, STK.hero }
 		for _, v in ipairs(STK.neutrals) do
 			if inside(j.c, v.p, 35) then
@@ -4881,12 +4947,17 @@ do
 			j.known = false
 			return j.impact
 		end
-		local est_cur = max(1, (c.count or 0) > 0 and (c.count + 1) or math.ceil(max(1, pack_n) / 3))
+		local vis_stacks = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
+		if vis_stacks > 0 then
+			STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c.count or 0, vis_stacks)
+		end
+		local est_cur = max(1, campStacks(c), vis_stacks)
 		local next_st = min(6, est_cur + 1)
+		j.next_st = next_st
 		local wide_box = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
 		j.solver = (lower and "XGridNav" or "GridNav") .. " x" .. next_st
 		local earliest = j.minute - back
-		local latest = j.minute - exit - 0.18 - max(0, n - 3) * 0.10 - min(0.28, ping() + 0.04)
+		local latest = j.minute - exit - 0.18 - max(0, n - 3) * 0.08 - min(0.28, ping() + 0.04)
 		local reaction = s.melee and 0.18 or 0
 		local lo, hi = earliest - reaction, latest - reaction
 		if hi <= lo + 0.12 then return nil end
@@ -4897,18 +4968,20 @@ do
 			local sec = (next_st == 2) and (wide_box and 54.0 or 55.0)
 				or (next_st == 3 and 54.0)
 				or (next_st == 4 and 53.0)
-				or (next_st == 5 and 52.0)
-				or 51.5
-			if has_ranged_mob then sec = sec - 0.75 end
-			if has_slow_mob then sec = sec - 0.5 end
-			sec = max(51.0, min(55.4, sec))
+				or (next_st == 5 and 52.5)
+				or 52.0
+			if has_ranged_mob then sec = sec - 0.45 end
+			if has_slow_mob then sec = sec - 0.30 end
+			sec = max(51.5, min(55.4, sec))
 			aim = (j.minute - 60) + sec
 		else
-			-- Late-safe weighting: prevents pulling at :52.05 on an x2 camp where neutrals return before :00
-			local weight = s.melee and 0.52 or 0.58
-			local stack_shift = max(0, next_st - 2) * 0.55 + (has_ranged_mob and 0.45 or 0) + (has_slow_mob and 0.35 or 0)
-			aim = lo + (hi - lo) * weight - stack_shift
-			local min_aim = (j.minute - 60) + 51.0
+			-- Balanced weights inside [lo, hi] (no double stack_shift subtraction that caused :52.93 on x4)
+			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.56, [4] = 0.52, [5] = 0.48, [6] = 0.44 }
+			local weight = w_table[next_st] or 0.52
+			if not s.melee then weight = min(0.68, weight + 0.05) end
+			local mob_shift = (has_ranged_mob and 0.25 or 0) + (has_slow_mob and 0.20 or 0)
+			aim = lo + (hi - lo) * weight - mob_shift
+			local min_aim = (j.minute - 60) + (next_st >= 4 and 52.2 or 53.0)
 			if aim < min_aim then aim = min_aim end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
@@ -5062,7 +5135,7 @@ do
 			local s = c and STK.states[STK.booked[c.key]]
 			local j = s and s.job
 			if j and j.minute == minute and j.c == c and not j.second and not j.previous
-				and not j.sentAt and not s.melee and two and not STK.booked[two.key]
+				and not j.sentAt and not s.melee and two and not campFull(two) and not STK.booked[two.key]
 				and (STK.skip[two.key] or 0) <= STK.t and not near(two.p, STK.foes, 850) and dist(s.p, two.p) <= 3000 then
 				local pair = tryPair(s, j, two, r, 3)
 				if not pair and r[7] then pair = tryPair(s, j, two, r, 7) end
@@ -5115,29 +5188,41 @@ do
 		if sec > 55.5 or t < STK.brainTick then return end
 		STK.brainTick = t + (sec < 43 and 0.45 or 0.18)
 
+		local sticky_on = (not ui.stk_sticky) or ui.stk_sticky:Get()
+		local cap = maxStacks()
 		local pool, visible = {}, {}
 		for _, s in ipairs(units) do
 			if s.free and not s.job then
 				local row = { s = s, choices = {} }
 				s.search = "НЕТ В РАДИУСЕ"
+				local full_seen = false
 				for _, c in ipairs(STK.camps) do
 					local d = dist(s.p, c.p)
-					if not booked[c.key] and d <= 9000 and #row.choices == 0 then
-						s.search = near(c.p, STK.foes, 850) and "ВРАГ У КЕМПА" or c.clear and "КЕМП ПУСТ" or "НЕТ ПУТИ / ВРЕМЕНИ"
-					end
-					if not booked[c.key] and (STK.skip[c.key] or 0) <= t
-						and inReach(s.p, c, s.speed, s.r, max(4.5, 57 - sec))
-						and not near(c.p, STK.foes, 850) and safe(s.p, c.p, true) then
-						if visible[c.key] == nil then visible[c.key] = getMob(c, c.p) or false end
-						if not c.clear or visible[c.key] then
-							local cost = d / s.speed + (visible[c.key] and -1 or 0)
-							if c.route then
-								local wait = { x = c.route[3], y = c.route[4] }
-								cost = cost + 0.6 * (dist(s.p, wait) - d) / s.speed + max(0, dist(wait, c.p) - s.r) / s.speed
+					if campFull(c) then
+						if s.sticky_camp == c.key then s.sticky_camp = nil end
+						if d <= 9000 then full_seen = true end
+					else
+						if not booked[c.key] and d <= 9000 and #row.choices == 0 then
+							s.search = near(c.p, STK.foes, 850) and "ВРАГ У КЕМПА" or c.clear and "КЕМП ПУСТ" or "НЕТ ПУТИ / ВРЕМЕНИ"
+						end
+						if not booked[c.key] and (STK.skip[c.key] or 0) <= t
+							and inReach(s.p, c, s.speed, s.r, max(4.5, 57 - sec))
+							and not near(c.p, STK.foes, 850) and safe(s.p, c.p, true) then
+							if visible[c.key] == nil then visible[c.key] = getMob(c, c.p) or false end
+							if not c.clear or visible[c.key] then
+								local cost = d / s.speed + (visible[c.key] and -1 or 0)
+								if sticky_on and s.sticky_camp == c.key then cost = cost - 100 end
+								if c.route then
+									local wait = { x = c.route[3], y = c.route[4] }
+									cost = cost + 0.6 * (dist(s.p, wait) - d) / s.speed + max(0, dist(wait, c.p) - s.r) / s.speed
+								end
+								row.choices[#row.choices + 1] = { c = c, cost = cost }
 							end
-							row.choices[#row.choices + 1] = { c = c, cost = cost }
 						end
 					end
+				end
+				if #row.choices == 0 and full_seen then
+					s.search = string.format("КЕМПЫ %d/%d", cap, cap)
 				end
 				if #row.choices > 0 then
 					s.search = "НЕТ ПУТИ / ВРЕМЕНИ"
@@ -5192,6 +5277,7 @@ do
 		end
 		for key, row in pairs(owner) do
 			row.s.job = row.job
+			row.s.sticky_camp = key
 			local j = row.job
 			j.depart, j.initial = t, j.c.count
 			row.s.search, row.s.text = nil, nil
@@ -5206,6 +5292,21 @@ do
 		local c = j.c
 		local f = (j.force_exit == true)
 		j.force_exit = false
+		-- On x4+ stacks, briefly arc perpendicular so rear creeps bypass front creeps instead of clogging
+		if (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
+			if not j.arc_pt and not j.arc_tried then
+				j.arc_tried = true
+				j.arc_pt = arcPoint(c, s.p, j.out)
+			end
+			if j.arc_pt then
+				if dist(s.p, j.arc_pt) <= 165 or t >= j.minute - 3.6 then
+					j.arc_done = true
+					f = true
+				else
+					return move(s, j.arc_pt, "ДУГА " .. j.tag, true, f)
+				end
+			end
+		end
 		if not inside(c, s.p, 190) and dist(s.p, j.out) < 75 and clearCamps(s.p, s.p, c.key, 110) then
 			return hold(s, (j.strike and "ВНЕ КЕМПА " or "БЕЗ АГРА ") .. j.tag, false)
 		end
