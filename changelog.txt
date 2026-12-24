@@ -1,3 +1,11 @@
+[v1.5.11]
+ru:
+- Автостакер: добавлен бинд/кнопка «Отправить всех стакать» — переводит всех подконтрольных НПЦ в режим стака и обновляет команду в панели управления
+- Автостакер: после 2 неудачных попыток стака на одном кемпе юнит сбрасывает sticky и автоматически переходит стакать следующий доступный кемп (кулдаун проблемного кемпа для юнита 180с)
+en:
+- Auto-stacker: added "Send all to stack" bind — switches all controlled NPCs into Stack mode and updates the Unit Control Panel command
+- Auto-stacker: after 2 failed stack attempts on the same camp, the unit clears sticky and switches to the next reachable camp (180s per-unit cooldown)
+
 [v1.5.10]
 ru:
 - Автостакер: исправлен ранний выход из бокса на 0.45–0.55с раньше j.impact (on_entity_hurt / on_unit_animation / runUnit сбрасывали s.lock через 66мс после ATTACK_TARGET -> на #01 крип убегал в :53.03 / :53.80 вместо :53.42 / :54.24) — добавлен strikeLock(s, j)

@@ -545,6 +545,9 @@ local localization = qLocalization.new({
 		chn_stk_count_tip = "Display current stacks vs limit (e.g. x4/5) on active and stacked camps.",
 		chn_stk_ret_delay = "Return delay after pull",
 		chn_stk_ret_delay_tip = "Wait this many seconds after X:00 before returning to the camp so returning neutrals do not re-aggro and kill the unit.",
+		chn_stk_all_key = "Send all to stack",
+		chn_stk_all_key_tip = "Hotkey to switch ALL controlled NPCs to Stack mode and update the Unit Control Panel.",
+		chn_stk_all_toast = "Chen Pro: All NPCs -> Stack",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -864,6 +867,9 @@ local localization = qLocalization.new({
 		chn_stk_count_tip = "Отображать текущее число стаков (например, x4/5) на активных и уже застаканных кемпах.",
 		chn_stk_ret_delay = "Задержка возврата к кемпу",
 		chn_stk_ret_delay_tip = "Сколько секунд после X:00 ждать снаружи перед возвратом, чтобы не сагрить возвращающихся крипов и не умереть.",
+		chn_stk_all_key = "Отправить всех стакать",
+		chn_stk_all_key_tip = "Кнопка/бинд, который отправляет всех подконтрольных НПЦ стакать кемпы и переключает команду в панели управления.",
+		chn_stk_all_toast = "Chen Pro: Все НПЦ -> Стак",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -920,8 +926,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.10",
-	DUP_GUARD_MIN_VER = { 1, 5, 10 },
+	VERSION = "v1.5.11",
+	DUP_GUARD_MIN_VER = { 1, 5, 11 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -938,15 +944,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: исправлен ранний выход из бокса на 0.45–0.55с раньше j.impact (on_entity_hurt / on_unit_animation / runUnit сбрасывали s.lock через 66мс после ATTACK_TARGET -> на #01 крип убегал в :53.03 / :53.80 вместо :53.42 / :54.24) — добавлен strikeLock(s, j)",
-			"Добавлен компактный диагностический лог [STK] miss ... в verify(): при промахе пишет точное время выхода (exit=), число стаков/крипов (cnt/live) и каждого крипа-блокера в боксе (out/re/peak/d)",
+			"Автостакер: добавлен бинд/кнопка «Отправить всех стакать» — переводит всех подконтрольных НПЦ в режим стака и обновляет команду в панели управления",
+			"Автостакер: после 2 неудачных попыток стака на одном кемпе юнит сбрасывает sticky и автоматически переходит стакать следующий доступный кемп (кулдаун проблемного кемпа для юнита 180с)",
 		},
 		en = {
-			"Auto-stacker: fixed 0.45-0.55s premature box exit (on_entity_hurt / on_unit_animation / runUnit cleared s.lock 66ms after ATTACK_TARGET -> on #01 the unit bolted at :53.03 / :53.80 instead of :53.42 / :54.24) — added strikeLock(s, j)",
-			"Added compact [STK] miss diagnostic log in verify(): on miss, prints exact exit time (exit=), stack/creep counts (cnt/live), and every neutral still blocking the box (out/re/peak/d)",
+			"Auto-stacker: added \"Send all to stack\" bind — switches all controlled NPCs into Stack mode and updates the Unit Control Panel command",
+			"Auto-stacker: after 2 failed stack attempts on the same camp, the unit clears sticky and switches to the next reachable camp (180s per-unit cooldown)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.11",
+			ru = {
+				"Автостакер: добавлен бинд «Отправить всех стакать» с синхронизацией панели управления юнитами",
+				"Автостакер: переход юнита к следующему кемпу после 2 неудач стака на одном кемпе",
+			},
+			en = {
+				"Auto-stacker: added \"Send all to stack\" bind synced with the Unit Control Panel",
+				"Auto-stacker: switch unit to the next camp after 2 failed stack attempts on a camp",
+			},
+		},
 		{
 			ver = "v1.5.10",
 			ru = {
@@ -2158,6 +2175,8 @@ do
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
 
+	ui.stk_all_key = g_stk:Bind("chn_stk_all_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
+	ui.stk_all_key:ToolTip("chn_stk_all_key_tip")
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
@@ -2293,7 +2312,7 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "stk_all_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
 	if ui.uc_spells_ally_hp then ui.uc_spells_ally_hp:Disabled(not on or not ui.uc_spells:Get() or not ui.uc_spells_ally:Get()) end
@@ -4695,7 +4714,10 @@ do
 				local name = (read(N.GetUnitName, u) or ""):lower()
 				local s = STK.states[k]
 				if not s or s.name ~= name then
-					s = { k = k, name = name, sent = -5, ready = -1, lock = -1, flee_sent = false }
+					s = { k = k, name = name, sent = -5, ready = -1, lock = -1, flee_sent = false, camp_fails = {}, skip_camps = {} }
+				else
+					s.camp_fails = s.camp_fails or {}
+					s.skip_camps = s.skip_camps or {}
 				end
 				s.u = u
 				s.p = pos_fn(u)
@@ -5274,7 +5296,8 @@ do
 			local j = s and s.job
 			if j and j.minute == minute and j.c == c and not j.second and not j.previous
 				and not j.sentAt and not s.melee and two and not campFull(two) and not STK.booked[two.key]
-				and (STK.skip[two.key] or 0) <= STK.t and not near(two.p, STK.foes, 850) and dist(s.p, two.p) <= 3000 then
+				and (STK.skip[two.key] or 0) <= STK.t and (not s.skip_camps or (s.skip_camps[two.key] or 0) <= STK.t)
+				and not near(two.p, STK.foes, 850) and dist(s.p, two.p) <= 3000 then
 				local pair = tryPair(s, j, two, r, 3)
 				if not pair and r[7] then pair = tryPair(s, j, two, r, 7) end
 				if pair then
@@ -5333,6 +5356,7 @@ do
 		for _, s in ipairs(units) do
 			if s.free and not s.job then
 				local row = { s = s, choices = {} }
+				local fallback = {}
 				s.search = "НЕТ В РАДИУСЕ"
 				local full_seen = false
 				for _, c in ipairs(STK.camps) do
@@ -5341,6 +5365,8 @@ do
 						if s.sticky_camp == c.key then s.sticky_camp = nil end
 						if d <= 9000 then full_seen = true end
 					else
+						local skip_unit = s.skip_camps and (s.skip_camps[c.key] or 0) > t
+						if skip_unit and s.sticky_camp == c.key then s.sticky_camp = nil end
 						if not booked[c.key] and d <= 9000 and #row.choices == 0 then
 							s.search = near(c.p, STK.foes, 850) and "ВРАГ У КЕМПА" or c.clear and "КЕМП ПУСТ" or "НЕТ ПУТИ / ВРЕМЕНИ"
 						end
@@ -5355,10 +5381,17 @@ do
 									local wait = { x = c.route[3], y = c.route[4] }
 									cost = cost + 0.6 * (dist(s.p, wait) - d) / s.speed + max(0, dist(wait, c.p) - s.r) / s.speed
 								end
-								row.choices[#row.choices + 1] = { c = c, cost = cost }
+								if skip_unit then
+									fallback[#fallback + 1] = { c = c, cost = cost + 500 }
+								else
+									row.choices[#row.choices + 1] = { c = c, cost = cost }
+								end
 							end
 						end
 					end
+				end
+				if #row.choices == 0 and #fallback > 0 then
+					row.choices = fallback
 				end
 				if #row.choices == 0 and full_seen then
 					s.search = string.format("КЕМПЫ %d/%d", cap, cap)
@@ -5847,6 +5880,11 @@ do
 				if r.event or (c and r.before and c.count > r.before) or grew_live then
 					r.checked, r.confirmed, changed = true, true, true
 					if r.profile and STK.cache.tuning_fails then STK.cache.tuning_fails[r.profile] = 0 end
+					local su = r.unit and STK.states[r.unit]
+					if su then
+						if su.camp_fails then su.camp_fails[k] = nil end
+						if su.skip_camps then su.skip_camps[k] = nil end
+					end
 					if c then
 						local vis_st = (live_now > 0) and max(1, math.ceil(live_now / 3)) or 0
 						local next_val = max(c.count or 0, vis_st, (r.before_st or STK.camp_stacks[c.number] or 0) + 1)
@@ -5870,6 +5908,22 @@ do
 						tostring(r.event == true), (r.impact or 0) % 60, (r.exit_t or 0) % 60,
 						#blk, table.concat(blk, ", ")))
 					learn(r)
+					local su = r.unit and STK.states[r.unit]
+					if su then
+						su.camp_fails = su.camp_fails or {}
+						su.skip_camps = su.skip_camps or {}
+						local cf = (su.camp_fails[k] or 0) + 1
+						su.camp_fails[k] = cf
+						if cf >= 2 then
+							su.camp_fails[k] = 0
+							su.skip_camps[k] = t + 180
+							if su.sticky_camp == k then su.sticky_camp = nil end
+							if su.job and su.job.c and su.job.c.key == k and not su.job.shot then
+								release(su)
+							end
+							report(string.format("unit %s failed 2x on %s -> switching camp", tostring(r.unit), (r.c and r.c.tag) or k))
+						end
+					end
 					r.checked, changed = true, true
 				end
 			end
@@ -7290,6 +7344,35 @@ function H.set_all_mode(mode)
 	S.tick_t = 0
 	S.force_mode_tick = true
 	S.budget = math.max(S.budget or 0, #S.units + 6)
+end
+
+function H.send_all_to_stack()
+	local changed = (S.mode ~= "stack") or (next(S.unit_mode or {}) ~= nil)
+	if S.mode ~= "stack" then
+		H.set_all_mode("stack")
+	else
+		for _, u in ipairs(S.units or {}) do
+			local uid = H.idx(u)
+			if uid then
+				local pm = S.unit_mode[uid]
+				if pm ~= nil and pm ~= "stack" then
+					STK.clear_unit(uid)
+					S.flee_st[uid] = nil
+					S.int_chase[uid] = nil
+					S.sent[uid] = nil
+					S.force_one[uid] = true
+				end
+			end
+		end
+		S.unit_mode = {}
+		S.tick_t = 0
+		S.force_mode_tick = true
+		S.budget = math.max(S.budget or 0, #(S.units or {}) + 6)
+	end
+	if changed and Render and type(Render.CenteredNotification) == "function" then
+		Render.CenteredNotification(L("chn_stk_all_toast"), 2.2)
+	end
+	return changed
 end
 
 function H.set_one_mode(u_idx, mode)
@@ -9467,6 +9550,17 @@ function script.OnUpdate()
 	H.tick_pending_vec(now)
 	H.update_trackers(me, now)
 
+	-- Hotkey: Send all controlled NPCs to stack (updates Unit Control Panel)
+	if not Input.IsInputCaptured() then
+		local stk_dn = (ui.stk_all_key and ui.stk_all_key.IsDown and ui.stk_all_key:IsDown()) or false
+		if stk_dn and not S.stk_all_key_was then
+			H.send_all_to_stack()
+		end
+		S.stk_all_key_was = stk_dn
+	else
+		S.stk_all_key_was = false
+	end
+
 	-- Zealot / Martyrdom 7.42a Chain
 	Z.tick(me, now)
 
@@ -9555,6 +9649,7 @@ function script.OnGameEnd()
 	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
 	STK.on_game_end()
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
+	S.stk_all_key_was = false
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
 	S.force_mode_tick = false
