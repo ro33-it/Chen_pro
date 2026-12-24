@@ -1,3 +1,11 @@
+[v1.5.25]
+ru:
+- Откачен маршрут кемпа #25 к рабочему ЮВ-выходу (-1164,-3740 -> -194,-4530): южный выход из v1.5.24 ломал даже x2 (wildkin упирался в препятствие на pk=643..687)
+- Ускорен разворот безатакового prox-агра (100% без атак): триггер сдвинут с 215u/d-150 на 230u/d-205, убрана пауза 0.08с внутри пачки — крип не окружают нейтралы и он сразу стартует exitCamp
+en:
+- Reverted camp #25 route back to the proven SE exit (-1164,-3740 -> -194,-4530): the v1.5.24 South exit broke even x2 (wildkin stalled at pk=643..687)
+- Faster zero-attack prox-aggro turnaround: widened trigger from 215u/d-150 to 230u/d-205 and removed the 0.08s stall inside the pack so creeps immediately start exitCamp without getting body-blocked
+
 [v1.5.24]
 ru:
 - Кемп #25 (-1453, -3356): заменён длинный диагональный ЮВ-выход (701u внутри бокса до угла -988,-3881, где крипы упирались в leash pk≈1050 и возвращались в 59.7-59.9) на короткий прямой ЮГ (525u до границы -3881, out -1360,-4680 с запасом ~260u восточнее #17)
