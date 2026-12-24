@@ -1,4 +1,4 @@
--- Chen Pro v1.5.25 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.26 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.25 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.26 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.25",
+		chn_upd_status_lbl = "v1.5.26",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.25 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.26 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.25",
+		chn_upd_status_lbl = "v1.5.26",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.25",
-	DUP_GUARD_MIN_VER = { 1, 5, 25 },
+	VERSION = "v1.5.26",
+	DUP_GUARD_MIN_VER = { 1, 5, 26 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Откачен маршрут кемпа #25 к рабочему ЮВ-выходу (-1164,-3740 -> -194,-4530): южный выход из v1.5.24 ломал даже x2 (wildkin упирался в препятствие на pk=643..687)",
-			"Ускорен разворот безатакового prox-агра (100% без атак): триггер сдвинут с 215u/d-150 на 230u/d-205, убрана пауза 0.08с внутри пачки — крип не окружают нейтралы и он сразу стартует exitCamp",
+			"Калибровка широких кемпов (по v1.5.25 debug.log на #25: prox прибыл точно в 54.83, но крипы вернулись в 59.8-60.0): подняты веса w_table[2]/[3] для wide_box (>=900u) до 0.60 (на #25 :54.81 -> :55.08, ровно в окно :55.00-:55.15)",
 		},
 		en = {
-			"Reverted camp #25 route back to the proven SE exit (-1164,-3740 -> -194,-4530): the v1.5.24 South exit broke even x2 (wildkin stalled at pk=643..687)",
-			"Faster zero-attack prox-aggro turnaround: widened trigger from 215u/d-150 to 230u/d-205 and removed the 0.08s stall inside the pack so creeps immediately start exitCamp without getting body-blocked",
+			"Wide-box timing calibration (from v1.5.25 debug.log on #25: prox hit right on time at 54.83, creeps returned at 59.8-60.0): raised wide_box (>=900u) w_table[2]/[3] to 0.60 (shifting #25 from :54.81 to :55.08, center of :55.00-:55.15)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.26",
+			ru = {
+				"Калибровка wide_box w_table[2]/[3] = 0.60 для #25 (с :54.81 на :55.08)",
+			},
+			en = {
+				"Calibrated wide_box w_table[2]/[3] = 0.60 for #25 (:54.81 -> :55.08)",
+			},
+		},
 		{
 			ver = "v1.5.25",
 			ru = {
@@ -5696,7 +5703,7 @@ do
 			-- Balanced weights inside [lo, hi] calibrated from debug.log:
 			-- #01: :54.51-:55.76 passed 100%; :53.38-:53.49 (+0.52s above lo=52.88) failed 5/6 (early return before :00)
 			-- #24: :55.08 (x2), :54.65 (x3), :54.34 (x4), :53.35 (x5, +0.90s above lo=52.45) passed
-			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.54, [4] = 0.44, [5] = 0.34, [6] = 0.28 }
+			local w_table = { [2] = (wide_box and 0.60 or 0.62), [3] = (wide_box and 0.60 or 0.54), [4] = 0.44, [5] = 0.34, [6] = 0.28 }
 			local weight = w_table[next_st] or 0.50
 			if not s.melee then weight = min(0.68, weight + 0.05) end
 			local mob_shift = (has_ranged_mob and 0.20 or 0) + (has_slow_mob and 0.15 or 0)
