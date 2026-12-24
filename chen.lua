@@ -1,4 +1,4 @@
--- Chen Pro v1.5.2 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.3 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.2 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.3 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.2",
+		chn_upd_status_lbl = "v1.5.3",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -537,6 +537,8 @@ local localization = qLocalization.new({
 		chn_stk_max_tip = "Stop stacking a camp once it reaches this count and move to the next camp.",
 		chn_stk_sticky = "Stay on camp until full",
 		chn_stk_sticky_tip = "Keep each unit stacking the same camp until it reaches the stack limit.",
+		chn_stk_arc = "Arc exit on x4+",
+		chn_stk_arc_tip = "Briefly arc sideways after aggro on x4+ stacks so rear creeps flow around front creeps.",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -601,7 +603,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.2 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.3 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -700,7 +702,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.2",
+		chn_upd_status_lbl = "v1.5.3",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -848,6 +850,8 @@ local localization = qLocalization.new({
 		chn_stk_max_tip = "После достижения этого числа стаков крип автоматически перейдёт на следующий кемп.",
 		chn_stk_sticky = "Добивать кемп до лимита",
 		chn_stk_sticky_tip = "Удерживать крипа на одном кемпе, пока не наберётся заданное число стаков.",
+		chn_stk_arc = "Отвод по дуге на x4+",
+		chn_stk_arc_tip = "На x4+ слегка уходить в сторону после агра, чтобы задние крипы обходили передних.",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -904,8 +908,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.2",
-	DUP_GUARD_MIN_VER = { 1, 5, 2 },
+	VERSION = "v1.5.3",
+	DUP_GUARD_MIN_VER = { 1, 5, 3 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -922,17 +926,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: исправлен краш XHelpers.XNeutralCamps:GetCampPullType (чистый переход на GridNav без спама ошибок в debug.log)",
-			"Улучшен вывод крупных стаков (x3–x5): убрано двойное вычитание stack_shift (было :52.93 на x4), сбалансированы веса под x2–x6 и добавлен отвод по дуге (arc_pt) на x4+, чтобы задние крипы не стопились",
-			"Добавлен лимит стаков на каждом кемпе (по умолчанию 5) и режим «Добивать кемп до лимита» во вкладке «Панели»: крип доводит кемп до 5/5 и автоматически переходит к следующему",
+			"Автостакер: по данным debug.log (x2 :55.08, x3 :54.65, x4 :54.34 с arc_pt — ОК; x5 :53.92 — поздно) сдвинут тайминг x5 (вес 0.48 -> 0.24, цель ~:52.7–:53.2) и x6+ (0.16)",
+			"Удержание снаружи кемпа продлено с X:00.00 до X:00.55, чтобы крип не возвращался в бокс на тике спавна",
+			"Добавлен переключатель «Отвод по дуге на x4+» (по умолчанию вкл — подтверждён на x4) во вкладку «Панели»",
 		},
 		en = {
-			"Auto-stacker: fixed XHelpers.XNeutralCamps:GetCampPullType crash (clean fallback to GridNav with zero debug.log error spam)",
-			"Improved 3-5 stack pull-outs: removed double stack_shift subtraction (fixed :52.93 pull on x4), balanced x2-x6 weights, and added curved arc exit waypoint (arc_pt) on x4+ packs to prevent single-file clogging",
-			"Added per-camp stack cap (default 5) and Stay on camp until full toggle under Panels: units finish each camp to 5/5 then rotate automatically to the next camp",
+			"Auto-stacker: tuned x5 pull timing from debug.log evidence (x2 :55.08, x3 :54.65, x4 :54.34 w/ arc_pt passed; x5 :53.92 was too late -> weight 0.48 -> 0.24, ~:52.7-:53.2) and x6+ (0.16)",
+			"Extended outside-box hold from X:00.00 to X:00.55 so creeps never step back toward the box on the spawn tick",
+			"Added Arc exit on x4+ toggle (default ON — verified on x4) under the Panels tab",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.3",
+			ru = {
+				"Тайминг x5 (:53.92 -> ~:52.7–:53.2), удержание снаружи до X:00.55 и переключатель «Отвод по дуге на x4+»",
+			},
+			en = {
+				"Tuned x5 pull timing (:53.92 -> ~:52.7-:53.2), post-spawn hold until X:00.55, and Arc exit on x4+ toggle",
+			},
+		},
 		{
 			ver = "v1.5.2",
 			ru = {
@@ -2079,6 +2092,8 @@ do
 	ui.stk_max_stacks:ToolTip("chn_stk_max_tip")
 	ui.stk_sticky = g_stk:Switch("chn_stk_sticky", true, "\u{f08d}")
 	ui.stk_sticky:ToolTip("chn_stk_sticky_tip")
+	ui.stk_arc = g_stk:Switch("chn_stk_arc", true, "\u{f0e2}")
+	ui.stk_arc:ToolTip("chn_stk_arc_tip")
 	ui.stk_offset = g_stk:Slider("chn_stk_offset", -2.0, 2.0, 0.0, "%+.2f s")
 	ui.stk_offset:Icon("\u{f2f2}")
 	ui.stk_offset:ToolTip("chn_stk_offset_tip")
@@ -2214,6 +2229,7 @@ local function refresh_disabled()
 	if ui.stk_mode then ui.stk_mode:Disabled(not on) end
 	if ui.stk_max_stacks then ui.stk_max_stacks:Disabled(not on) end
 	if ui.stk_sticky then ui.stk_sticky:Disabled(not on) end
+	if ui.stk_arc then ui.stk_arc:Disabled(not on) end
 	if ui.stk_offset then ui.stk_offset:Disabled(not on) end
 	if ui.stk_double then ui.stk_double:Disabled(not on) end
 	if ui.stk_auto_learn then ui.stk_auto_learn:Disabled(not on) end
@@ -4975,13 +4991,14 @@ do
 			sec = max(51.5, min(55.4, sec))
 			aim = (j.minute - 60) + sec
 		else
-			-- Balanced weights inside [lo, hi] (no double stack_shift subtraction that caused :52.93 on x4)
-			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.56, [4] = 0.52, [5] = 0.48, [6] = 0.44 }
-			local weight = w_table[next_st] or 0.52
+			-- Balanced weights inside [lo, hi] calibrated from debug.log:
+			-- x2 (:55.08 OK), x3 (:54.65 OK), x4 (:54.34 w/ arc_pt OK), x5 (:53.92 too late -> ~:52.7..:53.2)
+			local w_table = { [2] = (wide_box and 0.55 or 0.62), [3] = 0.56, [4] = 0.50, [5] = 0.24, [6] = 0.16 }
+			local weight = w_table[next_st] or 0.50
 			if not s.melee then weight = min(0.68, weight + 0.05) end
 			local mob_shift = (has_ranged_mob and 0.25 or 0) + (has_slow_mob and 0.20 or 0)
 			aim = lo + (hi - lo) * weight - mob_shift
-			local min_aim = (j.minute - 60) + (next_st >= 4 and 52.2 or 53.0)
+			local min_aim = (j.minute - 60) + (next_st >= 5 and 51.8 or (next_st == 4 and 52.2 or 53.0))
 			if aim < min_aim then aim = min_aim end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
@@ -5160,7 +5177,7 @@ do
 			if j then
 				local c = cache.camps[j.c.key]
 				if c then j.c = c end
-				if t >= j.minute or not s.free then
+				if t >= j.minute + (j.strike and 0.55 or 0.0) or not s.free then
 					release(s)
 				elseif not c then
 					release(s)
@@ -5292,8 +5309,8 @@ do
 		local c = j.c
 		local f = (j.force_exit == true)
 		j.force_exit = false
-		-- On x4+ stacks, briefly arc perpendicular so rear creeps bypass front creeps instead of clogging
-		if (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
+		-- On x4+ stacks, briefly arc sideways so rear creeps bypass front creeps instead of clogging
+		if ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
 				j.arc_tried = true
 				j.arc_pt = arcPoint(c, s.p, j.out)

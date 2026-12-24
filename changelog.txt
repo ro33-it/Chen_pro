@@ -1,3 +1,13 @@
+[v1.5.3]
+ru:
+- Автостакер: по данным debug.log (x2 :55.08, x3 :54.65, x4 :54.34 с arc_pt — ОК; x5 :53.92 — поздно) сдвинут вес x5 (0.48 -> 0.24, цель ~:52.7–:53.2) и x6+ (0.16), пол на x5+ :51.8
+- Удержание снаружи кемпа продлено с X:00.00 до X:00.55 после удара, чтобы крип не возвращался в бокс на тике спавна
+- Добавлен переключатель «Отвод по дуге на x4+» (по умолчанию вкл — подтверждён на x4) во вкладку «Панели»
+en:
+- Auto-stacker: tuned x5 pull timing from debug.log evidence (x2 :55.08, x3 :54.65, x4 :54.34 w/ arc_pt passed; x5 :53.92 was too late -> weight 0.48 -> 0.24, ~:52.7-:53.2) and x6+ (0.16), x5+ floor :51.8
+- Extended post-strike outside-box hold from X:00.00 to X:00.55 so creeps never step back toward the box on the spawn tick
+- Added Arc exit on x4+ toggle (default ON — verified on x4) under the Panels tab
+
 [v1.5.2]
 ru:
 - Автостакер: исправлен краш XHelpers.XNeutralCamps:GetCampPullType (чистый откат на GridNav без спама ошибок в debug.log)
