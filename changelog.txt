@@ -1,3 +1,11 @@
+[v1.5.22]
+ru:
+- Убрано дёрганье и лишние остановки в обходе спавн-боксов (avoidCampDetour): проверка только реального пересечения бокса (pad 35u вместо 130u), кэш пересчёта 0.35с, удержание угла до 3.0с / dist <= 90u, выход только если юнит строго внутри бокса (pad 0u вместо 95u)
+- Убрано принудительное прерывание move() при смене угла и отключён двойной detour внутри exitCamp() (ВЫХОД/ДУГА); ослаблен ложный таймаут ПЕРЕСТРОЕНИЕ (4.5с при обходе вместо 2.5с)
+en:
+- Stabilized spawn-box detouring (avoidCampDetour): checks actual box crossings only (35u pad instead of 130u), caches checks for 0.35s, commits corner waypoints up to 3.0s / dist <= 90u, and exits only when strictly inside a box (0u pad instead of 95u)
+- Removed forced move() resets on detour flips and removed redundant detouring inside exitCamp() (exit/arc); relaxed false stuck-stop timeout while detouring (4.5s vs 2.5s)
+
 [v1.5.21]
 ru:
 - Обход спавн-боксов в режиме «Стак»: добавлен avoidCampDetour() — проверяет реальную полилинию GridNav.BuildPath на пересечение спавн-боксов (pad 135u) и ведёт крипа в обход по безопасному углу (pad 190u) с запоминанием стороны от дёрганья

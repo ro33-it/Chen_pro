@@ -1,4 +1,4 @@
--- Chen Pro v1.5.21 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.22 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.21 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.22 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.21",
+		chn_upd_status_lbl = "v1.5.22",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.21 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.22 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.21",
+		chn_upd_status_lbl = "v1.5.22",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.21",
-	DUP_GUARD_MIN_VER = { 1, 5, 21 },
+	VERSION = "v1.5.22",
+	DUP_GUARD_MIN_VER = { 1, 5, 22 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Обход спавн-боксов в режиме «Стак»: добавлен avoidCampDetour() — проверяет реальную полилинию GridNav.BuildPath на пересечение спавн-боксов (pad 135u) и ведёт крипа в обход по безопасному углу (pad 190u) с запоминанием стороны от дёрганья",
-			"Включено на всех транзитных переходах (К ЛАГЕРЮ, ДРУГОЙ ВЫХОД, ВТОРОЙ, РАЗВЕДКА, ВЫХОД/ДУГА); сам заход на агр не обходится, а при попадании внутрь бокса юнит сразу выходит к ближайшему краю наружу",
+			"Убрано дёрганье и лишние остановки в обходе спавн-боксов (avoidCampDetour): проверка только реального пересечения бокса (pad 35u вместо 130u), кэш пересчёта 0.35с, удержание угла до 3.0с / dist <= 90u, выход только если юнит строго внутри бокса (pad 0u вместо 95u)",
+			"Убрано принудительное прерывание move() при смене угла и отключён двойной detour внутри exitCamp() (ВЫХОД/ДУГА); ослаблен ложный таймаут ПЕРЕСТРОЕНИЕ (4.5с при обходе вместо 2.5с)",
 		},
 		en = {
-			"Spawn-box detouring in Stack mode: added avoidCampDetour() — checks GridNav.BuildPath segments against camp spawn boxes (135u pad) and routes creeps around safe corner waypoints (190u pad) with cached side choice to prevent jitter",
-			"Enabled on all transit moves (to camp wait, alternate exit, double-stack second camp, scouting, exit/arc); skips only the intentional proximity-aggro run, and exits via nearest outside edge if already inside a box",
+			"Stabilized spawn-box detouring (avoidCampDetour): checks actual box crossings only (35u pad instead of 130u), caches checks for 0.35s, commits corner waypoints up to 3.0s / dist <= 90u, and exits only when strictly inside a box (0u pad instead of 95u)",
+			"Removed forced move() resets on detour flips and removed redundant detouring inside exitCamp() (exit/arc); relaxed false stuck-stop timeout while detouring (4.5s vs 2.5s)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.22",
+			ru = {
+				"Плавный обход спавн-боксов без лишних разворотов и остановок (pad 35u, кэш 0.35с, убран force_now и detour в exitCamp)",
+			},
+			en = {
+				"Smooth spawn-box detouring without extra turns/stops (35u pad, 0.35s cache, removed force_now & exitCamp detour)",
+			},
+		},
 		{
 			ver = "v1.5.21",
 			ru = {
@@ -4831,7 +4840,7 @@ do
 			if s.job.c and booked[s.job.c.key] == s.k then booked[s.job.c.key] = nil end
 		end
 		s.job, s.pending, s.text, s.order = nil, nil, nil, nil
-		s.detour_key, s.detour_wp, s.detour_until, s.detour_changed = nil, nil, nil, nil
+		s.detour_key, s.detour_wp, s.detour_until, s.detour_check_at = nil, nil, nil, nil
 		s.lock, s.ready, s.sent, s.search = -1, -1, -5, nil
 		S.unit_camp[s.k] = nil
 		S.stack_st[s.k] = nil
@@ -4925,15 +4934,25 @@ do
 		end
 	end
 
-	-- Route around neutral camp spawn boxes so creeps don't aggro neutrals and die in transit
+	-- Route smoothly around neutral camp spawn boxes (zero jitter / no false edge stops)
 	local function avoidCampDetour(s, target, own_key, avoid_enemies)
-		s.detour_changed = false
 		if not s or not s.p or not target or not STK.camps or #STK.camps == 0 then
 			return target
 		end
 		local t = STK.t or clock()
+		-- Hold active corner waypoint smoothly until reached or expired
+		if s.detour_wp and t < (s.detour_until or 0) and dist(s.p, s.detour_wp) > 95
+			and safe(s.p, s.detour_wp, avoid_enemies) then
+			return s.detour_wp
+		end
+		-- Throttle GridNav path scans to avoid thrashing every tick
+		if s.detour_check_at and t < s.detour_check_at then
+			return s.detour_wp or target
+		end
+		s.detour_check_at = t + 0.35
+
 		local function firstCross(a, b)
-			local pts = (dist(a, b) > 120) and pathPoints(a, b) or nil
+			local pts = (dist(a, b) > 160) and pathPoints(a, b) or nil
 			local legs = {}
 			if pts and #pts > 0 then
 				local prev = a
@@ -4941,7 +4960,7 @@ do
 					legs[#legs + 1] = { prev, p }
 					prev = p
 				end
-				if dist(prev, b) > 20 then legs[#legs + 1] = { prev, b } end
+				if dist(prev, b) > 25 then legs[#legs + 1] = { prev, b } end
 			else
 				legs[1] = { a, b }
 			end
@@ -4949,9 +4968,8 @@ do
 				local p1, p2 = leg[1], leg[2]
 				local best_c, best_d = nil, math.huge
 				for _, c in ipairs(STK.camps) do
-					if (not c.clear) and (not own_key or c.key ~= own_key) and (not inside(c, target, 0)) then
-						local pad = inside(c, target, 130) and 45 or 130
-						if crosses(p1, p2, c, pad) then
+					if (not c.clear) and (not own_key or c.key ~= own_key) and (not inside(c, target, 40)) then
+						if crosses(p1, p2, c, 35) then
 							local cd = dist(p1, c.mid)
 							if cd < best_d then best_c, best_d = c, cd end
 						end
@@ -4964,16 +4982,13 @@ do
 
 		local blk = firstCross(s.p, target)
 		if not blk then
-			if s.detour_key then
-				s.detour_key, s.detour_wp, s.detour_until = nil, nil, nil
-				s.detour_changed = true
-			end
+			s.detour_key, s.detour_wp, s.detour_until = nil, nil, nil
 			return target
 		end
 
-		-- Already inside a blocking camp box: exit straight past the nearest edge
-		if inside(blk, s.p, 95) then
-			local m = 195
+		-- Strictly inside the box: exit straight past the nearest edge
+		if inside(blk, s.p, 0) then
+			local m = 145
 			local exits = {
 				ground(blk.lo.x - m, s.p.y, s.p.z),
 				ground(blk.hi.x + m, s.p.y, s.p.z),
@@ -4983,25 +4998,18 @@ do
 			local best, score = nil, math.huge
 			for _, ex in ipairs(exits) do
 				if safe(s.p, ex, avoid_enemies) and isTrav(s.p, ex) then
-					local sc = dist(s.p, ex) * 1.6 + dist(ex, target) * 0.4
+					local sc = dist(s.p, ex) * 1.5 + dist(ex, target) * 0.5
 					if sc < score then best, score = ex, sc end
 				end
 			end
 			if best then
-				if (not s.detour_wp) or dist(best, s.detour_wp) > 85 then s.detour_changed = true end
-				s.detour_key, s.detour_wp, s.detour_until = blk.key, best, t + 0.8
+				s.detour_key, s.detour_wp, s.detour_until = blk.key, best, t + 1.5
 				return best
 			end
 			return target
 		end
 
-		-- Keep committed corner waypoint to prevent flip-flopping
-		if s.detour_key == blk.key and s.detour_wp and t < (s.detour_until or 0)
-			and dist(s.p, s.detour_wp) > 110 and safe(s.p, s.detour_wp, avoid_enemies) then
-			return s.detour_wp
-		end
-
-		local pm = 190
+		local pm = 145
 		local corners = {
 			ground(blk.lo.x - pm, blk.lo.y - pm, s.p.z),
 			ground(blk.lo.x - pm, blk.hi.y + pm, s.p.z),
@@ -5011,12 +5019,12 @@ do
 		local best, score = nil, math.huge
 		for pass = 1, 2 do
 			for _, wp in ipairs(corners) do
-				if safe(s.p, wp, avoid_enemies) and (not crosses(s.p, wp, blk, 80)) then
+				if dist(s.p, wp) > 100 and safe(s.p, wp, avoid_enemies) and (not crosses(s.p, wp, blk, 25)) then
 					local ok_path = (pass == 1) and isTrav(s.p, wp) or (pathLen(s.p, wp) ~= nil)
 					if ok_path then
 						local sc = dist(s.p, wp) + dist(wp, target)
-						if not clearCamps(s.p, wp, own_key, 95) then sc = sc + 550 end
-						if not crosses(wp, target, blk, 95) then sc = sc - 350 end
+						if not clearCamps(s.p, wp, own_key, 35) then sc = sc + 500 end
+						if not crosses(wp, target, blk, 35) then sc = sc - 300 end
 						if sc < score then best, score = wp, sc end
 					end
 				end
@@ -5024,12 +5032,10 @@ do
 			if best then break end
 		end
 		if best then
-			if s.detour_key ~= blk.key or (not s.detour_wp) or dist(best, s.detour_wp) > 85 then
-				s.detour_changed = true
-			end
-			s.detour_key, s.detour_wp, s.detour_until = blk.key, best, t + 1.15
+			s.detour_key, s.detour_wp, s.detour_until = blk.key, best, t + 3.0
 			return best
 		end
+		s.detour_key, s.detour_wp, s.detour_until = nil, nil, nil
 		return target
 	end
 
@@ -5045,7 +5051,7 @@ do
 		end
 		label(s, l)
 		local t = STK.t
-		local force_now = (force == true) or (avoid_camps and s.detour_changed == true)
+		local force_now = (force == true)
 		if (not force_now) and (t < s.lock or t - s.sent < (s.job and 0.14 or 0.25)) then return end
 		if (not force_now) and s.order == "move" and s.dest then
 			if t - s.sent < 0.42 and dist(q, s.dest) < (s.job and 65 or 240) then return end
@@ -6066,7 +6072,7 @@ do
 					j.arc_done = true
 					f = true
 				else
-					return move(s, j.arc_pt, "ДУГА " .. j.tag, true, f, true, c.key)
+					return move(s, j.arc_pt, "ДУГА " .. j.tag, true, f)
 				end
 			end
 		end
@@ -6074,7 +6080,7 @@ do
 			return hold(s, (j.strike and "ВНЕ КЕМПА " or "БЕЗ АГРА ") .. j.tag, false)
 		end
 		if (not f) and j.recheck and t < j.recheck and safe(s.p, goal_out, true) then
-			return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, false, true, c.key)
+			return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, false)
 		end
 		j.recheck = t + 0.45
 		if not walk(s.p, goal_out, c.key, 115) then
@@ -6100,7 +6106,7 @@ do
 			end
 			j.out, j.ext_out, goal_out = best, nil, best
 		end
-		return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, f, true, c.key)
+		return move(s, goal_out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, f)
 	end
 
 	local function stackStep(s)
@@ -6231,12 +6237,14 @@ do
 		end
 		if t < (j.start or j.minute) and not j.approach then
 			if left > 55 then
-				if left < (j.left or math.huge) - 45 or (j.anchor and dist(s.p, j.anchor) > 90) then
+				local detouring = (s.detour_wp ~= nil and t < (s.detour_until or 0))
+				local moved_far = (j.anchor and dist(s.p, j.anchor) > (detouring and 50 or 90))
+				if left < (j.left or math.huge) - 45 or moved_far then
 					j.left, j.lastProgress, j.anchor = left, t, s.p
 				elseif not j.anchor then
 					j.anchor = s.p
 				end
-				if t - (j.lastProgress or t) > 2.5 then
+				if t - (j.lastProgress or t) > (detouring and 4.5 or 2.5) then
 					STK.attempts[s.k .. "/" .. j.c.key] = t + 4
 					release(s)
 					return hold(s, "ПЕРЕСТРОЕНИЕ", false)
