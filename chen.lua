@@ -1,4 +1,4 @@
--- Chen Pro v1.5.17 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.18 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.17 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.18 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.17",
+		chn_upd_status_lbl = "v1.5.18",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.17 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.18 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.17",
+		chn_upd_status_lbl = "v1.5.18",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.17",
-	DUP_GUARD_MIN_VER = { 1, 5, 17 },
+	VERSION = "v1.5.18",
+	DUP_GUARD_MIN_VER = { 1, 5, 18 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,17 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен подсчёт стаков кемпа: Camp.GetKnownStackCount возвращает 0-базовое число доп. стаков (0=1 пачка, 1=2 пачки, 3=4 пачки) — добавлен единый конвертер campPacks(c) во всех местах (campStacks, scanCamps, window, verify, reconcileCampCounts, draw_world), убрано откатывание и мерцание x3/5 <-> x4/5",
-			"Улучшено отображение на метке кемпа: показывает и общее число пачек, и количество сделанных стаков в формате xN/M (+K), например x4/5 (+3)",
-			"Расширено сопоставление события STK.on_stack_success (окно 5.0с, радиус 260u от spawn/mid или внутри бокса +120u) и добавлен лог [STK] event для подтверждения в debug.log",
+			"Автосмена кемпа после 2 ошибок: добавлен общий счётчик STK.camp_fails и кулдаун STK.skip на 180с (и 300с для провалившего юнита), чтобы другой крип не шёл сразу в тот же сломанный кемп",
+			"Запрет возврата в только что проваленный кемп через fallback и sticky_camp (last_failed_camp), сброс sticky_camp и незапущенных задач у всех юнитов на этом кемпе; release(s, delay) больше не перезаписывает длинный STK.skip коротким",
 		},
 		en = {
-			"Fixed camp stack counting: Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs) — added unified campPacks(c) conversion across campStacks, scanCamps, window, verify, reconcileCampCounts, and draw_world to stop off-by-1 rollbacks and x3/5 <-> x4/5 flicker",
-			"Clearer world camp badge: shows both total packs and extra stacks made as xN/M (+K), e.g. x4/5 (+3)",
-			"Widened STK.on_stack_success event matching (5.0s window, 260u around spawn/mid or inside box +120u) and added [STK] event logging for debug.log confirmation",
+			"Camp switch after 2 fails: added camp-wide STK.camp_fails and 180s STK.skip cooldown (300s per-unit skip) so another creep does not immediately retry the same failed camp",
+			"Blocked bouncing back to a just-failed camp via fallback or sticky_camp (last_failed_camp), clears sticky_camp and unstarted jobs on all units targeting it, and prevents release(s, delay) from shrinking a longer STK.skip",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.18",
+			ru = {
+				"Общий счётчик ошибок кемпа (STK.camp_fails), кулдаун 180с/300с, защита fallback/sticky и защита STK.skip от перезаписи",
+			},
+			en = {
+				"Camp-wide fail counter (STK.camp_fails), 180s/300s cooldown, fallback/sticky guard, and STK.skip overwrite fix",
+			},
+		},
 		{
 			ver = "v1.5.17",
 			ru = {
@@ -2053,6 +2060,7 @@ local STK = {
 	tasks = {},
 	camp_stacks = {},
 	camp_lock_until = {},
+	camp_fails = {},
 	camp_mode = {},
 	block_assign = {},
 	block_unit = {},
@@ -4802,7 +4810,9 @@ do
 		if not s then return end
 		local j = s.job
 		if not j then return end
-		if delay and j.c then STK.skip[j.c.key] = STK.t + delay end
+		if delay and j.c then
+			STK.skip[j.c.key] = max(STK.skip[j.c.key] or 0, STK.t + delay)
+		end
 		discard(s)
 		STK.brainTick = STK.t
 	end
@@ -5033,6 +5043,7 @@ do
 			if c.clear then
 				STK.camp_stacks[c.number] = 0
 				if STK.camp_lock_until then STK.camp_lock_until[c.number] = nil end
+				if STK.camp_fails then STK.camp_fails[c.key] = nil end
 			elseif c_packs > 0 then
 				if locked then
 					STK.camp_stacks[c.number] = max(STK.camp_stacks[c.number] or 0, c_packs)
@@ -5744,11 +5755,12 @@ do
 						if d <= 9000 then full_seen = true end
 					else
 						local skip_unit = s.skip_camps and (s.skip_camps[c.key] or 0) > t
-						if skip_unit and s.sticky_camp == c.key then s.sticky_camp = nil end
+						local skip_camp = (STK.skip[c.key] or 0) > t
+						if (skip_unit or skip_camp) and s.sticky_camp == c.key then s.sticky_camp = nil end
 						if not booked[c.key] and d <= 9000 and #row.choices == 0 then
-							s.search = near(c.p, STK.foes, 850) and "ВРАГ У КЕМПА" or c.clear and "КЕМП ПУСТ" or "НЕТ ПУТИ / ВРЕМЕНИ"
+							s.search = near(c.p, STK.foes, 850) and "ВРАГ У КЕМПА" or c.clear and "КЕМП ПУСТ" or skip_camp and "ПРОПУСК (2 ОШ.)" or "НЕТ ПУТИ / ВРЕМЕНИ"
 						end
-						if not booked[c.key] and (STK.skip[c.key] or 0) <= t
+						if not booked[c.key] and not skip_camp
 							and inReach(s.p, c, s.speed, s.r, max(4.5, 57 - sec))
 							and not near(c.p, STK.foes, 850) and safe(s.p, c.p, true) then
 							if visible[c.key] == nil then visible[c.key] = getMob(c, c.p) or false end
@@ -5760,7 +5772,9 @@ do
 									cost = cost + 0.6 * (dist(s.p, wait) - d) / s.speed + max(0, dist(wait, c.p) - s.r) / s.speed
 								end
 								if skip_unit then
-									fallback[#fallback + 1] = { c = c, cost = cost + 500 }
+									if c.key ~= s.last_failed_camp then
+										fallback[#fallback + 1] = { c = c, cost = cost + 500 }
+									end
 								else
 									row.choices[#row.choices + 1] = { c = c, cost = cost }
 								end
@@ -5827,7 +5841,12 @@ do
 		end
 		for key, row in pairs(owner) do
 			row.s.job = row.job
-			row.s.sticky_camp = key
+			local skipped_u = row.s.skip_camps and (row.s.skip_camps[key] or 0) > t
+			if not skipped_u then
+				row.s.sticky_camp = key
+			elseif row.s.sticky_camp == key then
+				row.s.sticky_camp = nil
+			end
 			local j = row.job
 			j.depart, j.initial = t, j.c.count
 			row.s.search, row.s.text = nil, nil
@@ -6258,10 +6277,12 @@ do
 				if r.event or (c and r.before and c.count > r.before) or grew_live then
 					r.checked, r.confirmed, changed = true, true, true
 					if r.profile and STK.cache.tuning_fails then STK.cache.tuning_fails[r.profile] = 0 end
+					if STK.camp_fails then STK.camp_fails[k] = nil end
 					local su = r.unit and STK.states[r.unit]
 					if su then
 						if su.camp_fails then su.camp_fails[k] = nil end
 						if su.skip_camps then su.skip_camps[k] = nil end
+						if su.last_failed_camp == k then su.last_failed_camp = nil end
 					end
 					if c then
 						local vis_st = (live_now > 0) and max(1, math.ceil(live_now / 3)) or 0
@@ -6286,21 +6307,34 @@ do
 						tostring(r.event == true), (r.impact or 0) % 60, (r.exit_t or 0) % 60,
 						#blk, table.concat(blk, ", ")))
 					learn(r)
+					STK.camp_fails = STK.camp_fails or {}
+					local gcf = (STK.camp_fails[k] or 0) + 1
+					STK.camp_fails[k] = gcf
 					local su = r.unit and STK.states[r.unit]
+					local cf = 0
 					if su then
 						su.camp_fails = su.camp_fails or {}
 						su.skip_camps = su.skip_camps or {}
-						local cf = (su.camp_fails[k] or 0) + 1
+						cf = (su.camp_fails[k] or 0) + 1
 						su.camp_fails[k] = cf
-						if cf >= 2 then
+					end
+					if cf >= 2 or gcf >= 2 then
+						STK.camp_fails[k] = 0
+						STK.skip[k] = max(STK.skip[k] or 0, t + 180)
+						if su then
 							su.camp_fails[k] = 0
-							su.skip_camps[k] = t + 180
-							if su.sticky_camp == k then su.sticky_camp = nil end
-							if su.job and su.job.c and su.job.c.key == k and not su.job.shot then
-								release(su)
-							end
-							report(string.format("unit %s failed 2x on %s -> switching camp", tostring(r.unit), (r.c and r.c.tag) or k))
+							su.skip_camps[k] = t + 300
+							su.last_failed_camp = k
 						end
+						for _, st in pairs(STK.states) do
+							if st.sticky_camp == k then st.sticky_camp = nil end
+							if st.job and st.job.c and st.job.c.key == k and not st.job.shot then
+								release(st)
+							elseif st.job and st.job.second and st.job.second.c and st.job.second.c.key == k and not st.job.shot then
+								st.job.second, st.job.fixed, st.job.via, st.job.tag, st.job.calcAt = nil, nil, nil, (st.job.c and st.job.c.tag) or nil, nil
+							end
+						end
+						report(string.format("failed 2x on %s (unit=%s, u=%d, camp=%d) -> switching camp (skip unit 300s / camp 180s)", (r.c and r.c.tag) or k, tostring(r.unit), cf, gcf))
 					end
 					r.checked, changed = true, true
 				end
@@ -6323,6 +6357,7 @@ do
 		local old_next = (keep_tuning and STK.cache and STK.cache.nextId) or #routes
 		STK.states, STK.history, STK.results = {}, {}, {}
 		STK.booked, STK.skip, STK.attempts = {}, {}, {}
+		STK.camp_fails = {}
 		STK.foes, STK.towers, STK.neutrals = {}, {}, {}
 		STK.tasks = {}
 		STK.brainTick = 0

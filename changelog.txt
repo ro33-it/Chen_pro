@@ -1,3 +1,11 @@
+[v1.5.18]
+ru:
+- Автосмена кемпа после 2 ошибок: добавлен общий счётчик STK.camp_fails и кулдаун STK.skip на 180с (и 300с для провалившего юнита), чтобы другой крип не шёл сразу в тот же сломанный кемп
+- Запрет возврата в только что проваленный кемп через fallback и sticky_camp (last_failed_camp), сброс sticky_camp и незапущенных задач у всех юнитов на этом кемпе; release(s, delay) больше не перезаписывает длинный STK.skip коротким
+en:
+- Camp switch after 2 fails: added camp-wide STK.camp_fails and 180s STK.skip cooldown (300s per-unit skip) so another creep does not immediately retry the same failed camp
+- Blocked bouncing back to a just-failed camp via fallback or sticky_camp (last_failed_camp), clears sticky_camp and unstarted jobs on all units targeting it, and prevents release(s, delay) from shrinking a longer STK.skip
+
 [v1.5.17]
 ru:
 - Исправлен подсчёт стаков кемпа: Camp.GetKnownStackCount возвращает 0-базовое число доп. стаков (0=1 пачка, 1=2 пачки, 3=4 пачки) — добавлен единый конвертер campPacks(c) во всех местах (campStacks, scanCamps, window, verify, reconcileCampCounts, draw_world), убрано откатывание и мерцание x3/5 <-> x4/5
