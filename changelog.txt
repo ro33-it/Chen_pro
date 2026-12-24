@@ -1,3 +1,13 @@
+[v1.4.3]
+ru:
+- Автостакер: увеличена дистанция отвода за границу спавн-бокса с 360u до 640u (740u для древних/дальнобойных кемпов, лимит ext 1300 -> 1850), чтобы крипы полностью выходили из бокса
+- Избегание соседних спавн-боксов при выборе выхода (штраф +2200 за попадание в чужой бокс, +900 за пересечение середины пути)
+- Тайминг пулла сдвинут чуть раньше (до X:52.8..X:53.4, упреждение leave_at -0.25с) и удержание снаружи продлено до spawn + 0.65с
+en:
+- Auto-stacker: increased outside-box pull clearance from 360u to 640u (740u for ancient/ranged camps, ext cap 1300 -> 1850) so neutrals fully clear the spawn box
+- Neighbor-camp box avoidance when choosing pull exits (+2200 penalty if goal is inside another box, +900 if midpoint crosses another box)
+- Slightly earlier pull timing (up to X:52.8..X:53.4, leave_at lead -0.25s) and extended outside hold until spawn + 0.65s
+
 [v1.4.2]
 ru:
 - Автостакер: крипы ВСЕГДА ждут снаружи бокса кемпа (+60..+110u по линии отвода к своей базе), а не в 113u от нейтралов внутри бокса

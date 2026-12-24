@@ -1,4 +1,4 @@
--- Chen Pro v1.4.2 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.4.3 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.4.2 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.4.3 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.4.2",
+		chn_upd_status_lbl = "v1.4.3",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.4.2 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.4.3 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.4.2",
+		chn_upd_status_lbl = "v1.4.3",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.4.2",
-	DUP_GUARD_MIN_VER = { 1, 4, 2 },
+	VERSION = "v1.4.3",
+	DUP_GUARD_MIN_VER = { 1, 4, 3 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,17 +876,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: крипы ВСЕГДА ждут снаружи бокса кемпа (+60..+110u по линии отвода к своей базе), а не в 113u от нейтралов внутри бокса — больше не блокируют спавн и не стоят посреди кемпа",
-			"Точный выход и направление отвода: приоритет коридора в сторону своей базы/фонтана (вместо ближайшей северной стенки), запас от границы бокса >= 360u (или attackRange нейтрала + hull + 65)",
-			"Исправлен тайминг пулла: окно удара сдвинуто с поздних X:55.5 на стандартные X:51.5..X:53.8 (для дальних/древних кемпов до X:53.2); добавлен расчёт времени захода leave_at с прямой командой ATTACK_TARGET и отслеживанием начала замаха (swing_t), чтобы мили-крип не отменял тычку",
+			"Автостакер: увеличена дистанция отвода за границу спавн-бокса с 360u до 640u (740u для древних/дальнобойных кемпов, лимит ext 1300 -> 1850), чтобы крипы полностью выходили из бокса и не останавливались на краю к X:00",
+			"Избегание соседних спавн-боксов при выборе выхода: отвод больше не заводит крипов в бокс соседнего кемпа (в debug.log кемп #13 уводился в бокс древних #3)",
+			"Тайминг пулла чуть сдвинут вперёд (до X:52.8..X:53.4) и удержание снаружи продлено до spawn + 0.65с, чтобы возврат к кемпу не мешал респавну",
 		},
 		en = {
-			"Auto-stacker: units ALWAYS wait outside the camp spawn box (+60..+110u along the base-ward pull line) instead of standing 113u from neutrals inside the box — never blocks spawns",
-			"Fixed pull direction and exit clearance: prioritizes clear corridors toward own fountain (instead of shortest north wall) with >= 360u clearance outside the box (or ranged neutral range + hull + 65)",
-			"Fixed pull timing: shifted hit window from late X:55.5 to standard X:51.5..X:53.8 (up to X:53.2 for ranged/ancient camps); added walk-in leave_at timing with direct ATTACK_TARGET and swing_t tracking so melee units never cancel swings",
+			"Auto-stacker: increased outside-box pull clearance from 360u to 640u (740u for ancient/ranged camps, ext cap 1300 -> 1850) so neutrals fully clear the spawn box instead of stopping at the edge before X:00",
+			"Multi-camp box avoidance on exit selection: pulls no longer drag neutrals into a neighboring camp's spawn box (debug.log showed camp #13 pulling into ancient camp #3's box)",
+			"Shifted pull timing slightly earlier (up to X:52.8..X:53.4) and extended outside hold until spawn + 0.65s so returning units do not disturb the spawn",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.4.3",
+			ru = {
+				"Дальний отвод за границу спавн-бокса (640–740u+), обход соседних боксов и чуть более ранний тайминг пулла",
+			},
+			en = {
+				"Longer outside-box pull clearance (640-740u+), neighbor-box avoidance, and slightly earlier pull timing",
+			},
+		},
 		{
 			ver = "v1.4.2",
 			ru = {
@@ -4001,39 +4010,58 @@ function STK.delay(u, target, origin)
 	return windup + flight, windup, point
 end
 
--- Safe base-ward exit corridor with >= 360u outside box (or ranged neutral reach + hull + stop)
-function STK.choose_exit(u, camp, members, start_pt)
+-- Deep base-ward exit corridor: >= 640u outside box (740u for ancient/ranged), avoiding neighbor camp boxes
+function STK.choose_exit(u, camp, members, start_pt, all_camps)
 	local shelter = H.fountain(S.team)
 	local box = camp.box or STK.norm_box(nil, camp.pos)
 	local hull = STK.hull(u)
 	local reach = STK.atk_range(u)
 	local widest = 160
+	local has_ranged = (camp.tier == 3)
 	for _, m in ipairs(members or {}) do
 		if H.alive_npc(m) then
-			local w = STK.atk_range(m) + STK.hull(m)
+			local mr = STK.atk_range(m)
+			local w = mr + STK.hull(m)
 			if w > widest then widest = w end
+			if mr > 220 then has_ranged = true end
 		end
 	end
 	local anchor = (members and #members > 0) and start_pt or camp.pos
-	local margin = math.max(360, STK.stop + hull + widest + 1)
+	local min_clear = has_ranged and 740 or 640
+	local margin = math.max(min_clear, STK.stop + hull + widest + 220)
 	local fdx, fdy = H.norm2d((shelter and shelter.x or 0) - anchor.x, (shelter and shelter.y or 0) - anchor.y)
+	local others = all_camps or STK.camps()
 	local cands = {}
 	for i = 0, 15 do
 		local a = i * math.pi / 8
 		local dx, dy = math.cos(a), math.sin(a)
-		local ext = math.max(STK.edge(box, anchor, dx, dy, margin), reach + STK.stop + hull)
-		ext = math.min(ext, 1300)
+		local ext = math.max(STK.edge(box, anchor, dx, dy, margin), reach + STK.stop + hull + 240)
+		ext = math.min(ext, 1850)
 		local goal = STK.ground(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
 		if H.is_walkable(goal) then
 			-- Strongly prefer clear exits directed toward own base/fountain (dot > 0)
 			local align = dx * fdx + dy * fdy
-			local sc = ext * 0.45 + H.dist2d(goal, shelter) * 0.65 - align * 260
-			cands[#cands + 1] = { point = goal, index = i, score = sc }
+			local box_pen = 0
+			local mid = Vector((anchor.x + goal.x) * 0.5, (anchor.y + goal.y) * 0.5, anchor.z or 128)
+			for _, other in ipairs(others or {}) do
+				if other.id ~= camp.id and other.box then
+					if STK.in_box(other.box, goal, 70) then
+						box_pen = box_pen + 2200
+					elseif STK.in_box(other.box, mid, 20) then
+						box_pen = box_pen + 900
+					end
+				end
+			end
+			local sc = ext * 0.4 + H.dist2d(goal, shelter) * 0.65 - align * 280 + box_pen
+			cands[#cands + 1] = { point = goal, index = i, score = sc, pen = box_pen }
 		end
 	end
 	table.sort(cands, function(a, b)
 		return a.score < b.score or (a.score == b.score and a.index < b.index)
 	end)
+	for _, c in ipairs(cands) do
+		if c.pen == 0 and STK.corridor(anchor, c.point) then return c.point end
+	end
 	for _, c in ipairs(cands) do
 		if STK.corridor(anchor, c.point) then return c.point end
 	end
@@ -4148,10 +4176,10 @@ function STK.approach(u, stage, members)
 	return gap / STK.ms(u), stage
 end
 
-function STK.prepare(u, camp, left, clock)
+function STK.prepare(u, camp, left, clock, all_camps)
 	local members = STK.members(camp, 80)
 	local anchor = STK.centre(camp, members)
-	local exit = STK.choose_exit(u, camp, members, anchor)
+	local exit = STK.choose_exit(u, camp, members, anchor, all_camps)
 	if not exit then return nil end
 	local stage = STK.stand(u, camp, members, exit)
 	if not stage then return nil end
@@ -4183,7 +4211,7 @@ function STK.choose(u, used, left, clock)
 				if team_ok then
 					local d = H.dist2d(up, camp.pos)
 					if d <= max_d and d < best_sc then
-						local plan = STK.prepare(u, camp, left, clock)
+						local plan = STK.prepare(u, camp, left, clock, camps)
 						if plan then
 							local sc = d + (camp.team == S.team and 0 or 900) - (plan.has_members and 400 or 0)
 							if sc < best_sc then best = plan; best_sc = sc end
@@ -4219,14 +4247,14 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 		return
 	end
 
-	-- Expire completed/stale task once spawn observation finishes (spawn + 0.45..2.0s)
+	-- Expire completed/stale task once spawn observation finishes (spawn + 0.65..2.2s)
 	if task then
-		if task.phase == "drag" and clock >= task.spawn + 0.45 then
+		if task.phase == "drag" and clock >= task.spawn + 0.65 then
 			local spawned = false
 			for _, m in ipairs(STK.members(task.camp, 80)) do
 				if not task.known[H.idx(m)] then spawned = true; break end
 			end
-			if spawned or clock >= task.spawn + STK.spawn_timeout then
+			if spawned or clock >= task.spawn + math.max(STK.spawn_timeout, 2.2) then
 				STK.tasks[idx] = nil
 				task = nil
 			end
@@ -4299,14 +4327,14 @@ function STK.run_unit(u, used, cur_min, force_cmd)
 		end
 		local drag = STK.drag_time(u, task.camp, members, task.destination, origin)
 		local delay = target and STK.delay(u, target, tp) or (STK.attack_point(u) + H.ping())
-		-- Exact Dota 2 pull window: hit lands around X:51.5..X:53.8 (max X:53.2 for ranged/ancients)
+		-- Exact Dota 2 pull window: hit lands around X:51.5..X:53.4 (max X:52.8 for ranged/ancients)
 		local raw_trig = task.spawn - drag - delay
-		local min_trig = task.spawn - 8.5
-		local max_trig = task.spawn - (has_ranged_neut and 6.8 or 6.2)
+		local min_trig = task.spawn - 8.8
+		local max_trig = task.spawn - (has_ranged_neut and 7.2 or 6.6)
 		task.trigger = H.clamp(raw_trig, min_trig, max_trig)
 		-- Walk-in lead time from outside wait_pos to attack range of chosen neutral
 		local walk_in = math.max(0, H.dist2d(up, tp) - atk_r - t_hull * 0.5) / ms
-		local leave_at = H.clamp(task.trigger - walk_in - 0.15, task.spawn - 10.5, max_trig)
+		local leave_at = H.clamp(task.trigger - walk_in - 0.25, task.spawn - 11.0, max_trig)
 
 		-- If it's time to pull AND neutrals exist AND we're within reasonable approach distance, send direct ATTACK_TARGET!
 		if clock >= 50 and #members > 0 and target and clock >= leave_at and H.dist2d(up, tp) <= atk_r + 650 then
