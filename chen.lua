@@ -1,4 +1,4 @@
--- Chen Pro v1.5.4 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.5 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.4 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.5 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.4",
+		chn_upd_status_lbl = "v1.5.5",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -539,6 +539,10 @@ local localization = qLocalization.new({
 		chn_stk_sticky_tip = "Keep each unit stacking the same camp until it reaches the stack limit.",
 		chn_stk_arc = "Arc exit on x4+",
 		chn_stk_arc_tip = "Briefly arc sideways after aggro on x4+ stacks so rear creeps flow around front creeps.",
+		chn_stk_time = "Show pull time",
+		chn_stk_time_tip = "Display the calculated pull second (e.g. :53.4) above the camp being stacked.",
+		chn_stk_count = "Show stack count",
+		chn_stk_count_tip = "Display current stacks vs limit (e.g. x4/5) on active and stacked camps.",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -603,7 +607,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.4 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.5 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -702,7 +706,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.4",
+		chn_upd_status_lbl = "v1.5.5",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -852,6 +856,10 @@ local localization = qLocalization.new({
 		chn_stk_sticky_tip = "Удерживать крипа на одном кемпе, пока не наберётся заданное число стаков.",
 		chn_stk_arc = "Отвод по дуге на x4+",
 		chn_stk_arc_tip = "На x4+ слегка уходить в сторону после агра, чтобы задние крипы обходили передних.",
+		chn_stk_time = "Показывать время стака",
+		chn_stk_time_tip = "Отображать расчётную секунду отвода (например, :53.4) над кемпом.",
+		chn_stk_count = "Показывать кол-во стаков",
+		chn_stk_count_tip = "Отображать текущее число стаков (например, x4/5) на активных и уже застаканных кемпах.",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -908,8 +916,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.4",
-	DUP_GUARD_MIN_VER = { 1, 5, 4 },
+	VERSION = "v1.5.5",
+	DUP_GUARD_MIN_VER = { 1, 5, 5 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -926,17 +934,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: устранено отравление тайминга x5 самообучением learn() на всех кемпах (на #25 поправка +0.48с с x3 утащила x5 на 53.90 -> 55.57 и дала 14 промахов подряд, тогда как #24 x5 :53.35, #24 x6 :52.98 и #01 x5 :53.55 прошли с первой попытки)",
-			"timingKey теперь разделён по уровням стаков (low: x2–x3, mid: x4, high: x5+) — поправки с x2/x3 больше никогда не влияют на x4/x5",
-			"Ограничено самообучение: плавный шаг (±0.25с вместо ±1.5с), предел ±0.85с (вместо ±2.2с), потолок для x5+ не позже :53.85 (до ручной поправки) и авто-откат положительного смещения после 2 промахов на x5+",
+			"Во вкладку «Панели → Автостакер» добавлены настройки «Показывать время стака» (секунда пулла :XX.X) и «Показывать кол-во стаков» (xN/5)",
+			"На всех уже застаканных кемпах (x2+) в мире отображается компактный бейдж #XX xN/5 с зелёной подсветкой при достижении лимита",
 		},
 		en = {
-			"Auto-stacker: fixed learn() cross-tier poisoning on x5 across all camps (on #25 a +0.48s bias learned on x3 dragged x5 to 53.90 -> 55.57 causing 14 straight misses, while #24 x5 :53.35, #24 x6 :52.98, and #01 x5 :53.55 all passed first try)",
-			"Split timingKey by stack tier (low: x2-x3, mid: x4, high: x5+) so x2/x3 biases can never corrupt x4/x5 pulls",
-			"Damped auto-learning: max step ±0.25s (was ±1.5s), clamp ±0.85s (was ±2.2s), x5+ ceiling :53.85 (before manual offset), and auto-reset positive drift after 2 consecutive x5+ misses",
+			"Added Show pull time (:XX.X) and Show stack count (xN/5) toggles under Panels -> Auto-Stacker",
+			"Added compact #XX xN/5 badges on already-stacked camps (x2+) in world view, highlighted green when full",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.5",
+			ru = {
+				"Переключатели визуала времени стака (:XX.X) и количества стаков (xN/5) во вкладке «Панели» + бейджи на застаканных кемпах",
+			},
+			en = {
+				"Show pull time (:XX.X) and stack count (xN/5) visual toggles under Panels + badges on stacked camps",
+			},
+		},
 		{
 			ver = "v1.5.4",
 			ru = {
@@ -2114,6 +2129,10 @@ do
 	ui.stk_avoid_enemies:ToolTip("chn_stk_avoid_tip")
 	ui.stk_show_box = g_stk:Switch("chn_stk_box", true, "\u{f247}")
 	ui.stk_show_route = g_stk:Switch("chn_stk_route", true, "\u{f4d7}")
+	ui.stk_show_time = g_stk:Switch("chn_stk_time", true, "\u{f017}")
+	ui.stk_show_time:ToolTip("chn_stk_time_tip")
+	ui.stk_show_count = g_stk:Switch("chn_stk_count", true, "\u{f5fd}")
+	ui.stk_show_count:ToolTip("chn_stk_count_tip")
 	ui.stk_reset_learn = g_stk:Button("chn_stk_reset", function()
 		if STK and STK.reset_learning then STK.reset_learning() end
 	end)
@@ -2245,6 +2264,8 @@ local function refresh_disabled()
 	if ui.stk_avoid_enemies then ui.stk_avoid_enemies:Disabled(not on) end
 	if ui.stk_show_box then ui.stk_show_box:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
 	if ui.stk_show_route then ui.stk_show_route:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
+	if ui.stk_show_time then ui.stk_show_time:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
+	if ui.stk_show_count then ui.stk_show_count:Disabled(not (on and ui.vis_on and ui.vis_on:Get() and ui.vis_camps and ui.vis_camps:Get())) end
 	if ui.stk_reset_learn then ui.stk_reset_learn:Disabled(not on) end
 end
 
@@ -4286,7 +4307,6 @@ do
 		local cur_st = max(1, campStacks(c))
 		local cap = maxStacks()
 		local base_txt = s.text or ("СТАК " .. (j.tag or ""))
-		local disp_txt = string.format("%s  [x%d/%d]", base_txt, cur_st, cap)
 		S.unit_camp[s.k] = {
 			id = c.number,
 			pos = c.mid,
@@ -4303,7 +4323,9 @@ do
 			camp_id = c.number,
 			min = math.floor((j.minute or STK.t or 0) / 60),
 			phase = ph,
-			text = disp_txt,
+			text = base_txt,
+			cur_st = cur_st,
+			cap = cap,
 			solver = j.solver,
 			impact = j.impact,
 			earliest = j.earliest,
@@ -7959,6 +7981,10 @@ function H.draw_world(me, scr, now)
 		return
 	end
 	if ui.vis_camps:Get() then
+		local show_time = (not ui.stk_show_time) or ui.stk_show_time:Get()
+		local show_count = (not ui.stk_show_count) or ui.stk_show_count:Get()
+		local cap = (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 5
+		local drawn_camps = {}
 		for _, u in ipairs(S.units) do
 			local uid = H.idx(u)
 			local cmp = S.unit_camp[uid]
@@ -7966,6 +7992,7 @@ function H.draw_world(me, scr, now)
 				local um = S.unit_mode[uid] or S.mode
 				local p1, v1 = Render.WorldToScreen(Entity.GetAbsOrigin(u))
 				if um == "stack" and cmp.stand_pos and cmp.pull_pos then
+					if cmp.id then drawn_camps[cmp.id] = true end
 					local show_box = (not ui.stk_show_box) or ui.stk_show_box:Get()
 					local show_route = (not ui.stk_show_route) or ui.stk_show_route:Get()
 					if show_box and cmp.corners and #cmp.corners == 4 then
@@ -7993,12 +8020,24 @@ function H.draw_world(me, scr, now)
 					end
 					if vc then
 						local st = S.stack_st[uid]
-						local txt = (st and st.text) or (L("chn_lbl_stack") .. " • " .. (st and st.phase:upper() or "WAIT"))
+						local parts = { (st and st.text) or (L("chn_lbl_stack") .. " • " .. (st and st.phase:upper() or "WAIT")) }
+						if show_time and st and st.trig_sec then
+							parts[#parts + 1] = string.format(":%.1f", st.trig_sec)
+						end
+						local cur_st = (st and st.cur_st) or (cmp.id and STK.camp_stacks[cmp.id]) or 1
+						local st_cap = (st and st.cap) or cap
+						if show_count then
+							parts[#parts + 1] = string.format("x%d/%d", cur_st, st_cap)
+						end
+						local txt = table.concat(parts, "  ")
+						local tcol = (cur_st >= st_cap) and Color(112, 248, 152, 245)
+							or ((st and (st.phase == "aggro" or st.phase == "drag")) and Color(255, 212, 110, 245))
+							or Color(135, 228, 255, 245)
 						local tsz = H.text_size(R.font_b, 11, txt)
 						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
 						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
 						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.84), 4)
-						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), Color(135, 228, 255, 245))
+						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
 					end
 				else
 					local p2, v2 = Render.WorldToScreen(cmp.pos)
@@ -8010,6 +8049,26 @@ function H.draw_world(me, scr, now)
 						local lx, ly = H.timer_position(p2.x - lw * 0.5, p2.y - 18, lw, lh)
 						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.84), 4)
 						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), Color(155, 245, 135, 240))
+					end
+				end
+			end
+		end
+		-- Compact stack-count badges on all already-stacked camps (x2+) not currently active
+		if show_count and STK and STK.camps then
+			for _, c in ipairs(STK.camps) do
+				if c.mid and not drawn_camps[c.number] then
+					local cs = math.max(c.count or 0, (STK.camp_stacks and STK.camp_stacks[c.number]) or 0)
+					if cs >= 2 then
+						local pc, vc = Render.WorldToScreen(c.mid)
+						if vc then
+							local txt = string.format("%s  x%d/%d", c.tag or ("#" .. tostring(c.number)), cs, cap)
+							local tcol = (cs >= cap) and Color(112, 248, 152, 245) or Color(255, 212, 110, 235)
+							local tsz = H.text_size(R.font_b, 11, txt)
+							local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
+							local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
+							H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.80), 4)
+							Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
+						end
 					end
 				end
 			end
