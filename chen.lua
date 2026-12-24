@@ -1,4 +1,4 @@
--- Chen Pro v1.5.14 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.15 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.14 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.15 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.14",
+		chn_upd_status_lbl = "v1.5.15",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -556,6 +556,8 @@ local localization = qLocalization.new({
 		chn_cm_skip_lbl = "SKIP",
 		chn_cm_block_lbl = "BLOCK",
 		chn_cm_block_wait = "BLOCK (NO UNIT)",
+		chn_cm_block_time = "BLOCK · %ds",
+		chn_cm_block_creeps = "BLOCK · CREEPS",
 
 		-- HUD Strings
 		chn_pnl_title = "CHEN UNITS",
@@ -620,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.14 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.15 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -719,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.14",
+		chn_upd_status_lbl = "v1.5.15",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -886,6 +888,8 @@ local localization = qLocalization.new({
 		chn_cm_skip_lbl = "ПРОПУСК",
 		chn_cm_block_lbl = "БЛОК",
 		chn_cm_block_wait = "БЛОК (НЕТ ЮНИТА)",
+		chn_cm_block_time = "БЛОК · %d С",
+		chn_cm_block_creeps = "БЛОК · КРИПЫ",
 
 		-- HUD Strings
 		chn_pnl_title = "ЮНИТЫ ЧЕНА",
@@ -942,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.14",
-	DUP_GUARD_MIN_VER = { 1, 5, 14 },
+	VERSION = "v1.5.15",
+	DUP_GUARD_MIN_VER = { 1, 5, 15 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -960,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"На каждом видимом кемпе добавлены кликабельные кнопки выбора: «Стакать» / «Не стакать» / «Блок» (с переключателем «Кнопки выбора на кемпах» во вкладке «Панели → Автостакер»)",
-			"Добавлена функция блока спавн-бокса: при выборе «Блок» ближайший свободный подконтрольный крип бежит внутрь бокса кемпа и удерживает позицию (HOLD_POSITION), блокируя спавн нейтралов; при переключении обратно на «Стакать» или «Не стакать» юнит сразу возвращается в свой режим",
+			"Логика режима «Блок» на кемпе: до 45-й секунды назначенный крип действует как в режиме «Строй» (рядом с Ченом, бьёт и кастует), а с :45 до :02 бежит внутрь спавн-бокса и удерживает позицию",
+			"Защита от захода в занятый кемп: если в лагере есть живые/известные крипы (live neutrals / c.count > 0), крип не бежит блочить его и ждёт в режиме «Строй», пока кемп не очистят (на метке отображается «БЛОК · X С» / «БЛОК · КРИПЫ»)",
 		},
 		en = {
-			"Added clickable Stack / Skip / Block buttons directly on every visible camp (with Camp action buttons toggle under Panels -> Auto-Stacker)",
-			"Added spawn-box blocking: setting a camp to Block sends the nearest free controlled creep straight inside the spawn box to hold position and block neutral spawns; switching back releases the unit immediately",
+			"Camp Block behavior: before second 45 the assigned creep behaves like Follow mode (escorts Chen, fights, casts spells), then runs inside the spawn box from :45 to :02 to block the spawn",
+			"Occupied-camp guard: if living or known creeps remain in the camp, the blocker waits in Follow mode instead of running in until the camp is cleared (badge shows BLOCK · Xs / BLOCK · CREEPS)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.15",
+			ru = {
+				"Режим «Блок»: до :45 юнит в режиме «Строй», с :45 до :02 идёт блочить; ждёт очистки кемпа, если там есть крипы",
+			},
+			en = {
+				"Block mode: Follow until :45, then block box during :45-:02; waits while creeps remain in the camp",
+			},
+		},
 		{
 			ver = "v1.5.14",
 			ru = {
@@ -2023,6 +2036,7 @@ local STK = {
 	camp_mode = {},
 	block_assign = {},
 	block_unit = {},
+	block_state = {},
 	states = {},
 	camps = {},
 	history = {},
@@ -6290,6 +6304,7 @@ do
 			STK.camp_mode = {}
 			STK.block_assign = {}
 			STK.block_unit = {}
+			STK.block_state = {}
 			STK.refresh = -100
 			STK.t, STK.hero, STK.player, STK.pid, STK.home, STK.team = nil, nil, nil, nil, nil, nil
 		end
@@ -7816,11 +7831,41 @@ function H.camp_block_pos(c)
 	return c.mid
 end
 
+function H.camp_has_creeps(c)
+	if not c or not c.mid then return false end
+	if c.lo and c.hi then
+		for _, v in ipairs(STK.neutrals or {}) do
+			if v and v.p and v.p.x >= c.lo.x - 90 and v.p.x <= c.hi.x + 90
+				and v.p.y >= c.lo.y - 90 and v.p.y <= c.hi.y + 90 then
+				return true
+			end
+		end
+	end
+	if NPCs and NPCs.InRadius then
+		for _, n in ipairs(NPCs.InRadius(c.mid, 560, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
+			if H.alive_npc(n) and (NPC.IsNeutral and NPC.IsNeutral(n)) and not (NPC.IsRoshan and NPC.IsRoshan(n)) then
+				local np = Entity.GetAbsOrigin(n)
+				if np and ((not c.lo or not c.hi) or (np.x >= c.lo.x - 90 and np.x <= c.hi.x + 90 and np.y >= c.lo.y - 90 and np.y <= c.hi.y + 90)) then
+					return true
+				end
+			end
+		end
+	end
+	if c.clear then return false end
+	local tracked = STK.camp_stacks and STK.camp_stacks[c.number]
+	if (tracked and tracked > 0) or (c.count and c.count > 0) then
+		return true
+	end
+	return false
+end
+
 function H.run_block_camps(me, list, now)
 	local blocked_units = {}
+	local follow_blockers = {}
 	STK.camp_mode = STK.camp_mode or {}
 	STK.block_assign = STK.block_assign or {}
 	STK.block_unit = STK.block_unit or {}
+	STK.block_state = {}
 	-- 1. Collect active block camps
 	local block_keys = {}
 	local cache_camps = (STK.cache and STK.cache.camps) or {}
@@ -7833,7 +7878,7 @@ function H.run_block_camps(me, list, now)
 	end
 	if #block_keys == 0 then
 		for uid in pairs(STK.block_unit) do STK.block_unit[uid] = nil end
-		return blocked_units
+		return blocked_units, follow_blockers
 	end
 	table.sort(block_keys)
 	-- 2. Prune dead / invalid blocker assignments
@@ -7886,34 +7931,47 @@ function H.run_block_camps(me, list, now)
 			end
 		end
 	end
-	-- 4. Drive every assigned blocker unit straight into its spawn box and hold position
+	-- 4. Before :45 (or after :02) behave like Follow; during :45..:02 only run in if camp has NO creeps!
+	local sec = H.dota_time() % 60
+	local in_win = (sec >= 45.0 or sec < 2.0)
 	local own_f = H.fountain(S.team)
 	for _, key in ipairs(block_keys) do
 		local uid = STK.block_assign[key]
 		local u = uid and map[uid]
 		local c = cache_camps[key]
 		if u and c and H.alive_npc(u) then
-			blocked_units[uid] = true
-			S.busy[uid] = true
-			local bpos = H.camp_block_pos(c)
-			local up = Entity.GetAbsOrigin(u)
-			if H.should_flee(u, now, 18, 42, nil) then
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "blkflee", 1.2, nil, true)
-			elseif bpos and up then
-				local in_box = c.lo and c.hi
-					and up.x >= c.lo.x + 10 and up.x <= c.hi.x - 10
-					and up.y >= c.lo.y + 10 and up.y <= c.hi.y - 10
-				local d = H.dist2d(up, bpos)
-				if (not in_box) or d > 55 then
-					local fc = (S.force_one[uid] == true)
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, bpos, "blkmov" .. c.number, 0.75, nil, fc)
-				else
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, bpos, "blkhold" .. c.number, 1.8, nil, false)
+			if not in_win then
+				STK.block_state[key] = "wait_time"
+				follow_blockers[uid] = true
+			elseif H.camp_has_creeps(c) then
+				STK.block_state[key] = "wait_clear"
+				follow_blockers[uid] = true
+			else
+				STK.block_state[key] = "active"
+				blocked_units[uid] = true
+				S.busy[uid] = true
+				local bpos = H.camp_block_pos(c)
+				local up = Entity.GetAbsOrigin(u)
+				if H.should_flee(u, now, 18, 42, nil) then
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "blkflee", 1.2, nil, true)
+				elseif bpos and up then
+					local in_box = c.lo and c.hi
+						and up.x >= c.lo.x + 10 and up.x <= c.hi.x - 10
+						and up.y >= c.lo.y + 10 and up.y <= c.hi.y - 10
+					local d = H.dist2d(up, bpos)
+					if (not in_box) or d > 55 then
+						local fc = (S.force_one[uid] == true)
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, bpos, "blkmov" .. c.number, 0.75, nil, fc)
+					else
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, bpos, "blkhold" .. c.number, 1.8, nil, false)
+					end
 				end
 			end
+		else
+			STK.block_state[key] = "no_unit"
 		end
 	end
-	return blocked_units
+	return blocked_units, follow_blockers
 end
 
 function H.tick_creeps(me, now)
@@ -7946,11 +8004,14 @@ function H.tick_creeps(me, now)
 	local auto_list = {}
 	local stack_list = {}
 	local stack_force = {}
-	local blocked_units = H.run_block_camps(me, list, now)
+	local blocked_units, follow_blockers = H.run_block_camps(me, list, now)
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
 		if blocked_units[id] then
-			-- Controlled by camp Spawn-Block assignment
+			-- Actively running into / holding inside spawn box
+		elseif follow_blockers[id] then
+			-- Assigned to Block camp, waiting for :45 or waiting until camp creeps clear -> act like Follow
+			follow_list[#follow_list + 1] = u
 		else
 			local ic = S.int_chase[id]
 			if ic and now < (ic.until_t or 0) and H.attackable(ic.target)
@@ -8983,10 +9044,11 @@ function H.draw_world(me, scr, now)
 						local pb, vb = bpos and Render.WorldToScreen(bpos)
 						local buid = STK.block_assign and STK.block_assign[c.key]
 						local bu = buid and unit_by_id[buid]
+						local bstate = (STK.block_state and STK.block_state[c.key]) or "no_unit"
 						if vb then
-							Render.Circle(pb, 11, Color(242, 96, 98, 235), 2.0)
-							Render.FilledCircle(pb, 4, Color(242, 96, 98, 245))
-							if bu and H.alive_npc(bu) then
+							Render.Circle(pb, 11, Color(242, 96, 98, (bstate == "active") and 235 or 140), 2.0)
+							Render.FilledCircle(pb, 4, Color(242, 96, 98, (bstate == "active") and 245 or 140))
+							if bstate == "active" and bu and H.alive_npc(bu) then
 								local pu, vu = Render.WorldToScreen(Entity.GetAbsOrigin(bu))
 								if vu then Render.Line(pu, pb, Color(242, 96, 98, 210), 1.8) end
 							end
@@ -9000,10 +9062,24 @@ function H.draw_world(me, scr, now)
 							local tag = c.tag or ("#" .. tostring(c.number))
 							local txt, tcol
 							if cmode == "block" then
-								local buid = STK.block_assign and STK.block_assign[c.key]
-								local blbl = (buid and unit_by_id[buid]) and L("chn_cm_block_lbl") or L("chn_cm_block_wait")
+								local bstate = (STK.block_state and STK.block_state[c.key]) or "no_unit"
+								local blbl
+								if bstate == "active" then
+									blbl = L("chn_cm_block_lbl")
+									tcol = Color(255, 112, 114, 248)
+								elseif bstate == "wait_clear" then
+									blbl = L("chn_cm_block_creeps")
+									tcol = Color(255, 198, 96, 242)
+								elseif bstate == "wait_time" then
+									local dsec = H.dota_time() % 60
+									local rem = (dsec < 45.0) and math.ceil(45.0 - dsec) or 0
+									blbl = string.format(L("chn_cm_block_time"), rem)
+									tcol = Color(255, 165, 130, 240)
+								else
+									blbl = L("chn_cm_block_wait")
+									tcol = Color(255, 112, 114, 248)
+								end
 								txt = show_count and string.format("%s  %s  %d/%d", tag, blbl, cs, cap) or string.format("%s  %s", tag, blbl)
-								tcol = Color(255, 112, 114, 248)
 							elseif cmode == "skip" then
 								txt = show_count and string.format("%s  %s  %d/%d", tag, L("chn_cm_skip_lbl"), cs, cap) or string.format("%s  %s", tag, L("chn_cm_skip_lbl"))
 								tcol = Color(255, 198, 96, 235)

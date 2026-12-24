@@ -1,3 +1,11 @@
+[v1.5.15]
+ru:
+- Логика режима «Блок» на кемпе: до 45-й секунды назначенный крип действует как в режиме «Строй» (рядом с Ченом, бьёт и кастует), а с :45 до :02 бежит внутрь спавн-бокса и удерживает позицию
+- Защита от захода в занятый кемп: если в лагере есть живые/известные крипы (live neutrals / c.count > 0), крип не бежит блочить его и ждёт в режиме «Строй», пока кемп не очистят (на метке отображается «БЛОК · X С» / «БЛОК · КРИПЫ»)
+en:
+- Camp Block behavior: before second 45 the assigned creep behaves like Follow mode (escorts Chen, fights, casts spells), then runs inside the spawn box from :45 to :02 to block the spawn
+- Occupied-camp guard: if living or known creeps remain in the camp, the blocker waits in Follow mode instead of running in until the camp is cleared (badge shows BLOCK · Xs / BLOCK · CREEPS)
+
 [v1.5.14]
 ru:
 - На каждом видимом кемпе добавлены кликабельные кнопки выбора: «Стакать» / «Не стакать» / «Блок» (с переключателем «Кнопки выбора на кемпах» во вкладке «Панели → Автостакер»)
