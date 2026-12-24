@@ -1,3 +1,15 @@
+[v1.5.0]
+ru:
+- Автостакер полностью переписан на движке Fade_Stacker.lua и адаптирован под подконтрольных юнитов Чена
+- Добавлены 28 эталонных маршрутов кемпов, 10 пар двойных стаков (для дальников), проверка коридоров/соседних боксов (crosses/clearCamps) и обход врагов/вышек (safe)
+- Точный солвер таймингов (XHelpers.XGridNav / GridNav fallback), распределение нескольких крипов без конфликтов (augmenting paths), разведка в тумане и выход 25Hz (0.04с) с 49-й секунды
+- Подтверждение агра через OnProjectile/OnEntityHurt/OnUnitAnimation и самообучение смещения тайминга по видимому паку (OnJungleCampStackSuccess)
+en:
+- Auto-stacker fully rewritten on the Fade_Stacker.lua engine core and adapted for controlled Chen units
+- Added 28 preset camp routes, 10 double-stack camp pairs (for ranged units), segment-AABB neighbor-box clipping (crosses/clearCamps), and tower/enemy avoidance (safe)
+- Exact timing solver (XHelpers.XGridNav / GridNav fallback), conflict-free multi-unit augmenting-path scheduling, fog scouting, and 25Hz (0.04s) tick precision from second 49
+- Strike confirmation via OnProjectile/OnEntityHurt/OnUnitAnimation and visible-pack timing self-learning (OnJungleCampStackSuccess)
+
 [v1.4.4]
 ru:
 - Автостакер: таблица таймингов мультистаков (x2: :55 / широкие боксы :54, x3: :54, x4: :53, x5: :52, x6+: :51.5) с жёстким полом :51.0 (чтобы не агрить на :50 и не возвращать крипов до :00)

@@ -1,4 +1,4 @@
--- Chen Pro v1.4.4 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.0 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.4.4 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.0 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -388,7 +388,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.4.4",
+		chn_upd_status_lbl = "v1.5.0",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -577,7 +577,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.4.4 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.0 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -676,7 +676,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.4.4",
+		chn_upd_status_lbl = "v1.5.0",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -858,8 +858,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.4.4",
-	DUP_GUARD_MIN_VER = { 1, 4, 4 },
+	VERSION = "v1.5.0",
+	DUP_GUARD_MIN_VER = { 1, 5, 0 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -876,17 +876,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: добавлена точная таблица таймингов мультистаков (x2: :55 / широкие :54, x3: :54, x4: :53, x5: :52, x6+: :51.5) с жёстким полом :51.0 (чтобы не агрить на :50 и не возвращать крипов до :00)",
-			"Учёт дальнобойных (-0.75с) и замедляющих нейтралов (ghost/frost/ice_shaman, -0.5с), приоритет кратчайшего выхода через ближайшую границу спавн-бокса и обход соседних боксов",
-			"Разделение пачки на x5+: слегка изогнутый маршрут отвода по дуге (arc_pt) перед выходом на финальную точку, чтобы задние крипы обходили передних",
+			"Автостакер полностью переписан на основе Fade_Stacker.lua и адаптирован под юнитов Чена",
+			"Добавлены 28 эталонных маршрутов кемпов, 10 пар двойных стаков (для дальников), проверка коридоров/соседних боксов (crosses/clearCamps) и обход врагов/вышек (safe)",
+			"Точный солвер таймингов (XHelpers.XGridNav / GridNav fallback), распределение нескольких крипов без конфликтов (augmenting paths), разведка в тумане, подтверждение агра (OnProjectile/OnEntityHurt/OnUnitAnimation) и самообучение по видимому паку (OnJungleCampStackSuccess)",
 		},
 		en = {
-			"Auto-stacker: added exact multi-stack timing table (x2: :55 / wide :54, x3: :54, x4: :53, x5: :52, x6+: :51.5) with a :51.0 hard floor (prevents :50 early pulls returning before :00)",
-			"Adjusted for ranged (-0.75s) and slowing neutrals (ghost/frost/ice_shaman, -0.5s), prioritized nearest spawn-box border exit, and kept neighbor-box avoidance",
-			"x5+ pack splitting: curved arc waypoint (arc_pt) before heading to the final exit so rear creeps flow around front creeps instead of clogging",
+			"Auto-stacker fully rewritten on the Fade_Stacker.lua engine core and adapted for controlled Chen units",
+			"Added 28 preset camp routes, 10 double-stack camp pairs (for ranged units), segment-AABB neighbor-box clipping (crosses/clearCamps), and tower/enemy avoidance (safe)",
+			"Exact timing solver (XHelpers.XGridNav / GridNav fallback), conflict-free multi-unit augmenting-path scheduling, fog scouting, strike confirmation (OnProjectile/OnEntityHurt/OnUnitAnimation), and visible-pack self-learning (OnJungleCampStackSuccess)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.0",
+			ru = {
+				"Полный перенос движка Fade_Stacker.lua в STK: 28 маршрутов, 10 пар двойных стаков, XGridNav/GridNav-солвер, augmenting-path распределение, самообучение и события OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess",
+			},
+			en = {
+				"Full Fade_Stacker.lua engine port into STK: 28 preset routes, 10 double-stack pairs, XGridNav/GridNav solver, augmenting-path scheduling, self-learning, and OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess hooks",
+			},
+		},
 		{
 			ver = "v1.4.4",
 			ru = {
@@ -1772,7 +1781,31 @@ local R = {
 
 local H = {}
 local Z = {}
-local STK = { stop = 65, stage_tol = 28, spawn_timeout = 2.0, attempts = {}, tasks = {}, camp_stacks = {} }
+local STK = {
+	tasks = {},
+	camp_stacks = {},
+	states = {},
+	camps = {},
+	history = {},
+	results = {},
+	booked = {},
+	skip = {},
+	attempts = {},
+	foes = {},
+	towers = {},
+	neutrals = {},
+	cache = { camps = {}, tuning = {}, ids = {}, nextId = 28 },
+	refresh = -100,
+	brainTick = 0,
+	last_scan = -100,
+	last_tick = -100,
+	t = nil,
+	hero = nil,
+	player = nil,
+	pid = nil,
+	home = nil,
+	team = nil,
+}
 local ui = {}
 
 -- ============================================================================
@@ -3811,695 +3844,1785 @@ function H.pick_camp(pos, used, for_farm, cur_min, now)
 end
 
 -- ============================================================================
--- BOTinok.lua Auto-Stack Engine (adapted from stack_route / support_camps /
--- summon_stack / neutral_rules / attack_timing for controlled Chen units)
+-- Fade Stacker Engine Core (adapted in full from Fade_Stacker.lua for
+-- controlled Chen units; uses Chen Pro's own HUD, H.order_one & S.budget)
 -- ============================================================================
-function STK.in_box(box, pt, margin)
-	if not box or not pt then return false end
-	local m = margin or 0
-	return pt.x >= box.min_x - m and pt.x <= box.max_x + m
-		and pt.y >= box.min_y - m and pt.y <= box.max_y + m
-end
+do
+	local E, N = Entity, NPC
+	local pos_fn, id_fn = E.GetAbsOrigin, E.GetIndex
+	local min, max, abs = math.min, math.max, math.abs
+	local unpack_fn = table.unpack or unpack
 
-function STK.edge(box, pt, dx, dy, margin)
-	local ex = (dx > 0) and (box.max_x - pt.x) or (pt.x - box.min_x)
-	local ey = (dy > 0) and (box.max_y - pt.y) or (pt.y - box.min_y)
-	return math.min(
-		(math.abs(dx) > 1e-6) and ((ex + margin) / math.abs(dx)) or math.huge,
-		(math.abs(dy) > 1e-6) and ((ey + margin) / math.abs(dy)) or math.huge
-	)
-end
+	-- Spawn XY, staging XY, exit XY, alternate staging XY (28 camps)
+	local routes = {
+		{ 1921.59, -3974.81, 1426.32, -4167.83, 473.13, -3960.54, 1234.8, -3861.02 },
+		{ 4352.0, 48.0, 3926.01, -376.35, 4438.34, -1666.22, 4557.28, -649.22 },
+		{ 3978.44, -5026.53, 4489.93, -5147.33, 5358.75, -4991.29, 4723.07, -4612.91 },
+		{ -3910.78, 4829.34, -4343.84, 4925.75, -5229.85, 4904.53, -4976.09, 4815.36 },
+		{ -4012.75, 991.66, -3736.77, 635.46, -2753.05, -302.65, -3766.93, 171.61 },
+		{ 2016.0, 7896.0, 1590.02, 7725.67, 1146.1, 7198.84, 1787.72, 7380.78 },
+		{ 8429.66, 1262.81, 8128.24, 1173.09, 6941.65, 438.87, 8025.37, 1736.64 },
+		{ 3392.0, -1408.0, 3781.39, -874.15, 4838.34, -1888.44, 4199.49, -767.48 },
+		{ -720.0, -7696.0, -533.09, -8012.67, 95.75, -8597.17, -520.72, -8572.51 },
+		{ 1224.0, 4176.0, 751.47, 4113.04, -92.12, 3991.9, 451.88, 4467.42 },
+		{ -2880.0, 7376.0, -3406.45, 7704.48, -4006.18, 7028.19, -3277.74, 8216.75 },
+		{ -8313.31, -552.91, -7841.39, -703.17, -6471.52, -2185.89, -8142.88, -1164.14 },
+		{ -4208.0, 8336.0, -4079.94, 7809.08, -4011.14, 7059.32, -4748.38, 7948.44 },
+		{ -2415.0, -8402.0, -1916.97, -8399.64, -735.05, -8492.93, -2154.7, -7881.36 },
+		{ 7928.0, -120.0, 8393.43, -126.8, 8719.88, -1410.81, 8589.03, -960.36 },
+		{ 2768.0, -8336.0, 2894.54, -7906.96, 3365.49, -7220.2, 2304.95, -7710.16 },
+		{ -1983.0, -4815.0, -1570.82, -4773.3, -739.87, -4790.86, -1723.87, -5294.94 },
+		{ 336.0, 7696.0, 657.47, 7325.84, 1268.18, 7003.09, 908.32, 7693.81 },
+		{ -5014.62, -96.0, -4498.68, 72.77, -2742.21, -38.57, -4038.36, -14.17 },
+		{ 1064.0, 2580.0, 1263.06, 2959.86, 1789.92, 3854.78, 1784.04, 3119.6 },
+		{ -4823.88, 3914.78, -5242.08, 4282.27, -6041.13, 5112.79, -5153.08, 4624.02 },
+		{ -852.0, 4940.0, -838.75, 4506.84, -865.79, 3278.52, -279.21, 4089.07 },
+		{ -8023.0, -1838.0, -7615.07, -1541.57, -6527.31, -669.67, -8264.24, -1187.86 },
+		{ 186.0, -5197.16, 297.39, -4658.47, 288.11, -3413.49, -303.8, -5045.9 },
+		{ -1453.75, -3356.22, -1164.52, -3740.0, -194.73, -4530.46, -1443.97, -4236.46 },
+		{ 4416.0, -8432.0, 4155.08, -7883.85, 3657.93, -7127.89, 4931.08, -8035.1 },
+		{ 4649.25, -3698.84, 4380.87, -4261.12, 2486.53, -5408.68, 4499.13, -4531.69 },
+		{ -2595.53, 3850.06, -2539.14, 4206.5, -2631.73, 5303.1, -2348.41, 4546.47 },
+	}
+	for n, r in ipairs(routes) do
+		r.index = n
+	end
 
-function STK.norm_box(raw_box, pos)
-	if raw_box then
-		local ok, bmin, bmax = pcall(function() return raw_box.min, raw_box.max end)
-		if ok and bmin and bmax then
-			return { min_x = bmin.x, min_y = bmin.y, max_x = bmax.x, max_y = bmax.y }
+	-- Ordered camp slots, shared waiting point, pull point, optional hide point (10 double-stack pairs)
+	local pairsOfCamps = {
+		{ 19, 5, -4403.469, 237.132, -2756.203, -301.943, -4097.347, -98.537 },
+		{ 2, 8, 3914.106, -376.987, 4841.638, -1882.631, 4200.971, -764.32 },
+		{ 20, 10, 1352.944, 3019.541, 2387.403, 3208.588, 1774.424, 3118.138 },
+		{ 25, 17, -1542.084, -3942.563, -574.249, -4795.243 },
+		{ 11, 13, -3409.462, 7699.142, -4027.702, 6671.548, -3392.113, 8117.595 },
+		{ 22, 28, -1412.061, 4559.597, -2667.371, 5248.141, -1522.495, 4059.963 },
+		{ 24, 1, 822.369, -4793.953, 1903.716, -5169.03, 743.956, -4115.359 },
+		{ 7, 15, 8066.772, 639.686, 8752.472, -136.538, 7691.012, 1198.092 },
+		{ 12, 23, -7724.414, -859.326, -6668.527, -768.329, -8252.435, -1240.797 },
+		{ 21, 4, -4697.332, 4856.483, -5436.599, 4947.293, -4824.864, 5256.221 },
+	}
+
+	local function read(fn, ...)
+		if not fn then return nil end
+		local ok, v = pcall(fn, ...)
+		if ok then return v end
+		return nil
+	end
+
+	local function finite(n)
+		return type(n) == "number" and n > -math.huge and n < math.huge
+	end
+
+	local function report(e)
+		H.log("[STK] " .. tostring(e))
+	end
+
+	local function ground(x, y, z)
+		local gz = z or 0
+		if World and type(World.GetGroundZ) == "function" then
+			local ok, v = pcall(World.GetGroundZ, x, y)
+			if ok and type(v) == "number" then gz = v end
 		end
-		if raw_box.min_x and raw_box.max_x then return raw_box end
+		return Vector(x, y, gz)
 	end
-	if pos then
-		return { min_x = pos.x - 360, min_y = pos.y - 360, max_x = pos.x + 360, max_y = pos.y + 360 }
+
+	local function clock()
+		local now = (GameRules and GameRules.GetDOTATime) and (GameRules.GetDOTATime(false, true) or 0) or H.now()
+		if GameRules and GameRules.GetGameStartTime and GameRules.GetGameTime then
+			local start = GameRules.GetGameStartTime()
+			if start and start > 0 then
+				local elapsed = GameRules.GetGameTime() - start
+				if abs(now - elapsed) < 1.1 then return elapsed end
+			end
+		end
+		return now
 	end
-	return nil
-end
 
-function STK.is_neutral_creep(unit)
-	if not H.alive_npc(unit) then return false end
-	if not (NPC.IsNeutral and NPC.IsNeutral(unit)) then return false end
-	if NPC.IsCreep and not NPC.IsCreep(unit) then return false end
-	if NPC.IsRoshan and NPC.IsRoshan(unit) then return false end
-	if NPC.IsTormentor and NPC.IsTormentor(unit) then return false end
-	if NPC.IsWaitingToSpawn and NPC.IsWaitingToSpawn(unit) then return false end
-	return true
-end
+	local function dist(a, b)
+		if not a or not b then return math.huge end
+		local dx, dy = a.x - b.x, a.y - b.y
+		return math.sqrt(dx * dx + dy * dy)
+	end
 
-function STK.camps()
-	local mgr = _G and _G.JungleCampsManager or JungleCampsManager
-	if type(mgr) == "table" and type(mgr.camps) == "table" then
-		local out = {}
-		local fpos = H.fountain(S.team)
-		for k, c in pairs(mgr.camps) do
-			if type(c) == "table" and c.position_ then
-				local b = STK.norm_box(c.box, c.position_)
-				local idx = tonumber(c.index_) or tonumber(k) or (#out + 1)
-				local stand, pull = H.compute_camp_points(c.position_, b, fpos)
-				out[#out + 1] = {
-					id = idx,
-					raw = c,
-					pos = c.position_,
-					tier = tonumber(c.camp_type) or 1,
-					team = c.team_,
-					is_farmed = (c.is_farmed_ == true),
-					box = b,
-					stand_pos = stand,
-					pull_pos = pull,
+	local function same(a, b)
+		if not a or not b then return false end
+		if a == b then return true end
+		local ok1, i = pcall(id_fn, a)
+		local ok2, k = pcall(id_fn, b)
+		return ok1 and ok2 and i ~= nil and i == k
+	end
+
+	local function inside(c, p, pad)
+		if not c or not p then return false end
+		local m = pad or 0
+		return p.x >= c.lo.x - m and p.x <= c.hi.x + m and p.y >= c.lo.y - m and p.y <= c.hi.y + m
+	end
+
+	-- Clip the segment against an expanded spawn rectangle (including corners).
+	local function crosses(a, b, c, pad)
+		local low, high = 0, 1
+		local m = pad or 0
+		local function axis(x, d, lo, hi)
+			if abs(d) < 0.001 then return x >= lo and x <= hi end
+			local l, r = (lo - x) / d, (hi - x) / d
+			low, high = max(low, min(l, r)), min(high, max(l, r))
+			return low <= high
+		end
+		return axis(a.x, b.x - a.x, c.lo.x - m, c.hi.x + m)
+			and axis(a.y, b.y - a.y, c.lo.y - m, c.hi.y + m)
+	end
+
+	local function clearCamps(a, b, own, pad)
+		local p = pad or 125
+		for _, c in ipairs(STK.camps) do
+			if c.key ~= own and crosses(a, b, c, p) then return false end
+		end
+		return true
+	end
+
+	local function routeFor(c)
+		local best, d = nil, 230
+		for _, r in ipairs(routes) do
+			local p = { x = r[1], y = r[2] }
+			local delta = min(dist(p, c.spawn), dist(p, c.mid))
+			if delta < d and inside(c, p, 100) then best, d = r, delta end
+		end
+		return best
+	end
+
+	local function step(a, b, len, angle)
+		local d = max(1, dist(a, b))
+		local x, y = (b.x - a.x) / d, (b.y - a.y) / d
+		if d == 1 then x, y = 1, 0 end
+		local cs, sn = math.cos(angle or 0), math.sin(angle or 0)
+		return ground(a.x + len * (x * cs - y * sn), a.y + len * (y * cs + x * sn), a.z)
+	end
+
+	local function near(p, list, r)
+		local best
+		for _, v in ipairs(list) do
+			local d = dist(p, v.p)
+			if d < r then best, r = v, d end
+		end
+		return best, r
+	end
+
+	local function range(u)
+		return (read(N.GetAttackRange, u) or 0) + (read(N.GetAttackRangeBonus, u) or 0)
+	end
+
+	local function safe(a, b, avoid)
+		if not a or not b then return false end
+		local dx, dy = b.x - a.x, b.y - a.y
+		local len2 = max(1, dx * dx + dy * dy)
+		local function clear(v, r)
+			local k = min(1, max(0, ((v.p.x - a.x) * dx + (v.p.y - a.y) * dy) / len2))
+			local d = dist(a, v.p)
+			if d <= r then return dist(b, v.p) > d and k == 0 end
+			local ex, ey = a.x + k * dx - v.p.x, a.y + k * dy - v.p.y
+			return (ex * ex + ey * ey) > (r * r)
+		end
+		for _, v in ipairs(STK.towers) do
+			if not clear(v, v.r) then return false end
+		end
+		if avoid then
+			for _, v in ipairs(STK.foes) do
+				if not clear(v, 850) then return false end
+			end
+		end
+		return true
+	end
+
+	local function isTrav(a, b)
+		if not (GridNav and type(GridNav.IsTraversableFromTo) == "function") then return true end
+		local ok, v = pcall(GridNav.IsTraversableFromTo, a, b, false)
+		return (ok and v == true)
+	end
+
+	local function corridor(a, b, own, pad)
+		return clearCamps(a, b, own, pad) and safe(a, b, true) and isTrav(a, b)
+	end
+
+	local function pathPoints(a, b)
+		if not (GridNav and type(GridNav.BuildPath) == "function") then return nil end
+		local ok, pts = pcall(GridNav.BuildPath, a, b, false)
+		if not ok or type(pts) ~= "table" then return nil end
+		if type(pts[1]) == "table" and not pts[1].x then return pts[1] end
+		return pts
+	end
+
+	local function pathLen(a, b)
+		if not safe(a, b, true) then return nil end
+		if isTrav(a, b) then return dist(a, b) end
+		if not (GridNav and type(GridNav.BuildPath) == "function") then return nil end
+		local points = pathPoints(a, b)
+		if not points or #points == 0 then return nil end
+		local len, prev = 0, a
+		for _, q in ipairs(points) do
+			if not safe(prev, q, true) then return nil end
+			len, prev = len + dist(prev, q), q
+		end
+		if dist(prev, b) < 155 and safe(prev, b, true) then return len + dist(prev, b) end
+		return nil
+	end
+
+	local function walk(a, b, key, pad)
+		if corridor(a, b, key, pad) then return dist(a, b) end
+		if not (GridNav and type(GridNav.BuildPath) == "function") then return nil end
+		local points = pathPoints(a, b)
+		if not points or #points == 0 then return nil end
+		local prev, len = a, 0
+		for _, p in ipairs(points) do
+			if not clearCamps(prev, p, key, pad) or not safe(prev, p, true) then return nil end
+			len, prev = len + dist(prev, p), p
+		end
+		if dist(prev, b) < 120 and corridor(prev, b, key, pad) and len < dist(a, b) * 1.5 + 100 then
+			return len + dist(prev, b)
+		end
+		return nil
+	end
+
+	-- Estimate travel to the spawn-box boundary along the neutral's walkable polyline.
+	local function travel(c, a, b, pad)
+		local pts
+		if not isTrav(a, b) then
+			if not (GridNav and type(GridNav.BuildPath) == "function") then return nil, nil end
+			pts = pathPoints(a, b)
+			if not pts or #pts == 0 or dist(pts[#pts], b) > 160 then return nil, nil end
+		end
+		local length, edge, prev = 0, nil, a
+		local npts = pts and #pts or 0
+		for i = 1, npts + 1 do
+			local p = (pts and pts[i]) or b
+			if not clearCamps(prev, p, c.key, 90) then return nil, nil end
+			local len = dist(prev, p)
+			if not edge and not inside(c, p, pad) then
+				local function cut(x, dx, lo, hi)
+					if abs(dx) < 0.001 then return math.huge end
+					return ((dx > 0 and hi + pad or lo - pad) - x) / dx
+				end
+				local f = min(cut(prev.x, p.x - prev.x, c.lo.x, c.hi.x), cut(prev.y, p.y - prev.y, c.lo.y, c.hi.y))
+				edge = length + len * max(0, min(1, f))
+			end
+			length, prev = length + len, p
+		end
+		return edge, length
+	end
+
+	local function mirrorUnit(s)
+		if not s then return end
+		local j = s.job
+		if not j then
+			S.unit_camp[s.k] = nil
+			S.stack_st[s.k] = nil
+			STK.tasks[s.k] = nil
+			return
+		end
+		local c = j.c
+		local ph = (j.flee or j.strike) and "drag" or (j.shot and "aggro") or "stage"
+		S.unit_camp[s.k] = {
+			id = c.number,
+			pos = c.mid,
+			tier = 1,
+			box = { min_x = c.lo.x, min_y = c.lo.y, max_x = c.hi.x, max_y = c.hi.y },
+			stand_pos = j.wait,
+			pull_pos = j.out,
+			via_pos = j.via,
+			second_pos = j.second and j.second.c and j.second.c.mid or nil,
+			corners = c.corners,
+			tag = j.tag,
+		}
+		S.stack_st[s.k] = {
+			camp_id = c.number,
+			min = math.floor((j.minute or STK.t or 0) / 60),
+			phase = ph,
+			text = s.text or ("СТАК " .. (j.tag or "")),
+			solver = j.solver,
+			impact = j.impact,
+			earliest = j.earliest,
+			latest = j.latest,
+			trig_sec = j.impact and (j.impact % 60) or nil,
+			next_st = (c.count or 0) + 2,
+		}
+		STK.tasks[s.k] = j
+	end
+
+	local function discard(s)
+		if not s then return end
+		local booked = STK.booked
+		if s.job then
+			local other = (s.job.second and s.job.second.c and s.job.second.c.key) or s.job.previous
+			if other and booked[other] == s.k then booked[other] = nil end
+			if s.job.c and booked[s.job.c.key] == s.k then booked[s.job.c.key] = nil end
+		end
+		s.job, s.pending, s.text, s.order = nil, nil, nil, nil
+		s.lock, s.ready, s.sent, s.search = -1, -1, -5, nil
+		S.unit_camp[s.k] = nil
+		S.stack_st[s.k] = nil
+		STK.tasks[s.k] = nil
+	end
+
+	local function release(s, delay)
+		if not s then return end
+		local j = s.job
+		if not j then return end
+		if delay and j.c then STK.skip[j.c.key] = STK.t + delay end
+		discard(s)
+		STK.brainTick = STK.t
+	end
+
+	local function ping()
+		if NetChannel and NetChannel.GetLatency and Enum.Flow and Enum.Flow.FLOW_OUTGOING then
+			local v = read(NetChannel.GetLatency, Enum.Flow.FLOW_OUTGOING)
+			if type(v) == "number" then return min(0.3, max(0, v)) end
+		end
+		return H.ping()
+	end
+
+	local function anim(u)
+		local point = N.GetAttackAnimationTime and read(N.GetAttackAnimationTime, u)
+		if not point or point <= 0 then point = read(N.GetAttackAnimPoint, u) end
+		if not point or point <= 0 then point = read(N.GetAttackAnimationPoint, u) end
+		return max(0.04, point or 0.35)
+	end
+
+	local function wind(s, v)
+		local face = (N.GetTimeToFacePosition and read(N.GetTimeToFacePosition, s.u, v.p)) or 0.1
+		return anim(s.u) + min(0.45, max(0, face)) + ping() + 0.025
+	end
+
+	local function flight(s, d)
+		if s.melee then return 0 end
+		local speed = read(N.GetAttackProjectileSpeed, s.u) or 0
+		return d / (speed > 0 and speed or 900)
+	end
+
+	local function label(s, l)
+		s.text = l
+	end
+
+	local function validHandle(u, k)
+		if not u or read(id_fn, u) ~= k or not read(E.IsAlive, u) then return false end
+		local current = E.Get and read(E.Get, k) or nil
+		return not current or (same(current, u) and read(N.GetUnitName, current) == read(N.GetUnitName, u))
+	end
+
+	local function unavailable(u)
+		if read(N.IsStunned, u) or (N.IsChannellingAbility and read(N.IsChannellingAbility, u)) then return true end
+		if N.HasState and STK.cache.blockers then
+			for _, st in ipairs(STK.cache.blockers) do
+				if read(N.HasState, u, st) then return true end
+			end
+		end
+		return (N.IsRooted and read(N.IsRooted, u)) or (N.IsDisarmed and read(N.IsDisarmed, u)) or false
+	end
+
+	local function sendOrder(s, kind, target, q, tag, hold_sec, force)
+		if not s or not validHandle(s.u, s.k) then return false end
+		local byMap = (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE)
+		local sendTarget = byMap and nil or target
+		local sendPos = q or Vector(0, 0, 0)
+		local ok = H.order_one(s.u, kind, sendPos, tag, hold_sec or 0.45, sendTarget, force == true)
+		if ok then
+			s.sent = STK.t
+			if q then s.progress = STK.t end
+			if s.job and not s.job.sentAt then
+				s.job.sentAt = STK.t
+				s.job.depart = STK.t
+			end
+		end
+		return ok
+	end
+
+	local function hold(s, l, force)
+		label(s, l)
+		local t = STK.t
+		if s.order ~= "hold" and (force or (t >= s.lock and t - s.sent >= 0.15)) then
+			if sendOrder(s, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, nil, Vector(0, 0, 0), "stkhold" .. (s.job and s.job.c.number or 0), 0.75, force or (s.order ~= "hold")) then
+				s.order = "hold"
+			end
+		end
+	end
+
+	local function move(s, q, l, avoid, force)
+		if not q or not safe(s.p, q, avoid) then
+			return hold(s, "ПАУЗА", false)
+		end
+		label(s, l)
+		local t = STK.t
+		local force_now = (force == true)
+		if (not force_now) and (t < s.lock or t - s.sent < (s.job and 0.14 or 0.25)) then return end
+		if (not force_now) and s.order == "move" and s.dest then
+			if t - s.sent < 0.42 and dist(q, s.dest) < (s.job and 65 or 240) then return end
+			if dist(q, s.dest) < (s.job and 32 or 95) then
+				local elapsed = t - s.sent
+				if elapsed < 0.55 then return end
+				local left = dist(s.p, s.dest)
+				if left < (s.moveLeft or math.huge) - 35 then
+					s.moveLeft, s.progress = left, t
+				end
+				if t - (s.progress or t) < 0.55 and dist(q, s.dest) < 35 then return end
+			end
+		end
+		local tag = (s.job and s.job.flee and "stkdrag" or "stkmov") .. (s.job and s.job.c.number or 0)
+		local ok = sendOrder(s, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, q, tag, 0.45, force_now or s.order ~= "move")
+		if ok then
+			s.moveLeft, s.progress = dist(s.p, q), t
+			s.order, s.dest = "move", q
+		end
+	end
+
+	local function hit(s, v, l)
+		local t = STK.t
+		if t < s.ready or t < s.lock or not safe(s.p, v.p, false) then return false end
+		label(s, l)
+		local lib = XHelpers and XHelpers.XNPC
+		local useMap = false
+		if lib and ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE and
+			((s.job and (s.job.tries or 0) > 0) or (Humanizer and read(Humanizer.IsSafeTarget, v.u) == false)) then
+			local radius = read(lib.GetAttackAcquisitionRange, lib, s.u)
+			local predicted = radius and read(lib.RGetAutoAttackTarget, lib, s.p, STK.team, radius, read(N.GetHullRadius, s.u) or 24, nil)
+			useMap = same(predicted, v.u) and s.job and inside(s.job.c, v.p, 55)
+		end
+		local ok
+		if useMap then
+			ok = sendOrder(s, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, v.u, v.p, "stkhit" .. s.job.c.number, 0.35, true)
+		else
+			ok = sendOrder(s, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, v.u, v.p, "stkhit" .. s.job.c.number, 0.35, true)
+		end
+		if not ok then return false end
+		s.order = "hit"
+		s.lock = t + wind(s, v)
+		s.ready = t + max(0.35, (N.GetSecondsPerAttack and read(N.GetSecondsPerAttack, s.u, false)) or 1.4)
+		if not s.melee then
+			local grace = 0.55
+			s.pending = { target = v.k, at = t, period = s.ready - t, point = anim(s.u), timeout = s.lock + grace }
+			s.lock = s.pending.timeout
+		else
+			s.pending = nil
+		end
+		return true
+	end
+
+	local function scanCamps()
+		local t = STK.t
+		if t < STK.refresh then return end
+		STK.refresh = t + 3
+		local cache = STK.cache
+		local previous = cache.camps or {}
+		local camps = {}
+		local new_map = {}
+
+		local function addCamp(u, managed)
+			local b = managed and u.box or (not managed and Camp and Camp.GetCampBox and read(Camp.GetCampBox, u))
+			local origin = managed and ((u.position and read(u.position, u)) or u.position_) or (not managed and read(pos_fn, u))
+			if origin and b and b.min and b.max then
+				local a, z = b.min, b.max
+				local x1, x2 = min(a.x, z.x), max(a.x, z.x)
+				local y1, y2 = min(a.y, z.y), max(a.y, z.y)
+				if x1 <= 0 and x2 >= 0 and y1 <= 0 and y2 >= 0 and
+					(abs(origin.x) > x2 - x1 + 500 or abs(origin.y) > y2 - y1 + 500) then
+					x1, x2, y1, y2 = x1 + origin.x, x2 + origin.x, y1 + origin.y, y2 + origin.y
+				end
+				local mid = ground((x1 + x2) * 0.5, (y1 + y2) * 0.5, origin.z)
+				local c = {
+					lo = ground(x1, y1, origin.z),
+					hi = ground(x2, y2, origin.z),
+					mid = mid,
+					spawn = ground(origin.x, origin.y, origin.z),
+					key = string.format("%.0f %.0f", mid.x, mid.y),
+					clear = false,
+					count = 0,
 				}
+				if managed then
+					c.clear = (u.is_farmed and read(u.is_farmed, u)) or (u.is_farmed_ == true) or false
+				elseif Camp then
+					c.clear = (Camp.IsKnownClear and read(Camp.IsKnownClear, u)) or false
+					c.count = (Camp.GetKnownStackCount and read(Camp.GetKnownStackCount, u)) or 0
+				end
+				c.epoch = math.floor(t / 60)
+				c.p = inside(c, c.spawn, 0) and c.spawn or mid
+				c.route = routeFor(c)
+				c.corners = { Vector(x1, y1, mid.z), Vector(x1, y2, mid.z), Vector(x2, y2, mid.z), Vector(x2, y1, mid.z) }
+				if x2 > x1 and y2 > y1 and not new_map[c.key] then
+					camps[#camps + 1] = c
+					new_map[c.key] = c
+				end
 			end
 		end
-		if #out > 0 then return out end
-	end
-	H.load_camps()
-	return S.camps
-end
 
-function STK.members(camp, margin)
-	local found, seen = {}, {}
-	if not camp or not camp.pos then return found end
-	local m = margin or 120
-	local function scan(list)
-		for _, unit in ipairs(list or {}) do
-			local uid = H.idx(unit)
-			if uid >= 0 and (not seen[uid]) and STK.is_neutral_creep(unit)
-				and (camp.tier == 3 or not (NPC.IsAncient and NPC.IsAncient(unit)))
-				and STK.in_box(camp.box, Entity.GetAbsOrigin(unit), m) then
-				seen[uid] = true
-				found[#found + 1] = unit
+		local function collect(list, managed)
+			for _, u in pairs(list or {}) do
+				local ok, e = pcall(addCamp, u, managed)
+				if not ok then report(e) end
 			end
 		end
-	end
-	scan(NPCs.InRadius(camp.pos, 850, S.team, Enum.TeamType.TEAM_ENEMY, false, false))
-	if #found == 0 then
-		scan(NPCs.GetAll())
-	end
-	return found
-end
 
-function STK.centre(camp, members)
-	if not members or #members == 0 then return camp.pos end
-	local x, y, z = 0, 0, 0
-	for _, u in ipairs(members) do
-		local p = Entity.GetAbsOrigin(u)
-		x, y, z = x + p.x, y + p.y, z + (p.z or 128)
-	end
-	local n = #members
-	return Vector(x / n, y / n, z / n)
-end
-
-function STK.ground(x, y, z)
-	local gz = z or 128
-	if World and type(World.GetGroundZ) == "function" then
-		local ok, v = pcall(World.GetGroundZ, x, y)
-		if ok and type(v) == "number" then gz = v end
-	end
-	return Vector(x, y, gz)
-end
-
-function STK.clear_line(from, to)
-	if not from or not to then return false end
-	local dist = H.dist2d(from, to)
-	for off = 50, dist - 80, 50 do
-		if not H.is_walkable(H.extend2d(from, to, off)) then return false end
-	end
-	if World and type(World.GetGroundZ) == "function" then
-		local ok1, z1 = pcall(World.GetGroundZ, from.x, from.y)
-		local ok2, z2 = pcall(World.GetGroundZ, to.x, to.y)
-		if ok1 and ok2 and type(z1) == "number" and type(z2) == "number" then
-			if z1 < z2 - 60 then return false end
+		collect(Camps and read(Camps.GetAll), false)
+		local jcm = (_G and _G.JungleCampsManager) or JungleCampsManager
+		if #camps < #routes and type(jcm) == "table" then
+			collect(jcm.camps, true)
 		end
-	end
-	return true
-end
 
-function STK.corridor(start_pt, goal_pt)
-	local dist = H.dist2d(start_pt, goal_pt)
-	for off = 80, dist - 60, 80 do
-		if not H.is_walkable(H.extend2d(start_pt, goal_pt, off)) then return false end
-	end
-	return true
-end
-
-function STK.atk_range(u)
-	return (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
-end
-
-function STK.hull(u)
-	return (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 24
-end
-
-function STK.ms(u)
-	return math.max(180, (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300)
-end
-
-function STK.is_ranged(u)
-	if NPC.IsRanged then
-		local ok, v = pcall(NPC.IsRanged, u)
-		if ok then return v == true end
-	end
-	return STK.atk_range(u) > 220
-end
-
-function STK.firing_range(range)
-	return math.max(150, range)
-end
-
-function STK.reverse_turn(u, origin)
-	if NPC.GetTimeToFacePosition and Entity.GetRotation then
-		local ok, fwd = pcall(function() return Entity.GetRotation(u):GetForward() end)
-		if ok and fwd then
-			local behind = Vector(origin.x - fwd.x * 100, origin.y - fwd.y * 100, origin.z or 128)
-			local ok2, t = pcall(NPC.GetTimeToFacePosition, u, behind)
-			if ok2 and type(t) == "number" then return H.clamp(t, 0.05, 0.65) end
+		-- Geometry is static for this match. A partial enumeration is not a despawn.
+		for key, c in pairs(previous) do
+			if not new_map[key] then
+				if c.epoch ~= math.floor(t / 60) then c.clear, c.count = false, 0 end
+				new_map[key] = c
+				camps[#camps + 1] = c
+				STK.refresh = min(STK.refresh, t + 0.6)
+			end
 		end
-	end
-	return 0.25
-end
 
-function STK.turn_time(u, target)
-	if NPC.GetTimeToFacePosition then
-		local ok, t = pcall(NPC.GetTimeToFacePosition, u, Entity.GetAbsOrigin(target))
-		if ok and type(t) == "number" then return H.clamp(t, 0.0, 0.65) end
-	end
-	return 0.15
-end
-
-function STK.attack_point(u)
-	if NPC.GetAttackAnimationPoint then
-		local ok, v = pcall(NPC.GetAttackAnimationPoint, u)
-		if ok and type(v) == "number" and v > 0 then return v end
-	end
-	return 0.42
-end
-
-function STK.flight_time(u, target, origin)
-	if not STK.is_ranged(u) then return 0 end
-	local speed = (NPC.GetAttackProjectileSpeed and NPC.GetAttackProjectileSpeed(u)) or 900
-	if speed <= 0 then return 0 end
-	local tp = Entity.GetAbsOrigin(target)
-	local dist = math.max(0, H.dist2d(origin, tp) - STK.hull(target))
-	return dist / speed
-end
-
--- Exact BOTinok.lua timing.delay (attack_point + turn + latency + projectile flight)
-function STK.delay(u, target, origin)
-	local point = STK.attack_point(u)
-	local turn = STK.turn_time(u, target)
-	local windup = point + turn + H.ping()
-	local flight = STK.flight_time(u, target, origin)
-	return windup + flight, windup, point
-end
-
--- Nearest spawn-box border exit with >= 640u outside-box clearance (740u ancient/ranged), avoiding neighbor boxes
-function STK.choose_exit(u, camp, members, start_pt, all_camps)
-	local shelter = H.fountain(S.team)
-	local box = camp.box or STK.norm_box(nil, camp.pos)
-	local hull = STK.hull(u)
-	local reach = STK.atk_range(u)
-	local widest = 160
-	local has_ranged = (camp.tier == 3)
-	for _, m in ipairs(members or {}) do
-		if H.alive_npc(m) then
-			local mr = STK.atk_range(m)
-			local w = mr + STK.hull(m)
-			if w > widest then widest = w end
-			if mr > 220 then has_ranged = true end
+		if #camps == 0 then STK.refresh = t + 0.5 end
+		table.sort(camps, function(a, b) return a.key < b.key end)
+		local used = {}
+		cache.ids = cache.ids or {}
+		for _, c in ipairs(camps) do
+			c.slot = nil
+			if c.route and not used[c.route.index] then
+				c.slot = c.route.index
+				used[c.slot] = true
+			end
+			if not c.slot then
+				if not cache.ids[c.key] then
+					cache.nextId = (cache.nextId or #routes) + 1
+					cache.ids[c.key] = cache.nextId
+				end
+			end
+			c.number = c.slot or cache.ids[c.key]
+			c.tag = string.format("#%02d", c.number)
+			if c.count and c.count > 0 then
+				STK.camp_stacks[c.number] = c.count
+			end
 		end
+		table.sort(camps, function(a, b) return a.number < b.number end)
+		STK.camps = camps
+		cache.camps = new_map
 	end
-	local anchor = (members and #members > 0) and start_pt or camp.pos
-	local min_clear = has_ranged and 740 or 640
-	local margin = math.max(min_clear, STK.stop + hull + widest + 220)
-	local fdx, fdy = H.norm2d((shelter and shelter.x or 0) - anchor.x, (shelter and shelter.y or 0) - anchor.y)
-	local others = all_camps or STK.camps()
-	local cands = {}
-	for i = 0, 15 do
-		local a = i * math.pi / 8
-		local dx, dy = math.cos(a), math.sin(a)
-		local edge_d = STK.edge(box, anchor, dx, dy, 0)
-		local ext = math.max(STK.edge(box, anchor, dx, dy, margin), reach + STK.stop + hull + 240)
-		ext = math.min(ext, 1850)
-		local goal = STK.ground(anchor.x + dx * ext, anchor.y + dy * ext, anchor.z)
-		if H.is_walkable(goal) then
-			-- Pull toward the NEAREST spawn-box border (not along the long side), avoiding neighbor boxes
-			local align = dx * fdx + dy * fdy
-			local box_pen = 0
-			local mid = Vector((anchor.x + goal.x) * 0.5, (anchor.y + goal.y) * 0.5, anchor.z or 128)
-			for _, other in ipairs(others or {}) do
-				if other.id ~= camp.id and other.box then
-					if STK.in_box(other.box, goal, 70) then
-						box_pen = box_pen + 2200
-					elseif STK.in_box(other.box, mid, 20) then
-						box_pen = box_pen + 900
+
+	local function getMob(c, p)
+		local best, d = nil, math.huge
+		for _, v in ipairs(STK.neutrals) do
+			if inside(c, v.p, 85) then
+				local delta = dist(p, v.p)
+				if delta < d then best, d = v, delta end
+			end
+		end
+		return best, d
+	end
+
+	local function scanEnv(stack_list, force_ids)
+		local t = STK.t
+		local cache = STK.cache
+		local team = STK.team
+		local foes, towers, neutrals = {}, {}, {}
+		local new_hist = {}
+		local live = {}
+
+		if not cache.blockers then
+			cache.blockers = {}
+			for _, key in ipairs({ "ROOTED", "STUNNED", "DISARMED", "COMMAND_RESTRICTED", "IGNORING_MOVE_AND_ATTACK_ORDERS", "IGNORING_MOVE_ORDERS", "OUT_OF_GAME" }) do
+				local ok, st = pcall(function() return Enum.ModifierState and Enum.ModifierState["MODIFIER_STATE_" .. key] end)
+				if ok and st then cache.blockers[#cache.blockers + 1] = st end
+			end
+		end
+
+		-- Build controlled-unit state list strictly from Chen Pro's stack_list
+		local units = {}
+		for _, u in ipairs(stack_list or {}) do
+			if H.alive_npc(u) then
+				local k = id_fn(u)
+				local name = (read(N.GetUnitName, u) or ""):lower()
+				local s = STK.states[k]
+				if not s or s.name ~= name then
+					s = { k = k, name = name, sent = -5, ready = -1, lock = -1, flee_sent = false }
+				end
+				s.u = u
+				s.p = pos_fn(u)
+				s.melee = not (read(N.IsRanged, u) == true)
+				local speed = read(N.GetMoveSpeed, u) or 0
+				s.speed = speed > 0 and speed or 300
+				local reach = read(N.GetTrueAttackRange, u) or 0
+				if reach <= 0 then reach = range(u) end
+				s.r = reach > 0 and reach or (s.melee and 130 or 450)
+				s.life = E.GetHealth(u) / max(1, E.GetMaxHealth(u) or 1)
+				s.ttl = math.huge
+				if force_ids and force_ids[k] then s.force_move = true end
+				local hp_lim = (s.job and (s.job.shot or s.job.flee)) and 0.08 or (s.melee and 0.22 or 0.16)
+				s.reason = (s.life < hp_lim and "МАЛО HP") or (unavailable(u) and "КОНТРОЛЬ") or nil
+				s.free = not s.reason
+				live[k] = s
+				units[#units + 1] = s
+			end
+		end
+
+		-- Clean up booked camps for units no longer in stack mode
+		for k, old in pairs(STK.states) do
+			if not live[k] then discard(old) end
+		end
+		STK.states = live
+		table.sort(units, function(a, b) return a.k < b.k end)
+
+		-- Refresh enemies / towers / neutrals (faster near spawn minute)
+		local sec = t % 60
+		local fresh = not cache.entities or t >= (cache.scanAt or -100) or not E.Get
+		if fresh then
+			cache.scanAt = t + (sec >= 44 and 0.18 or 0.40)
+			cache.entities = {}
+			local function add(u)
+				if not u then return end
+				local k = read(id_fn, u)
+				if not k or cache.entities[k] or not read(E.IsAlive, u) then return end
+				local side = read(E.GetTeamNum, u)
+				if side == team or read(E.IsDormant, u) then return end
+				if not (read(N.IsTower, u) or read(E.IsHero, u) or side == 4 or read(N.IsNeutral, u)) then return end
+				cache.entities[k] = u
+			end
+			for _, u in pairs(read(NPCs.GetAll) or {}) do
+				pcall(add, u)
+			end
+			if E.Get then
+				for k in pairs(STK.history) do
+					local u = read(E.Get, k)
+					if u and not cache.entities[k] and read(E.IsAlive, u) and not read(E.IsDormant, u)
+						and read(N.IsVisible, u) and read(E.GetTeamNum, u) ~= team then
+						cache.entities[k] = u
 					end
 				end
 			end
-			local sc = edge_d * 1.6 + ext * 0.25 + H.dist2d(goal, shelter) * 0.12 - align * 90 + box_pen
-			cands[#cands + 1] = { point = goal, index = i, score = sc, pen = box_pen }
-		end
-	end
-	table.sort(cands, function(a, b)
-		return a.score < b.score or (a.score == b.score and a.index < b.index)
-	end)
-	for _, c in ipairs(cands) do
-		if c.pen == 0 and STK.corridor(anchor, c.point) then return c.point end
-	end
-	for _, c in ipairs(cands) do
-		if STK.corridor(anchor, c.point) then return c.point end
-	end
-	return cands[1] and cands[1].point or camp.pull_pos
-end
-
-function STK.stack_info(camp, members)
-	if not members or #members == 0 then
-		if camp then STK.camp_stacks[camp.id] = nil end
-		return 1, 2, false, false, false
-	end
-	local est = math.max(1, math.ceil(#members / 3))
-	local cur = math.max(est, (camp and STK.camp_stacks[camp.id]) or 1)
-	local next_st = math.min(6, cur + 1)
-	local has_ranged = (camp and camp.tier == 3) or false
-	local has_slow = false
-	for _, m in ipairs(members) do
-		if H.alive_npc(m) then
-			if STK.atk_range(m) > 220 then has_ranged = true end
-			local nm = (NPC.GetUnitName and NPC.GetUnitName(m) or ""):lower()
-			if nm:find("ghost", 1, true) or nm:find("frost", 1, true) or nm:find("ice_shaman", 1, true) or nm:find("chill", 1, true) then
-				has_slow = true
-			end
-		end
-	end
-	local box = (camp and camp.box) or nil
-	local wide = (camp and camp.tier == 3) or (box ~= nil and math.max(box.max_x - box.min_x, box.max_y - box.min_y) >= 900)
-	return cur, next_st, has_ranged, has_slow, wide
-end
-
-function STK.pull_second(next_st, has_ranged, has_slow, wide)
-	local sec = 55.0
-	if next_st == 2 then
-		sec = wide and 54.0 or 55.0
-	elseif next_st == 3 then
-		sec = 54.0
-	elseif next_st == 4 then
-		sec = 53.0
-	elseif next_st == 5 then
-		sec = 52.0
-	else
-		sec = 51.5
-	end
-	if has_ranged then sec = sec - 0.75 end
-	if has_slow then sec = sec - 0.5 end
-	-- Never pull at :50 or earlier: neutrals chase ~7s and front creeps would return before :00
-	return H.clamp(sec, 51.0, 55.0)
-end
-
-function STK.arc_point(camp, start_pt, dest_pt, all_camps)
-	if not start_pt or not dest_pt then return nil end
-	local dx, dy = H.norm2d(dest_pt.x - start_pt.x, dest_pt.y - start_pt.y)
-	if dx == 0 and dy == 0 then return nil end
-	local nx, ny = -dy, dx
-	local mx = start_pt.x + (dest_pt.x - start_pt.x) * 0.45
-	local my = start_pt.y + (dest_pt.y - start_pt.y) * 0.45
-	local others = all_camps or STK.camps()
-	local box = camp and camp.box or nil
-	for _, sign in ipairs({ 1, -1 }) do
-		local pt = STK.ground(mx + nx * 220 * sign, my + ny * 220 * sign, start_pt.z)
-		if H.is_walkable(pt) and (not box or not STK.in_box(box, pt, 40)) then
-			local blocked = false
-			for _, other in ipairs(others or {}) do
-				if other.id ~= (camp and camp.id or -1) and other.box and STK.in_box(other.box, pt, 40) then
-					blocked = true; break
-				end
-			end
-			if not blocked then return pt end
-		end
-	end
-	return nil
-end
-
--- ALWAYS stage safely OUTSIDE the spawn box along the pull direction (both melee and ranged!)
--- Unit walks in via direct ATTACK_TARGET only when clock >= leave_at (~X:51.5..X:53.8).
-function STK.stand(u, camp, members, goal)
-	local box = camp.box or STK.norm_box(nil, camp.pos)
-	local hull = STK.hull(u)
-	local center = camp.pos
-	local dir = math.atan(goal.y - center.y, goal.x - center.x)
-	local base_pad = 60 + hull
-	for _, pad in ipairs({ base_pad, base_pad + 60, base_pad + 130 }) do
-		for _, turn in ipairs({ 0, 0.22, -0.22, 0.44, -0.44, 0.68, -0.68, 0.95, -0.95 }) do
-			local a = dir + turn
-			local dx, dy = math.cos(a), math.sin(a)
-			local ext = math.min(STK.edge(box, center, dx, dy, pad), 820)
-			local pt = STK.ground(center.x + dx * ext, center.y + dy * ext, center.z)
-			if H.is_walkable(pt) and (not STK.in_box(box, pt, 35)) then
-				return pt
-			end
-		end
-	end
-	return camp.stand_pos
-end
-
--- Exact BOTinok.lua stack_route.duration + camps.dragTime (+0.65)
-function STK.drag_time(u, camp, members, goal, origin)
-	local ms = STK.ms(u)
-	local hull = STK.hull(u)
-	local box = camp.box or STK.norm_box(nil, camp.pos)
-	local pivot = STK.reverse_turn(u, origin)
-	local elapsed = pivot + math.max(0, H.dist2d(origin, goal) - STK.stop) / ms
-	if #members == 0 then
-		elapsed = math.max(elapsed, H.dist2d(camp.pos, goal) / ms)
-	end
-	for _, m in ipairs(members) do
-		if H.alive_npc(m) then
-			local from = Entity.GetAbsOrigin(m)
-			local size = STK.hull(m)
-			local pace = STK.ms(m)
-			local reach = STK.atk_range(m) + size + hull
-			if STK.in_box(box, goal, reach + STK.stop) then
-				-- Goal still inside ranged neutral's reach, keep walking estimate safe
-				elapsed = math.max(elapsed, H.dist2d(from, goal) / pace + 0.35)
-			else
-				local dx, dy = H.norm2d(goal.x - from.x, goal.y - from.y)
-				local len = STK.edge(box, from, dx, dy, size + STK.stop)
-				local gap = H.dist2d(from, origin)
-				local wait = 0
-				if gap <= reach then
-					wait = math.max(STK.attack_point(m), pivot + (reach - gap) / ms)
-				end
-				elapsed = math.max(elapsed, len / pace + wait)
-			end
-		end
-	end
-	return elapsed + 0.65
-end
-
--- Pick closest neutral that survives one max-damage roll (ties: higher HP, lower idx)
-function STK.target_for(u, members, origin)
-	if H.muted(u) then return nil end
-	local max_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 45
-	local target, best_d, best_hp, best_idx = nil, math.huge, -1, math.huge
-	for _, m in ipairs(members) do
-		if H.alive_npc(m) then
-			local mp = Entity.GetAbsOrigin(m)
-			local hp = Entity.GetHealth(m)
-			local rem = hp - math.ceil(max_dmg)
-			if max_dmg > 0 and rem > 0 then
-				local d = H.dist2d(origin, mp)
-				local midx = H.idx(m)
-				if d < best_d - 30 or (math.abs(d - best_d) <= 30 and (rem > best_hp or (rem == best_hp and midx < best_idx))) then
-					target, best_d, best_hp, best_idx = m, d, rem, midx
-				end
-			end
-		end
-	end
-	if target then return target end
-	-- Relaxed fallback: closest living neutral
-	for _, m in ipairs(members) do
-		if H.alive_npc(m) then
-			local d = H.dist2d(origin, Entity.GetAbsOrigin(m))
-			if d < best_d then target, best_d = m, d end
-		end
-	end
-	return target
-end
-
-function STK.known_neutrals()
-	local known = {}
-	for _, n in ipairs(NPCs.GetAll() or {}) do
-		if STK.is_neutral_creep(n) then known[H.idx(n)] = true end
-	end
-	return known
-end
-
-function STK.approach(u, stage, members)
-	if not stage or not H.is_walkable(stage) then return nil, nil end
-	local up = Entity.GetAbsOrigin(u)
-	local gap = H.dist2d(up, stage)
-	if gap <= STK.stage_tol then return 0, up end
-	if gap <= 65 and #members > 0 then
-		local r = STK.atk_range(u)
-		for _, m in ipairs(members) do
-			if H.alive_npc(m) and H.dist2d(up, Entity.GetAbsOrigin(m)) <= r then return 0, up end
-		end
-	end
-	return gap / STK.ms(u), stage
-end
-
-function STK.prepare(u, camp, left, clock, all_camps)
-	local members = STK.members(camp, 80)
-	local anchor = STK.centre(camp, members)
-	local exit = STK.choose_exit(u, camp, members, anchor, all_camps)
-	if not exit then return nil end
-	local stage = STK.stand(u, camp, members, exit)
-	if not stage then return nil end
-	local arrival, origin = STK.approach(u, stage, members)
-	if not arrival then return nil end
-	local drag = STK.drag_time(u, camp, members, exit, origin)
-	local target = (#members > 0) and STK.target_for(u, members, origin) or nil
-	local delay = target and STK.delay(u, target, origin) or (STK.attack_point(u) + H.ping())
-	-- Near spawn (left <= 18s), reject camps that can't be reached and pulled in time
-	if left <= 18 and (arrival + delay + drag) > left + 0.35 then return nil end
-	return {
-		camp = camp, members = members, stage = stage, destination = exit,
-		arrival = arrival, drag = drag, delay = delay, target = target,
-		has_members = (#members > 0),
-		score = arrival + (camp.team == S.team and 0 or 1200) + ((camp.tier == 3) and 220 or 0),
-	}
-end
-
-function STK.choose(u, used, left, clock)
-	local up = Entity.GetAbsOrigin(u)
-	local best, best_sc = nil, math.huge
-	local camps = STK.camps()
-	local max_d = (left <= 18) and (STK.ms(u) * math.max(1, left) + 450) or math.huge
-	-- Pass 1: allied camps preferred (exact BOTinok.lua behavior)
-	for pass = 1, 2 do
-		for _, camp in ipairs(camps) do
-			if (not used[camp.id]) and (not camp.is_farmed) then
-				local team_ok = (pass == 2) or (camp.team == nil) or (camp.team == S.team)
-				if team_ok then
-					local d = H.dist2d(up, camp.pos)
-					if d <= max_d and d < best_sc then
-						local plan = STK.prepare(u, camp, left, clock, camps)
-						if plan then
-							local sc = d + (camp.team == S.team and 0 or 900) - (plan.has_members and 400 or 0)
-							if sc < best_sc then best = plan; best_sc = sc end
+			local jcm = (_G and _G.JungleCampsManager) or JungleCampsManager
+			if type(jcm) == "table" and type(jcm.camps) == "table" then
+				for _, managed in pairs(jcm.camps) do
+					for _, entry in pairs(managed.creeps_alive or {}) do
+						local u = entry.ref
+						local k = u and read(id_fn, u)
+						if k and not cache.entities[k] and read(E.IsAlive, u) and not read(E.IsDormant, u)
+							and read(N.IsVisible, u) then
+							cache.entities[k] = u
 						end
 					end
 				end
 			end
 		end
-		if best then break end
-	end
-	return best
-end
 
-function STK.run_unit(u, used, cur_min, force_cmd)
-	local idx = H.idx(u)
-	local now = H.now()
-	local clock = math.max(0, H.dota_time())
-	local spawn = (math.floor(clock / 60) + 1) * 60
-	local left = spawn - clock
-	local task = STK.tasks[idx]
-
-	-- Safety retreat: never spam force=true every tick (caused 183 orders/22s in debug.log!)
-	-- During active aggro/drag only retreat if critically low (<= 8% HP)
-	local fleeing_active = (task and (task.phase == "aggro" or task.phase == "drag"))
-		and H.should_flee(u, now, 8, 35, nil)
-		or ((not task or task.phase == "stage") and H.should_flee(u, now, 18, 42, nil))
-	if fleeing_active then
-		STK.tasks[idx] = nil
-		local fs = S.flee_st[idx]
-		local first_flee = not (fs and fs.sent)
-		if fs then fs.sent = true end
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "stkflee", 1.2, nil, first_flee)
-		return
-	end
-
-	-- Expire completed/stale task once spawn observation finishes (spawn + 0.65..2.2s)
-	if task then
-		if task.phase == "drag" and clock >= task.spawn + 0.65 then
-			local spawned = false
-			local cur_m = STK.members(task.camp, 80)
-			for _, m in ipairs(cur_m) do
-				if not task.known[H.idx(m)] then spawned = true; break end
+		local function inspect(k, handle)
+			local u = handle
+			if E.Get then
+				local cur = read(E.Get, k)
+				if cur then u = cur end
 			end
-			if spawned then
-				local est = math.max(1, math.ceil(#cur_m / 3))
-				STK.camp_stacks[task.camp_id] = math.min(6, math.max(est, (STK.camp_stacks[task.camp_id] or 1) + 1))
+			if not u or not read(E.IsAlive, u) or read(E.IsDormant, u) then return end
+			local side = read(E.GetTeamNum, u)
+			if side == team then return end
+			if read(N.IsTower, u) then
+				towers[#towers + 1] = { p = pos_fn(u), r = max(810, range(u) + 115) }
+			elseif read(N.IsVisible, u) and not read(N.IsWaitingToSpawn, u) then
+				local v = { u = u, k = k, p = pos_fn(u), hp = read(E.GetHealth, u) or 0 }
+				if read(E.IsHero, u) then
+					foes[#foes + 1] = v
+				elseif (side == 4 or read(N.IsNeutral, u)) and not read(N.IsBoss, u)
+					and (read(N.IsCreep, u) or (read(N.GetUnitName, u) or ""):find("npc_dota_neutral_", 1, true)) then
+					neutrals[#neutrals + 1] = v
+					new_hist[k] = v
+				end
 			end
-			if spawned or clock >= task.spawn + math.max(STK.spawn_timeout, 2.2) then
-				STK.tasks[idx] = nil
-				task = nil
-			end
-		elseif task.phase ~= "drag" and (clock >= task.spawn or used[task.camp.id]) then
-			STK.tasks[idx] = nil
-			task = nil
 		end
+
+		for k, u in pairs(cache.entities or {}) do
+			pcall(inspect, k, u)
+		end
+
+		-- Local radius recovery around assigned units for fog-edge neutrals
+		if fresh and E.GetUnitsInRadius and Enum.TeamType and Enum.TeamType.TEAM_ENEMY then
+			for _, s in ipairs(units) do
+				if s.job and dist(s.p, s.job.c.p) < 1450 then
+					local nearby = read(E.GetUnitsInRadius, s.u, 1550, Enum.TeamType.TEAM_ENEMY, false, true)
+					for _, v in pairs(nearby or {}) do
+						local k = read(id_fn, v)
+						if k and not cache.entities[k] and read(E.GetTeamNum, v) ~= team then
+							cache.entities[k] = v
+							pcall(inspect, k, v)
+						end
+					end
+				end
+			end
+		end
+
+		STK.foes, STK.towers, STK.neutrals, STK.history = foes, towers, neutrals, new_hist
+		return units
 	end
 
-	-- Plan new stack task if none active
-	if not task then
-		local plan = STK.choose(u, used, left, clock)
-		if not plan then return end
-		task = {
-			camp = plan.camp,
-			camp_id = plan.camp.id,
-			spawn = spawn,
-			phase = "stage",
-			stage = plan.stage,
-			destination = plan.destination,
-			members = plan.members,
-			had_members = (#(plan.members or {}) > 0),
-			target = plan.target,
-			trigger = spawn - plan.drag - plan.delay,
-			known = {},
-			atk_sent = false,
-			drag_sent = false,
-			hit = false,
-			deadline = 0,
+	-- Per-pack envelope: latest exit and earliest return (XHelpers solver + standalone GridNav fallback)
+	local function timingKey(s, c)
+		return c.key .. (s.melee and "/melee" or "/ranged")
+	end
+
+	local function attackSlows(unit, target)
+		local lib = XHelpers and XHelpers.XAbility
+		local effects = {}
+		if not lib or not target or not XHelpers.xkv or not XHelpers.XItem then return effects end
+		local data = { target = target }
+		local function consider(ab)
+			local slow = lib:GetOnAttackSlow(ab, data)
+			if not slow or slow == 0 then return end
+			local seconds = lib:GetOnAttackSlowDuration(ab, data)
+			if seconds and seconds > 0 then effects[#effects + 1] = { -slow, seconds, 0 } end
+		end
+		for i in pairs(XHelpers.xkv:GetUnitAbilities(N.GetUnitName(unit)) or {}) do
+			local ab = N.GetAbilityByIndex(unit, i)
+			if ab and Ability.GetLevel(ab) > 0 then consider(ab) end
+		end
+		for _, i in ipairs(XHelpers.XItem.InventorySearch.INVENTORY or {}) do
+			local ab = N.GetItemByIndex(unit, i)
+			if ab and Ability.IsReady(ab) then consider(ab) end
+		end
+		return effects
+	end
+
+	local function slowAt(effects, elapsed)
+		if not effects then return nil end
+		local adjusted = {}
+		for i, e in ipairs(effects) do adjusted[i] = { e[1], e[2], (e[3] or 0) - elapsed } end
+		return adjusted
+	end
+
+	local function calculateCamp(c, wait, goals, speed, turn, reach, sight, pack, data, slows, map)
+		local grid, guards = XHelpers.XGridNav, XHelpers.XNeutralCamps
+		local kind = guards:GetCampPullType(c.spawn)
+		if kind == nil then return nil end
+		local leash = guards.GetPullTypeMaxDistance(kind)
+		if not leash or leash <= 0 then return nil end
+		local origin = data[pack[1].ref].origin
+		local direction = wait:DirectionTo(origin)
+		local gap = max(min(reach, sight, origin:Distance2D(wait)), guards.AggroDistance + 32)
+		local pathOut = GridNav.BuildPath(origin:Extrapolate(direction, -gap), wait, false, map)
+		local tracks = {}
+		local minDelay, maxDelay = math.huge, 0
+		for i, entry in ipairs(pack) do
+			local u = data[entry.ref]
+			local delay = 0
+			local period = u.attack_time + u.attack_backswing_time
+			if gap <= u.attack_range and period > 0 then
+				local span = grid:GetTravelTime(grid:CutPath(pathOut, u.attack_range), direction * speed, turn)
+				delay = math.ceil(span / period) * period
+			end
+			minDelay, maxDelay = min(minDelay, delay), max(maxDelay, delay)
+			tracks[i] = { time = 0, p = u.origin, dir = u.forward_direction, path = {}, effects = (i == 1) and slows or nil }
+		end
+		for _, goal in ipairs(goals) do
+			local requests = {}
+			for i, entry in ipairs(pack) do
+				local u, tr = data[entry.ref], tracks[i]
+				local route = grid:BuildPathForNPC(entry.ref, goal, map, tr.p)
+				local length = max(0, leash - u.origin:Distance2D(tr.p))
+				requests[i] = { grid:CutPath(route, length), tr.dir * u.movespeed, u.turn_rate,
+					u.collision_size, max(0, guards.GuardLossAggroDelay - tr.time), slowAt(tr.effects, tr.time) }
+			end
+			local solved = grid:GetTravelTimes(unpack_fn(requests))
+			if #solved ~= #pack then return { can_stack = false } end
+			for i, leg in ipairs(solved) do
+				local tr = tracks[i]
+				tr.time, tr.p, tr.dir = tr.time + leg.travel_time, leg.reached_point, leg.reached_direction
+				if #requests[i][1] > 0 then
+					local segment = grid:CutPath(requests[i][1], leg.traveled_distance)
+					for _, p in ipairs(segment) do tr.path[#tr.path + 1] = p end
+					tr.path[#tr.path + 1] = tr.p
+				end
+			end
+		end
+		local exits = {}
+		local chaseMin, chaseMax, returnMin, clearance = math.huge, 0, math.huge, math.huge
+		for i, entry in ipairs(pack) do
+			local tr, u = tracks[i], data[entry.ref]
+			local p = XHelpers.xmath.polyline_box_intersection(c.lo, c.hi, tr.path)
+			if not p then return { can_stack = false } end
+			p = World.GetGroundPosition(p)
+			local d = u.origin:Distance2D(p)
+			local outside = u.origin:Extend2D(p, d + 2 * u.hull_size)
+			local back = u.origin:Extend2D(p, d + u.hull_size)
+			exits[i] = { grid:BuildPathForNPC(entry.ref, outside, map), u.forward_direction * u.movespeed,
+				u.turn_rate, u.collision_size, -1, tr.effects }
+			local route = GridNav.BuildPath(tr.p, back, false, map)
+			local length = GridNav.GetPathLength(route)
+			local duration = grid:GetTravelTime(route, tr.dir * u.movespeed, u.turn_rate, slowAt(tr.effects, tr.time))
+			if length <= 0 or duration <= 0 then return { can_stack = false } end
+			clearance, returnMin = min(clearance, length), min(returnMin, duration)
+			chaseMin, chaseMax = min(chaseMin, tr.time), max(chaseMax, tr.time)
+		end
+		local times = grid:GetTravelTimes(unpack_fn(exits))
+		if #times ~= #pack then return { can_stack = false } end
+		local exitMax = 0
+		for _, entry in ipairs(times) do exitMax = max(exitMax, entry.travel_time) end
+		local room = 1.5 * XHelpers.XNPC.HullSize.DOTA_HULL_SIZE_HERO * #pack
+		local ok = finite(exitMax) and finite(chaseMin) and finite(chaseMax) and finite(returnMin)
+			and exitMax < chaseMax + returnMin and clearance > room
+		return {
+			can_stack = ok,
+			stack_min = 60 - chaseMin - returnMin,
+			stack_max = 60 - exitMax,
+			neutrals_attack_before_move_time_min = minDelay,
+			neutrals_attack_before_move_time_max = maxDelay,
 		}
-		STK.tasks[idx] = task
 	end
 
-	used[task.camp.id] = true
-	-- Mirror into S.unit_camp & S.stack_st so H.draw_world renders BOTinok's exact stage/exit/phase
-	S.unit_camp[idx] = {
-		id = task.camp.id, pos = task.camp.pos, tier = task.camp.tier,
-		box = task.camp.box, stand_pos = task.stage, pull_pos = task.destination,
-	}
-	S.stack_st[idx] = { camp_id = task.camp.id, min = cur_min, phase = task.phase, next_st = task.next_st, trig_sec = task.trig_sec }
-
-	local up = Entity.GetAbsOrigin(u)
-	if task.phase == "stage" then
-		local members = STK.members(task.camp, 80)
-		-- Recompute exit/wait point ONLY when transitioning empty -> visible neutrals
-		-- (wait_pos stays strictly OUTSIDE the spawn box in BOTH cases!)
-		if #members > 0 and (not task.had_members) then
-			local anchor = STK.centre(task.camp, members)
-			local new_exit = STK.choose_exit(u, task.camp, members, anchor)
-			if new_exit then task.destination = new_exit end
-			local new_stage = STK.stand(u, task.camp, members, task.destination)
-			if new_stage then task.stage = new_stage end
-			task.had_members = true
-		elseif #members == 0 and task.had_members then
-			local out_stage = STK.stand(u, task.camp, {}, task.destination)
-			if out_stage then task.stage = out_stage end
-			task.had_members = false
+	local function runCalculation(s, j, pack, map)
+		local lib, guards = XHelpers.XNPC, XHelpers.XNeutralCamps
+		local statsByHandle = {}
+		local speed = guards:GetNeutralsMovespeed(pack) or {}
+		for _, entry in ipairs(pack) do
+			local u = entry.ref
+			local hull = lib.HullSize.DOTA_HULL_SIZE_HERO
+			statsByHandle[u] = {
+				origin = pos_fn(u),
+				movespeed = speed[u] or N.GetMoveSpeed(u),
+				turn_rate = N.GetTurnRate(u),
+				attack_range = N.GetTrueAttackRange(u),
+				forward_direction = E.GetRotation(u):GetForward(),
+				hull_size = hull,
+				collision_size = lib.GetHullCollisionSize(hull),
+				attack_time = anim(u),
+				attack_backswing_time = lib:GetAttackBackswingTime(u),
+			}
 		end
-		task.members = members
-		local arrival, origin = STK.approach(u, task.stage, {})
-		if not arrival then return end
-		local target = (#members > 0) and STK.target_for(u, members, up) or nil
-		local tp = target and Entity.GetAbsOrigin(target) or task.camp.pos
-		local ms = STK.ms(u)
-		local atk_r = STK.atk_range(u)
-		local t_hull = target and STK.hull(target) or 24
-		local _, next_st, has_ranged_neut, has_slow_neut, wide_box = STK.stack_info(task.camp, members)
-		local delay = target and STK.delay(u, target, tp) or (STK.attack_point(u) + H.ping())
-		-- Multi-stack timing table: x2=:55 (wide :54), x3=:54, x4=:53, x5=:52, x6+=:51.5
-		-- Ranged neutrals -0.75s, slowing neutrals -0.5s; hard floor :51.0 (never :50!)
-		local target_sec = STK.pull_second(next_st, has_ranged_neut, has_slow_neut, wide_box)
-		task.next_st = next_st
-		task.trig_sec = target_sec
-		task.trigger = (task.spawn - 60) + target_sec
-		-- Walk-in lead time from outside wait_pos to attack range of chosen neutral
-		local walk_in = math.max(0, H.dist2d(up, tp) - atk_r - t_hull * 0.5) / ms
-		local leave_at = H.clamp(task.trigger - walk_in - 0.25, task.spawn - 9.0, task.spawn - 5.0)
-		-- Compute curved arc waypoint on x5+ so rear creeps flow around front creeps
-		if next_st >= 5 and (not task.arc_pt) and #members > 0 then
-			task.arc_pt = STK.arc_point(task.camp, tp, task.destination)
-		elseif next_st < 5 then
-			task.arc_pt = nil
-		end
+		table.sort(pack, function(a, b)
+			return dist(statsByHandle[a.ref].origin, j.wait) < dist(statsByHandle[b.ref].origin, j.wait)
+		end)
+		local points = j.via and { j.via, j.out } or { j.out }
+		return calculateCamp(j.c, j.wait, points, s.speed, N.GetTurnRate(s.u), s.r,
+			lib:GetCurrentVisionRange(s.u), pack, statsByHandle, attackSlows(s.u, pack[1].ref), map)
+	end
 
-		-- If it's time to pull AND neutrals exist AND we're within reasonable approach distance, send direct ATTACK_TARGET!
-		if clock >= 50 and #members > 0 and target and clock >= leave_at and H.dist2d(up, tp) <= atk_r + 650 then
-			local sent = H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, tp, "stkhit" .. task.camp_id, 0.65, target, true)
-			if sent then
-				task.target = target
-				task.phase = "aggro"
-				task.aggro_at = now
-				task.swing_t = nil
-				task.deadline = now + walk_in + delay + 0.65
-				task.known = STK.known_neutrals()
-				task.atk_sent = true
-				task.hit = false
-				S.stack_hits[idx] = nil
+	local function referenceWindow(s, j)
+		local t = STK.t
+		if not XHelpers or not XHelpers.XNPC or not XHelpers.XGridNav or not XHelpers.XNeutralCamps
+			or not XHelpers.xmath or not GridNav or not GridNav.CreateNpcMap or not GridNav.ReleaseNpcMap
+			or (STK.cache.retrySolver or 0) > t then return nil end
+		local pack, ignore = {}, { s.u, STK.hero }
+		for _, v in ipairs(STK.neutrals) do
+			if inside(j.c, v.p, 35) then
+				pack[#pack + 1] = { ref = v.u }
+				ignore[#ignore + 1] = v.u
 			end
-			return
 		end
-		-- Otherwise move to outside wait_pos and hold quietly outside spawn box
-		if arrival > 0 then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.stage, "stkstg" .. task.camp_id, 0.9, nil, force_cmd)
-			return
+		if #pack == 0 then return nil end
+		local map = read(GridNav.CreateNpcMap, ignore, true)
+		if not map then return nil end
+		local ok, res = pcall(runCalculation, s, j, pack, map)
+		local freed, why = pcall(GridNav.ReleaseNpcMap, map)
+		if not freed then report(why) end
+		if not ok then
+			STK.cache.retrySolver = t + 15
+			report("fallback to GridNav: " .. tostring(res))
+			return nil
 		end
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.stage, "stkhold" .. task.camp_id, 2.0, nil, force_cmd)
-		return
+		if res and res.can_stack == false then return false end
+		if res and finite(res.stack_min) and finite(res.stack_max) and res.stack_min < res.stack_max
+			and res.stack_min > 35 and res.stack_max < 60 then
+			return j.minute - 60 + res.stack_min - res.neutrals_attack_before_move_time_min,
+				j.minute - 60 + res.stack_max - res.neutrals_attack_before_move_time_max
+		end
+		return nil
 	end
 
-	if task.phase == "aggro" then
-		-- Safety cutoff so a bodyblocked creep never stays inside the box at X:00
-		if (not (task.target and H.alive_npc(task.target))) or clock >= task.spawn - 2.2 then
-			task.phase = "drag"
-			task.drag_sent = true
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.7, nil, true)
-			return
+	local function window(s, j, force)
+		local t = STK.t
+		if not force and j.calcAt and t < j.calcAt then return j.impact end
+		local c = j.c
+		local back, exit, n = math.huge, 0, 0
+		j.profile = timingKey(s, c)
+		local lower, upper = referenceWindow(s, j)
+		if lower == false then return nil end
+		if lower then
+			back, exit, n = j.minute - lower, j.minute - upper, 1
+		else
+			for _, v in ipairs(STK.neutrals) do
+				if inside(c, v.p, 35) then
+					local hull = (N.GetHullRadius and read(N.GetHullRadius, v.u)) or 24
+					local edge, len = travel(c, v.p, j.via or j.out, 2 * hull)
+					if j.via then
+						local tail = walk(j.via, j.out, c.key, 75)
+						if not tail or not edge then return nil end
+						len = len + tail
+					end
+					if not edge then return nil end
+					n = n + 1
+					local speed = read(N.GetMoveSpeed, v.u) or 0
+					if speed <= 0 then speed = 300 end
+					local r = read(N.GetTrueAttackRange, v.u) or 0
+					if r <= 0 then r = range(v.u) end
+					local attackDelay = 0
+					local gap = min(s.r, dist(j.wait, v.p))
+					if r >= max(280, gap) and read(N.IsRanged, v.u) then
+						local cycle = (N.GetSecondsPerAttack and read(N.GetSecondsPerAttack, v.u, false)) or 1.3
+						local swing = anim(v.u)
+						local lib = XHelpers and XHelpers.XNPC
+						local tail = read(N.GetAttackBackswingTime, v.u) or (lib and read(lib.GetAttackBackswingTime, lib, v.u))
+						attackDelay = min(1.7, max(swing, (tail and (swing + tail)) or cycle or 1.3))
+					end
+					local turn = min(0.4, (N.GetTimeToFacePosition and read(N.GetTimeToFacePosition, v.u, j.out)) or 0.12)
+					local guard = XHelpers and XHelpers.XNeutralCamps
+					local loss = guard and guard.GuardLossAggroDelay
+					if type(loss) ~= "number" or loss <= 0 then loss = 5 end
+					local furthest = min(len - max(0, r - 50), loss * speed)
+					if furthest < edge + 1.5 * hull then return nil end
+					local chase = min(loss, furthest / speed)
+					local returnTime = max(loss, chase + attackDelay) + (furthest - edge) / speed + turn
+					back = min(back, returnTime)
+					exit = max(exit, edge / speed + turn + attackDelay)
+				end
+			end
 		end
-		local ph = S.stack_hits[idx]
-		if ph and ph.at >= (task.aggro_at or 0) - 0.05 then task.hit = true end
-		-- Start swing timer ONLY once the unit actually reaches attack range or begins attacking!
-		-- (Otherwise a melee creep walking in from outside the box would abort before hitting!)
-		local in_swing_range = H.dist2d(up, Entity.GetAbsOrigin(task.target)) <= STK.atk_range(u) + STK.hull(task.target) + 55
-		local is_atk = (NPC.IsAttacking and NPC.IsAttacking(u)) == true
-		if (not task.swing_t) and (is_atk or in_swing_range) then
-			task.swing_t = now
+		if n == 0 then
+			-- Unknown in fog: reserve and approach, never blindly attack this estimate
+			j.impact, j.latest, j.calcAt = j.minute - 5.5, j.minute - 3.3, t + 0.21
+			j.earliest = j.minute - 7.0
+			j.known = false
+			return j.impact
 		end
-		local ap = STK.attack_point(u)
-		local swing_done = task.swing_t and (now - task.swing_t >= ap + 0.14) and (not is_atk)
-		local melee_fallback = task.swing_t and (not STK.is_ranged(u)) and (now - task.swing_t >= ap + 0.25)
-		local done = task.hit or swing_done or melee_fallback or now >= task.deadline
-		if done then
-			task.phase = "drag"
-			task.arc_done = false
-			local drag_pt = (task.arc_pt and not task.arc_done) and task.arc_pt or task.destination
-			task.drag_sent = true
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, drag_pt, "stkdrag" .. task.camp_id, 0.7, nil, true)
-		end
-		return
+		j.solver = lower and "XGridNav" or "GridNav"
+		local earliest = j.minute - back
+		local latest = j.minute - exit - 0.18 - max(0, n - 3) * 0.10 - min(0.28, ping() + 0.04)
+		local weight = s.melee and 0.1 or 0.35
+		local reaction = s.melee and 0.25 or 0
+		local lo, hi = earliest - reaction, latest - reaction
+		if hi <= lo + 0.12 then return nil end
+		local aim = lo + (hi - lo) * weight + (s.melee and 0 or 0.30)
+		local bias = (STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
+		j.earliest, j.latest = lo, hi
+		j.impact = max(lo + 0.06, min(hi - 0.06, j.fixed or (aim + bias)))
+		j.calcAt, j.known = t + 0.48, true
+		return j.impact
 	end
 
-	-- phase == "drag": steer along x5+ arc waypoint if present, then straight to exit and hold until spawn confirms
-	if task.arc_pt and not task.arc_done then
-		if H.dist2d(up, task.arc_pt) <= 150 or clock >= task.spawn - 3.2 then
-			task.arc_done = true
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.7, nil, true)
+	local function reference(s, c, minute, first)
+		local r = c.route
+		if not r then return nil end
+		local out = ground(r[5], r[6], c.mid.z)
+		if inside(c, out, 150) or not clearCamps(c.p, out, c.key, 115) then return nil end
+		for i = first, 7, 4 do
+			local wait = ground(r[i], r[i + 1], c.mid.z)
+			local len = pathLen(s.p, wait)
+			if len and clearCamps(wait, wait, c.key, 95) and walk(wait, out, c.key, 115)
+				and walk(c.p, out, c.key, 95) then
+				local reach = dist(wait, c.p)
+				if STK.t + len / s.speed + max(0, reach - s.r) / s.speed + flight(s, min(reach, s.r)) + 0.35 <= minute - 3.2 then
+					return { c = c, wait = wait, out = out, minute = minute, preset = i, length = len }
+				end
+			end
+		end
+		return nil
+	end
+
+	local function evaluateRoute(s, c, best)
+		local t = STK.t
+		local len = best.length
+		local pull = window(s, best, true)
+		if not pull then return nil, best.preset end
+		local creep = getMob(c, best.wait)
+		local reach = dist(best.wait, creep and creep.p or c.p)
+		local point = anim(s.u) + ping() + 0.15
+		best.impact = pull
+		best.start = pull - max(0, reach - s.r) / s.speed - point - 0.12 - flight(s, min(s.r, reach))
+		best.lastProgress = t
+		best.left = len
+		best.tag = c.tag
+		local eta = t + len / s.speed + max(0, reach - s.r + 25) / s.speed + point + flight(s, min(s.r, reach))
+		if eta > best.latest - 0.09 then return nil, best.preset end
+		best.slack = best.latest - eta
+		return best
+	end
+
+	local function candidate(s, c, minute, first)
+		local best = reference(s, c, minute, first)
+		if best then return evaluateRoute(s, c, best) end
+		local options = {}
+		local home = STK.home or H.fountain(STK.team)
+		for i = 0, 11 do
+			local a = i * math.pi / 6
+			local x, y = math.cos(a), math.sin(a)
+			local edge = min((c.hi.x - c.lo.x) / max(0.001, 2 * abs(x)), (c.hi.y - c.lo.y) / max(0.001, 2 * abs(y)))
+			local function at(rad) return ground(c.mid.x + x * rad, c.mid.y + y * rad, c.mid.z) end
+			local wait = at(edge + 140)
+			if corridor(c.p, wait, c.key, 145) then
+				for _, extra in ipairs({ 940, 760, 610, 485 }) do
+					local out = at(edge + extra)
+					if corridor(wait, out, c.key, 145) and clearCamps(c.p, out, c.key, 145) then
+						local value = dist(s.p, wait) + edge * 1.6 + dist(home, out) * 0.1 + (940 - extra) * 1.8
+						for _, v in ipairs(STK.neutrals) do
+							if inside(c, v.p, 60) and not clearCamps(v.p, out, c.key, 145) then
+								value = math.huge
+								break
+							end
+						end
+						if value < math.huge then
+							options[#options + 1] = { c = c, wait = wait, out = out, minute = minute, cost = value, ray = i }
+						end
+						break
+					end
+				end
+			end
+		end
+		table.sort(options, function(a, b)
+			if a.cost == b.cost then return a.ray < b.ray end
+			return a.cost < b.cost
+		end)
+		for i = 1, min(#options, 6) do
+			local option = options[i]
+			option.length = pathLen(s.p, option.wait)
+			if option.length then
+				local job = evaluateRoute(s, c, option)
+				if job then return job end
+			end
+		end
+		return nil
+	end
+
+	local function plan(s, c, minute)
+		local first = 3
+		repeat
+			local job, rejected = candidate(s, c, minute, first)
+			if job or not rejected then return job end
+			first = rejected + 4
+		until first > 11
+		return nil
+	end
+
+	local function inReach(p, c, speed, rangeHint, seconds)
+		local d = dist(p, c.p)
+		return d <= 9000 and max(0, d - rangeHint - 240) / max(1, speed) < seconds
+	end
+
+	local function tryPair(s, one, two, r, index)
+		local c = one.c
+		local wait = ground(r[index], r[index + 1], c.p.z)
+		local out = ground(r[5], r[6], c.p.z)
+		local a, da = getMob(c, wait)
+		local b, db = getMob(two, wait)
+		if not a or not b or da > s.r - 15 or inside(c, out, 150) or inside(two, out, 150) then return nil end
+		local q = step(wait, b.p, max(0, db - s.r + 35))
+		if not clearCamps(wait, q, c.key, 80) or inside(c, q, 80) or not walk(q, out, two.key, 85)
+			or not clearCamps(q, out, two.key, 85) or not safe(wait, out, true) then return nil end
+		local between = walk(wait, q, c.key, 75)
+		local length = pathLen(s.p, wait)
+		if not between or not length then return nil end
+		local j = { c = c, minute = one.minute, wait = wait, out = out, length = length, via = q }
+		local k = { c = two, minute = one.minute, wait = q, out = out, length = between }
+		if not evaluateRoute(s, c, j) or not evaluateRoute(s, two, k) or not j.known or not k.known
+			or j.latest - j.earliest < 0.5 or k.latest - k.earliest < 0.5 then return nil end
+		local firstLead = wind(s, a) + flight(s, da)
+		local nextLead = wind(s, b) + flight(s, dist(q, b.p))
+		local interval = max((N.GetSecondsPerAttack and read(N.GetSecondsPerAttack, s.u, false)) or 1.4,
+			wind(s, a) + between / s.speed + 0.15) + 0.15
+		local endAt = k.latest - nextLead - 0.16
+		local startAt = max(j.earliest - firstLead + 0.12, STK.t + length / s.speed + 0.15)
+		local lastAt = min(j.latest - firstLead - 0.15, endAt - interval)
+		if lastAt < startAt then return nil end
+		local hitAt = max(startAt, min(j.impact - firstLead, lastAt))
+		j.impact = hitAt + firstLead
+		k.impact = min(k.latest - 0.14, max(k.impact, hitAt + interval + nextLead))
+		j.fixed, k.fixed = j.impact, k.impact
+		j.start, k.start = hitAt - 0.16, k.impact - nextLead - 0.16
+		j.initial, k.initial = c.count, two.count
+		j.depart, j.second, j.tag = STK.t, k, c.tag .. " + " .. two.tag
+		return j
+	end
+
+	local function upgradePairs(minute)
+		local slots = {}
+		for _, c in ipairs(STK.camps) do
+			if c.slot then slots[c.slot] = c end
+		end
+		for _, r in ipairs(pairsOfCamps) do
+			local c, two = slots[r[1]], slots[r[2]]
+			local s = c and STK.states[STK.booked[c.key]]
+			local j = s and s.job
+			if j and j.minute == minute and j.c == c and not j.second and not j.previous
+				and not j.sentAt and not s.melee and two and not STK.booked[two.key]
+				and (STK.skip[two.key] or 0) <= STK.t and not near(two.p, STK.foes, 850) and dist(s.p, two.p) <= 3000 then
+				local pair = tryPair(s, j, two, r, 3)
+				if not pair and r[7] then pair = tryPair(s, j, two, r, 7) end
+				if pair then
+					s.job = pair
+					STK.booked[two.key] = s.k
+				end
+			end
+		end
+	end
+
+	local function schedule(units)
+		local t = STK.t
+		local booked = {}
+		STK.booked = booked
+		local sec = t % 60
+		local minute = math.max(120, (math.floor(t / 60) + 1) * 60)
+		local cache = STK.cache
+
+		for _, s in ipairs(units) do
+			local j = s.job
+			if j then
+				local c = cache.camps[j.c.key]
+				if c then j.c = c end
+				if t >= j.minute or not s.free then
+					release(s)
+				elseif not c then
+					release(s)
+					if j.sentAt then hold(s, "ОТМЕНА", false) end
+				elseif not j.shot and not j.flee and (near(c.p, STK.foes, 780) or not safe(s.p, j.wait, true)) then
+					release(s, 1)
+					if j.sentAt then hold(s, "ПАУЗА", false) end
+				else
+					booked[c.key] = s.k
+					if j.previous then booked[j.previous] = s.k end
+					if j.second then
+						local other = cache.camps[j.second.c.key]
+						if other and not near(other.p, STK.foes, 850) and (not other.clear or getMob(other, other.p)) then
+							j.second.c, booked[other.key] = other, s.k
+						else
+							j.second, j.fixed, j.via, j.tag, j.calcAt = nil, nil, nil, c.tag, nil
+						end
+					end
+				end
+			end
+		end
+
+		-- Chen Pro adaptation: user explicitly assigns Stack mode, so start heading to wait point
+		-- at ANY second <= 55.5 instead of waiting for Fade Stacker's departureSecond=47 slider.
+		if sec > 55.5 or t < STK.brainTick then return end
+		STK.brainTick = t + (sec < 43 and 0.45 or 0.18)
+
+		local pool, visible = {}, {}
+		for _, s in ipairs(units) do
+			if s.free and not s.job then
+				local row = { s = s, choices = {} }
+				s.search = "НЕТ В РАДИУСЕ"
+				for _, c in ipairs(STK.camps) do
+					local d = dist(s.p, c.p)
+					if not booked[c.key] and d <= 9000 and #row.choices == 0 then
+						s.search = near(c.p, STK.foes, 850) and "ВРАГ У КЕМПА" or c.clear and "КЕМП ПУСТ" or "НЕТ ПУТИ / ВРЕМЕНИ"
+					end
+					if not booked[c.key] and (STK.skip[c.key] or 0) <= t
+						and inReach(s.p, c, s.speed, s.r, max(4.5, 57 - sec))
+						and not near(c.p, STK.foes, 850) and safe(s.p, c.p, true) then
+						if visible[c.key] == nil then visible[c.key] = getMob(c, c.p) or false end
+						if not c.clear or visible[c.key] then
+							local cost = d / s.speed + (visible[c.key] and -1 or 0)
+							if c.route then
+								local wait = { x = c.route[3], y = c.route[4] }
+								cost = cost + 0.6 * (dist(s.p, wait) - d) / s.speed + max(0, dist(wait, c.p) - s.r) / s.speed
+							end
+							row.choices[#row.choices + 1] = { c = c, cost = cost }
+						end
+					end
+				end
+				if #row.choices > 0 then
+					s.search = "НЕТ ПУТИ / ВРЕМЕНИ"
+					table.sort(row.choices, function(a, b)
+						if a.cost == b.cost then return a.c.key < b.c.key end
+						return a.cost < b.cost
+					end)
+					pool[#pool + 1] = row
+				end
+			end
+		end
+
+		table.sort(pool, function(a, b)
+			if #a.choices ~= #b.choices then return #a.choices < #b.choices end
+			if a.choices[1].cost ~= b.choices[1].cost then return a.choices[1].cost < b.choices[1].cost end
+			return a.s.k < b.s.k
+		end)
+
+		-- Augmenting paths let a flexible unit yield a camp to one with no other route
+		local owner = {}
+		local budget = 4
+		local function match(row, seen)
+			if seen[row] then return false end
+			seen[row] = true
+			for pass = 1, 2 do
+				for _, choice in ipairs(row.choices) do
+					local k = choice.c.key
+					local prior = owner[k]
+					if (pass == 1 and not prior) or (pass == 2 and prior and not seen[prior]) then
+						local edge = row.s.k .. "/" .. k
+						if choice.job == nil and budget > 0 and (STK.attempts[edge] or 0) <= t then
+							budget = budget - 1
+							choice.job = plan(row.s, choice.c, minute) or false
+							if not choice.job then
+								STK.attempts[edge] = t + (sec < 46 and 1.25 or 0.38)
+							end
+						end
+						if choice.job and (not prior or match(prior, seen)) then
+							row.job = choice.job
+							owner[k] = row
+							return true
+						end
+					end
+				end
+			end
+			return false
+		end
+
+		for _, row in ipairs(pool) do
+			if budget == 0 then break end
+			match(row, {})
+		end
+		for key, row in pairs(owner) do
+			row.s.job = row.job
+			local j = row.job
+			j.depart, j.initial = t, j.c.count
+			row.s.search, row.s.text = nil, nil
+			row.s.sent, row.s.order = t - 1, nil
+			booked[key] = row.s.k
+		end
+		if next(owner) then upgradePairs(minute) end
+	end
+
+	local function exitCamp(s, j)
+		local t = STK.t
+		local c = j.c
+		local f = (j.force_exit == true)
+		j.force_exit = false
+		if not inside(c, s.p, 190) and dist(s.p, j.out) < 75 and clearCamps(s.p, s.p, c.key, 110) then
+			return hold(s, (j.strike and "ВНЕ КЕМПА " or "БЕЗ АГРА ") .. j.tag, false)
+		end
+		if (not f) and j.recheck and t < j.recheck and safe(s.p, j.out, true) then
+			return move(s, j.out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, false)
+		end
+		j.recheck = t + 0.45
+		if not walk(s.p, j.out, c.key, 115) then
+			if j.blockedUntil and t < j.blockedUntil then
+				j.recheck = nil
+				return hold(s, "НЕТ ВЫХОДА " .. j.tag, false)
+			end
+			local best, score = nil, math.huge
+			for i = 0, 15 do
+				local angle = i * math.pi / 8
+				for _, r in ipairs({ 1040, 850, 680, 550 }) do
+					local q = ground(c.mid.x + r * math.cos(angle), c.mid.y + r * math.sin(angle), c.mid.z)
+					local value = dist(q, j.out) + dist(s.p, q) * 0.34
+					if value < score and not inside(c, q, 200) and clearCamps(c.p, q, c.key, 115)
+						and corridor(s.p, q, c.key, 115) then
+						best, score = q, value
+					end
+				end
+			end
+			if not best then
+				j.recheck, j.blockedUntil = nil, t + 0.25
+				return hold(s, "НЕТ ВЫХОДА " .. j.tag, false)
+			end
+			j.out = best
+		end
+		return move(s, j.out, (j.strike and "ВЫХОД " or "БЕЗ АГРА ") .. j.tag, true, f)
+	end
+
+	local function stackStep(s)
+		local t = STK.t
+		local j = s.job
+		local tag = " " .. (j.tag or "")
+		local shot = j.shot
+		local fm = (s.force_move == true)
+		s.force_move = false
+
+		if shot and not j.strike then
+			local target = STK.history[shot.k]
+			if target and ((s.melee and shot.swing and t >= shot.point)
+				or (target.hp < shot.hp and t >= shot.point)
+				or (N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u))) then
+				j.strike = true
+			elseif t < shot.timeout and t < (j.latest or j.minute) then
+				return label(s, "ЖДУ УДАР" .. tag)
+			elseif (j.tries or 0) < 2 and target and t + wind(s, target) + flight(s, dist(s.p, target.p)) < (j.latest or j.minute) then
+				j.shot, s.pending, s.ready = nil, nil, t
+			else
+				j.flee = true
+				j.force_exit = true
+			end
+		end
+
+		if j.strike and j.second and j.shot then
+			local k = j.second
+			local b = getMob(k.c, s.p)
+			local length = b and walk(s.p, k.wait, j.c.key, 70)
+			local eta = length and max(s.ready, t + length / s.speed) + wind(s, b) + flight(s, dist(k.wait, b.p))
+			if eta and eta <= k.latest - 0.06 and safe(k.wait, k.out, true) and not near(k.c.p, STK.foes, 850) then
+				k.previous, k.depart, k.sentAt = j.c.key, j.depart, j.sentAt
+				k.lastProgress, k.left, k.calcAt = t, length, nil
+				s.job, s.order, s.pending, s.sent = k, nil, nil, t - 1
+				if length > 45 then return move(s, k.wait, "ВТОРОЙ " .. k.tag, true, true) end
+				return label(s, "ВТОРОЙ " .. k.tag)
+			end
+			STK.booked[k.c.key], j.second, j.tag = nil, nil, j.c.tag
+		end
+
+		if j.second and (j.flee or (j.strike and not j.shot) or t > (j.latest or j.minute)) then
+			STK.booked[j.second.c.key], j.second, j.tag = nil, nil, j.c.tag
+		end
+
+		if j.strike or j.flee or t > min(j.latest or j.minute, j.minute - 1.6) then
+			if not j.flee then j.force_exit = true end
+			j.flee = true
+			return exitCamp(s, j)
+		end
+
+		if not safe(j.wait, j.out, true) then
+			release(s, 2)
+			return hold(s, "СМЕНА КЕМПА", false)
+		end
+
+		local left = dist(s.p, j.wait)
+		local v, d = getMob(j.c, s.p)
+		if j.focus then
+			local prev = STK.history[j.focus]
+			if prev and inside(j.c, prev.p, 55) and dist(s.p, prev.p) <= d + 65 then
+				v, d = prev, dist(s.p, prev.p)
+			end
+		end
+		if v and j.focus ~= v.k then
+			j.focus, j.calcAt, j.approach = v.k, nil, false
+		end
+		if v and not j.shot and (not j.approach or not j.known) then
+			local reach = dist(j.wait, v.p)
+			if not window(s, j, not j.known) then
+				if j.previous then
+					j.flee, j.force_exit = true, true
+					return exitCamp(s, j)
+				end
+				local alternate = plan(s, j.c, j.minute)
+				if alternate then
+					if j.second then STK.booked[j.second.c.key] = nil end
+					alternate.depart, alternate.initial, alternate.sentAt = j.depart, j.initial, j.sentAt
+					s.job, s.order, s.sent = alternate, nil, t - 1
+					return move(s, alternate.wait, "ДРУГОЙ ВЫХОД " .. j.tag, true, true)
+				end
+				STK.attempts[s.k .. "/" .. j.c.key] = t + 0.65
+				release(s)
+				return hold(s, "НЕТ ОКНА" .. tag, false)
+			end
+			j.start = j.impact - max(0, reach - s.r + 30) / s.speed - wind(s, v) - flight(s, min(s.r, reach)) - 0.14
+		end
+		if v and not j.approach and left > 55 and t < (j.start or j.minute) and t >= (j.routeCheck or 0) then
+			j.routeCheck = t + 0.35
+			local remaining = pathLen(s.p, j.wait)
+			if not remaining or t + remaining / s.speed > j.start + 0.12 then
+				local direct = max(0, d - s.r + 30) / s.speed + wind(s, v) + flight(s, min(s.r, d))
+				if t + direct >= j.impact - 0.25 then j.approach = true end
+			end
+		end
+		if not v and not j.known and not j.scouted and not j.c.clear and left < 65 and t < (j.start or j.minute) then
+			local lib = XHelpers and XHelpers.XNPC
+			local sight = (lib and read(lib.GetCurrentVisionRange, lib, s.u)) or read(N.GetCurrentVisionRange, s.u) or 600
+			local gap = dist(s.p, j.c.p)
+			local goal = max(330, min(480, sight - 100))
+			if gap > goal + 65 then
+				local scout = step(s.p, j.c.p, gap - goal)
+				if walk(s.p, scout, j.c.key, 75) then
+					j.wait, j.scouted, j.left, j.lastProgress = scout, true, gap - goal, t
+					return move(s, scout, "РАЗВЕДКА" .. tag, true, true)
+				end
+			end
+		end
+		if t < (j.start or j.minute) and not j.approach then
+			if left > 55 then
+				if left < (j.left or math.huge) - 45 or (j.anchor and dist(s.p, j.anchor) > 90) then
+					j.left, j.lastProgress, j.anchor = left, t, s.p
+				elseif not j.anchor then
+					j.anchor = s.p
+				end
+				if t - (j.lastProgress or t) > 2.5 then
+					STK.attempts[s.k .. "/" .. j.c.key] = t + 4
+					release(s)
+					return hold(s, "ПЕРЕСТРОЕНИЕ", false)
+				end
+				return move(s, j.wait, "К ЛАГЕРЮ" .. tag, true, fm)
+			end
+			j.lastProgress = t
+			if not v and t < j.start - 2 then
+				j.emptySince = j.emptySince or t
+				if t - j.emptySince > 0.8 and dist(s.p, j.c.p) < 600 and j.c.clear then
+					release(s, max(4, j.minute - t))
+					return hold(s, "ПУСТО" .. tag, false)
+				end
+			else
+				j.emptySince = nil
+			end
+			return hold(s, "СТАК" .. tag .. " · " .. math.ceil(j.start - t) .. " С", false)
+		end
+		if not v then
+			j.noSight = j.noSight or t
+			if dist(s.p, j.c.p) > 250 then
+				return move(s, step(s.p, j.c.p, dist(s.p, j.c.p) - 210), "РАЗВЕДКА" .. tag, true, fm)
+			end
+			if t - j.noSight < 0.35 and t + 0.6 < (j.latest or j.minute) then return hold(s, "ОБЗОР" .. tag, false) end
+			j.flee, j.force_exit = true, true
+			return exitCamp(s, j)
+		end
+		j.noSight = nil
+		j.approach = true
+		if d > s.r + 5 then
+			if t + max(0, d - s.r) / s.speed + wind(s, v) + flight(s, s.r) > (j.latest or j.minute) then
+				j.flee, j.force_exit = true, true
+				return exitCamp(s, j)
+			end
+			local q = step(s.p, v.p, max(0, d - s.r + 30))
+			if not walk(s.p, q, j.c.key, 70) then
+				release(s, 1)
+				return hold(s, "ПУТЬ ЗАКРЫТ" .. tag, false)
+			end
+			return move(s, q, "ПОДХОД" .. tag, true, fm)
+		end
+		local lead = wind(s, v) + flight(s, d)
+		if t + lead > (j.latest or j.minute) or t + lead > j.minute - 1.45 then
+			j.flee, j.force_exit = true, true
+			return exitCamp(s, j)
+		end
+		local due = j.impact - lead - 0.025
+		if t < max(s.ready, due) then
+			if not s.melee and s.order == "move" and s.dest and max(s.ready, due) - t < 0.24
+				and dist(s.dest, v.p) < s.r + 10 and dist(s.dest, v.p) > s.r - 85 then
+				return label(s, "СТАК • ЖДУ" .. tag)
+			end
+			return hold(s, "СТАК • ЖДУ" .. tag, false)
+		end
+		if hit(s, v, "АГР" .. tag) then
+			report(string.format("%s id=%d %s %.2f..%.2f hit %.2f flight %.2f",
+				j.tag, s.k, j.solver or "?", (j.earliest or t) % 60, (j.latest or t) % 60, j.impact % 60, flight(s, d)))
+			j.pack = {}
+			for _, mob in ipairs(STK.neutrals) do
+				if inside(j.c, mob.p, 55) then j.pack[mob.k] = { origin = mob.p, name = read(N.GetUnitName, mob.u) } end
+			end
+			j.tries = (j.tries or 0) + 1
+			j.shot = { k = v.k, hp = v.hp, point = t + wind(s, v), timeout = t + wind(s, v) + 0.55 }
+		else
+			label(s, "ЖДУ ЦЕЛЬ" .. tag)
+		end
+	end
+
+	local function runUnit(s)
+		local t = STK.t
+		if not s then return end
+		-- Single-force safe flee if critically low HP (no order spam!)
+		if s.reason == "МАЛО HP" then
+			if s.job then release(s) end
+			local first_flee = not s.flee_sent
+			s.flee_sent = true
+			H.order_one(s.u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(STK.team), "stkflee", 1.2, nil, first_flee)
 			return
 		end
-		local df = (not task.drag_sent)
-		task.drag_sent = true
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.arc_pt, "stkarc" .. task.camp_id, 0.8, nil, df)
-		return
+		s.flee_sent = false
+		local j = s.job
+		if not j or not s.free then return end
+		if j.shot and not j.strike and s.melee and read(N.IsAttacking, s.u) then
+			local v = N.GetAttackTarget and read(N.GetAttackTarget, s.u)
+			if not v or read(id_fn, v) == j.shot.k then j.shot.swing = true end
+		end
+		if not j.shot and not j.flee and t >= j.minute - 9 and N.GetAttackTarget and dist(s.p, j.c.p) < 1100 then
+			for _, mob in ipairs(STK.neutrals) do
+				if inside(j.c, mob.p, 75) and same(read(N.GetAttackTarget, mob.u), s.u) then
+					j.strike, j.pack = true, {}
+					for _, v in ipairs(STK.neutrals) do
+						if inside(j.c, v.p, 75) then j.pack[v.k] = { origin = v.p, name = read(N.GetUnitName, v.u) } end
+					end
+					break
+				end
+			end
+		end
+		if j.shot and not j.strike and j.pack and N.GetAttackTarget then
+			for k in pairs(j.pack) do
+				local mob = STK.history[k]
+				if mob and same(read(N.GetAttackTarget, mob.u), s.u) then
+					j.strike, s.pending, s.lock = true, nil, t
+					break
+				end
+			end
+		end
+		if t >= s.lock then
+			stackStep(s)
+		end
+		if s.job and s.job.strike and not s.job.recorded then
+			local rj = s.job
+			rj.recorded = true
+			STK.results[rj.c.key] = {
+				minute = rj.minute,
+				before = rj.initial,
+				profile = rj.profile,
+				pack = rj.pack or {},
+				c = rj.c,
+				impact = rj.impact,
+				unit = s.k,
+			}
+		end
+		mirrorUnit(s)
 	end
-	if H.dist2d(up, task.destination) > STK.stop then
-		local df = (not task.drag_sent)
-		task.drag_sent = true
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, task.destination, "stkdrag" .. task.camp_id, 0.8, nil, df)
-	else
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, task.destination, "stkdone" .. task.camp_id, 2.0, nil, false)
+
+	-- Self-learning strictly from the original visible pack
+	local function observe()
+		local t = STK.t
+		for _, r in pairs(STK.results) do
+			if t >= r.minute - 8 and t < r.minute and not r.checked then
+				local c = r.c
+				if near(c.p, STK.foes, 850) then r.cancelled = true end
+				for k, p in pairs(r.pack) do
+					local v = STK.history[k]
+					if v and read(N.GetUnitName, v.u) == p.name then
+						local d = dist(v.p, p.origin)
+						local pad = max(12, read(N.GetHullRadius, v.u) or 24)
+						local within = inside(c, v.p, pad)
+						if not within then p.outside = t end
+						if p.outside and within and not p.reentry and (p.peak or 0) > d + 35 then p.reentry = t end
+						if p.last and t > p.last and t - p.last < 0.40 then
+							p.speed = (d - p.d) / (t - p.last)
+						else
+							p.speed = nil
+						end
+						p.last, p.d, p.within, p.peak = t, d, within, max(d, p.peak or 0)
+					end
+				end
+			end
+		end
+	end
+
+	local function learn(r)
+		if r.cancelled or not r.profile or r.confirmed then return end
+		local early, late = 0, 0
+		for _, p in pairs(r.pack) do
+			if p.last and r.minute - p.last < 0.22 and p.within then
+				if p.reentry then
+					early = max(early, r.minute - p.reentry + 0.28)
+				elseif not p.outside and p.d > 65 and p.speed and p.speed > 45 then
+					local c = r.c
+					local v = p.origin
+					local edge = min(v.x - c.lo.x, c.hi.x - v.x, v.y - c.lo.y, c.hi.y - v.y)
+					late = max(late, 0.32 + max(0, edge - p.d) / max(100, p.speed))
+				end
+			end
+		end
+		if (early > 0) == (late > 0) then return end
+		local correction = early > 0 and min(1.5, early) or -min(1.25, late)
+		local bias = max(-2.2, min(2.2, (STK.cache.tuning[r.profile] or 0) + correction))
+		STK.cache.tuning[r.profile] = bias
+		report(string.format("learn %s %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, bias))
+	end
+
+	local function verify()
+		local t = STK.t
+		local total, confirmed, changed = 0, 0, false
+		for k, r in pairs(STK.results) do
+			if t >= r.minute + 0.30 and not r.checked then
+				local c = STK.cache.camps[k]
+				if r.event or (c and r.before and c.count > r.before) then
+					r.checked, r.confirmed, changed = true, true, true
+					if c then STK.camp_stacks[c.number] = max(c.count or 0, (STK.camp_stacks[c.number] or 0) + 1) end
+				elseif t >= r.minute + 3.4 then
+					learn(r)
+					r.checked, changed = true, true
+				end
+			end
+			if t > r.minute + 8 then
+				STK.results[k] = nil
+			else
+				total = total + 1
+				if r.confirmed then confirmed = confirmed + 1 end
+			end
+		end
+		if changed then
+			report(string.format("verified %d/%d", confirmed, total))
+		end
+	end
+
+	function STK.reset(keep_tuning)
+		local old_tuning = (keep_tuning and STK.cache and STK.cache.tuning) or {}
+		local old_ids = (keep_tuning and STK.cache and STK.cache.ids) or {}
+		local old_next = (keep_tuning and STK.cache and STK.cache.nextId) or #routes
+		STK.states, STK.history, STK.results = {}, {}, {}
+		STK.booked, STK.skip, STK.attempts = {}, {}, {}
+		STK.foes, STK.towers, STK.neutrals = {}, {}, {}
+		STK.tasks = {}
+		STK.brainTick = 0
+		STK.last_tick = -100
+		if not keep_tuning then
+			STK.camps = {}
+			STK.camp_stacks = {}
+			STK.refresh = -100
+			STK.t, STK.hero, STK.player, STK.pid, STK.home, STK.team = nil, nil, nil, nil, nil, nil
+		end
+		STK.cache = {
+			camps = (keep_tuning and STK.cache and STK.cache.camps) or {},
+			tuning = old_tuning,
+			ids = old_ids,
+			nextId = old_next,
+		}
+	end
+
+	function STK.on_game_end()
+		STK.reset(false)
+	end
+
+	function STK.clear_unit(u_idx)
+		local s = STK.states[u_idx]
+		if s then
+			discard(s)
+			STK.states[u_idx] = nil
+		end
+		STK.tasks[u_idx] = nil
+		S.unit_camp[u_idx] = nil
+		S.stack_st[u_idx] = nil
+	end
+
+	function STK.on_projectile(p)
+		if not STK.t or not next(STK.booked) or not p or not p.source or not p.target or not p.isAttack then return end
+		local tid = read(id_fn, p.target)
+		local sid = read(id_fn, p.source)
+		local recipient = tid and STK.states[tid]
+		local j = recipient and recipient.job
+		if j and j.shot and j.shot.k == sid then
+			j.strike = true
+			recipient.pending = nil
+			recipient.lock = clock() + 0.035
+		end
+		local s = sid and STK.states[sid]
+		if not s or not s.pending or s.pending.target ~= tid then return end
+		local now = clock()
+		if now < s.pending.at or now > s.pending.timeout + 0.15 then return end
+		if s.job and s.job.shot and s.job.shot.k == s.pending.target then s.job.strike = true end
+		s.lock = now + 0.035
+		s.ready = max(s.ready, now + max(0.12, s.pending.period - s.pending.point))
+		s.pending = nil
+	end
+
+	function STK.on_entity_hurt(e)
+		if not STK.t or not next(STK.booked) or not e or not e.source or not e.target then return end
+		local function confirm(u, v, own)
+			local uid = read(id_fn, u)
+			local vid = read(id_fn, v)
+			local s = uid and STK.states[uid]
+			local j = s and s.job
+			if j and j.shot and j.shot.k == vid and (not own or s.melee) then
+				j.strike, s.lock, s.pending = true, clock() + 0.025, nil
+			end
+		end
+		confirm(e.source, e.target, true)
+		confirm(e.target, e.source, false)
+	end
+
+	function STK.on_unit_animation(e)
+		if not STK.t or not next(STK.booked) or not e or not e.unit or not (e.sequenceName or ""):find("attack", 1, true) then return end
+		local uid = read(id_fn, e.unit)
+		local s = uid and STK.states[uid]
+		if s and s.job and s.job.shot and s.melee then
+			local shot = s.job.shot
+			shot.swing = true
+			shot.point = max(shot.point, clock() + max(0.035, min(1.5, e.castpoint or anim(s.u))))
+			shot.timeout = shot.point + 0.45
+			s.lock = shot.point
+		elseif N.GetAttackTarget and uid and STK.history[uid] then
+			local v = read(N.GetAttackTarget, e.unit)
+			local vid = v and read(id_fn, v)
+			local victim = vid and STK.states[vid]
+			local j = victim and victim.job
+			if j and j.shot and j.shot.k == uid then
+				j.strike, victim.lock, victim.pending = true, clock() + 0.025, nil
+			end
+		end
+	end
+
+	function STK.on_stack_success(camp)
+		if not camp or not STK.t or not next(STK.results) then return end
+		local function location()
+			if camp.position then return camp:position() end
+			if camp.position_ then return camp.position_ end
+			if camp.position_string then
+				local x, y = camp:position_string():match("Vector%( *([%d%.%-]+), *([%d%.%-]+)")
+				if x and y then return Vector(tonumber(x), tonumber(y), 0) end
+			end
+		end
+		local p = read(location) or read(pos_fn, camp)
+		if not p then return end
+		local now_c = clock()
+		for _, r in pairs(STK.results) do
+			if not r.checked and abs(now_c - r.minute) < 3.5 and dist(p, r.c.spawn) < 80 then
+				r.event = true
+			end
+		end
+	end
+
+	function STK.on_entity_killed(e)
+		local k = e and e.target and read(id_fn, e.target)
+		if not k then return end
+		local s = STK.states[k]
+		if s and same(e.target, s.u) then
+			discard(s)
+			STK.states[k] = nil
+			STK.brainTick = 0
+		end
+		STK.history[k] = nil
+		if STK.cache.entities then STK.cache.entities[k] = nil end
+	end
+
+	function STK.on_entity_destroy(u)
+		if not u or not STK.t then return end
+		local k = read(id_fn, u)
+		if k and (STK.states[k] or STK.history[k]) then
+			STK.on_entity_killed({ target = u })
+		end
+	end
+
+	function STK.tick(me, stack_list, now, cur_min, force_ids)
+		if not me then return end
+		local t = clock()
+		if (STK.hero and not same(STK.hero, me)) or (STK.t and t < STK.t - 0.25) then
+			STK.reset(false)
+		end
+		STK.hero = me
+		STK.player = Players and Players.GetLocal and Players.GetLocal() or nil
+		STK.team = S.team or read(E.GetTeamNum, me)
+		STK.pid = S.pid or (Hero.GetPlayerID and read(Hero.GetPlayerID, me)) or 0
+		STK.home = H.fountain(STK.team)
+		STK.t = t
+
+		local sec = t % 60
+		local minute = math.max(120, (math.floor(t / 60) + 1) * 60)
+		local first = (STK.cache.cycle ~= minute)
+		if first then
+			for _, s in pairs(STK.states) do s.search = nil end
+			STK.cache.cycle, STK.cache.scanAt, STK.refresh = minute, -1, -1
+			STK.skip, STK.attempts = {}, {}
+			STK.cache.verifyAt = minute + 0.32
+			STK.brainTick = 0
+		end
+		if STK.cache.verifyAt and t >= STK.cache.verifyAt then
+			STK.refresh, STK.cache.verifyAt = -1, nil
+			if next(STK.results) and sec < 3 then STK.cache.verifyAt = t + 0.65 end
+		end
+
+		local ok_c, err_c = pcall(scanCamps)
+		if not ok_c then report(err_c) end
+		verify()
+
+		if (not stack_list) or #stack_list == 0 then
+			for k, old in pairs(STK.states) do discard(old); STK.states[k] = nil end
+			return
+		end
+
+		local units = scanEnv(stack_list, force_ids)
+		observe()
+		schedule(units)
+		for _, s in ipairs(units) do
+			local ok_u, err_u = pcall(runUnit, s)
+			if not ok_u then
+				report(err_u)
+				release(s, 1)
+			end
+		end
+		STK.last_tick = t
 	end
 end
 
 function H.run_stack_unit(u, used, cur_min, force_cmd)
-	return STK.run_unit(u, used, cur_min, force_cmd)
+	local me = H.local_chen()
+	if not me or not u then return end
+	local f = nil
+	if force_cmd then f = { [H.idx(u)] = true } end
+	return STK.tick(me, { u }, H.now(), cur_min, f)
 end
 
 function H.run_farm_unit(me, u, used, now, cur_min)
@@ -5573,8 +6696,7 @@ function H.set_all_mode(mode)
 	S.unit_mode = {}
 	S.unit_camp = {}
 	S.stack_st = {}
-	STK.tasks = {}
-	STK.camp_stacks = {}
+	STK.reset(true)
 	S.flee_st = {}
 	S.int_chase = {}
 	S.sent = {}
@@ -5592,7 +6714,7 @@ function H.set_one_mode(u_idx, mode)
 	S.unit_mode[u_idx] = mode
 	S.unit_camp[u_idx] = nil
 	S.stack_st[u_idx] = nil
-	STK.tasks[u_idx] = nil
+	STK.clear_unit(u_idx)
 	S.flee_st[u_idx] = nil
 	S.int_chase[u_idx] = nil
 	S.sent[u_idx] = nil
@@ -5622,6 +6744,8 @@ function H.tick_creeps(me, now)
 	S.unit_claims = {}
 	local follow_list = {}
 	local auto_list = {}
+	local stack_list = {}
+	local stack_force = {}
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
 		local ic = S.int_chase[id]
@@ -5637,7 +6761,8 @@ function H.tick_creeps(me, now)
 			elseif um == "push_max" then
 				H.push_units(me, { u }, now, "max", fc)
 			elseif um == "stack" then
-				H.run_stack_unit(u, used_camps, cur_min, fc)
+				stack_list[#stack_list + 1] = u
+				if fc then stack_force[id] = true end
 			elseif um == "farm" then
 				H.run_farm_unit(me, u, used_camps, now, cur_min)
 			elseif um == "follow" then
@@ -5654,12 +6779,23 @@ function H.tick_creeps(me, now)
 		elseif S.mode == "push_max" then
 			S.active_target = H.push_units(me, auto_list, now, "max", false)
 		elseif S.mode == "stack" then
-			for _, u in ipairs(auto_list) do H.run_stack_unit(u, used_camps, cur_min, S.force_one[H.idx(u)] == true) end
+			for _, u in ipairs(auto_list) do
+				local aid = H.idx(u)
+				stack_list[#stack_list + 1] = u
+				if S.force_one[aid] == true then stack_force[aid] = true end
+			end
 		elseif S.mode == "farm" then
 			for _, u in ipairs(auto_list) do H.run_farm_unit(me, u, used_camps, now, cur_min) end
 		else
 			for _, u in ipairs(auto_list) do follow_list[#follow_list + 1] = u end
 		end
+	end
+	-- Run Fade Stacker engine once per tick across ALL stack-mode units (enables augmenting-path matching & double stacks)
+	if #stack_list > 0 then
+		STK.tick(me, stack_list, now, cur_min, stack_force)
+		if (dt % 60) >= 49 then S.tick_t = now + 0.04 end
+	elseif next(STK.states) then
+		STK.tick(me, {}, now, cur_min, nil)
 	end
 	-- Run Follow / Combat / Formation for explicit-Follow units + global-Follow units
 	if #follow_list == 0 then return end
@@ -6543,17 +7679,30 @@ function H.draw_world(me, scr, now)
 				local um = S.unit_mode[uid] or S.mode
 				local p1, v1 = Render.WorldToScreen(Entity.GetAbsOrigin(u))
 				if um == "stack" and cmp.stand_pos and cmp.pull_pos then
+					if cmp.corners and #cmp.corners == 4 then
+						for i = 1, 4 do
+							local c1, v_c1 = Render.WorldToScreen(cmp.corners[i])
+							local c2, v_c2 = Render.WorldToScreen(cmp.corners[i % 4 + 1])
+							if v_c1 and v_c2 then Render.Line(c1, c2, Color(135, 228, 255, 110), 1.1) end
+						end
+					end
 					local ps, vs = Render.WorldToScreen(cmp.stand_pos)
 					local pp, vp = Render.WorldToScreen(cmp.pull_pos)
 					local pc, vc = Render.WorldToScreen(cmp.pos)
+					if cmp.via_pos then
+						local pv, vv = Render.WorldToScreen(cmp.via_pos)
+						if vs and vv then Render.Line(ps, pv, Color(255, 205, 75, 220), 2.0) end
+						if vv and vp then Render.Line(pv, pp, Color(255, 205, 75, 220), 2.0) end
+						if vv then Render.Circle(pv, 7, Color(255, 165, 85, 230), 1.6) end
+					elseif vs and vp then
+						Render.Line(ps, pp, Color(255, 205, 75, 220), 2.0)
+					end
 					if v1 and vs then Render.Line(p1, ps, Color(90, 215, 255, 200), 1.6) end
-					if vs and vp then Render.Line(ps, pp, Color(255, 205, 75, 220), 2.0) end
 					if vs then Render.Circle(ps, 12, Color(90, 215, 255, 230), 1.8) end
 					if vp then Render.FilledCircle(pp, 5, Color(255, 205, 75, 240)) end
 					if vc then
 						local st = S.stack_st[uid]
-						local ph = st and st.phase:upper() or "WAIT"
-						local txt = L("chn_lbl_stack") .. " • " .. ph
+						local txt = (st and st.text) or (L("chn_lbl_stack") .. " • " .. (st and st.phase:upper() or "WAIT"))
 						local tsz = H.text_size(R.font_b, 11, txt)
 						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
 						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
@@ -7567,6 +8716,7 @@ end
 
 function script.OnProjectile(proj)
 	if not proj then return end
+	pcall(STK.on_projectile, proj)
 	local now = H.now()
 	-- Track Chen's own and controlled creeps' attack projectile launch (for Hit & Run + stack aggro confirmation)
 	local me = H.local_chen()
@@ -7741,13 +8891,32 @@ function script.OnDraw()
 	H.draw_hud_hint(scr, os.clock())
 end
 
+function script.OnEntityHurt(e)
+	pcall(STK.on_entity_hurt, e)
+end
+
+function script.OnUnitAnimation(e)
+	pcall(STK.on_unit_animation, e)
+end
+
+function script.OnJungleCampStackSuccess(camp)
+	pcall(STK.on_stack_success, camp)
+end
+
+function script.OnEntityKilled(e)
+	pcall(STK.on_entity_killed, e)
+end
+
+function script.OnEntityDestroy(u)
+	pcall(STK.on_entity_destroy, u)
+end
+
 function script.OnGameEnd()
 	S.goal_cache, S.wave_cache, S.wave_cache_t, S.wave_team = {}, {}, 0, nil
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
 	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
-	STK.tasks = {}
-	STK.camp_stacks = {}
+	STK.on_game_end()
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
