@@ -1,3 +1,11 @@
+[v1.5.30]
+ru:
+- Кемп #25: отключён старый диагональный ЮВ-пресет (701u до угла внутри бокса, на x3 крипы не успевали выйти за край — pk=606..713 / o=no); теперь #25 автоматически выбирает кратчайший проходимый перпендикулярный выход через GridNav candidate() (приоритет Север 322u / Восток 465u / Запад 583u, штраф +2200 на проблемные ЮВ и Юг)
+- Таблица routes и пары pairsOfCamps не сдвигались (остальные 27 кемпов полностью без изменений); добавлен лог [STK] #25 ray=... out=... для проверки выбранного направления
+en:
+- Camp #25: bypassed the failing SE diagonal preset (701u inside the box to the corner, where x3 creeps stalled at pk=606..713 / o=no); #25 now dynamically picks the shortest walkable perpendicular exit via GridNav candidate() (favors North 322u / East 465u / West 583u, +2200 penalty on the failing SE/South rays)
+- routes indices and pairsOfCamps remain untouched (all other 27 camps unchanged); added [STK] #25 ray=... out=... log line to confirm the chosen direction
+
 [v1.5.29]
 ru:
 - Убрано мигание панели контроля НПЦ: отключён мерцающий Render.Blur (no_blur=true) и убрано двойное умножение прозрачности фона в H.panel_frame
