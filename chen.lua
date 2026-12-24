@@ -1,4 +1,4 @@
--- Chen Pro v1.5.22 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.23 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.22 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.23 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.22",
+		chn_upd_status_lbl = "v1.5.23",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.22 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.23 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.22",
+		chn_upd_status_lbl = "v1.5.23",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.22",
-	DUP_GUARD_MIN_VER = { 1, 5, 22 },
+	VERSION = "v1.5.23",
+	DUP_GUARD_MIN_VER = { 1, 5, 23 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Убрано дёрганье и лишние остановки в обходе спавн-боксов (avoidCampDetour): проверка только реального пересечения бокса (pad 35u вместо 130u), кэш пересчёта 0.35с, удержание угла до 3.0с / dist <= 90u, выход только если юнит строго внутри бокса (pad 0u вместо 95u)",
-			"Убрано принудительное прерывание move() при смене угла и отключён двойной detour внутри exitCamp() (ВЫХОД/ДУГА); ослаблен ложный таймаут ПЕРЕСТРОЕНИЕ (4.5с при обходе вместо 2.5с)",
+			"Фикс широких кемпов (по debug.log на #25: 1048x847u, крипы выходили к 57.3-58.8 и возвращались в 59.5-59.9): удлинение выхода j.ext_out теперь работает и на x2/x3 широких боксов с подбором дистанции {280/340, 200, 140}",
+			"Фикс дрейфа /low в learn(): лимит положительного сдвига снижен с +0.85с до +0.35с и включён сброс после 2 промахов (раньше #25 разгонялся до +0.49с / :55.38 и крипы не успевали выйти из бокса)",
 		},
 		en = {
-			"Stabilized spawn-box detouring (avoidCampDetour): checks actual box crossings only (35u pad instead of 130u), caches checks for 0.35s, commits corner waypoints up to 3.0s / dist <= 90u, and exits only when strictly inside a box (0u pad instead of 95u)",
-			"Removed forced move() resets on detour flips and removed redundant detouring inside exitCamp() (exit/arc); relaxed false stuck-stop timeout while detouring (4.5s vs 2.5s)",
+			"Fixed wide-box camps (debug.log on #25: 1048x847u, creeps exited at 57.3-58.8 and re-entered at 59.5-59.9): enabled j.ext_out exit extension on wide x2/x3 pulls with fallback steps {280/340, 200, 140}",
+			"Fixed /low late drift in learn(): capped positive bias at +0.35s (was +0.85s) and enabled 2-fail reset on /low as well (previously #25 drifted to +0.49s / :55.38 causing o=no)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.23",
+			ru = {
+				"Удлинённый выход j.ext_out для широких кемпов (#25) и защита /low от позднего дрейфа в learn()",
+			},
+			en = {
+				"Extended j.ext_out on wide camps (#25) and capped/reset /low late drift in learn()",
+			},
+		},
 		{
 			ver = "v1.5.22",
 			ru = {
@@ -6040,18 +6049,22 @@ do
 			j.exit_t = t
 			if STK.results[c.key] then STK.results[c.key].exit_t = t end
 		end
-		-- On x4+ stacks, extend the exit waypoint further past the box so dense packs don't clog at the border
+		-- Extend exit waypoint further past the box on x4+ stacks and wide boxes (>=900u, e.g. #25) so packs don't re-enter at :59.5-:59.9
 		local goal_out = j.ext_out or j.out
-		if j.strike and (j.next_st or 0) >= 4 and not j.ext_tried and not j.via then
+		local is_wide = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
+		if j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
 			j.ext_tried = true
-			local extra = (j.next_st >= 5) and 320 or 220
+			local base_ext = ((j.next_st or 0) >= 5) and 340 or (is_wide and 280 or 220)
 			local dir_d = max(1, dist(c.mid, j.out))
 			local dx, dy = (j.out.x - c.mid.x) / dir_d, (j.out.y - c.mid.y) / dir_d
-			local cand = ground(j.out.x + dx * extra, j.out.y + dy * extra, j.out.z)
-			if not inside(c, cand, 240) and clearCamps(j.out, cand, c.key, 95)
-				and walk(j.out, cand, c.key, 95) and safe(j.out, cand, true) then
-				j.ext_out = cand
-				goal_out = cand
+			for _, extra in ipairs({ base_ext, 200, 140 }) do
+				local cand = ground(j.out.x + dx * extra, j.out.y + dy * extra, j.out.z)
+				if not inside(c, cand, 240) and clearCamps(j.out, cand, c.key, 95)
+					and walk(j.out, cand, c.key, 95) and safe(j.out, cand, true) then
+					j.ext_out = cand
+					goal_out = cand
+					break
+				end
 			end
 		end
 		if j.strike and t >= j.minute then
@@ -6418,9 +6431,9 @@ do
 		local cur_bias = STK.cache.tuning[r.profile] or 0
 		local is_high = r.profile:find("/high", 1, true) ~= nil
 		local is_mid = r.profile:find("/mid", 1, true) ~= nil
-		-- If x4/x5+ misses twice while drifted late (positive bias), snap back early instead of spiraling late
-		if (is_high or is_mid) and fails >= 2 and cur_bias > 0 then
-			local reset_bias = -0.25
+		-- If any tier misses twice while drifted late (positive bias), snap back early instead of spiraling into o=no
+		if fails >= 2 and cur_bias > 0 then
+			local reset_bias = (is_high or is_mid) and -0.25 or -0.20
 			STK.cache.tuning[r.profile] = reset_bias
 			STK.cache.tuning_fails[r.profile] = 0
 			report(string.format("learn %s reset %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, reset_bias))
@@ -6441,7 +6454,7 @@ do
 		end
 		if (early > 0) == (late > 0) then return end
 		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.30, late * 0.40)
-		local max_pos = (is_high or is_mid) and 0.20 or 0.85
+		local max_pos = (is_high or is_mid) and 0.20 or 0.35
 		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		STK.cache.tuning[r.profile] = bias
 		report(string.format("learn %s %.2f -> %+.2f s", r.profile, (r.impact or 0) % 60, bias))
