@@ -1,3 +1,11 @@
+[v1.5.32]
+ru:
+- Найдена и исправлена настоящая причина мигания панели «Юниты Чена» (по debug.log — 368 ошибок OnDraw): в H.draw_inv_badges() выражение info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) при выключенном предмете проваливалось в ветку or и вызывало MultiSelect:Get() без аргумента каждые 0.35с, обрывая OnDraw до отрисовки панели
+- Заменено на явный if info.item then ... else ... end (как в H.inv_badges_on_key)
+en:
+- Fixed the actual root cause of Unit Control Panel flickering (368 OnDraw errors in debug.log): in H.draw_inv_badges(), info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) fell through to MultiSelect:Get() with no argument whenever an item was toggled off, aborting OnDraw every 0.35s before H.draw_unit_panel() ran
+- Replaced with an explicit if info.item then ... else ... end branch matching H.inv_badges_on_key()
+
 [v1.5.31]
 ru:
 - Кемп #25: возвращён исходный маршрут из Fade_Stacker.lua (убран обход в reference() и специальные штрафы/логи #25 в candidate())

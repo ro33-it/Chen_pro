@@ -1,4 +1,4 @@
--- Chen Pro v1.5.31 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.32 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.31 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.32 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.31",
+		chn_upd_status_lbl = "v1.5.32",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.31 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.32 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.31",
+		chn_upd_status_lbl = "v1.5.32",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.31",
-	DUP_GUARD_MIN_VER = { 1, 5, 31 },
+	VERSION = "v1.5.32",
+	DUP_GUARD_MIN_VER = { 1, 5, 32 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25: возвращён исходный маршрут из Fade_Stacker.lua (убран обход в reference() и специальные штрафы/логи #25 в candidate())",
+			"Найдена и исправлена настоящая причина мигания панели «Юниты Чена» (по debug.log — 368 ошибок OnDraw): в H.draw_inv_badges() выражение info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) при выключенном предмете проваливалось в ветку or и вызывало MultiSelect:Get() без аргумента каждые 0.35с, обрывая OnDraw до отрисовки панели",
+			"Заменено на явный if info.item then ... else ... end (как в H.inv_badges_on_key)",
 		},
 		en = {
-			"Camp #25: restored the exact Fade_Stacker.lua route selection (removed #25 bypass in reference() and #25 overrides/log in candidate())",
+			"Fixed the actual root cause of Unit Control Panel flickering (368 OnDraw errors in debug.log): in H.draw_inv_badges(), info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) fell through to MultiSelect:Get() with no argument whenever an item was toggled off, aborting OnDraw every 0.35s before H.draw_unit_panel() ran",
+			"Replaced with an explicit if info.item then ... else ... end branch matching H.inv_badges_on_key()",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.32",
+			ru = {
+				"Фикс мигания панели «Юниты Чена»: убран краш OnDraw в H.draw_inv_badges() (строка 9581)",
+			},
+			en = {
+				"Fixed Unit Control Panel flicker: resolved OnDraw error in H.draw_inv_badges() (line 9581)",
+			},
+		},
 		{
 			ver = "v1.5.31",
 			ru = {
@@ -9578,7 +9589,12 @@ function H.draw_inv_badges(me)
 					local nm = Ability.GetName(it)
 					local info = item_map[nm]
 					if info and ui[info.w] then
-						local is_on = info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true)
+						local is_on
+						if info.item then
+							is_on = (ui[info.w]:Get(info.item) == true)
+						else
+							is_on = (ui[info.w]:Get() == true)
+						end
 						R.inv_badge_cache[slot] = { info = info, on = is_on, nm = nm }
 					end
 				end
