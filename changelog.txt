@@ -1,3 +1,11 @@
+[v1.5.21]
+ru:
+- Обход спавн-боксов в режиме «Стак»: добавлен avoidCampDetour() — проверяет реальную полилинию GridNav.BuildPath на пересечение спавн-боксов (pad 135u) и ведёт крипа в обход по безопасному углу (pad 190u) с запоминанием стороны от дёрганья
+- Включено на всех транзитных переходах (К ЛАГЕРЮ, ДРУГОЙ ВЫХОД, ВТОРОЙ, РАЗВЕДКА, ВЫХОД/ДУГА); сам заход на агр не обходится, а при попадании внутрь бокса юнит сразу выходит к ближайшему краю наружу
+en:
+- Spawn-box detouring in Stack mode: added avoidCampDetour() — checks GridNav.BuildPath segments against camp spawn boxes (135u pad) and routes creeps around safe corner waypoints (190u pad) with cached side choice to prevent jitter
+- Enabled on all transit moves (to camp wait, alternate exit, double-stack second camp, scouting, exit/arc); skips only the intentional proximity-aggro run, and exits via nearest outside edge if already inside a box
+
 [v1.5.20]
 ru:
 - Исправлено отображение стаков в активном режиме «Стак»: метка теперь читает живой STK.camp_stacks[cmp.id] (как и пассивная метка) вместо устаревшего снимка st.cur_st с ограничением max(1, ...)
