@@ -926,8 +926,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.11",
-	DUP_GUARD_MIN_VER = { 1, 5, 11 },
+	VERSION = "v1.5.12",
+	DUP_GUARD_MIN_VER = { 1, 5, 12 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -944,15 +944,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автостакер: добавлен бинд/кнопка «Отправить всех стакать» — переводит всех подконтрольных НПЦ в режим стака и обновляет команду в панели управления",
-			"Автостакер: после 2 неудачных попыток стака на одном кемпе юнит сбрасывает sticky и автоматически переходит стакать следующий доступный кемп (кулдаун проблемного кемпа для юнита 180с)",
+			"Меню: кнопка/бинд «Отправить всех стакать» перенесена во вкладку «Основные → Ядро и комбо» сразу после клавиши харасса",
 		},
 		en = {
-			"Auto-stacker: added \"Send all to stack\" bind — switches all controlled NPCs into Stack mode and updates the Unit Control Panel command",
-			"Auto-stacker: after 2 failed stack attempts on the same camp, the unit clears sticky and switches to the next reachable camp (180s per-unit cooldown)",
+			"Menu: moved \"Send all to stack\" bind to \"Main -> Core & Combo\" right after the harass key",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.12",
+			ru = {
+				"Перенос бинда «Отправить всех стакать» в «Основные → Ядро и комбо» (после клавиши харасса)",
+			},
+			en = {
+				"Moved \"Send all to stack\" bind to \"Main -> Core & Combo\" (after harass key)",
+			},
+		},
 		{
 			ver = "v1.5.11",
 			ru = {
@@ -2016,6 +2023,8 @@ do
 	ui.combo_key:ToolTip("chn_combo_key_tip")
 	ui.harass_key = g_core:Bind("chn_harass_key", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
 	ui.harass_key:ToolTip("chn_harass_key_tip")
+	ui.stk_all_key = g_core:Bind("chn_stk_all_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
+	ui.stk_all_key:ToolTip("chn_stk_all_key_tip")
 	ui.pen_first = g_core:Switch("chn_pen_first", true, "panorama/images/spellicons/chen_penitence_png.vtex_c")
 	ui.pen_first:ToolTip("chn_pen_first_tip")
 	ui.df_combo = g_core:Switch("chn_df_combo", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
@@ -2175,8 +2184,6 @@ do
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
 
-	ui.stk_all_key = g_stk:Bind("chn_stk_all_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
-	ui.stk_all_key:ToolTip("chn_stk_all_key_tip")
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
