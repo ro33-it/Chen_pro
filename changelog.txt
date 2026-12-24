@@ -1,3 +1,11 @@
+[v1.5.19]
+ru:
+- Режим «Стак» без атак: крипы больше не бьют нейтралов вообще — жёсткий запрет ATTACK_TARGET/ATTACK_MOVE в H.order_one для режима stack
+- Агр кемпа переведён на сближение (proximity/body-aggro ~190u через MOVE_TO_POSITION вместо hit()), а ожидание hold() переведено на ORDER_STOP с авто-отменой любой автоатаки Dota (IsAttacking/GetAttackTarget)
+en:
+- No-attack Stack mode: stack-mode creeps never attack neutrals at all — hard guard blocks ATTACK_TARGET/ATTACK_MOVE in H.order_one for stack mode
+- Camp pull switched to proximity/body-aggro (~190u via MOVE_TO_POSITION instead of hit()), and hold() switched to ORDER_STOP with automatic cancellation of Dota auto-attacks (IsAttacking/GetAttackTarget)
+
 [v1.5.18]
 ru:
 - Автосмена кемпа после 2 ошибок: добавлен общий счётчик STK.camp_fails и кулдаун STK.skip на 180с (и 300с для провалившего юнита), чтобы другой крип не шёл сразу в тот же сломанный кемп

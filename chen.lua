@@ -1,4 +1,4 @@
--- Chen Pro v1.5.18 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.19 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.18 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.19 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.18",
+		chn_upd_status_lbl = "v1.5.19",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.18 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.19 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.18",
+		chn_upd_status_lbl = "v1.5.19",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.18",
-	DUP_GUARD_MIN_VER = { 1, 5, 18 },
+	VERSION = "v1.5.19",
+	DUP_GUARD_MIN_VER = { 1, 5, 19 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автосмена кемпа после 2 ошибок: добавлен общий счётчик STK.camp_fails и кулдаун STK.skip на 180с (и 300с для провалившего юнита), чтобы другой крип не шёл сразу в тот же сломанный кемп",
-			"Запрет возврата в только что проваленный кемп через fallback и sticky_camp (last_failed_camp), сброс sticky_camp и незапущенных задач у всех юнитов на этом кемпе; release(s, delay) больше не перезаписывает длинный STK.skip коротким",
+			"Режим «Стак» без атак: крипы больше не бьют нейтралов вообще — жёсткий запрет ATTACK_TARGET/ATTACK_MOVE в H.order_one для режима stack",
+			"Агр кемпа переведён на сближение (proximity/body-aggro ~190u через MOVE_TO_POSITION вместо hit()), а ожидание hold() переведено на ORDER_STOP с авто-отменой любой автоатаки Dota (IsAttacking/GetAttackTarget)",
 		},
 		en = {
-			"Camp switch after 2 fails: added camp-wide STK.camp_fails and 180s STK.skip cooldown (300s per-unit skip) so another creep does not immediately retry the same failed camp",
-			"Blocked bouncing back to a just-failed camp via fallback or sticky_camp (last_failed_camp), clears sticky_camp and unstarted jobs on all units targeting it, and prevents release(s, delay) from shrinking a longer STK.skip",
+			"No-attack Stack mode: stack-mode creeps never attack neutrals at all — hard guard blocks ATTACK_TARGET/ATTACK_MOVE in H.order_one for stack mode",
+			"Camp pull switched to proximity/body-aggro (~190u via MOVE_TO_POSITION instead of hit()), and hold() switched to ORDER_STOP with automatic cancellation of Dota auto-attacks (IsAttacking/GetAttackTarget)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.19",
+			ru = {
+				"Полный запрет атак в режиме «Стак»: body-aggro вместо удара, ORDER_STOP в ожидании и блок ATTACK_* в H.order_one",
+			},
+			en = {
+				"Zero-attack Stack mode: proximity body-aggro pull, ORDER_STOP while waiting, and ATTACK_* guard in H.order_one",
+			},
+		},
 		{
 			ver = "v1.5.18",
 			ru = {
@@ -2681,6 +2690,10 @@ end
 function H.order_one(u, kind, pos, tag, hold, target, force)
 	local idx = H.idx(u)
 	if idx < 0 or not S.units_map[idx] then return false end
+	local u_mode = S.unit_mode[idx] or S.mode
+	if u_mode == "stack" and (kind == ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
+		return false
+	end
 	S.busy[idx] = true
 	local now = H.now()
 	if (not force) and H.unit_casting(u, idx, now) then return false end
@@ -4883,8 +4896,11 @@ do
 	local function hold(s, l, force)
 		label(s, l)
 		local t = STK.t
-		if s.order ~= "hold" and (force or (t >= s.lock and t - s.sent >= 0.15)) then
-			if sendOrder(s, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, nil, Vector(0, 0, 0), "stkhold" .. (s.job and s.job.c.number or 0), 0.75, force or (s.order ~= "hold")) then
+		local auto_atk = (read(N.IsAttacking, s.u) == true) or (N.GetAttackTarget and read(N.GetAttackTarget, s.u) ~= nil)
+		local cancel_atk = auto_atk and (t - (s.sent or -5) >= 0.18)
+		if (s.order ~= "hold" or cancel_atk) and (force or cancel_atk or (t >= s.lock and t - s.sent >= 0.15)) then
+			local ord = ORDER.DOTA_UNIT_ORDER_STOP or ORDER.DOTA_UNIT_ORDER_HOLD_POSITION
+			if sendOrder(s, ord, nil, Vector(0, 0, 0), "stkstop" .. (s.job and s.job.c.number or 0), cancel_atk and 0.18 or 0.75, force or cancel_atk or (s.order ~= "hold")) then
 				s.order = "hold"
 			end
 		end
@@ -5957,7 +5973,27 @@ do
 
 		if shot and not j.strike then
 			local target = STK.history[shot.k]
-			if target and ((s.melee and shot.swing and t >= shot.point)
+			if shot.prox then
+				local td = target and dist(s.p, target.p) or math.huge
+				local targeted = target and N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u)
+				if targeted then
+					j.strike, j.flee, j.force_exit = true, true, true
+				elseif td <= 215 then
+					if not j.prox_touch then j.prox_touch = t end
+					if t - j.prox_touch >= 0.08 then
+						j.strike, j.flee, j.force_exit = true, true, true
+					else
+						return label(s, "АГР" .. tag)
+					end
+				elseif t < shot.timeout and t < (j.latest or j.minute) and target then
+					local q = step(s.p, target.p, max(0, td - 150))
+					local need_f = (s.order ~= "move") or (s.dest ~= nil and dist(q, s.dest) > 45)
+					return move(s, q, "АГР" .. tag, false, need_f)
+				else
+					j.flee = true
+					j.force_exit = true
+				end
+			elseif target and ((s.melee and shot.swing and t >= shot.point)
 				or (target.hp < shot.hp and t >= shot.point)
 				or (t >= shot.point and N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u))) then
 				j.strike = true
@@ -6030,13 +6066,13 @@ do
 				release(s)
 				return hold(s, "НЕТ ОКНА" .. tag, false)
 			end
-			j.start = j.impact - max(0, reach - s.r + 30) / s.speed - wind(s, v) - flight(s, min(s.r, reach)) - 0.14
+			j.start = j.impact - max(0, reach - 190) / s.speed - 0.14
 		end
 		if v and not j.approach and left > 55 and t < (j.start or j.minute) and t >= (j.routeCheck or 0) then
 			j.routeCheck = t + 0.35
 			local remaining = pathLen(s.p, j.wait)
 			if not remaining or t + remaining / s.speed > j.start + 0.12 then
-				local direct = max(0, d - s.r + 30) / s.speed + wind(s, v) + flight(s, min(s.r, d))
+				local direct = max(0, d - 190) / s.speed
 				if t + direct >= j.impact - 0.25 then j.approach = true end
 			end
 		end
@@ -6090,43 +6126,35 @@ do
 		end
 		j.noSight = nil
 		j.approach = true
-		if d > s.r + 5 then
-			if t + max(0, d - s.r) / s.speed + wind(s, v) + flight(s, s.r) > (j.latest or j.minute) then
-				j.flee, j.force_exit = true, true
-				return exitCamp(s, j)
-			end
-			local q = step(s.p, v.p, max(0, d - s.r + 30))
-			if not walk(s.p, q, j.c.key, 70) then
-				release(s, 1)
-				return hold(s, "ПУТЬ ЗАКРЫТ" .. tag, false)
-			end
-			return move(s, q, "ПОДХОД" .. tag, true, fm)
-		end
-		local lead = wind(s, v) + flight(s, d)
-		if t + lead > (j.latest or j.minute) or t + lead > j.minute - 1.45 then
+		-- No-attack Stack mode: pull neutrals by walking close (proximity body-aggro) instead of issuing ATTACK orders
+		local pull_r = 190
+		local run_in = max(0, d - pull_r) / s.speed
+		if t + run_in > (j.latest or j.minute) or t + run_in > j.minute - 1.45 then
 			j.flee, j.force_exit = true, true
 			return exitCamp(s, j)
 		end
-		local due = j.impact - lead - 0.025
-		if t < max(s.ready, due) then
-			if not s.melee and s.order == "move" and s.dest and max(s.ready, due) - t < 0.24
-				and dist(s.dest, v.p) < s.r + 10 and dist(s.dest, v.p) > s.r - 85 then
-				return label(s, "СТАК • ЖДУ" .. tag)
-			end
+		local due = j.impact - run_in - 0.08
+		if t < due then
 			return hold(s, "СТАК • ЖДУ" .. tag, false)
 		end
-		if hit(s, v, "АГР" .. tag) then
-			report(string.format("%s id=%d %s %.2f..%.2f hit %.2f flight %.2f",
-				j.tag, s.k, j.solver or "?", (j.earliest or t) % 60, (j.latest or t) % 60, j.impact % 60, flight(s, d)))
-			j.pack = {}
-			for _, mob in ipairs(STK.neutrals) do
-				if inside(j.c, mob.p, 55) then j.pack[mob.k] = { origin = mob.p, name = read(N.GetUnitName, mob.u) } end
-			end
-			j.tries = (j.tries or 0) + 1
-			j.shot = { k = v.k, hp = v.hp, point = t + wind(s, v), timeout = t + wind(s, v) + 0.55 }
-		else
-			label(s, "ЖДУ ЦЕЛЬ" .. tag)
+		local q = step(s.p, v.p, max(0, d - 150))
+		if d > 215 and not walk(s.p, q, j.c.key, 70) then
+			release(s, 1)
+			return hold(s, "ПУТЬ ЗАКРЫТ" .. tag, false)
 		end
+		report(string.format("%s id=%d %s prox %.2f..%.2f hit %.2f d=%.0f",
+			j.tag, s.k, j.solver or "?", (j.earliest or t) % 60, (j.latest or t) % 60, j.impact % 60, d))
+		j.pack = {}
+		for _, mob in ipairs(STK.neutrals) do
+			if inside(j.c, mob.p, 55) then j.pack[mob.k] = { origin = mob.p, name = read(N.GetUnitName, mob.u) } end
+		end
+		j.tries = (j.tries or 0) + 1
+		j.prox_touch = (d <= 215) and t or nil
+		j.shot = { k = v.k, hp = v.hp, prox = true, point = t, timeout = min(j.latest or j.minute, t + 1.15) }
+		if d > 215 then
+			return move(s, q, "АГР" .. tag, false, true)
+		end
+		return label(s, "АГР" .. tag)
 	end
 
 	local function runUnit(s)
@@ -6142,7 +6170,17 @@ do
 		end
 		s.flee_sent = false
 		local j = s.job
-		if not j or not s.free then return end
+		if not j or not s.free then
+			-- Cancel Dota auto-attack even while idle in Stack mode
+			if s.free and ((read(N.IsAttacking, s.u) == true) or (N.GetAttackTarget and read(N.GetAttackTarget, s.u) ~= nil)) then
+				if t - (s.sent or -5) >= 0.18 then
+					local ord = ORDER.DOTA_UNIT_ORDER_STOP or ORDER.DOTA_UNIT_ORDER_HOLD_POSITION
+					sendOrder(s, ord, nil, Vector(0, 0, 0), "stkstop0", 0.18, true)
+					s.order = "hold"
+				end
+			end
+			return
+		end
 		if j.shot and not j.strike and s.melee and read(N.IsAttacking, s.u) then
 			local v = N.GetAttackTarget and read(N.GetAttackTarget, s.u)
 			if not v or read(id_fn, v) == j.shot.k then j.shot.swing = true end
