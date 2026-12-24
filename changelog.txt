@@ -1,3 +1,13 @@
+[v1.5.13]
+ru:
+- Логика каста спеллов крипами: точные AoE-радиусы из KV/таблицы вместо общего 420u (Centaur War Stomp 250u, Clap/Stomp 300u, Slam 250u) — крипы больше не станят пустой воздух на краю
+- Предсказание движения цели (вектор скорости врага из S.vel, cast_point, время поворота и скорость снаряда) для point/line/aoe спеллов, Ogre Seal Flop и векторного Wildwing Hurricane
+- Защита фазы каста (S.cast_lock + проверка IsInAbilityPhase в H.order_one и H.cast_creep_spells): приказы атаки/движения больше не сбивают анимацию спелла крипа; добавлен фильтр BKB/Debuff Immune и фоллбэк на ближайших вражеских героев
+en:
+- Creep spell casting: real per-spell AoE radii from KV/spec instead of generic 420u fallback (War Stomp 250u, Clap/Stomp 300u, Slam 250u) so creeps stop whiffing out-of-range
+- Velocity-vector target lead prediction (S.vel, Ability.GetCastPoint, turn time, projectile speed) for point/line/AoE spells, Ogre Seal Flop facing check, and Wildwing Hurricane vector targeting
+- Cast-animation lock (S.cast_lock + IsInAbilityPhase guard in H.order_one and H.cast_creep_spells) prevents attack/move orders from cancelling creep spell windups, plus BKB/Debuff-Immune filtering and nearby enemy hero fallback
+
 [v1.5.12]
 ru:
 - Меню: кнопка/бинд «Отправить всех стакать» перенесена во вкладку «Основные → Ядро и комбо» сразу после клавиши харасса

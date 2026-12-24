@@ -926,8 +926,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.12",
-	DUP_GUARD_MIN_VER = { 1, 5, 12 },
+	VERSION = "v1.5.13",
+	DUP_GUARD_MIN_VER = { 1, 5, 13 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -944,13 +944,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Меню: кнопка/бинд «Отправить всех стакать» перенесена во вкладку «Основные → Ядро и комбо» сразу после клавиши харасса",
+			"Логика каста спеллов крипами: точные AoE-радиусы из KV/таблицы вместо общего 420u (Centaur War Stomp 250u, Clap/Stomp 300u, Slam 250u) — крипы больше не станят пустой воздух на краю",
+			"Предсказание движения цели (вектор скорости врага из S.vel, cast_point, время поворота и скорость снаряда) для point/line/aoe спеллов, Ogre Seal Flop и векторного Wildwing Hurricane",
+			"Защита фазы каста (S.cast_lock + проверка IsInAbilityPhase в H.order_one и H.cast_creep_spells): приказы атаки/движения больше не сбивают анимацию спелла крипа; добавлен фильтр BKB/Debuff Immune и фоллбэк на ближайших вражеских героев",
 		},
 		en = {
-			"Menu: moved \"Send all to stack\" bind to \"Main -> Core & Combo\" right after the harass key",
+			"Creep spell casting: real per-spell AoE radii from KV/spec instead of generic 420u fallback (War Stomp 250u, Clap/Stomp 300u, Slam 250u) so creeps stop whiffing out-of-range",
+			"Velocity-vector target lead prediction (S.vel, Ability.GetCastPoint, turn time, projectile speed) for point/line/AoE spells, Ogre Seal Flop facing check, and Wildwing Hurricane vector targeting",
+			"Cast-animation lock (S.cast_lock + IsInAbilityPhase guard in H.order_one and H.cast_creep_spells) prevents attack/move orders from cancelling creep spell windups, plus BKB/Debuff-Immune filtering and nearby enemy hero fallback",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.13",
+			ru = {
+				"Точные радиусы AoE-спеллов крипов, предсказание движения для point/line/Hurricane и защита анимации каста от сбития атакой/движением",
+			},
+			en = {
+				"Accurate creep AoE radii, movement prediction for point/line/Hurricane casts, and cast-windup anti-cancel lock",
+			},
+		},
 		{
 			ver = "v1.5.12",
 			ru = {
@@ -1619,6 +1632,27 @@ local K = {
 		ogre_seal_flop = "stun",
 		frogmen_arm_of_the_deep = "stun",
 	},
+	CREEP_SPELL_SPEC = {
+		centaur_khan_war_stomp = { kind = "self_aoe", radius = 250, radius_keys = { "radius" }, cp = 0.50 },
+		polar_furbolg_ursa_warrior_thunder_clap = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.50 },
+		spawnlord_master_stomp = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.50 },
+		big_thunder_lizard_slam = { kind = "self_aoe", radius = 250, radius_keys = { "radius" }, cp = 0.30 },
+		eimermole_miners_slam = { kind = "self_aoe", radius = 275, radius_keys = { "radius" }, cp = 0.40 },
+		radigull_eggstremism = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.35 },
+		giant_wolf_intimidate = { kind = "self_aoe", radius = 400, radius_keys = { "radius" }, cp = 0.30 },
+		ogre_seal_flop = { kind = "forward_leap", radius = 275, radius_keys = { "radius" }, dist = 400, dist_keys = { "hop_distance" }, cp = 0.40, delay = 0.35 },
+		satyr_hellcaller_shockwave = { kind = "line", radius = 200, radius_keys = { "radius_end", "radius_start", "radius" }, speed = 900, speed_keys = { "speed" }, range_keys = { "distance" }, cp = 0.50 },
+		frogmen_arm_of_the_deep = { kind = "line", radius = 175, radius_keys = { "radius", "width" }, speed = 900, speed_keys = { "speed", "projectile_speed" }, range_keys = { "distance", "range" }, cp = 0.35 },
+		frogmen_tendrils_of_the_deep = { kind = "line", radius = 175, radius_keys = { "radius", "width" }, speed = 900, speed_keys = { "speed", "projectile_speed" }, range_keys = { "distance", "range" }, cp = 0.35 },
+		frogmen_congregation_of_the_deep = { kind = "point_aoe", radius = 250, radius_keys = { "radius" }, cp = 0.35 },
+		enraged_wildkin_tornado = { kind = "point_aoe", radius = 350, radius_keys = { "radius" }, cp = 0.40 },
+		black_dragon_fireball = { kind = "point_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.30 },
+		ice_shaman_incendiary_bomb = { kind = "point_proj", radius = 250, radius_keys = { "radius" }, speed = 750, speed_keys = { "projectile_speed", "speed" }, cp = 0.30 },
+		ancient_golem_rockslide = { kind = "point_proj", radius = 250, radius_keys = { "radius" }, speed = 1000, speed_keys = { "speed", "projectile_speed" }, cp = 0.35 },
+		ogre_bruiser_ogre_smash = { kind = "point_delay", radius = 250, radius_keys = { "radius" }, cp = 0.90, delay = 0.08 },
+		warpine_raider_seed_shot = { kind = "point_proj", radius = 160, radius_keys = { "bounce_range", "radius" }, speed = 900, speed_keys = { "speed", "projectile_speed" }, cp = 0.35 },
+		dark_troll_warlord_raise_dead = { kind = "summon", radius = 550, cp = 0.50 },
+	},
 	INT_CREEP_LIST = {
 		{ name = "centaur_khan_war_stomp", icon = "panorama/images/spellicons/centaur_khan_war_stomp_png.vtex_c" },
 		{ name = "mud_golem_hurl_boulder", icon = "panorama/images/spellicons/mud_golem_hurl_boulder_png.vtex_c" },
@@ -1791,6 +1825,8 @@ local S = {
 	slot = {},
 	spells = {},
 	cast_cd = {},
+	cast_lock = {},
+	vel = {},
 	unit_mode = {}, -- per-unit override: "follow"|"push"|"push_max"|"stack"|"farm"
 	unit_camp = {},
 	stack_st = {},  -- per-unit 3-phase stack FSM: { camp_id, min, phase, aggro_at, hit, target, deadline, exit, stage }
@@ -2429,6 +2465,24 @@ function H.attackable(n)
 	return true
 end
 
+function H.can_target_spell(t, ab, check_magic_immune)
+	if not H.attackable(t) then return false end
+	if check_magic_immune then
+		local pierce = false
+		if ab and Ability and type(Ability.GetAbilityImmunityType) == "function" then
+			local ok, imm = pcall(Ability.GetAbilityImmunityType, ab)
+			local yes_val = Enum.ImmunityTypes and Enum.ImmunityTypes.SPELL_IMMUNITY_ENEMIES_YES
+			if ok and yes_val and imm == yes_val then pierce = true end
+		end
+		if not pierce then
+			local mi = Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE
+			local di = Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE
+			if (mi and NPC.HasState(t, mi)) or (di and NPC.HasState(t, di)) then return false end
+		end
+	end
+	return true
+end
+
 function H.muted(n)
 	if not H.alive_npc(n) then return true end
 	for _, st in ipairs(K.MUTE_STATES) do
@@ -2555,6 +2609,7 @@ function H.order_one(u, kind, pos, tag, hold, target, force)
 	if idx < 0 or not S.units_map[idx] then return false end
 	S.busy[idx] = true
 	local now = H.now()
+	if (not force) and H.unit_casting(u, idx, now) then return false end
 	local f_now = (force == true) or (S.force_one[idx] == true)
 	local s = S.sent[idx]
 	if not f_now then
@@ -2589,6 +2644,16 @@ function H.special(ab, key, fallback)
 				local ok, val = pcall(getter, ab, key)
 				if ok and type(val) == "number" and val > 0 then return val end
 			end
+		end
+	end
+	return fallback
+end
+
+function H.special_any(ab, keys, fallback)
+	if ab and Entity.IsAbility(ab) and keys then
+		for _, k in ipairs(keys) do
+			local v = H.special(ab, k, nil)
+			if v and v > 0 then return v end
 		end
 	end
 	return fallback
@@ -3168,7 +3233,7 @@ function H.collect_creeps(me, now)
 	for id in pairs(S.slot) do
 		if not map[id] then
 			S.slot[id], S.sent[id], S.spells[id], S.unit_mode[id], S.unit_camp[id] = nil, nil, nil, nil, nil
-			S.flee_st[id], S.force_one[id], S.stack_st[id], S.int_chase[id], S.stack_hits[id] = nil, nil, nil, nil, nil
+			S.flee_st[id], S.force_one[id], S.stack_st[id], S.int_chase[id], S.stack_hits[id], S.cast_lock[id] = nil, nil, nil, nil, nil, nil
 		end
 	end
 	return list, map
@@ -3229,58 +3294,272 @@ function H.wasteful_spell(sp, t, is_hero, save)
 	return false
 end
 
+function H.unit_casting(u, idx, now)
+	if not H.alive_npc(u) then return false end
+	if NPC.IsChannellingAbility(u) then return true end
+	if (S.cast_lock[idx] or 0) > now then return true end
+	if Ability and type(Ability.IsInAbilityPhase) == "function" then
+		local cache = S.spells[idx]
+		if cache and cache.list then
+			for _, sp in ipairs(cache.list) do
+				if sp.ab and Entity.IsAbility(sp.ab) and H.try(Ability.IsInAbilityPhase, sp.ab) then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+function H.lock_cast(u, idx, ab, extra, now)
+	local cp = (ab and Ability and type(Ability.GetCastPoint) == "function" and H.try(Ability.GetCastPoint, ab)) or 0.35
+	S.cast_lock[idx] = now + H.clamp(cp + H.ping() + (extra or 0.14), 0.12, 1.35)
+end
+
+function H.update_unit_vel(u, pos, now)
+	if not u or not pos then return end
+	local id = H.idx(u)
+	if id < 0 then return end
+	local v = S.vel[id]
+	if v then
+		local dt = now - v.at
+		if dt >= 0.03 and dt <= 0.35 then
+			local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 340
+			local max_spd = math.max(150, ms * 1.15)
+			local dx, dy = pos.x - v.x, pos.y - v.y
+			local step_d = math.sqrt(dx * dx + dy * dy)
+			if step_d > max_spd * dt * 2.2 then
+				v.vx, v.vy = 0, 0
+			else
+				local nvx, nvy = dx / dt, dy / dt
+				local nv = math.sqrt(nvx * nvx + nvy * nvy)
+				if nv > max_spd then
+					nvx, nvy = nvx * (max_spd / nv), nvy * (max_spd / nv)
+				end
+				v.vx = v.vx * 0.45 + nvx * 0.55
+				v.vy = v.vy * 0.45 + nvy * 0.55
+			end
+			v.x, v.y, v.at = pos.x, pos.y, now
+		elseif dt > 0.35 then
+			v.x, v.y, v.vx, v.vy, v.at = pos.x, pos.y, 0, 0, now
+		end
+	else
+		S.vel[id] = { x = pos.x, y = pos.y, vx = 0, vy = 0, at = now }
+	end
+end
+
+function H.unit_velocity(t, now)
+	if not H.alive_npc(t) or Entity.IsDormant(t) or not NPC.IsVisible(t) then return 0, 0 end
+	if NPC.IsChannellingAbility(t)
+		or NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_STUNNED)
+		or NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_ROOTED) then
+		return 0, 0
+	end
+	if type(NPC.IsRunning) == "function" and not NPC.IsRunning(t) then
+		return 0, 0
+	end
+	local tpos = Entity.GetAbsOrigin(t)
+	if tpos then H.update_unit_vel(t, tpos, now) end
+	local id = H.idx(t)
+	local v = S.vel[id]
+	if v and (now - v.at) <= 0.35 then
+		local sp = math.sqrt(v.vx * v.vx + v.vy * v.vy)
+		if sp > 18 then return v.vx, v.vy end
+	end
+	if type(NPC.IsRunning) == "function" and NPC.IsRunning(t) then
+		local fx, fy = H.forward_of(t)
+		local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(t)) or 320
+		return fx * ms * 0.8, fy * ms * 0.8
+	end
+	return 0, 0
+end
+
+function H.predict_unit_pos(u, tgt, base_delay, proj_speed, now)
+	local upos = Entity.GetAbsOrigin(u)
+	local tpos = Entity.GetAbsOrigin(tgt)
+	if not (upos and tpos) then return tpos, base_delay or 0, 0, 0, 0 end
+	local vx, vy = H.unit_velocity(tgt, now or H.now())
+	local t_tot = math.max(0, base_delay or 0)
+	if proj_speed and proj_speed > 0 then
+		for _ = 1, 2 do
+			local lead = math.min(t_tot, 1.05)
+			local px, py = tpos.x + vx * lead, tpos.y + vy * lead
+			local d = math.sqrt((px - upos.x) ^ 2 + (py - upos.y) ^ 2)
+			t_tot = math.max(0, base_delay or 0) + d / proj_speed
+		end
+	end
+	local lead = math.min(t_tot, 1.05)
+	local dx, dy = vx * lead, vy * lead
+	return Vector(tpos.x + dx, tpos.y + dy, tpos.z), t_tot, vx, vy, math.sqrt(dx * dx + dy * dy)
+end
+
+function H.creep_spell_spec(sp)
+	local spec = K.CREEP_SPELL_SPEC[sp.name]
+	if spec then return spec end
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_NO_TARGET) then
+		return { kind = "self_aoe", radius = 260, radius_keys = { "radius", "aoe_radius", "area_of_effect", "aftershock_range" }, cp = 0.40 }
+	elseif H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
+		return { kind = "point_aoe", radius = 225, radius_keys = { "radius", "aoe_radius", "area_of_effect", "width" }, speed_keys = { "speed", "projectile_speed" }, cp = 0.35 }
+	end
+	return { kind = "unit_target", cp = 0.35 }
+end
+
+function H.eval_creep_spell(u, sp, tgt, now, farm_only, ignore_wasteful)
+	if not tgt or not sp or not sp.ab then return nil end
+	local valid_tgt = farm_only and H.alive_npc(tgt) or H.can_target_spell(tgt, sp.ab, true)
+	if not valid_tgt then return nil end
+	local is_hero = Entity.IsHero(tgt)
+	if (not ignore_wasteful) and H.wasteful_spell(sp, tgt, is_hero, (ui.uc_spells_save and ui.uc_spells_save:Get()) and not farm_only) then
+		return nil
+	end
+	local upos, tp = Entity.GetAbsOrigin(u), Entity.GetAbsOrigin(tgt)
+	if not (upos and tp) then return nil end
+	local spec = H.creep_spell_spec(sp)
+	local cp = (Ability.GetCastPoint and H.try(Ability.GetCastPoint, sp.ab)) or spec.cp or 0.35
+	local ping = H.ping()
+	local cr = (sp.cr and sp.cr > 0) and sp.cr or 0
+	if cr > 0 and NPC.GetCastRangeBonus then
+		cr = cr + (H.try(NPC.GetCastRangeBonus, u) or 0)
+	end
+
+	if spec.kind == "summon" then
+		if H.dist2d(upos, tp) <= (spec.radius or 550) then
+			return ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, upos, 0.14
+		end
+		return nil
+	end
+
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
+		if cr <= 0 then cr = 420 end
+		local d = H.dist2d(upos, tp)
+		local vx, vy = H.unit_velocity(tgt, now)
+		local rx, ry, rl = H.norm2d(tp.x - upos.x, tp.y - upos.y)
+		local radial_away = (rl > 1) and (vx * rx + vy * ry) or 0
+		local margin = (radial_away > 40) and math.min(60, radial_away * math.min(0.25, cp + ping)) or 0
+		if d <= (cr - margin) then
+			return ORDER.DOTA_UNIT_ORDER_CAST_TARGET, tgt, tp, 0.14
+		end
+		return nil
+	end
+
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
+		if cr <= 0 then cr = ui.uc_spells_rad and ui.uc_spells_rad:Get() or 420 end
+		local r = H.special_any(sp.ab, spec.radius_keys, spec.radius or 225)
+		local spd = H.special_any(sp.ab, spec.speed_keys, spec.speed or 0)
+		local face_t = H.clamp((NPC.GetTimeToFacePosition and H.try(NPC.GetTimeToFacePosition, u, tp)) or 0.08, 0, 0.35)
+		local pred, t_imp, _, _, move_d = H.predict_unit_pos(u, tgt, face_t + cp + ping + (spec.delay or 0), spd, now)
+		local d_pred = H.dist2d(upos, pred)
+		if spec.kind == "point_delay" and (not farm_only) and t_imp >= 0.75 and move_d > (r * 0.92) then
+			return nil
+		end
+		if spec.kind == "line" then
+			local max_r = math.max(cr, H.special_any(sp.ab, spec.range_keys, cr))
+			if d_pred <= max_r + r * 0.35 then
+				local cast_p = (d_pred <= cr - 8) and pred or H.extend2d(upos, pred, math.max(120, cr - 10))
+				return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, cast_p, face_t + 0.16
+			end
+			return nil
+		else
+			if d_pred <= cr then
+				return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, face_t + 0.16
+			elseif d_pred <= cr + r * 0.45 then
+				return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, H.extend2d(upos, pred, math.max(60, cr - 6)), face_t + 0.16
+			end
+			return nil
+		end
+	end
+
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_NO_TARGET) then
+		local r = H.special_any(sp.ab, spec.radius_keys, spec.radius or math.min(280, ui.uc_spells_rad and ui.uc_spells_rad:Get() or 280))
+		if spec.kind == "forward_leap" then
+			local hop = H.special_any(sp.ab, spec.dist_keys, spec.dist or 400)
+			local pred = H.predict_unit_pos(u, tgt, cp + ping + (spec.delay or 0.35), 0, now)
+			local fx, fy = H.forward_of(u)
+			local dx, dy, l = H.norm2d(pred.x - upos.x, pred.y - upos.y)
+			if l > 20 and (dx * fx + dy * fy) >= 0.78 then
+				local land = Vector(upos.x + fx * hop, upos.y + fy * hop, upos.z)
+				if H.dist2d(land, pred) <= (r - 20) then
+					return ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, upos, (spec.delay or 0.35) + 0.15
+				end
+			end
+			return nil
+		end
+		local pred = H.predict_unit_pos(u, tgt, cp + ping, 0, now)
+		if H.dist2d(upos, pred) <= (r - 12) and H.dist2d(upos, tp) <= (r + 45) then
+			return ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, upos, 0.14
+		end
+		return nil
+	end
+
+	return nil
+end
+
 -- 2-step Vector Targeting Hurricane (puck_pro EF:0 + 0.075s delay so Humanizer keeps order!)
 function H.tick_pending_vec(now)
 	local pv = S.pending_vec
 	if not pv then return end
-	if not H.alive_npc(pv.u) or not H.alive_npc(pv.t) or not Entity.IsAbility(pv.ab) then
+	if not H.alive_npc(pv.u) or not H.can_target_spell(pv.t, pv.ab, true) or not Entity.IsAbility(pv.ab) then
 		S.pending_vec = nil
 		return
 	end
 	if now >= pv.due_at then
 		S.pending_vec = nil
-		H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, pv.t, pv.start_pos, pv.u, pv.ab, false)
+		local idx = H.idx(pv.u)
+		local p = H.predict_unit_pos(pv.u, pv.t, H.ping() + 0.08, 0, now) or Entity.GetAbsOrigin(pv.t)
+		H.lock_cast(pv.u, idx, pv.ab, 0.20, now)
+		if H.has_bit(Ability.GetBehavior(pv.ab), AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
+			H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, pv.t, p, pv.u, pv.ab, false)
+		else
+			H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, p, pv.u, pv.ab, false)
+		end
 	end
 end
 
 function H.try_hurricane_vector(me, u, t, now)
 	if not (ui.uc_hurricane and ui.uc_hurricane:Get()) or S.pending_vec then return false end
+	local idx = H.idx(u)
+	if H.unit_casting(u, idx, now) then return false end
 	local ab = NPC.GetAbility(u, "enraged_wildkin_hurricane")
 	if not ab or not Entity.IsAbility(ab) or Ability.GetLevel(ab) <= 0 then return false end
 	if not Ability.IsCastable(ab, NPC.GetMana(u)) then return false end
-	if not H.attackable(t) or not NPC.IsHero(t) then return false end
+	if not H.can_target_spell(t, ab, true) or not NPC.IsHero(t) then return false end
 	local up, tp, mp = Entity.GetAbsOrigin(u), Entity.GetAbsOrigin(t), Entity.GetAbsOrigin(me)
 	local cr = Ability.GetCastRange(ab); if cr <= 0 then cr = 500 end
-	if H.dist2d(up, tp) > cr then return false end
-	local idx = H.idx(u)
+	if NPC.GetCastRangeBonus then cr = cr + (H.try(NPC.GetCastRangeBonus, u) or 0) end
+	local face_t = H.clamp((NPC.GetTimeToFacePosition and H.try(NPC.GetTimeToFacePosition, u, tp)) or 0.06, 0, 0.30)
+	local pred = H.predict_unit_pos(u, t, 0.08 + H.ping() + face_t, 0, now)
+	if H.dist2d(up, tp) > cr or H.dist2d(up, pred) > (cr - 10) then return false end
 	if (S.cast_cd[idx .. ":hurr"] or 0) > now then return false end
 	-- Pull enemy toward Chen / fountain direction
-	local dest = H.extend2d(tp, (H.dist2d(tp, mp) > 150) and mp or H.fountain(S.team), 420)
+	local dest = H.extend2d(pred, (H.dist2d(pred, mp) > 150) and mp or H.fountain(S.team), 420)
 	if not H.can_order() then return false end
 	S.cast_cd[idx .. ":hurr"] = now + 2.5
 	S.busy[idx] = true
+	H.lock_cast(u, idx, ab, 0.28 + face_t, now)
 	H.issue_unit(ORDER.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION, nil, dest, u, ab, false)
-	S.pending_vec = { u = u, t = t, ab = ab, start_pos = tp, due_at = now + 0.075 }
+	S.pending_vec = { u = u, t = t, ab = ab, start_pos = pred, due_at = now + 0.075 }
 	H.log("Wildwing Hurricane vector pull -> " .. (NPC.GetUnitName(t) or ""))
 	return true
 end
 
 function H.try_satyr_purge(u, now)
 	if not (ui.uc_purge and ui.uc_purge:Get()) then return false end
+	local idx = H.idx(u)
+	if H.unit_casting(u, idx, now) then return false end
 	local ab = NPC.GetAbility(u, "satyr_trickster_purge")
 	if not ab or not Entity.IsAbility(ab) or Ability.GetLevel(ab) <= 0 then return false end
 	if not Ability.IsCastable(ab, NPC.GetMana(u)) then return false end
-	local idx = H.idx(u)
 	if (S.cast_cd[idx .. ":prg"] or 0) > now then return false end
 	local up = Entity.GetAbsOrigin(u)
 	local cr = Ability.GetCastRange(ab); if cr <= 0 then cr = 350 end
 	-- Priority 1: dispel dangerous buff on enemy hero
 	for _, h in ipairs(Heroes.InRadius(up, cr + 100, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-		if H.attackable(h) then
+		if H.can_target_spell(h, ab, true) and H.dist2d(up, Entity.GetAbsOrigin(h)) <= cr then
 			for mod_name in pairs(K.DISPEL_ENEMY_MODS) do
 				if NPC.HasModifier(h, mod_name) and H.can_order() then
 					S.cast_cd[idx .. ":prg"] = now + 1.5
 					S.busy[idx] = true
+					H.lock_cast(u, idx, ab, 0.14, now)
 					H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, h, Entity.GetAbsOrigin(h), u, ab, false)
 					return true
 				end
@@ -3289,11 +3568,12 @@ function H.try_satyr_purge(u, now)
 	end
 	-- Priority 2: dispel debuff on allied hero
 	for _, h in ipairs(Heroes.InRadius(up, cr + 100, S.team, Enum.TeamType.TEAM_FRIEND, true, true) or {}) do
-		if H.alive_npc(h) then
+		if H.alive_npc(h) and H.dist2d(up, Entity.GetAbsOrigin(h)) <= cr then
 			for mod_name in pairs(K.DISPEL_ALLY_MODS) do
 				if NPC.HasModifier(h, mod_name) and H.can_order() then
 					S.cast_cd[idx .. ":prg"] = now + 1.5
 					S.busy[idx] = true
+					H.lock_cast(u, idx, ab, 0.14, now)
 					H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, h, Entity.GetAbsOrigin(h), u, ab, false)
 					return true
 				end
@@ -3325,51 +3605,59 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 	if not (ui.uc_spells and ui.uc_spells:Get()) or now < S.spell_t then return end
 	S.spell_t = now + 0.08
 	if (now - S.last_cast_t) < (ui.uc_spells_gap and ui.uc_spells_gap:Get() or 0.35) then return end
-	local tp = (t and H.alive_npc(t)) and Entity.GetAbsOrigin(t) or nil
 	local is_hero = t ~= nil and H.alive_npc(t) and Entity.IsHero(t)
 	local enemy_on = ui.uc_spells_enemy and ui.uc_spells_enemy:Get()
 	local ally_on = ui.uc_spells_ally and ui.uc_spells_ally:Get()
-	local save = ui.uc_spells_save and ui.uc_spells_save:Get()
 	local best = nil
 	for _, u in ipairs(list) do
-		if H.alive_npc(u) and not H.muted(u) and not NPC.IsChannellingAbility(u) then
+		local idx = H.idx(u)
+		if H.alive_npc(u) and not H.muted(u) and not H.unit_casting(u, idx, now) then
 			if (not farm_only) and is_hero then
 				if H.try_hurricane_vector(me, u, t, now) then return end
 			end
 			if (not farm_only) and H.try_satyr_purge(u, now) then return end
 			H.try_harpy_vision(u, is_hero, now)
-			local idx = H.idx(u)
 			local spells = H.unit_spells(u, idx, now)
 			local upos, mana = Entity.GetAbsOrigin(u), NPC.GetMana(u)
-			local ally = nil
+			local ally, nearby_heroes = nil, nil
 			for _, sp in ipairs(spells) do
 				if farm_only and not K.FARM_SPELLS[sp.name] then goto cont_sp end
 				if sp.name == "dark_troll_warlord_raise_dead" and not (ui.uc_skeletons and ui.uc_skeletons:Get()) then goto cont_sp end
 				if (not best or sp.score > best.score)
 					and (S.cast_cd[sp.key] or 0) <= now
-					and Ability.IsCastable(sp.ab, mana)
-					and not H.wasteful_spell(sp, t, is_hero, save and not farm_only) then
+					and Ability.IsCastable(sp.ab, mana) then
 					local cr = (sp.cr and sp.cr > 0) and sp.cr or (ui.uc_spells_rad and ui.uc_spells_rad:Get() or 420)
-					local in_range = tp ~= nil and H.dist2d(upos, tp) <= cr
-					local kind, ct, cpos
-					if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
-						if enemy_on and in_range and sp.team ~= TEAM.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
-							kind, ct, cpos = ORDER.DOTA_UNIT_ORDER_CAST_TARGET, t, tp
-						elseif ally_on and sp.team == TEAM.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
+					local kind, ct, cpos, lock_ex
+					if sp.team == TEAM.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
+						if ally_on and H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
 							if ally == nil then ally = H.wounded_ally(u, upos, cr) or false end
 							if ally and H.dist2d(upos, Entity.GetAbsOrigin(ally)) <= cr then
-								kind, ct, cpos = ORDER.DOTA_UNIT_ORDER_CAST_TARGET, ally, Entity.GetAbsOrigin(ally)
+								kind, ct, cpos, lock_ex = ORDER.DOTA_UNIT_ORDER_CAST_TARGET, ally, Entity.GetAbsOrigin(ally), 0.14
 							end
 						end
-					elseif enemy_on and in_range then
-						if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
-							kind, cpos = ORDER.DOTA_UNIT_ORDER_CAST_POSITION, tp
-						elseif H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_NO_TARGET) then
-							kind, cpos = ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, upos
+					elseif enemy_on then
+						if t then
+							kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, t, now, farm_only, false)
+						end
+						if not kind and (not farm_only) and Heroes and Heroes.InRadius then
+							if nearby_heroes == nil then
+								local scan_r = math.max(cr, 500) + 160
+								nearby_heroes = Heroes.InRadius(upos, scan_r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}
+								table.sort(nearby_heroes, function(a, b)
+									return (Entity.GetHealth(a) / math.max(1, Entity.GetMaxHealth(a)))
+										< (Entity.GetHealth(b) / math.max(1, Entity.GetMaxHealth(b)))
+								end)
+							end
+							for _, eh in ipairs(nearby_heroes) do
+								if not H.same(eh, t) then
+									kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, eh, now, false, false)
+									if kind then break end
+								end
+							end
 						end
 					end
 					if kind then
-						best = { u = u, idx = idx, sp = sp, kind = kind, t = ct, pos = cpos, score = sp.score }
+						best = { u = u, idx = idx, sp = sp, kind = kind, t = ct, pos = cpos, score = sp.score, lock_ex = lock_ex }
 					end
 				end
 				::cont_sp::
@@ -3380,6 +3668,7 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 		S.cast_cd[best.sp.key] = now + 1.0
 		S.last_cast_t = now
 		S.busy[best.idx] = true
+		H.lock_cast(best.u, best.idx, best.sp.ab, best.lock_ex or 0.14, now)
 		H.issue_unit(best.kind, best.t, best.pos, best.u, best.sp.ab, false)
 	end
 end
@@ -6573,6 +6862,7 @@ function H.update_trackers(me, now)
 						vis_a = vis_a + 1
 						local spd = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(h)) or 320
 						S.enemy_mem[id] = { pos = pos, at = now, speed = spd, unit = h }
+						H.update_unit_vel(h, pos, now)
 					end
 					if (not dorm) and pos and NPC.HasModifier(h, "modifier_teleporting") then
 						S.tp_arrivals[id] = { pos = pos, until_t = now + 3.5 }
@@ -6580,6 +6870,7 @@ function H.update_trackers(me, now)
 				else
 					S.enemy_mem[id] = nil
 					S.tp_arrivals[id] = nil
+					S.vel[id] = nil
 				end
 			end
 		end
@@ -6826,7 +7117,7 @@ function H.run_interrupt(me, now)
 				-- 3. In-range instant cast (exec_fast = true), track closest reachable sprint candidate
 				local best_chase, best_d = nil, 1101
 				for _, u in ipairs(S.units) do
-					if H.alive_npc(u) and not H.muted(u) then
+					if H.alive_npc(u) and not H.muted(u) and not H.unit_casting(u, H.idx(u), now) then
 						local up = Entity.GetAbsOrigin(u)
 						local uid = H.idx(u)
 						if ui.int_tools:Get("enraged_wildkin_hurricane") and H.try_hurricane_vector(me, u, etr.u, now) then
@@ -6845,23 +7136,24 @@ function H.run_interrupt(me, now)
 								local allowed = (not listed) or (ui.int_tools:Get(mkey) == true)
 								if is_root and not (is_tp and ui.int_tp:Get()) then allowed = false end
 								if allowed then
-									local cr = (sp.cr and sp.cr > 0) and sp.cr or 350
-									local d = H.dist2d(up, etr.pos)
-									if d <= cr and sp.name ~= "enraged_wildkin_hurricane" and H.can_order() then
+									local kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, etr.u, now, false, true)
+									if kind and sp.name ~= "enraged_wildkin_hurricane" and H.can_order() then
 										S.last_int_t = now
 										S.int_chase[uid] = nil
-										if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
-											H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, etr.u, etr.pos, u, sp.ab, true)
-										elseif H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
-											H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, etr.pos, u, sp.ab, true)
-										else
-											H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, up, u, sp.ab, true)
-										end
+										S.busy[uid] = true
+										H.lock_cast(u, uid, sp.ab, lock_ex or 0.14, now)
+										H.issue_unit(kind, ct, cpos, u, sp.ab, true)
 										return true
-									elseif d > cr and d <= 1100 and d < best_d then
-										local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 320
-										if ((d - cr) / math.max(200, ms)) <= (rem_t + 0.35) then
-											best_chase, best_d = u, d
+									else
+										local spec = H.creep_spell_spec(sp)
+										local cr = (sp.cr and sp.cr > 0) and sp.cr
+											or H.special_any(sp.ab, spec.radius_keys, spec.radius or 250)
+										local d = H.dist2d(up, etr.pos)
+										if d > cr and d <= 1100 and d < best_d then
+											local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 320
+											if ((d - cr) / math.max(200, ms)) <= (rem_t + 0.35) then
+												best_chase, best_d = u, d
+											end
 										end
 									end
 								end
@@ -9654,6 +9946,7 @@ function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
 	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
+	S.cast_lock, S.vel = {}, {}
 	STK.on_game_end()
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.stk_all_key_was = false
