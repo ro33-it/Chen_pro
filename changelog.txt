@@ -1,3 +1,9 @@
+[v1.5.28]
+ru:
+- Режим «Стак» переведён на схему «1 атака для агра -> атака выключена»: возвращён точный hit() с полной дистанции (для ближников и дальников), в H.order_one разрешены только приказы stkhit* во время агра, а до удара и сразу после отвода любые автоатаки гасятся ORDER_STOP
+en:
+- Stack mode switched to single-attack aggro -> attack off: restored full-range hit() (works cleanly for melee and ranged creeps), H.order_one permits only stkhit* during the single pull attack, and ORDER_STOP cancels any auto-attacks before and after the pull
+
 [v1.5.27]
 ru:
 - Фикс отсутствия агра в prox-режиме (по debug.log: radigull pk=0, d=0 — разворот на 230u без паузы не доходил до радиуса агра): точка сближения возвращена на d-140 (pull_r=180), проверка любого нейтрала кемпа на GetAttackTarget==unit и подтверждение касания <=185u в течение 0.14с (100% без атак)

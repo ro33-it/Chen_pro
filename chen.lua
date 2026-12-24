@@ -1,4 +1,4 @@
--- Chen Pro v1.5.27 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.28 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.27 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.28 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.27",
+		chn_upd_status_lbl = "v1.5.28",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.27 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.28 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.27",
+		chn_upd_status_lbl = "v1.5.28",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.27",
-	DUP_GUARD_MIN_VER = { 1, 5, 27 },
+	VERSION = "v1.5.28",
+	DUP_GUARD_MIN_VER = { 1, 5, 28 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Фикс отсутствия агра в prox-режиме (по debug.log: radigull pk=0, d=0 — разворот на 230u без паузы не доходил до радиуса агра): точка сближения возвращена на d-140 (pull_r=180), проверка любого нейтрала кемпа на GetAttackTarget==unit и подтверждение касания <=185u в течение 0.14с (100% без атак)",
+			"Режим «Стак» переведён на схему «1 атака для агра -> атака выключена»: возвращён точный hit() с полной дистанции (для ближников и дальников), в H.order_one разрешены только приказы stkhit* во время агра, а до удара и сразу после отвода любые автоатаки гасятся ORDER_STOP",
 		},
 		en = {
-			"Fixed missed aggro in prox mode (debug.log: radigull pk=0, d=0 — instant turnaround at 230u never entered neutral aggro radius): restored approach to d-140 (pull_r=180), checks all camp neutrals for GetAttackTarget==unit, and holds <=185u for 0.14s fallback (still zero attacks)",
+			"Stack mode switched to single-attack aggro -> attack off: restored full-range hit() (works cleanly for melee and ranged creeps), H.order_one permits only stkhit* during the single pull attack, and ORDER_STOP cancels any auto-attacks before and after the pull",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.28",
+			ru = {
+				"1 атака для агра кемпа -> сразу отвод и выключение атак (stkhit* + ORDER_STOP)",
+			},
+			en = {
+				"Single aggro attack -> immediate pull & attack off (stkhit* + ORDER_STOP)",
+			},
+		},
 		{
 			ver = "v1.5.27",
 			ru = {
@@ -2761,7 +2770,8 @@ function H.order_one(u, kind, pos, tag, hold, target, force)
 	local idx = H.idx(u)
 	if idx < 0 or not S.units_map[idx] then return false end
 	local u_mode = S.unit_mode[idx] or S.mode
-	if u_mode == "stack" and (kind == ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
+	if u_mode == "stack" and (kind == ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE)
+		and (not tag or tag:sub(1, 6) ~= "stkhit") then
 		return false
 	end
 	S.busy[idx] = true
@@ -6166,43 +6176,17 @@ do
 
 		if shot and not j.strike then
 			local target = STK.history[shot.k]
-			if shot.prox then
-				local td = target and dist(s.p, target.p) or math.huge
-				local targeted = target and N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u)
-				if (not targeted) and N.GetAttackTarget then
-					for _, mob in ipairs(STK.neutrals) do
-						if inside(j.c, mob.p, 75) and same(read(N.GetAttackTarget, mob.u), s.u) then
-							targeted = true
-							break
-						end
-					end
-				end
-				if targeted then
-					j.strike, j.flee, j.force_exit = true, true, true
-				elseif td <= 185 then
-					if not j.prox_touch then j.prox_touch = t end
-					if t - j.prox_touch >= 0.14 then
-						j.strike, j.flee, j.force_exit = true, true, true
-					else
-						return label(s, "АГР" .. tag)
-					end
-				elseif t < shot.timeout and t < (j.latest or j.minute) and target then
-					local q = step(s.p, target.p, max(0, td - 140))
-					local need_f = (s.order ~= "move") or (s.dest ~= nil and dist(q, s.dest) > 45)
-					return move(s, q, "АГР" .. tag, false, need_f)
-				else
-					j.flee = true
-					j.force_exit = true
-				end
-			elseif target and ((s.melee and shot.swing and t >= shot.point)
+			if target and ((s.melee and shot.swing and t >= shot.point)
 				or (target.hp < shot.hp and t >= shot.point)
 				or (t >= shot.point and N.GetAttackTarget and same(read(N.GetAttackTarget, target.u), s.u))) then
 				j.strike = true
+				j.atk_done = true
 			elseif t < shot.timeout and t < (j.latest or j.minute) then
 				return label(s, "ЖДУ УДАР" .. tag)
-			elseif (j.tries or 0) < 2 and target and t + wind(s, target) + flight(s, dist(s.p, target.p)) < (j.latest or j.minute) then
+			elseif (not j.atk_done) and (j.tries or 0) < 2 and target and t + wind(s, target) + flight(s, dist(s.p, target.p)) < (j.latest or j.minute) then
 				j.shot, s.pending, s.ready = nil, nil, t
 			else
+				j.atk_done = true
 				j.flee = true
 				j.force_exit = true
 			end
@@ -6267,13 +6251,13 @@ do
 				release(s)
 				return hold(s, "НЕТ ОКНА" .. tag, false)
 			end
-			j.start = j.impact - max(0, reach - 190) / s.speed - 0.14
+			j.start = j.impact - max(0, reach - s.r + 30) / s.speed - wind(s, v) - flight(s, min(s.r, reach)) - 0.14
 		end
 		if v and not j.approach and left > 55 and t < (j.start or j.minute) and t >= (j.routeCheck or 0) then
 			j.routeCheck = t + 0.35
 			local remaining = pathLen(s.p, j.wait)
 			if not remaining or t + remaining / s.speed > j.start + 0.12 then
-				local direct = max(0, d - 190) / s.speed
+				local direct = max(0, d - s.r + 30) / s.speed + wind(s, v) + flight(s, min(s.r, d))
 				if t + direct >= j.impact - 0.25 then j.approach = true end
 			end
 		end
@@ -6329,35 +6313,48 @@ do
 		end
 		j.noSight = nil
 		j.approach = true
-		-- No-attack Stack mode: pull neutrals by walking close (proximity body-aggro) instead of issuing ATTACK orders
-		local pull_r = 180
-		local run_in = max(0, d - pull_r) / s.speed
-		if t + run_in > (j.latest or j.minute) or t + run_in > j.minute - 1.45 then
+		-- Single aggro attack -> immediately turn attacking OFF (ORDER_STOP + H.order_one guard) and pull out
+		if j.atk_done then
 			j.flee, j.force_exit = true, true
 			return exitCamp(s, j)
 		end
-		local due = j.impact - run_in - 0.08
-		if t < due then
+		if d > s.r + 5 then
+			if t + max(0, d - s.r) / s.speed + wind(s, v) + flight(s, s.r) > (j.latest or j.minute) then
+				j.flee, j.force_exit = true, true
+				return exitCamp(s, j)
+			end
+			local q = step(s.p, v.p, max(0, d - s.r + 30))
+			if not walk(s.p, q, j.c.key, 70) then
+				release(s, 1)
+				return hold(s, "ПУТЬ ЗАКРЫТ" .. tag, false)
+			end
+			return move(s, q, "ПОДХОД" .. tag, true, fm)
+		end
+		local lead = wind(s, v) + flight(s, d)
+		if t + lead > (j.latest or j.minute) or t + lead > j.minute - 1.45 then
+			j.flee, j.force_exit = true, true
+			return exitCamp(s, j)
+		end
+		local due = j.impact - lead - 0.025
+		if t < max(s.ready, due) then
+			if not s.melee and s.order == "move" and s.dest and max(s.ready, due) - t < 0.24
+				and dist(s.dest, v.p) < s.r + 10 and dist(s.dest, v.p) > s.r - 85 then
+				return label(s, "СТАК • ЖДУ" .. tag)
+			end
 			return hold(s, "СТАК • ЖДУ" .. tag, false)
 		end
-		local q = step(s.p, v.p, max(0, d - 140))
-		if d > 185 and not walk(s.p, q, j.c.key, 70) then
-			release(s, 1)
-			return hold(s, "ПУТЬ ЗАКРЫТ" .. tag, false)
+		if hit(s, v, "АГР" .. tag) then
+			report(string.format("%s id=%d %s %.2f..%.2f hit %.2f flight %.2f",
+				j.tag, s.k, j.solver or "?", (j.earliest or t) % 60, (j.latest or t) % 60, j.impact % 60, flight(s, d)))
+			j.pack = {}
+			for _, mob in ipairs(STK.neutrals) do
+				if inside(j.c, mob.p, 55) then j.pack[mob.k] = { origin = mob.p, name = read(N.GetUnitName, mob.u) } end
+			end
+			j.tries = (j.tries or 0) + 1
+			j.shot = { k = v.k, hp = v.hp, point = t + wind(s, v), timeout = t + wind(s, v) + 0.55 }
+		else
+			label(s, "ЖДУ ЦЕЛЬ" .. tag)
 		end
-		report(string.format("%s id=%d %s prox %.2f..%.2f hit %.2f d=%.0f",
-			j.tag, s.k, j.solver or "?", (j.earliest or t) % 60, (j.latest or t) % 60, j.impact % 60, d))
-		j.pack = {}
-		for _, mob in ipairs(STK.neutrals) do
-			if inside(j.c, mob.p, 55) then j.pack[mob.k] = { origin = mob.p, name = read(N.GetUnitName, mob.u) } end
-		end
-		j.tries = (j.tries or 0) + 1
-		j.prox_touch = (d <= 185) and t or nil
-		j.shot = { k = v.k, hp = v.hp, prox = true, point = t, timeout = min(j.latest or j.minute, t + 1.30) }
-		if d > 185 then
-			return move(s, q, "АГР" .. tag, false, true)
-		end
-		return label(s, "АГР" .. tag)
 	end
 
 	local function runUnit(s)
