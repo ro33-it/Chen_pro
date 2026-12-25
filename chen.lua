@@ -1,4 +1,4 @@
--- Chen Pro v1.5.69 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.70 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.69 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.70 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.69",
+		chn_upd_status_lbl = "v1.5.70",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -653,7 +653,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.69 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.70 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -766,7 +766,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.69",
+		chn_upd_status_lbl = "v1.5.70",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1004,7 +1004,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.69",
+	VERSION = "v1.5.70",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1023,15 +1023,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Режим «Фарм» переделан на групповой H.run_farm_group(): подконтрольные крипы теперь автоматически объединяются в пары (2 на кемп в пределах 1450u)",
-			"Добавлена помощь по пути: если крип пробегает рядом (<=950u) с другим фармящим крипом, он подключается помочь зачистить кемп (до 2 на обычный и до 3 на тяжёлый/стакнутый кемп); общий сброс кемпа при зачистке, чтобы пара уходила вместе",
+			"Режим «Фарм» теперь ходит ТОЛЬКО на маленькие кемпы (tier == 0) — средние (1), большие (2) и древние (3) полностью пропускаются",
+			"Дополнительная защита: если видимый маленький кемп сильно застакан (>=4 нейтралов, суммарное HP >=1800 или есть ancient-крип), он тоже пропускается",
 		},
 		en = {
-			"Upgraded Farm mode to batch H.run_farm_group(): controlled creeps now automatically pair up (2 per camp within 1450u)",
-			"Added passing-by assist: if a farming creep passes within 950u of another friendly creep actively clearing a camp, it joins to help (up to 2 on normal camps, up to 3 on stacked/tier-3 camps); paired creeps clear and move on together",
+			"Farm mode now strictly targets Small camps only (tier == 0) — Medium (1), Large (2), and Ancient (3) camps are skipped completely",
+			"Extra safety guard: skips visible Small camps that are heavily stacked (>=4 neutrals, >=1800 total HP, or containing an ancient creep)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.70",
+			ru = {
+				"Фарм строго по маленьким кемпам (tier == 0), без средних/больших/древних и сильных стаков",
+			},
+			en = {
+				"Farm strictly targets Small camps only (tier == 0), skipping medium/large/ancient & heavy stacks",
+			},
+		},
 		{
 			ver = "v1.5.69",
 			ru = {
@@ -5004,17 +5013,24 @@ function H.pick_stack_target(u, members, origin)
 	return best
 end
 
+function H.is_small_farm_camp(c)
+	if not c or (c.tier ~= 0) then return false end
+	return true
+end
+
 function H.pick_camp(pos, used, for_farm, cur_min, now)
 	H.load_camps()
 	local t_now = now or H.now()
 	local best, bsc = nil, math.huge
 	for _, c in ipairs(S.camps) do
 		if not used[c.id] then
-			if for_farm and S.camp_cleared[c.id] == cur_min then goto next_c end
+			if for_farm then
+				if S.camp_cleared[c.id] == cur_min then goto next_c end
+				if not H.is_small_farm_camp(c) then goto next_c end
+			end
 			local d = H.dist2d(pos, c.pos)
 			local dng = H.danger_score(c.pos, t_now)
 			if dng > 0.35 then d = d + dng * 3200 end
-			if c.tier == 3 and for_farm then d = d + 350 end
 			if d < bsc then bsc = d; best = c end
 		end
 		::next_c::
@@ -7590,22 +7606,32 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 	local camp_units = {}
 	local camp_neut_cache = {}
 	local camp_hp_cache = {}
+	local camp_anc_cache = {}
 	local function get_neut(c)
 		local n = camp_neut_cache[c.id]
 		if n == nil then
 			n = H.camp_neutrals(c)
 			camp_neut_cache[c.id] = n
-			local hp = 0
+			local hp, has_anc = 0, false
 			for _, m in ipairs(n) do
-				if H.alive_npc(m) then hp = hp + (Entity.GetHealth(m) or 0) end
+				if H.alive_npc(m) then
+					hp = hp + (Entity.GetHealth(m) or 0)
+					if NPC.IsAncient and NPC.IsAncient(m) then has_anc = true end
+				end
 			end
 			camp_hp_cache[c.id] = hp
+			camp_anc_cache[c.id] = has_anc
 		end
-		return n, camp_hp_cache[c.id] or 0
+		return n, camp_hp_cache[c.id] or 0, camp_anc_cache[c.id] == true
+	end
+	local function farm_camp_ok(c)
+		if not H.is_small_farm_camp(c) then return false end
+		if S.camp_cleared[c.id] == cur_min or H.danger_score(c.pos, now) > 0.75 then return false end
+		local n, hp, has_anc = get_neut(c)
+		if has_anc or #n >= 4 or hp >= 1800 then return false end
+		return true
 	end
 	local function camp_cap(c)
-		local n, hp = get_neut(c)
-		if (c.tier == 3) or (#n >= 4) or (hp >= 1800) then return 3 end
 		return 2
 	end
 	-- Pass 1: flee low-HP units and validate existing camp assignments
@@ -7618,7 +7644,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmflee", 1.2, nil, true)
 			else
 				local c = S.unit_camp[idx]
-				if c and (S.camp_cleared[c.id] == cur_min or H.danger_score(c.pos, now) > 0.75) then
+				if c and not farm_camp_ok(c) then
 					c = nil
 					S.unit_camp[idx] = nil
 				end
@@ -7709,7 +7735,15 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 					end
 				end
 			end
-			local chosen = pair_c or H.pick_camp(entry.p, occupied, true, cur_min, now)
+			local chosen = pair_c
+			if not chosen then
+				local skip_map = {}
+				for k, v in pairs(occupied) do skip_map[k] = v end
+				for _, cc in ipairs(S.camps or {}) do
+					if (not skip_map[cc.id]) and (not farm_camp_ok(cc)) then skip_map[cc.id] = true end
+				end
+				chosen = H.pick_camp(entry.p, skip_map, true, cur_min, now)
+			end
 			if chosen then
 				add_to_camp(entry, chosen)
 				occupied[chosen.id] = true

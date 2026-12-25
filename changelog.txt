@@ -1,3 +1,11 @@
+[v1.5.70]
+ru:
+- Режим «Фарм» теперь ходит ТОЛЬКО на маленькие кемпы (tier == 0) — средние (1), большие (2) и древние (3) полностью пропускаются
+- Дополнительная защита: если видимый маленький кемп сильно застакан (>=4 нейтралов, суммарное HP >=1800 или есть ancient-крип), он тоже пропускается
+en:
+- Farm mode now strictly targets Small camps only (tier == 0) — Medium (1), Large (2), and Ancient (3) camps are skipped completely
+- Extra safety guard: skips visible Small camps that are heavily stacked (>=4 neutrals, >=1800 total HP, or containing an ancient creep)
+
 [v1.5.69]
 ru:
 - Режим «Фарм» переделан на групповой H.run_farm_group(): подконтрольные крипы теперь автоматически объединяются в пары (2 на кемп в пределах 1450u)
