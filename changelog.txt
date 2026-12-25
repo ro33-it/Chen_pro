@@ -1,3 +1,11 @@
+[v1.5.65]
+ru:
+- В шестерёнку «Авто-киллстил Martyrdom» добавлена настройка «Макс. крипов для жертвы» (1–8, по умолчанию 4)
+- Лимит применяется внутри Z.plan() после сортировки по урону — его автоматически учитывают и авто-киллстил, и метка «Показывать урон цепочки» (вместе с пометкой УБЬЁТ)
+en:
+- Added Max creeps to sacrifice slider (1-8, default 4) inside the Martyrdom auto-killsteal gear
+- Applied inside Z.plan() after sorting by sacrifice damage so both auto-killsteal and Show chain damage label (including KILL tag) respect the exact cap
+
 [v1.5.64]
 ru:
 - Разделены «Контроль юнитов» и «Контроллер крипов»: H.control_combo_units() теперь полностью пропускает прирученных крипов (S.units_map) и кастующих юнитов — без двойных ATTACK_TARGET и конфликта на 1-м тике бодиблока
