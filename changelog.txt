@@ -1,3 +1,9 @@
+[v1.5.95]
+ru:
+- Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) возвращены в шестерёнку «Настройки сбива» у переключателя «Авто-сбив (Чен + крипы)» (ключи конфига сохранены)
+en:
+- Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) back into the 'Interrupt settings' gear on 'Auto interrupt (Chen + creeps)' (config keys preserved)
+
 [v1.5.94]
 ru:
 - Исправлен режим «Пуш» и «Макс пуш» на T3/T4/Троне (в debug.log крипы спамили HOLD_POSITION на (4225,5731) и отбегали назад): на башнях tower3/tower4/fort и при отсутствии живой вышки (is_base_push) крипы больше не жмут pback/pwait/phold/pwhold, а стабильно пушат с ATTACK_MOVE в сторону вражеского фонтана (en_f) и бьют ближайшую цель/вышку

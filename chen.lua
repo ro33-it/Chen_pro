@@ -1,4 +1,4 @@
--- Chen Pro v1.5.94 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.95 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.94 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.95 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.94",
+		chn_upd_status_lbl = "v1.5.95",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.94 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.95 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.94",
+		chn_upd_status_lbl = "v1.5.95",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.94",
+	VERSION = "v1.5.95",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,15 +1046,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен режим «Пуш» и «Макс пуш» на T3/T4/Троне (в debug.log крипы спамили HOLD_POSITION на (4225,5731) и отбегали назад): на башнях tower3/tower4/fort и при отсутствии живой вышки (is_base_push) крипы больше не жмут pback/pwait/phold/pwhold, а стабильно пушат с ATTACK_MOVE в сторону вражеского фонтана (en_f) и бьют ближайшую цель/вышку",
-			"Убрано спам-переключение тега H.cell() в pwv (заменено на стабильный тег pwv .. lk), чтобы крипы ровно шли за волной без дёрганья каждые 0.5с; логика безопасности на T1/T2 сохранена",
+			"Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) возвращены в шестерёнку «Настройки сбива» у переключателя «Авто-сбив (Чен + крипы)» (ключи конфига сохранены)",
 		},
 		en = {
-			"Fixed Push and Max Push stalling at T3/T4/Ancient (debug.log showed HOLD_POSITION spam at (4225,5731) and backward retreats): on tower3/tower4/fort or when no tower remains (is_base_push), creeps no longer issue pback/pwait/phold/pwhold and continuously ATTACK_MOVE toward the enemy fountain (en_f)",
-			"Removed H.cell() tag churn on pwv (now uses stable tag pwv .. lk) to stop 0.5s wave-escort stutter while keeping T1/T2 tower-tank safety intact",
+			"Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) back into the 'Interrupt settings' gear on 'Auto interrupt (Chen + creeps)' (config keys preserved)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.95",
+			ru = {
+				"«Сбивать телепорты» и «Сбивать каналы» перенесены в шестерёнку «Авто-сбив (Чен + крипы)»",
+			},
+			en = {
+				"Moved Interrupt teleports & channels into Auto interrupt gear",
+			},
+		},
 		{
 			ver = "v1.5.94",
 			ru = {
@@ -3025,8 +3032,9 @@ do
 	ui.linken_items:DragAllowed(true)
 
 	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
-	ui.int_tp = g_auto:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
-	ui.int_chan = g_auto:Switch("chn_int_chan", true, "\u{f017}")
+	local g_int_cfg = ui.int_on:Gear(L("chn_gear_int"))
+	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
+	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
 	ui.int_chan:ToolTip("chn_int_chan_tip")
 	local int_list = build_item_list(K.INT_ITEMS)
 	for _, cs in ipairs(K.INT_CREEP_LIST) do
