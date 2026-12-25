@@ -1,3 +1,11 @@
+[v1.5.86]
+ru:
+- Убраны самовольные касты крипов по вражеским героям, когда Чен не атакует цель (в debug.log ловились CAST_POSITION / CAST_NO_TARGET из chen.lua:3440 при движении Чена)
+- В H.cast_creep_spells() наступательные спеллы, скан nearby_heroes, авто-скелеты Тролля и вражеский диспел Сатира (H.try_satyr_purge) теперь работают только при наличии цели атаки/комбо (t ~= nil); хилы/бафы и диспел дебаффов с союзников сохранены
+en:
+- Stopped controlled creeps from auto-casting offensive spells on visible enemy heroes when Chen is not attacking (debug.log showed CAST_POSITION / CAST_NO_TARGET from chen.lua:3440 while Chen was moving)
+- H.cast_creep_spells() now gates offensive spells, the nearby_heroes fallback scan, Troll raise dead, and enemy Satyr Purge (H.try_satyr_purge) behind an active attack/combo target (t ~= nil); allied heals, buffs, and debuff dispels remain active
+
 [v1.5.85]
 ru:
 - Исправлена цепочка «Фанатики и Martyrdom»: Z.plan() теперь собирает всех готовых фанатиков (а не только одного), Z.advance() кастует Anoint + Martyrdom всеми выбранными крипами одновременно и не обрывает цепочку до прилёта снарядов (учёт урона в полёте S.z.in_flight и замена хендла после Anoint)

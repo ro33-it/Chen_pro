@@ -1,4 +1,4 @@
--- Chen Pro v1.5.85 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.86 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.85 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.86 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.85",
+		chn_upd_status_lbl = "v1.5.86",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.85 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.86 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.85",
+		chn_upd_status_lbl = "v1.5.86",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.85",
+	VERSION = "v1.5.86",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,17 +1036,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлена цепочка «Фанатики и Martyrdom»: Z.plan() теперь собирает всех готовых фанатиков (а не только одного), Z.advance() кастует Anoint + Martyrdom всеми выбранными крипами одновременно и не обрывает цепочку до прилёта снарядов (учёт урона в полёте S.z.in_flight и замена хендла после Anoint)",
-			"Скорректирован тайминг пулла кемпа #19 (-0.35с) по данным debug.log для стабильного вывода новых 7.42a крипов (ogre_seal_pup / древние)",
-			"Добавлено событийное логирование [Z] (start / anoint / martyr / done / abort) для диагностики цепочки в debug.log",
+			"Убраны самовольные касты крипов по вражеским героям, когда Чен не атакует цель (в debug.log ловились CAST_POSITION / CAST_NO_TARGET из chen.lua:3440 при движении Чена)",
+			"В H.cast_creep_spells() наступательные спеллы, скан nearby_heroes, авто-скелеты Тролля и вражеский диспел Сатира (H.try_satyr_purge) теперь работают только при наличии цели атаки/комбо (t ~= nil); хилы/бафы и диспел дебаффов с союзников сохранены",
 		},
 		en = {
-			"Fixed Zealot & Martyrdom chain: Z.plan() now collects all ready Zealots (not just the first), Z.advance() dispatches Anoint + Martyrdom across all selected creeps simultaneously without aborting mid-flight (tracks S.z.in_flight projectiles and handles entity replacement after Anoint)",
-			"Adjusted camp #19 pull timing offset (-0.35s) based on debug.log data for reliable pulls on 7.42a ancient creeps (ogre_seal_pup)",
-			"Added event-driven [Z] logging (start / anoint / martyr / done / abort) for chain diagnostics in debug.log",
+			"Stopped controlled creeps from auto-casting offensive spells on visible enemy heroes when Chen is not attacking (debug.log showed CAST_POSITION / CAST_NO_TARGET from chen.lua:3440 while Chen was moving)",
+			"H.cast_creep_spells() now gates offensive spells, the nearby_heroes fallback scan, Troll raise dead, and enemy Satyr Purge (H.try_satyr_purge) behind an active attack/combo target (t ~= nil); allied heals, buffs, and debuff dispels remain active",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.86",
+			ru = {
+				"Крипы больше не кастуют атакующие спеллы и диспел по врагам, пока Чен не атакует цель",
+			},
+			en = {
+				"Creeps no longer cast offensive spells or enemy Purge while Chen is not attacking",
+			},
+		},
 		{
 			ver = "v1.5.85",
 			ru = {
@@ -4559,7 +4566,7 @@ function H.try_hurricane_vector(me, u, t, now)
 	return true
 end
 
-function H.try_satyr_purge(u, now)
+function H.try_satyr_purge(u, t, now)
 	if not (ui.uc_purge and ui.uc_purge:Get()) then return false end
 	local idx = H.idx(u)
 	if H.unit_casting(u, idx, now) then return false end
@@ -4569,16 +4576,18 @@ function H.try_satyr_purge(u, now)
 	if (S.cast_cd[idx .. ":prg"] or 0) > now then return false end
 	local up = Entity.GetAbsOrigin(u)
 	local cr = Ability.GetCastRange(ab); if cr <= 0 then cr = 350 end
-	-- Priority 1: dispel dangerous buff on enemy hero
-	for _, h in ipairs(Heroes.InRadius(up, cr + 100, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-		if H.can_target_spell(h, ab, true) and H.dist2d(up, Entity.GetAbsOrigin(h)) <= cr then
-			for mod_name in pairs(K.DISPEL_ENEMY_MODS) do
-				if NPC.HasModifier(h, mod_name) and H.can_order() then
-					S.cast_cd[idx .. ":prg"] = now + 1.5
-					S.busy[idx] = true
-					H.lock_cast(u, idx, ab, 0.14, now)
-					H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, h, Entity.GetAbsOrigin(h), u, ab, false)
-					return true
+	-- Priority 1: dispel dangerous buff on enemy hero (only while actively engaging a target)
+	if t then
+		for _, h in ipairs(Heroes.InRadius(up, cr + 100, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+			if H.can_target_spell(h, ab, true) and H.dist2d(up, Entity.GetAbsOrigin(h)) <= cr then
+				for mod_name in pairs(K.DISPEL_ENEMY_MODS) do
+					if NPC.HasModifier(h, mod_name) and H.can_order() then
+						S.cast_cd[idx .. ":prg"] = now + 1.5
+						S.busy[idx] = true
+						H.lock_cast(u, idx, ab, 0.14, now)
+						H.issue_unit(ORDER.DOTA_UNIT_ORDER_CAST_TARGET, h, Entity.GetAbsOrigin(h), u, ab, false)
+						return true
+					end
 				end
 			end
 		end
@@ -4632,14 +4641,14 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 			if (not farm_only) and is_hero then
 				if H.try_hurricane_vector(me, u, t, now) then return end
 			end
-			if (not farm_only) and H.try_satyr_purge(u, now) then return end
+			if (not farm_only) and H.try_satyr_purge(u, t, now) then return end
 			H.try_harpy_vision(u, is_hero, now)
 			local spells = H.unit_spells(u, idx, now)
 			local upos, mana = Entity.GetAbsOrigin(u), NPC.GetMana(u)
 			local ally, nearby_heroes = nil, nil
 			for _, sp in ipairs(spells) do
 				if farm_only and not K.FARM_SPELLS[sp.name] then goto cont_sp end
-				if sp.name == "dark_troll_warlord_raise_dead" and not (ui.uc_skeletons and ui.uc_skeletons:Get()) then goto cont_sp end
+				if sp.name == "dark_troll_warlord_raise_dead" and (not (ui.uc_skeletons and ui.uc_skeletons:Get()) or (not t and not farm_only)) then goto cont_sp end
 				if (not best or sp.score > best.score)
 					and (S.cast_cd[sp.key] or 0) <= now
 					and Ability.IsCastable(sp.ab, mana) then
@@ -4652,11 +4661,9 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 								kind, ct, cpos, lock_ex, eval_tgt = ORDER.DOTA_UNIT_ORDER_CAST_TARGET, ally, Entity.GetAbsOrigin(ally), 0.14, ally
 							end
 						end
-					elseif enemy_on then
-						if t then
-							kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, t, now, farm_only, false)
-							if kind then eval_tgt = t end
-						end
+					elseif enemy_on and t then
+						kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, t, now, farm_only, false)
+						if kind then eval_tgt = t end
 						if not kind and (not farm_only) and Heroes and Heroes.InRadius then
 							if nearby_heroes == nil then
 								local scan_r = math.max(cr, 500) + 160
