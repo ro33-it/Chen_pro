@@ -1,4 +1,4 @@
--- Chen Pro v1.5.95 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.96 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.95 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.96 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -353,7 +353,7 @@ local localization = qLocalization.new({
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Show chain damage label",
-		chn_z_show_tip = "Display exact Anoint + Martyrdom sacrifice\ndamage above visible enemy heroes.",
+		chn_z_show_tip = "Display exact Anoint + Martyrdom sacrifice\ndamage (incl. ready Zealot summon) above\nvisible enemy heroes.",
 		chn_gear_z_lbl = "Label settings",
 		chn_z_autokill = "Martyrdom auto-killsteal",
 		chn_z_autokill_tip = "Auto-sacrifice creep chain when lethal (counts\ntalent HP, amp, armor/MR & barriers).",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.95",
+		chn_upd_status_lbl = "v1.5.96",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.95 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.96 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -727,7 +727,7 @@ local localization = qLocalization.new({
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Показывать урон цепочки",
-		chn_z_show_tip = "Метка точного урона Anoint + Martyrdom над\nвидимыми врагами.",
+		chn_z_show_tip = "Метка точного урона Anoint + Martyrdom над\nврагами (учитывает готовый призыв Zealot).",
 		chn_gear_z_lbl = "Настройки метки",
 		chn_z_autokill = "Авто-киллстил Martyrdom",
 		chn_z_autokill_tip = "Автоматически жертвует цепочку крипов при\nлетальном уроне (талант HP, амплификатор,\nброня/резист и барьеры).",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.95",
+		chn_upd_status_lbl = "v1.5.96",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.95",
+	VERSION = "v1.5.96",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,13 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) возвращены в шестерёнку «Настройки сбива» у переключателя «Авто-сбив (Чен + крипы)» (ключи конфига сохранены)",
+			"Метка «Показывать урон цепочки» (ui.z_show) теперь учитывает юнита, которого можно призвать готовым спеллом Zealot (chen_zealot: health_min из VPK 400 + 50/ур + талант 1300, bonus_hp и damage_bonus; при проверке УБЬЁТ учитывается дистанция 500u от Чена)",
+			"Опциональный 5-й параметр include_zealot в Z.plan() включён только для расчёта метки урона — авто-киллстил и кнопка слива крипов не изменены",
 		},
 		en = {
-			"Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) back into the 'Interrupt settings' gear on 'Auto interrupt (Chen + creeps)' (config keys preserved)",
+			"Chain damage label (ui.z_show) now includes the unit that can be summoned by a ready Zealot spell (chen_zealot: VPK health_min 400 + 50/lvl + 1300 talent, bonus_hp, and damage_bonus; KILL check verifies 500u range from Chen)",
+			"Optional 5th parameter include_zealot in Z.plan() is enabled strictly for the damage preview label without changing auto-killsteal or the manual sacrifice hotkey",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.96",
+			ru = {
+				"«Показывать урон цепочки» учитывает готовый призыв Zealot",
+			},
+			en = {
+				"Chain damage label now includes ready Zealot summon",
+			},
+		},
 		{
 			ver = "v1.5.95",
 			ru = {
@@ -8490,7 +8501,7 @@ function Z.push_in_flight(target, dmg, flight_sec, now)
 	}
 end
 
-function Z.plan(hero, target, ignore_dist, cap_override)
+function Z.plan(hero, target, ignore_dist, cap_override, include_zealot)
 	local innate = NPC.GetAbility(hero, "chen_zealot")
 	local talent = NPC.GetAbility(hero, "special_bonus_unique_chen_zealot")
 	local hp_bonus = (talent and Ability.GetLevel(talent) > 0) and H.special(innate, "bonus_hp", 25) or 0
@@ -8524,6 +8535,27 @@ function Z.plan(hero, target, ignore_dist, cap_override)
 			end
 		end
 	end
+	if include_zealot and innate and Entity.IsAbility(innate) and not Ability.IsPassive(innate)
+		and Ability.GetLevel(innate) > 0 and Ability.IsCastable(innate, NPC.GetMana(hero)) then
+		local hpos = Entity.GetAbsOrigin(hero)
+		if ignore_dist or (hpos and H.dist2d(hpos, tpos) <= 500) then
+			local z_hp = H.special(innate, "health_min", 0)
+			if z_hp <= 0 then
+				local lvl = (NPC.GetCurrentLevel and NPC.GetCurrentLevel(hero)) or 1
+				z_hp = 400 + math.max(0, lvl - 1) * 50
+				local t4 = NPC.GetAbility(hero, "special_bonus_unique_chen_4")
+				if t4 and Ability.GetLevel(t4) > 0 then z_hp = z_hp + 1300 end
+			end
+			if hp_bonus > 0 then z_hp = z_hp * (1 + hp_bonus / 100) end
+			candidates[#candidates + 1] = {
+				unit = nil,
+				is_virtual = true,
+				is_martyr = true,
+				hp = z_hp,
+				raw = (25 + z_hp * 0.20) * (1 + amp / 100),
+			}
+		end
+	end
 	table.sort(candidates, function(a, b)
 		if a.is_martyr ~= b.is_martyr then return a.is_martyr end
 		return a.hp > b.hp
@@ -8534,9 +8566,12 @@ function Z.plan(hero, target, ignore_dist, cap_override)
 	local raw = 0
 	for i = 1, count do
 		local item = candidates[i]
-		steps[i] = item.unit
-		step_raw[i] = item.raw
-		step_is_martyr[i] = item.is_martyr
+		if item.unit then
+			local k = #steps + 1
+			steps[k] = item.unit
+			step_raw[k] = item.raw
+			step_is_martyr[k] = item.is_martyr
+		end
 		raw = raw + item.raw
 	end
 	local mult = 1.0
@@ -11427,8 +11462,8 @@ function H.draw_world(me, scr, now)
 				if H.attackable(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h) then
 					local _, vis = Render.WorldToScreen(Entity.GetAbsOrigin(h))
 					if vis then
-						local row = Z.plan(me, h, true)
-						row.in_range = Z.plan(me, h, false).amount
+						local row = Z.plan(me, h, true, nil, true)
+						row.in_range = Z.plan(me, h, false, nil, true).amount
 						z.markers[#z.markers + 1] = row
 					end
 				end
