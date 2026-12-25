@@ -1,4 +1,4 @@
--- Chen Pro v1.5.77 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.78 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.77 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.78 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -342,7 +342,7 @@ local localization = qLocalization.new({
 		chn_kiting = "Kite while attack on CD",
 		chn_kiting_tip = "Step away from melee threats between attacks.",
 		chn_unit_control = "Units in Combo",
-		chn_unit_control_tip = "Command illusions (Manta / Illusion / Prism)\nand non-persuaded summons (Book of the Dead)\nin combo; persuaded creeps stay on Controller.",
+		chn_unit_control_tip = "Command illusions and non-persuaded summons\nin combo; yields illusions to Illusion\nController when its Auto Control is enabled.",
 		chn_unit_types = "Controlled Unit Types",
 		chn_unit_attack = "Attack Combo Target",
 
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.77",
+		chn_upd_status_lbl = "v1.5.78",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.77 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.78 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -711,7 +711,7 @@ local localization = qLocalization.new({
 		chn_kiting = "Кайтить в откате атаки",
 		chn_kiting_tip = "Отходить от врага между тычками.",
 		chn_unit_control = "Юниты в комбо",
-		chn_unit_control_tip = "Управлять иллюзиями (Manta / Illusion / Prism)\nи сторонним призывом (Book of the Dead) в\nкомбо; прирученными крипами рулит Контроллер.",
+		chn_unit_control_tip = "Управлять иллюзиями и сторонним призывом в\nкомбо; автоматически уступает иллюзии,\nесли включён Автоконтроль иллюзий.",
 		chn_unit_types = "Типы юнитов",
 		chn_unit_attack = "Атаковать цель комбо",
 
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.77",
+		chn_upd_status_lbl = "v1.5.78",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.77",
+	VERSION = "v1.5.78",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,13 +1036,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Оптимизация и чистка кода, улучшена читаемость и оформление скрипта",
+			"Устранён конфликт с функцией «Автоконтроль иллюзий»: при включённых Enable + Auto Control в Illusion Controller скрипт Chen Pro автоматически уступает ему иллюзии в комбо (не трогая саммонов и прирученных крипов)",
+			"Добавлен фильтр NPC.IsIllusion(u) в Z.scan(), чтобы иллюзии никогда не попадали в расчёт цепочки Martyrdom / Anoint",
 		},
 		en = {
-			"Code cleanup and formatting improvements",
+			"Fixed conflict with Illusion Controller Auto Control: when Enable + Auto Control are active, Chen Pro automatically yields illusions during combo (summons and persuaded creeps stay managed)",
+			"Added NPC.IsIllusion(u) guard in Z.scan() so illusions are never included in Martyrdom / Anoint chain math",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.78",
+			ru = {
+				"Авто-уступка иллюзий при включённом Автоконтроле иллюзий + фильтр иллюзий в Z.scan()",
+			},
+			en = {
+				"Auto-yield illusions when Illusion Controller Auto Control is enabled + Z.scan() guard",
+			},
+		},
 		{
 			ver = "v1.5.77",
 			ru = {
@@ -2485,6 +2496,8 @@ local S = {
 	hero_target = nil,
 	builtin_widget = nil,
 	builtin_conflict = false,
+	illu_ctrl_t = -1,
+	illu_ctrl_on = false,
 	builtin_t = 0,
 	-- Creep Controller
 	scan = {},
@@ -7957,7 +7970,8 @@ function Z.scan(hero, team, pid, target)
 	local units = target and (NPCs.InRadius(Entity.GetAbsOrigin(target), 3500, team, Enum.TeamType.TEAM_FRIEND, true, true) or {}) or (NPCs.GetAll() or {})
 	local out = {}
 	for _, u in ipairs(units) do
-		if u ~= hero and H.alive_npc(u) and Entity.GetTeamNum(u) == team and NPC.IsControllableByPlayer(u, pid) then
+		if u ~= hero and H.alive_npc(u) and not (NPC.IsIllusion and NPC.IsIllusion(u))
+			and Entity.GetTeamNum(u) == team and NPC.IsControllableByPlayer(u, pid) then
 			local m = Z.spell(u, "chen_martyrdom")
 			if m or Z.spell(u, "chen_anoint") then
 				out[#out + 1] = { unit = u, martyr = m }
@@ -8919,6 +8933,37 @@ function H.hitrun(me, t, now)
 	end
 end
 
+function H.illu_ctrl_active()
+	local clk = os.clock()
+	if clk - (S.illu_ctrl_t or -1) < 0.35 then return S.illu_ctrl_on == true end
+	S.illu_ctrl_t = clk
+	local on = false
+	if Menu and Menu.Find then
+		if not S.illu_en_w then
+			S.illu_en_w = Menu.Find("Creeps", "Main", "Illusion Controller", "Main", "General", "Enable")
+		end
+		if not S.illu_auto_w then
+			S.illu_auto_w = Menu.Find("Creeps", "Main", "Illusion Controller", "Main", "General", "Auto Control")
+		end
+		local ok1, v1 = false, false
+		local ok2, v2 = false, false
+		if S.illu_en_w and S.illu_en_w.Get then ok1, v1 = pcall(S.illu_en_w.Get, S.illu_en_w) end
+		if S.illu_auto_w and S.illu_auto_w.Get then ok2, v2 = pcall(S.illu_auto_w.Get, S.illu_auto_w) end
+		if ok1 and v1 == true and ok2 and v2 == true then
+			on = true
+		end
+	end
+	if S.illu_ctrl_on ~= on then
+		S.illu_ctrl_on = on
+		if on then
+			H.log("unit_control: yielding illusions to Illusion Controller (Auto Control)")
+		else
+			H.log("unit_control: Illusion Controller Auto Control inactive, illusions allowed in combo")
+		end
+	end
+	return on
+end
+
 function H.control_combo_units(me, target, now)
 	if not (ui.unit_control and ui.unit_control:Get()) or not (ui.unit_attack and ui.unit_attack:Get()) then return end
 	if not H.attackable(target) or Entity.IsSameTeam(target, me) then return end
@@ -8927,6 +8972,7 @@ function H.control_combo_units(me, target, now)
 	local tp = Entity.GetAbsOrigin(target)
 	if not pl or not tp then return end
 	local allow_illus = (not ui.unit_types) or ui.unit_types:Get("Illusions")
+	if allow_illus and H.illu_ctrl_active() then allow_illus = false end
 	local allow_summons = (not ui.unit_types) or ui.unit_types:Get("Summons")
 	if not allow_illus and not allow_summons then return end
 	local my_team = Entity.GetTeamNum(me)

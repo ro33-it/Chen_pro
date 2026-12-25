@@ -1,3 +1,11 @@
+[v1.5.78]
+ru:
+- Устранён конфликт с функцией «Автоконтроль иллюзий»: при включённых Enable + Auto Control в Illusion Controller скрипт Chen Pro автоматически уступает ему иллюзии в комбо (не трогая саммонов и прирученных крипов)
+- Добавлен фильтр NPC.IsIllusion(u) в Z.scan(), чтобы иллюзии никогда не попадали в расчёт цепочки Martyrdom / Anoint
+en:
+- Fixed conflict with Illusion Controller Auto Control: when Enable + Auto Control are active, Chen Pro automatically yields illusions during combo (summons and persuaded creeps stay managed)
+- Added NPC.IsIllusion(u) guard in Z.scan() so illusions are never included in Martyrdom / Anoint chain math
+
 [v1.5.77]
 ru:
 - Оптимизация и чистка кода, улучшена читаемость и оформление скрипта
