@@ -1,4 +1,4 @@
--- Chen Pro v1.5.67 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.68 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.67 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.68 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.67",
+		chn_upd_status_lbl = "v1.5.68",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -653,7 +653,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.67 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.68 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -766,7 +766,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.67",
+		chn_upd_status_lbl = "v1.5.68",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1004,7 +1004,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.67",
+	VERSION = "v1.5.68",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1023,15 +1023,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов Fade_Stacker.lua ставятся в «Стакать», 14 вражеских — в «Не стакать» (ручные клики Блок/Стакать сохраняются)",
-			"Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28",
+			"Поправка карты сторон автостакера (CAMP_SIDE): кемп #27 перенесён в Radiant, кемп #21 — в Dire (14/14 сохранено)",
 		},
 		en = {
-			"Added team side auto-detection for Auto-Stacker (Own side camps only, default on): defaults your 14 Fade_Stacker.lua camps to Stack and the 14 enemy camps to Skip (manual Block/Stack clicks are preserved)",
-			"Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28",
+			"Corrected CAMP_SIDE mapping: moved camp #27 to Radiant and camp #21 to Dire (still 14/14)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.68",
+			ru = {
+				"CAMP_SIDE: #27 → Radiant, #21 → Dire",
+			},
+			en = {
+				"CAMP_SIDE: #27 → Radiant, #21 → Dire",
+			},
+		},
 		{
 			ver = "v1.5.67",
 			ru = {
@@ -5052,9 +5059,9 @@ do
 	-- Exact Radiant (14) vs Dire (14) side map for the 28 Fade_Stacker.lua camps
 	local CAMP_SIDE = {
 		[1] = "rad", [3] = "rad", [5] = "rad", [9] = "rad", [12] = "rad", [14] = "rad", [16] = "rad",
-		[17] = "rad", [19] = "rad", [21] = "rad", [23] = "rad", [24] = "rad", [25] = "rad", [26] = "rad",
+		[17] = "rad", [19] = "rad", [23] = "rad", [24] = "rad", [25] = "rad", [26] = "rad", [27] = "rad",
 		[2] = "dire", [4] = "dire", [6] = "dire", [7] = "dire", [8] = "dire", [10] = "dire", [11] = "dire",
-		[13] = "dire", [15] = "dire", [18] = "dire", [20] = "dire", [22] = "dire", [27] = "dire", [28] = "dire",
+		[13] = "dire", [15] = "dire", [18] = "dire", [20] = "dire", [21] = "dire", [22] = "dire", [28] = "dire",
 	}
 
 	local function camp_side(c)
