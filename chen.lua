@@ -1,4 +1,4 @@
--- Chen Pro v1.5.44 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.45 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.44 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.45 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.44",
+		chn_upd_status_lbl = "v1.5.45",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.44 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.45 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.44",
+		chn_upd_status_lbl = "v1.5.45",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.44",
-	DUP_GUARD_MIN_VER = { 1, 5, 44 },
+	VERSION = "v1.5.45",
+	DUP_GUARD_MIN_VER = { 1, 5, 45 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Разведены режимы расчёта тайминга: «Классика (x2–x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто (Fade)» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)",
-			"В лог [STK] добавлена метка активного режима ([auto] / [cls]) для проверки переключения в debug.log",
+			"Кемп #25 (тест вывода №3 из S40 / v1.5.34): вместо северной петли off=320 поставлен пологий промежуточный выход (-708.48, -3430.84) -> (252.0, -3457.59) с переключением на прямую при <=135u или :56.4 и потолком x4 :54.75 (вместо :54.45)",
+			"Все остальные 27 кемпов, режим «Классика», [auto]/[cls] и защиты H.alive_npc не трогались",
 		},
 		en = {
-			"Separated timing modes: Classic (x2–x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto (Fade) keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)",
-			"Added active mode tag ([auto] / [cls]) to [STK] hit log lines for instant verification in debug.log",
+			"Camp #25 (restored #3 exit from S40 / v1.5.34 for testing): replaced the wide north off=320 loop with the gentle (-708.48, -3430.84) -> (252.0, -3457.59) handoff (<=135u or :56.4) and raised x4 cap back to :54.75 (was :54.45)",
+			"All other 27 camps, Classic mode, [auto]/[cls] tag, and H.alive_npc guards untouched",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.45",
+			ru = {
+				"Кемп #25: вывод №3 из S40 ((-708.48, -3430.84) -> (252.0, -3457.59), x4 :54.75)",
+			},
+			en = {
+				"Camp #25: #3 exit from S40 ((-708.48, -3430.84) -> (252.0, -3457.59), x4 :54.75)",
+			},
+		},
 		{
 			ver = "v1.5.44",
 			ru = {
@@ -4976,20 +4985,11 @@ do
 		local mx = start_pt.x + (dest_pt.x - start_pt.x) * (is25 and 0.34 or 0.36)
 		local my = start_pt.y + (dest_pt.y - start_pt.y) * (is25 and 0.34 or 0.36)
 		if is25 then
-			-- Real wide curve (320/260/200u) toward North/open space so the unit visibly wraps around the pack before heading to (252, -3457.59)
-			for _, off in ipairs({ 320, 260, 200 }) do
-				for _, sign in ipairs({ 1, -1 }) do
-					local pt = ground(mx + nx * off * sign, my + ny * off * sign, start_pt.z)
-					local d1 = dist(start_pt, pt)
-					local total_len = d1 + dist(pt, dest_pt)
-					local time_ok = (not speed or not rem_t) or (d1 / max(150, speed) <= rem_t - 2.0)
-					if time_ok and total_len <= d + 380 and not inside(c, pt, 20)
-						and clearCamps(start_pt, pt, c.key, 85) and clearCamps(pt, dest_pt, c.key, 85)
-						and safe(start_pt, pt, true) and safe(pt, dest_pt, true) then
-						report(string.format("#25 arc=%.0f,%.0f off=%d -> out=%.0f,%.0f", pt.x, pt.y, off * sign, dest_pt.x, dest_pt.y))
-						return pt
-					end
-				end
+			-- Restore #3 exit from S40 / v1.5.34 for testing: gentle (-708.48, -3430.84) -> (252.0, -3457.59)
+			local pt = ground(-708.48, -3430.84, start_pt.z)
+			if safe(start_pt, pt, true) and safe(pt, dest_pt, true) then
+				report(string.format("#25 exit3=%.0f,%.0f -> out=%.0f,%.0f", pt.x, pt.y, dest_pt.x, dest_pt.y))
+				return pt
 			end
 			return nil
 		end
@@ -5928,7 +5928,7 @@ do
 				local max_x5 = (j.minute - 60) + ((c.slot == 25) and 54.05 or 54.65)
 				if tuned > max_x5 then tuned = max_x5 end
 			elseif next_st == 4 then
-				local max_x4 = (j.minute - 60) + ((c.slot == 25) and 54.45 or 55.05)
+				local max_x4 = (j.minute - 60) + ((c.slot == 25) and 54.75 or 55.05)
 				if tuned > max_x4 then tuned = max_x4 end
 			elseif next_st == 3 and c.slot == 25 then
 				local max_x3 = (j.minute - 60) + 54.75
@@ -6339,7 +6339,7 @@ do
 			if j.arc_pt then
 				local arc_fin
 				if c.slot == 25 then
-					arc_fin = (dist(s.p, j.arc_pt) <= 135 or t >= j.minute - 2.0)
+					arc_fin = (dist(s.p, j.arc_pt) <= 135 or t >= j.minute - 3.6)
 				else
 					arc_fin = (dist(s.p, j.arc_pt) <= 135 or not inside(c, s.p, 35) or t >= j.minute - 4.2)
 				end
