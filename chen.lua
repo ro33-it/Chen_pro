@@ -1,4 +1,4 @@
--- Chen Pro v1.5.86 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.87 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.86 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.87 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.86",
+		chn_upd_status_lbl = "v1.5.87",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.86 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.87 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.86",
+		chn_upd_status_lbl = "v1.5.87",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.86",
+	VERSION = "v1.5.87",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,15 +1036,28 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Убраны самовольные касты крипов по вражеским героям, когда Чен не атакует цель (в debug.log ловились CAST_POSITION / CAST_NO_TARGET из chen.lua:3440 при движении Чена)",
-			"В H.cast_creep_spells() наступательные спеллы, скан nearby_heroes, авто-скелеты Тролля и вражеский диспел Сатира (H.try_satyr_purge) теперь работают только при наличии цели атаки/комбо (t ~= nil); хилы/бафы и диспел дебаффов с союзников сохранены",
+			"Исправлен режим «Фарм» (по данным debug.log крипы убегали на вражеский кемп 8429,1262 и распадались из пар): добавлен фильтр своей стороны H.camp_own_side() в H.is_small_farm_camp() — фармятся только маленькие кемпы на своей половине карты",
+			"В farm_camp_ok() порог крипов увеличен с #n >= 4 до #n >= 7, чтобы не отбрасывать обычный нестакнутый маленький кемп кобольдов (5 крипов)",
+			"В Pass 3 снят лимит 1450u для спаривания — свободный или вернувшийся с фонтана крип всегда присоединяется к одинокому напарнику на своём маленьком кемпе; если все свои маленькие кемпы зачищены до :00, крипы ждут снаружи спавн-бокса (stand_pos, frmwait)",
+			"Добавлено событийное логирование [FRM] (assign / cleared) для диагностики фарма в debug.log",
 		},
 		en = {
-			"Stopped controlled creeps from auto-casting offensive spells on visible enemy heroes when Chen is not attacking (debug.log showed CAST_POSITION / CAST_NO_TARGET from chen.lua:3440 while Chen was moving)",
-			"H.cast_creep_spells() now gates offensive spells, the nearby_heroes fallback scan, Troll raise dead, and enemy Satyr Purge (H.try_satyr_purge) behind an active attack/combo target (t ~= nil); allied heals, buffs, and debuff dispels remain active",
+			"Fixed Farm mode (debug.log showed creeps running across the map to enemy camp 8429,1262 and splitting out of pairs): added H.camp_own_side() filter to H.is_small_farm_camp() so farm strictly uses own-side small camps only",
+			"Raised farm_camp_ok() creep limit from #n >= 4 to #n >= 7 so unstacked small Kobold camps (5 creeps) are no longer rejected",
+			"Removed the 1450u pairing cap in Pass 3 so free/returning creeps always pair up with an active solo farm creep on an own-side small camp; when all own-side small camps are cleared until :00, creeps wait outside the spawn box (stand_pos, frmwait)",
+			"Added event-driven [FRM] logging (assign / cleared) for farm diagnostics in debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.87",
+			ru = {
+				"Фикс фарма: только свои маленькие кемпы, стабильное спаривание и учёт кемпа кобольдов (5 крипов)",
+			},
+			en = {
+				"Farm fix: own-side small camps only, guaranteed pairing, and unstacked Kobold camp support",
+			},
+		},
 		{
 			ver = "v1.5.86",
 			ru = {
@@ -5384,8 +5397,17 @@ function H.pick_stack_target(u, members, origin)
 	return best
 end
 
+function H.camp_own_side(c)
+	if not c or not c.pos then return false end
+	local is_dire = ((c.pos.x + c.pos.y) >= 0)
+	if S.team == Enum.TeamNum.TEAM_DIRE then return is_dire end
+	if S.team == Enum.TeamNum.TEAM_RADIANT then return not is_dire end
+	return true
+end
+
 function H.is_small_farm_camp(c)
 	if not c or (c.tier ~= 0) then return false end
+	if not H.camp_own_side(c) then return false end
 	return true
 end
 
@@ -7999,7 +8021,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 		if not H.is_small_farm_camp(c) then return false end
 		if S.camp_cleared[c.id] == cur_min or H.danger_score(c.pos, now) > 0.75 then return false end
 		local n, hp, has_anc = get_neut(c)
-		if has_anc or #n >= 4 or hp >= 1800 then return false end
+		if has_anc or #n >= 7 or hp >= 1800 then return false end
 		return true
 	end
 	local function camp_cap(c)
@@ -8060,6 +8082,8 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 		S.unit_camp[entry.idx] = c
 		camp_units[c.id] = camp_units[c.id] or {}
 		camp_units[c.id][#camp_units[c.id] + 1] = entry
+		H.log(string.format("[FRM] assign u=%d -> camp#%d (%.0f,%.0f) pair=%d",
+			entry.idx, c.id, c.pos.x, c.pos.y, #camp_units[c.id]))
 	end
 	-- Pass 2: if a traveling/free unit passes near another friendly creep's active camp, jump in to help
 	for _, entry in ipairs(active) do
@@ -8072,9 +8096,9 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 				for _, o in ipairs(list_c) do
 					if o then n_here = n_here + 1; ref_c = ref_c or o.camp end
 				end
-				if ref_c and (not entry.camp or ref_c.id ~= entry.camp.id) and n_here > 0 and n_here < camp_cap(ref_c) then
+				if ref_c and (not entry.camp or ref_c.id ~= entry.camp.id) and n_here > 0 and n_here < camp_cap(ref_c) and farm_camp_ok(ref_c) then
 					local neut = get_neut(ref_c)
-					if #neut > 0 and S.camp_cleared[ref_c.id] ~= cur_min and H.danger_score(ref_c.pos, now) <= 0.75 then
+					if #neut > 0 then
 						local d_other = H.dist2d(entry.p, ref_c.pos)
 						if d_other < best_d and ((not entry.camp) or d_other <= own_d * 0.85 or (d_other <= 650 and own_d > 420)) then
 							best_d = d_other
@@ -8086,7 +8110,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			if best_c then add_to_camp(entry, best_c) end
 		end
 	end
-	-- Pass 3: pair up unassigned units with a nearby solo farm creep (within 1450u), else claim closest free camp
+	-- Pass 3: always pair unassigned units with a solo farm creep on an own-side small camp, else claim closest free own-side small camp
 	local occupied = {}
 	for cid, list_c in pairs(camp_units) do
 		local cnt = 0
@@ -8095,13 +8119,13 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 	end
 	for _, entry in ipairs(active) do
 		if not entry.camp then
-			local pair_c, pair_d = nil, 1450
+			local pair_c, pair_d = nil, math.huge
 			for cid, list_c in pairs(camp_units) do
 				local n_here, ref_c = 0, nil
 				for _, o in ipairs(list_c) do
 					if o then n_here = n_here + 1; ref_c = ref_c or o.camp end
 				end
-				if ref_c and n_here == 1 and S.camp_cleared[ref_c.id] ~= cur_min and H.danger_score(ref_c.pos, now) <= 0.75 then
+				if ref_c and n_here == 1 and farm_camp_ok(ref_c) then
 					local dc = H.dist2d(entry.p, ref_c.pos)
 					if dc < pair_d then
 						pair_d = dc
@@ -8121,6 +8145,21 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			if chosen then
 				add_to_camp(entry, chosen)
 				occupied[chosen.id] = true
+			else
+				-- All own-side small camps cleared this minute: wait safely outside the closest own-side small camp box
+				local wait_c, wait_d = nil, math.huge
+				for _, cc in ipairs(S.camps or {}) do
+					if H.is_small_farm_camp(cc) and H.danger_score(cc.pos, now) <= 0.75 then
+						local dc = H.dist2d(entry.p, cc.pos)
+						if dc < wait_d then wait_d = dc; wait_c = cc end
+					end
+				end
+				if wait_c then
+					local wp = wait_c.stand_pos or wait_c.pos
+					if H.dist2d(entry.p, wp) > 260 then
+						H.order_one(entry.u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wp, "frmwait" .. wait_c.id, 2.0, nil, false)
+					end
+				end
 			end
 		end
 	end
@@ -8154,6 +8193,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			elseif d < 220 then
 				S.camp_cleared[camp.id] = cur_min
 				cleared_now[camp.id] = true
+				H.log(string.format("[FRM] cleared camp#%d (%.0f,%.0f)", camp.id, camp.pos.x, camp.pos.y))
 				for _, o in ipairs(camp_units[camp.id] or {}) do
 					if o then S.unit_camp[o.idx] = nil end
 				end

@@ -1,3 +1,15 @@
+[v1.5.87]
+ru:
+- Исправлен режим «Фарм» (по данным debug.log крипы убегали на вражеский кемп 8429,1262 и распадались из пар): добавлен фильтр своей стороны H.camp_own_side() в H.is_small_farm_camp() — фармятся только маленькие кемпы на своей половине карты
+- В farm_camp_ok() порог крипов увеличен с #n >= 4 до #n >= 7, чтобы не отбрасывать обычный нестакнутый маленький кемп кобольдов (5 крипов)
+- В Pass 3 снят лимит 1450u для спаривания — свободный или вернувшийся с фонтана крип всегда присоединяется к одинокому напарнику на своём маленьком кемпе; если все свои маленькие кемпы зачищены до :00, крипы ждут снаружи спавн-бокса (stand_pos, frmwait)
+- Добавлено событийное логирование [FRM] (assign / cleared) для диагностики фарма в debug.log
+en:
+- Fixed Farm mode (debug.log showed creeps running across the map to enemy camp 8429,1262 and splitting out of pairs): added H.camp_own_side() filter to H.is_small_farm_camp() so farm strictly uses own-side small camps only
+- Raised farm_camp_ok() creep limit from #n >= 4 to #n >= 7 so unstacked small Kobold camps (5 creeps) are no longer rejected
+- Removed the 1450u pairing cap in Pass 3 so free/returning creeps always pair up with an active solo farm creep on an own-side small camp; when all own-side small camps are cleared until :00, creeps wait outside the spawn box (stand_pos, frmwait)
+- Added event-driven [FRM] logging (assign / cleared) for farm diagnostics in debug.log
+
 [v1.5.86]
 ru:
 - Убраны самовольные касты крипов по вражеским героям, когда Чен не атакует цель (в debug.log ловились CAST_POSITION / CAST_NO_TARGET из chen.lua:3440 при движении Чена)
