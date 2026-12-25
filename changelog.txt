@@ -1,3 +1,11 @@
+[v1.5.67]
+ru:
+- Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов Fade_Stacker.lua ставятся в «Стакать», 14 вражеских — в «Не стакать» (ручные клики Блок/Стакать сохраняются)
+- Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28
+en:
+- Added team side auto-detection for Auto-Stacker (Own side camps only, default on): defaults your 14 Fade_Stacker.lua camps to Stack and the 14 enemy camps to Skip (manual Block/Stack clicks are preserved)
+- Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28
+
 [v1.5.66]
 ru:
 - Слайдер «Макс. крипов для жертвы» (Martyrdom) исправлен с 1–8 на 1–5 (по умолчанию 4, защита math.min(5, ...) в Z.plan())

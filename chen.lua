@@ -1,4 +1,4 @@
--- Chen Pro v1.5.66 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.67 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.66 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.67 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.66",
+		chn_upd_status_lbl = "v1.5.67",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -556,6 +556,8 @@ local localization = qLocalization.new({
 		chn_stk_learn_tip = "Adjust camp timing automatically after\nobserving failed pulls.",
 		chn_stk_avoid = "Avoid enemies (850u)",
 		chn_stk_avoid_tip = "Skip camps and pull routes near visible enemy\nheroes.",
+		chn_stk_own_side = "Own side camps only",
+		chn_stk_own_side_tip = "Auto-detect your team and default your 14\ncamps to Stack while setting the 14 enemy\ncamps to Skip (manual clicks are kept).",
 		chn_stk_box = "Show spawn boxes",
 		chn_stk_route = "Show route & exit",
 		chn_stk_reset = "Reset learned timings",
@@ -651,7 +653,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.66 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.67 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -764,7 +766,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.66",
+		chn_upd_status_lbl = "v1.5.67",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -915,6 +917,8 @@ local localization = qLocalization.new({
 		chn_stk_learn_tip = "Автоматически подправлять тайминг кемпа после\nнаблюдения за неудачным стаком.",
 		chn_stk_avoid = "Обходить врагов (850u)",
 		chn_stk_avoid_tip = "Избегать кемпов и маршрутов отвода рядом с\nвидимыми вражескими героями.",
+		chn_stk_own_side = "Только своя сторона",
+		chn_stk_own_side_tip = "Определяет вашу сторону: 14 своих кемпов\nпо умолчанию «Стакать», 14 вражеских —\n«Не стакать» (ручные клики сохраняются).",
 		chn_stk_box = "Границы спавн-боксов",
 		chn_stk_route = "Маршрут и выход",
 		chn_stk_reset = "Сбросить обучение",
@@ -1000,7 +1004,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.66",
+	VERSION = "v1.5.67",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1019,13 +1023,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Слайдер «Макс. крипов для жертвы» (Martyrdom) исправлен с 1–8 на 1–5 (по умолчанию 4, защита math.min(5, ...) в Z.plan())",
+			"Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов Fade_Stacker.lua ставятся в «Стакать», 14 вражеских — в «Не стакать» (ручные клики Блок/Стакать сохраняются)",
+			"Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28",
 		},
 		en = {
-			"Fixed Martyrdom Max creeps to sacrifice slider range from 1-8 to 1-5 (default 4, math.min(5, ...) clamp in Z.plan())",
+			"Added team side auto-detection for Auto-Stacker (Own side camps only, default on): defaults your 14 Fade_Stacker.lua camps to Stack and the 14 enemy camps to Skip (manual Block/Stack clicks are preserved)",
+			"Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.67",
+			ru = {
+				"Автостакер: «Только своя сторона» (14 своих — Стакать, 14 вражеских — Не стакать)",
+			},
+			en = {
+				"Auto-Stacker: Own side camps only (14 own Stack, 14 enemy Skip)",
+			},
+		},
 		{
 			ver = "v1.5.66",
 			ru = {
@@ -2791,6 +2806,8 @@ do
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
+	ui.stk_own_side = g_stk:Switch("chn_stk_own_side", true, "\u{f13d}")
+	ui.stk_own_side:ToolTip("chn_stk_own_side_tip")
 	ui.stk_max_stacks = g_stk:Slider("chn_stk_max4", 2, 5, 4, "%d")
 	ui.stk_max_stacks:Icon("\u{f5fd}")
 	ui.stk_max_stacks:ToolTip("chn_stk_max4_tip")
@@ -2984,6 +3001,7 @@ local function refresh_disabled()
 	if ui.inv_ctrl_toggle then ui.inv_ctrl_toggle:Disabled(not inv_on) end
 	if ui.vis_ring_fx then ui.vis_ring_fx:Disabled(not (on and ui.vis_on and ui.vis_on:Get())) end
 	if ui.stk_mode then ui.stk_mode:Disabled(not on) end
+	if ui.stk_own_side then ui.stk_own_side:Disabled(not on) end
 	if ui.stk_max_stacks then ui.stk_max_stacks:Disabled(not on) end
 	if ui.stk_sticky then ui.stk_sticky:Disabled(not on) end
 	if ui.stk_arc then ui.stk_arc:Disabled(not on) end
@@ -3016,6 +3034,9 @@ ui.vis_camps:SetCallback(refresh_disabled)
 ui.vis_on:SetCallback(refresh_disabled)
 ui.inv_badges:SetCallback(refresh_disabled)
 ui.unit_control:SetCallback(refresh_disabled)
+ui.stk_own_side:SetCallback(function()
+	if STK and STK.apply_side_defaults then STK.apply_side_defaults(true) end
+end)
 
 -- ============================================================================
 -- Core Helpers, Safety, Humanizer Gate & Mitigation
@@ -5028,6 +5049,20 @@ do
 		r.index = n
 	end
 
+	-- Exact Radiant (14) vs Dire (14) side map for the 28 Fade_Stacker.lua camps
+	local CAMP_SIDE = {
+		[1] = "rad", [3] = "rad", [5] = "rad", [9] = "rad", [12] = "rad", [14] = "rad", [16] = "rad",
+		[17] = "rad", [19] = "rad", [21] = "rad", [23] = "rad", [24] = "rad", [25] = "rad", [26] = "rad",
+		[2] = "dire", [4] = "dire", [6] = "dire", [7] = "dire", [8] = "dire", [10] = "dire", [11] = "dire",
+		[13] = "dire", [15] = "dire", [18] = "dire", [20] = "dire", [22] = "dire", [27] = "dire", [28] = "dire",
+	}
+
+	local function camp_side(c)
+		if c and c.slot and CAMP_SIDE[c.slot] then return CAMP_SIDE[c.slot] end
+		if c and c.mid then return ((c.mid.x + c.mid.y) >= 0) and "dire" or "rad" end
+		return nil
+	end
+
 	-- Ordered camp slots, shared waiting point, pull point, optional hide point (10 double-stack pairs)
 	local pairsOfCamps = {
 		{ 19, 5, -4403.469, 237.132, -2756.203, -301.943, -4097.347, -98.537 },
@@ -5729,6 +5764,7 @@ do
 		table.sort(camps, function(a, b) return a.number < b.number end)
 		STK.camps = camps
 		cache.camps = new_map
+		if STK.apply_side_defaults then STK.apply_side_defaults(false) end
 	end
 
 	local function getMob(c, p)
@@ -7111,6 +7147,7 @@ do
 			STK.camp_stacks = {}
 			STK.camp_lock_until = {}
 			STK.camp_mode = {}
+			STK.camp_mode_inited = {}
 			STK.block_assign = {}
 			STK.block_unit = {}
 			STK.block_state = {}
@@ -7154,6 +7191,44 @@ do
 
 	function STK.get_camp_mode(key)
 		return (key and STK.camp_mode and STK.camp_mode[key]) or "stack"
+	end
+
+	function STK.apply_side_defaults(force)
+		local my_team = STK.team or S.team
+		if not my_team and Heroes and Heroes.GetLocal then
+			local me = Heroes.GetLocal()
+			if me and Entity and Entity.GetTeamNum then my_team = Entity.GetTeamNum(me) end
+		end
+		if my_team ~= Enum.TeamNum.TEAM_RADIANT and my_team ~= Enum.TeamNum.TEAM_DIRE then return end
+		local my_side = (my_team == Enum.TeamNum.TEAM_DIRE) and "dire" or "rad"
+		local own_only = (not ui.stk_own_side) or ui.stk_own_side:Get()
+		STK.camp_mode = STK.camp_mode or {}
+		STK.camp_mode_inited = STK.camp_mode_inited or {}
+		local changed = false
+		for _, c in ipairs(STK.camps or {}) do
+			local cs = camp_side(c)
+			c.side = cs
+			if c.key and cs and (force or STK.camp_mode_inited[c.key] ~= my_side) then
+				STK.camp_mode_inited[c.key] = my_side
+				local want = (own_only and cs ~= my_side) and "skip" or nil
+				if STK.camp_mode[c.key] ~= want then
+					if STK.camp_mode[c.key] == "block" and want ~= "block" then
+						STK.release_blocker(c.key)
+					end
+					STK.camp_mode[c.key] = want
+					changed = true
+					if want == "skip" then
+						for uid, s in pairs(STK.states or {}) do
+							if s.sticky_camp == c.key then s.sticky_camp = nil end
+							if s.job and s.job.c and s.job.c.key == c.key and not s.job.shot then
+								release(s)
+							end
+						end
+					end
+				end
+			end
+		end
+		if changed then STK.brainTick = 0 end
 	end
 
 	function STK.release_blocker(key)
