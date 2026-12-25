@@ -1,4 +1,4 @@
--- Chen Pro v1.5.53 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.54 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.53 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.54 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.53",
+		chn_upd_status_lbl = "v1.5.54",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -533,8 +533,8 @@ local localization = qLocalization.new({
 		chn_stk_route = "Show route & exit",
 		chn_stk_reset = "Reset learned timings",
 		chn_stk_reset_tip = "Clear automatic timing adjustments learned in this match.",
-		chn_stk_max = "Max stacks per camp",
-		chn_stk_max_tip = "Stop stacking a camp once it reaches this count and move to the next camp.",
+		chn_stk_max4 = "Max stacks per camp",
+		chn_stk_max4_tip = "Stop stacking a camp once it reaches this count and move to the next camp.",
 		chn_stk_sticky = "Stay on camp until full",
 		chn_stk_sticky_tip = "Keep each unit stacking the same camp until it reaches the stack limit.",
 		chn_stk_arc = "Arc exit on x4+",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.53 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.54 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.53",
+		chn_upd_status_lbl = "v1.5.54",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -865,8 +865,8 @@ local localization = qLocalization.new({
 		chn_stk_route = "Маршрут и выход",
 		chn_stk_reset = "Сбросить обучение",
 		chn_stk_reset_tip = "Очистить накопленные поправки тайминга за текущий матч.",
-		chn_stk_max = "Лимит стаков на кемпе",
-		chn_stk_max_tip = "После достижения этого числа стаков крип автоматически перейдёт на следующий кемп.",
+		chn_stk_max4 = "Лимит стаков на кемпе",
+		chn_stk_max4_tip = "После достижения этого числа стаков крип автоматически перейдёт на следующий кемп.",
 		chn_stk_sticky = "Добивать кемп до лимита",
 		chn_stk_sticky_tip = "Удерживать крипа на одном кемпе, пока не наберётся заданное число стаков.",
 		chn_stk_arc = "Отвод по дуге на x4+",
@@ -946,7 +946,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.53",
+	VERSION = "v1.5.54",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -964,13 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Слайдер «Лимит стаков на кемпе»: максимум снижен до 5, значение по умолчанию — 4 (плюс защита math.min(5, ...))",
+			"Обновлён ключ конфига слайдера «Лимит стаков на кемпе» (chn_stk_max4), чтобы сбросить старое сохранённое значение 5 из gui.json — теперь сразу встаёт 4 по умолчанию (максимум 5)",
 		},
 		en = {
-			"Max stacks per camp slider: capped at 5 maximum, default set to 4 (with math.min(5, ...) clamp)",
+			"Migrated Max stacks per camp slider key to chn_stk_max4 to bypass stale saved value 5 in gui.json so default 4 (max 5) applies immediately",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.54",
+			ru = {
+				"Ключ слайдера «Лимит стаков на кемпе» обновлён на chn_stk_max4 (сразу ставит дефолт 4)",
+			},
+			en = {
+				"Updated Max stacks per camp slider key to chn_stk_max4 (applies default 4 immediately)",
+			},
+		},
 		{
 			ver = "v1.5.53",
 			ru = {
@@ -2612,9 +2621,9 @@ do
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
-	ui.stk_max_stacks = g_stk:Slider("chn_stk_max", 2, 5, 4, "%d")
+	ui.stk_max_stacks = g_stk:Slider("chn_stk_max4", 2, 5, 4, "%d")
 	ui.stk_max_stacks:Icon("\u{f5fd}")
-	ui.stk_max_stacks:ToolTip("chn_stk_max_tip")
+	ui.stk_max_stacks:ToolTip("chn_stk_max4_tip")
 	ui.stk_sticky = g_stk:Switch("chn_stk_sticky", true, "\u{f08d}")
 	ui.stk_sticky:ToolTip("chn_stk_sticky_tip")
 	ui.stk_arc = g_stk:Switch("chn_stk_arc", true, "\u{f0e2}")

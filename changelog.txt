@@ -1,3 +1,9 @@
+[v1.5.54]
+ru:
+- Обновлён ключ конфига слайдера «Лимит стаков на кемпе» (chn_stk_max4), чтобы сбросить старое сохранённое значение 5 из gui.json — теперь сразу встаёт 4 по умолчанию (максимум 5)
+en:
+- Migrated Max stacks per camp slider key to chn_stk_max4 to bypass stale saved value 5 in gui.json so default 4 (max 5) applies immediately
+
 [v1.5.53]
 ru:
 - Слайдер «Лимит стаков на кемпе»: максимум снижен до 5, значение по умолчанию — 4 (плюс защита math.min(5, ...))
