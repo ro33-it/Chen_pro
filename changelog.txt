@@ -1,3 +1,11 @@
+[v1.5.74]
+ru:
+- Добавлены все 7 новых нейтральных крипов патча 7.42a (точные имена из pak01_724.vpk) в K.PERS_LIST и H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup
+- Исправлены 3 расхождения в CREEP_SPELL_SPEC по pak01_724.vpk: radigull_eggstremism (self_aoe → point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); ogre_seal_flop добавлен в INT_CREEP_LIST
+en:
+- Added all 7 Dota 2 7.42a neutral creeps (verified from pak01_724.vpk) to K.PERS_LIST and H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup
+- Fixed 3 CREEP_SPELL_SPEC mismatches against pak01_724.vpk: radigull_eggstremism (self_aoe -> point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); added ogre_seal_flop to INT_CREEP_LIST
+
 [v1.5.73]
 ru:
 - Из «Стиля интерфейса» удалён стиль «Классик» — остались Минимал, Неон и Кибер (H.panel_style() перемаплен на 0/2/3)

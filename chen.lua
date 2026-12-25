@@ -1,4 +1,4 @@
--- Chen Pro v1.5.73 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.74 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.73 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.74 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.73",
+		chn_upd_status_lbl = "v1.5.74",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.73 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.74 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.73",
+		chn_upd_status_lbl = "v1.5.74",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1014,7 +1014,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.73",
+	VERSION = "v1.5.74",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1033,13 +1033,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Из «Стиля интерфейса» удалён стиль «Классик» — остались Минимал, Неон и Кибер (H.panel_style() перемаплен на 0/2/3)",
+			"Добавлены все 7 новых нейтральных крипов патча 7.42a (точные имена из pak01_724.vpk) в K.PERS_LIST и H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup",
+			"Исправлены 3 расхождения в CREEP_SPELL_SPEC по pak01_724.vpk: radigull_eggstremism (self_aoe → point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); ogre_seal_flop добавлен в INT_CREEP_LIST",
 		},
 		en = {
-			"Removed Classic from UI Style — remaining options are Minimal, Glow, and Cyber (H.panel_style() remaps 0/1/2 -> 0/2/3)",
+			"Added all 7 Dota 2 7.42a neutral creeps (verified from pak01_724.vpk) to K.PERS_LIST and H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup",
+			"Fixed 3 CREEP_SPELL_SPEC mismatches against pak01_724.vpk: radigull_eggstremism (self_aoe -> point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); added ogre_seal_flop to INT_CREEP_LIST",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.74",
+			ru = {
+				"Все 7 крипов 7.42a в K.PERS_LIST/pretty_unit_name + фикс 3 спеллов по pak01_724.vpk",
+			},
+			en = {
+				"All 7 patch 7.42a neutral creeps added + 3 spell specs fixed from pak01_724.vpk",
+			},
+		},
 		{
 			ver = "v1.5.73",
 			ru = {
@@ -2262,10 +2273,10 @@ local K = {
 		polar_furbolg_ursa_warrior_thunder_clap = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.50 },
 		spawnlord_master_stomp = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.50 },
 		big_thunder_lizard_slam = { kind = "self_aoe", radius = 250, radius_keys = { "radius" }, cp = 0.30 },
-		eimermole_miners_slam = { kind = "self_aoe", radius = 275, radius_keys = { "radius" }, cp = 0.40 },
-		radigull_eggstremism = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 0.35 },
+		eimermole_miners_slam = { kind = "self_aoe", radius = 300, radius_keys = { "radius" }, cp = 1.00 },
+		radigull_eggstremism = { kind = "point_aoe", radius = 250, radius_keys = { "egg_distance", "radius" }, cp = 0.40 },
 		giant_wolf_intimidate = { kind = "self_aoe", radius = 400, radius_keys = { "radius" }, cp = 0.30 },
-		ogre_seal_flop = { kind = "forward_leap", radius = 275, radius_keys = { "radius" }, dist = 400, dist_keys = { "hop_distance" }, cp = 0.40, delay = 0.35 },
+		ogre_seal_flop = { kind = "forward_leap", radius = 275, radius_keys = { "radius" }, dist = 400, dist_keys = { "leap_distance" }, cp = 0.30, delay = 0.35 },
 		satyr_hellcaller_shockwave = { kind = "line", radius = 200, radius_keys = { "radius_end", "radius_start", "radius" }, speed = 900, speed_keys = { "speed" }, range_keys = { "distance" }, cp = 0.50 },
 		frogmen_arm_of_the_deep = { kind = "line", radius = 175, radius_keys = { "radius", "width" }, speed = 900, speed_keys = { "speed", "projectile_speed" }, range_keys = { "distance", "range" }, cp = 0.35 },
 		frogmen_tendrils_of_the_deep = { kind = "line", radius = 175, radius_keys = { "radius", "width" }, speed = 900, speed_keys = { "speed", "projectile_speed" }, range_keys = { "distance", "range" }, cp = 0.35 },
@@ -2285,6 +2296,7 @@ local K = {
 		{ name = "enraged_wildkin_hurricane", icon = "panorama/images/spellicons/enraged_wildkin_hurricane_png.vtex_c" },
 		{ name = "enraged_wildkin_tornado", icon = "panorama/images/spellicons/enraged_wildkin_tornado_png.vtex_c" },
 		{ name = "spawnlord_master_stomp", icon = "panorama/images/spellicons/spawnlord_master_stomp_png.vtex_c" },
+		{ name = "ogre_seal_flop", icon = "panorama/images/spellicons/ogre_seal_flop_png.vtex_c" },
 		{ name = "dark_troll_warlord_ensnare", icon = "panorama/images/spellicons/dark_troll_warlord_ensnare_png.vtex_c", tp_only = true },
 		{ name = "spawnlord_master_freeze", icon = "panorama/images/spellicons/spawnlord_master_freeze_png.vtex_c", tp_only = true },
 	},
@@ -2357,11 +2369,18 @@ local K = {
 		{ unit = "npc_dota_neutral_ghost", menu = "ghost", lvl = 3, anc = false, icon = "panorama/images/spellicons/ghost_frost_attack_png.vtex_c" },
 		{ unit = "npc_dota_neutral_ancient_frog", menu = "ancient_frog", lvl = 5, anc = false, icon = "panorama/images/spellicons/frogmen_congregation_of_the_deep_png.vtex_c" },
 		{ unit = "npc_dota_neutral_warpine_raider", menu = "warpine_raider", lvl = 5, anc = false, icon = "panorama/images/spellicons/warpine_raider_seed_shot_png.vtex_c" },
+		{ unit = "npc_dota_neutral_eimermole_foreman", menu = "eimermole_foreman", lvl = 5, anc = false, icon = "panorama/images/spellicons/eimermole_miners_slam_png.vtex_c" },
+		{ unit = "npc_dota_neutral_eimermole", menu = "eimermole", lvl = 4, anc = false, icon = "panorama/images/spellicons/eimermole_miners_aura_png.vtex_c" },
+		{ unit = "npc_dota_neutral_radigull", menu = "radigull", lvl = 4, anc = false, icon = "panorama/images/spellicons/radigull_eggstremism_png.vtex_c" },
+		{ unit = "npc_dota_neutral_odobenus_frostmage", menu = "odobenus_frostmage", lvl = 5, anc = false, icon = "panorama/images/spellicons/odobenus_frostmage_snowball_shot_png.vtex_c" },
+		{ unit = "npc_dota_neutral_odobenus_footman", menu = "odobenus_footman", lvl = 3, anc = false, icon = "panorama/images/spellicons/odobenus_footman_odobenus_blight_png.vtex_c" },
 		{ unit = "npc_dota_neutral_black_dragon", menu = "black_dragon", lvl = 6, anc = true, icon = "panorama/images/spellicons/black_dragon_fireball_png.vtex_c" },
 		{ unit = "npc_dota_neutral_big_thunder_lizard", menu = "thunder_lizard", lvl = 6, anc = true, icon = "panorama/images/spellicons/big_thunder_lizard_frenzy_png.vtex_c" },
 		{ unit = "npc_dota_neutral_granite_golem", menu = "granite_golem", lvl = 6, anc = true, icon = "panorama/images/spellicons/granite_golem_hp_aura_png.vtex_c" },
 		{ unit = "npc_dota_neutral_prowler_shaman", menu = "prowler_shaman", lvl = 6, anc = true, icon = "panorama/images/spellicons/spawnlord_master_freeze_png.vtex_c" },
 		{ unit = "npc_dota_neutral_ice_shaman", menu = "ice_shaman", lvl = 5, anc = true, icon = "panorama/images/spellicons/ice_shaman_incendiary_bomb_png.vtex_c" },
+		{ unit = "npc_dota_neutral_ogre_seal", menu = "ogre_seal", lvl = 6, anc = true, icon = "panorama/images/spellicons/ogre_seal_flop_png.vtex_c" },
+		{ unit = "npc_dota_neutral_ogre_seal_pup", menu = "ogre_seal_pup", lvl = 5, anc = true, icon = "panorama/images/spellicons/ogre_seal_pup_disapproval_aura_png.vtex_c" },
 	},
 	PERS_BY_UNIT = {},
 	FALLBACK_CAMPS = {
@@ -3860,6 +3879,13 @@ function H.pretty_unit_name(un)
 		npc_dota_neutral_ghost = "Ghost",
 		npc_dota_neutral_ancient_frog = "Ancient Frog",
 		npc_dota_neutral_warpine_raider = "Warpine Raider",
+		npc_dota_neutral_radigull = "Radigull",
+		npc_dota_neutral_odobenus_frostmage = "Odobenus Frostmage",
+		npc_dota_neutral_odobenus_footman = "Odobenus Footman",
+		npc_dota_neutral_eimermole_foreman = "Eimermole Foreman",
+		npc_dota_neutral_eimermole = "Eimermole",
+		npc_dota_neutral_ogre_seal = "Ancient Ogre Seal",
+		npc_dota_neutral_ogre_seal_pup = "Ogre Seal Pup",
 		npc_dota_neutral_black_dragon = "Black Dragon",
 		npc_dota_neutral_big_thunder_lizard = "Thunderhide",
 		npc_dota_neutral_granite_golem = "Granite Golem",
