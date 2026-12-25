@@ -1,3 +1,31 @@
+[v1.6.4]
+ru:
+- Тактические режимы крипов (Защитный / Агрессивный / Самостоятельный / Обычный) в меню и кнопкой ЗАЩ / АГР / САМ / ОБЫЧ в шапке HUD «Юниты Чена»: защита от дайва, блок до 2 крипами без CC, умное распределение станов S.cc_claim и прикрытие отступления
+- В HUD «Юниты Чена» добавлены мини-иконки готовности/КД спеллов (до 3 на крипа) и живая цель атаки справа; полные описания (RU/EN) и hover-подсказка для кнопки тактики
+- Пуш и Макс: приоритетный снос всех зданий по пути к Трону (fort > T1-T3 > казармы > T4 > остальные, кроме фонтана), движение строго по дорогам лайнов (K.LANE_PTS + проекция сегментов H.lane_next_wp без пинг-понга), фиксация линии S.unit_lane, убран стоп в HOLD_POSITION
+- Оптимизация FPS и стабильности: culling в окне «Что нового», кэши text_size/fit_text, строк HUD (10 Гц), кнопок/подписей кемпов и tower_tanked, троттлинг update_trackers (0.05с), полные сбросы в OnGameEnd, nil-защиты и чистка мёртвого кода; при выборе «Обычный» smart_cc полностью отключён
+en:
+- Tactical creep stances (Defensive / Aggressive / Autonomous / Standard) in menu and via a clickable DEF / AGG / AUTO / STD pill in the Chen Units HUD header: dive protection, up to 2 non-CC bodyblockers, smart CC distribution (S.cc_claim), and retreat cover
+- Added up to 3 spell readiness/CD chips and live attack target display per row in the Chen Units HUD; full RU/EN tooltips and stance pill hover hint
+- Push & Max: prioritize all vulnerable structures toward the Ancient (fort > T1-T3 > rax > T4 > other, skipping fountain), strict lane-road pathing via segment projection (K.LANE_PTS + H.lane_next_wp, zero ping-pong), per-unit lane lock (S.unit_lane), removed HOLD_POSITION stall
+- FPS & stability: vertical culling in What's New, text_size/fit_text, 10 Hz HUD row, camp button/label, and tower_tanked caches, 0.05s update_trackers throttle, full OnGameEnd resets, nil-safety guards, dead-code cleanup; Standard stance now fully disables smart_cc
+
+[v1.6.3]
+ru:
+- Оптимизация FPS в OnDraw/HUD: многоуровневый кэш H.text_size() без склейки строк, полноценный кэш H.fit_text() (256 записей вместо 1), кэш спеллов/КД/цели строк HUD (10 Гц), переиспользование таблиц pnl_btns/camp_btns и кэш ширин кнопок всех кемпов (убрано ~84 text_size/кадр), ленивый unit_by_id, кэш смещений HP-баров и пропуск лишнего Z.plan() в z_show
+en:
+- FPS optimization in OnDraw/HUD: nested H.text_size() cache (zero string concat on hit), 256-entry H.fit_text() cache (was 1 slot), 10 Hz per-row HUD spell/CD/target cache, in-place reuse of pnl_btns/camp_btns, cached camp button widths (~84 fewer text_size/frame), lazy unit_by_id, cached HP-bar offsets, and skipped redundant Z.plan() calls in z_show
+
+[v1.6.2]
+ru:
+- Добавлены тактические режимы крипов («Защитный», «Агрессивный», «Самостоятельный», «Обычный») с переключением в меню и кликабельной меткой в шапке HUD «Юниты Чена»
+- Добавлены защита Чена от дайва (автостан/контроль + блок пути между врагом и героем), умное распределение контроля S.cc_claim без наложения станов, прикрытие при отступлении и массовый файт
+- В HUD «Юниты Чена» добавлены мини-иконки готовности/КД способностей каждого крипа (подсветка станов/рутов) и текущая цель атаки
+en:
+- Added tactical creep stances (Defensive, Aggressive, Autonomous, Standard) selectable in menu and via a clickable pill in the Chen Units HUD header
+- Added Chen dive protection (auto-CC + bodyblock between diver and hero), smart CC distribution (S.cc_claim prevents overlapping stuns), retreat cover, and autonomous teamfight mode
+- Added per-creep ability readiness/CD badges (highlighted stun/root) and live attack target display in the Chen Units HUD
+
 [v1.6.1]
 ru:
 - Улучшено ожидание призыва Zealot в Z.advance() / Z.find_replacement_zealot() (фикс zealot_timeout из debug.log:345794, 346028): окно увеличено с 1.20с до 2.00с без сброса во время анимации каста, добавлен резервный поиск нового Zealot вокруг Чена (700u, не далее 900u от цели) и подробный лог dt/cd/tgt_d
