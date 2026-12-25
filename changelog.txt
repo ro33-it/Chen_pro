@@ -1,3 +1,11 @@
+[v1.5.88]
+ru:
+- Устранено метание крипов туда-сюда в режиме «Фарм» (в debug.log было 148x циклов frmmv7 <-> frmwait7 каждые 0.5с): отбракованные кемпы (стак/древние/HP) теперь запоминаются в изолированной таблице S.farm_skip до конца минуты (с логом [FRM] skip), порог HP поднят до 2200 для поздней игры
+- Добавлено деление 3 + 2 для 5 крипов в режиме «Фарм» (а если доступен только 1 свой маленький кемп — все идут туда без зависания в frmwait); в Pass 2/3 убрано лишнее перетягивание пар между кемпами
+en:
+- Fixed farm mode back-and-forth jitter (debug.log showed 148x frmmv7 <-> frmwait7 loops every 0.5s): rejected camps (stacked/ancient/HP) are now cached per minute in isolated S.farm_skip (with [FRM] skip logging), and the HP cap was raised to 2200 for late-game scaling
+- Added 3 + 2 splitting for 5 farm creeps (and uses all creeps on the single camp when only 1 own-side small camp is available instead of stranding extras in frmwait); tightened Pass 2/3 to prevent pair thrashing
+
 [v1.5.87]
 ru:
 - Исправлен режим «Фарм» (по данным debug.log крипы убегали на вражеский кемп 8429,1262 и распадались из пар): добавлен фильтр своей стороны H.camp_own_side() в H.is_small_farm_camp() — фармятся только маленькие кемпы на своей половине карты
