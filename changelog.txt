@@ -1,3 +1,11 @@
+[v1.5.84]
+ru:
+- Убраны промахи спеллами у подконтрольных крипов: добавлена строгая проверка попадания H.creep_spell_will_hit() (убраны допуски перелёта +35%/+45% радиуса на line/point спеллах, ужесточены углы прыжка ogre_seal_flop и запас по скорости для длинных замахов 0.7–1.0с)
+- Добавлена отмена промахивающегося каста прямо во время замаха (H.tick_active_casts() в OnUpdate() + S.active_casts): если цель ушла из AoE/линии, умерла или нажала BKB — крип срочно жмёт ORDER_STOP (EF:1) и ждёт верного момента (короткий КД 0.25с)
+en:
+- Eliminated missed creep spells: added strict hit-confidence check H.creep_spell_will_hit() (removed +35%/+45% out-of-range overshoot on line/point spells, tightened ogre_seal_flop leap cone, and added speed-scaled safety margins for 0.7-1.0s cast points)
+- Added live cast-windup cancellation (H.tick_active_casts() in OnUpdate() + S.active_casts): if the target moves out of AoE/line, dies, or pops BKB mid-cast, the creep immediately cancels with ORDER_STOP (EF:1) and retries in 0.25s when guaranteed to land
+
 [v1.5.83]
 ru:
 - Исправлен баг v1.5.82 в «Бить вместе с Ченом»: ветка else (когда комбо не зажато) каждый кадр сбрасывала S.last_atk_target = nil и стирала цель выстрела из OnProjectile

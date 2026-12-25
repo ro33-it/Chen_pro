@@ -1,4 +1,4 @@
--- Chen Pro v1.5.83 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.84 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.83 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.84 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.83",
+		chn_upd_status_lbl = "v1.5.84",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.83 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.84 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.83",
+		chn_upd_status_lbl = "v1.5.84",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.83",
+	VERSION = "v1.5.84",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,15 +1036,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен баг v1.5.82 в «Бить вместе с Ченом»: ветка else (когда комбо не зажато) каждый кадр сбрасывала S.last_atk_target = nil и стирала цель выстрела из OnProjectile",
-			"Цель автоатаки вынесена в отдельные поля S.hero_proj_target / S.hero_proj_at, изолированные от Hit & Run — автоатака без ПКМ и без комбо теперь держит крипов на цели стабильно",
+			"Убраны промахи спеллами у подконтрольных крипов: добавлена строгая проверка попадания H.creep_spell_will_hit() (убраны допуски перелёта +35%/+45% радиуса на line/point спеллах, ужесточены углы прыжка ogre_seal_flop и запас по скорости для длинных замахов 0.7–1.0с)",
+			"Добавлена отмена промахивающегося каста прямо во время замаха (H.tick_active_casts() в OnUpdate() + S.active_casts): если цель ушла из AoE/линии, умерла или нажала BKB — крип срочно жмёт ORDER_STOP (EF:1) и ждёт верного момента (короткий КД 0.25с)",
 		},
 		en = {
-			"Fixed v1.5.82 bug in Fight with Chen: the non-combo else branch cleared S.last_atk_target every frame, wiping the OnProjectile target immediately",
-			"Isolated auto-attack projectile tracking into S.hero_proj_target / S.hero_proj_at separate from Hit & Run so auto-attacks work cleanly without right-click or combo",
+			"Eliminated missed creep spells: added strict hit-confidence check H.creep_spell_will_hit() (removed +35%/+45% out-of-range overshoot on line/point spells, tightened ogre_seal_flop leap cone, and added speed-scaled safety margins for 0.7-1.0s cast points)",
+			"Added live cast-windup cancellation (H.tick_active_casts() in OnUpdate() + S.active_casts): if the target moves out of AoE/line, dies, or pops BKB mid-cast, the creep immediately cancels with ORDER_STOP (EF:1) and retries in 0.25s when guaranteed to land",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.84",
+			ru = {
+				"Точная проверка попадания спеллами крипов + отмена каста в замахе при промахе",
+			},
+			en = {
+				"Strict creep spell hit verification + mid-windup cancel when target dodges",
+			},
+		},
 		{
 			ver = "v1.5.83",
 			ru = {
@@ -2561,6 +2570,7 @@ local S = {
 	spells = {},
 	cast_cd = {},
 	cast_lock = {},
+	active_casts = {},
 	vel = {},
 	unit_mode = {}, -- per-unit override: "follow"|"push"|"push_max"|"stack"|"farm"
 	unit_camp = {},
@@ -4113,7 +4123,7 @@ function H.collect_creeps(me, now)
 	for id in pairs(S.slot) do
 		if not map[id] then
 			S.slot[id], S.sent[id], S.spells[id], S.unit_mode[id], S.unit_camp[id] = nil, nil, nil, nil, nil
-			S.flee_st[id], S.force_one[id], S.stack_st[id], S.int_chase[id], S.stack_hits[id], S.cast_lock[id] = nil, nil, nil, nil, nil, nil
+			S.flee_st[id], S.force_one[id], S.stack_st[id], S.int_chase[id], S.stack_hits[id], S.cast_lock[id], S.active_casts[id] = nil, nil, nil, nil, nil, nil, nil
 		end
 	end
 	return list, map
@@ -4249,7 +4259,7 @@ function H.unit_velocity(t, now)
 	if type(NPC.IsRunning) == "function" and NPC.IsRunning(t) then
 		local fx, fy = H.forward_of(t)
 		local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(t)) or 320
-		return fx * ms * 0.8, fy * ms * 0.8
+		return fx * ms * 0.90, fy * ms * 0.90
 	end
 	return 0, 0
 end
@@ -4284,6 +4294,159 @@ function H.creep_spell_spec(sp)
 	return { kind = "unit_target", cp = 0.35 }
 end
 
+function H.is_target_cc(tgt)
+	if not tgt or not H.alive_npc(tgt) then return false end
+	if NPC.IsChannellingAbility and NPC.IsChannellingAbility(tgt) then return true end
+	if NPC.HasState and (NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_STUNNED)
+		or NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_ROOTED)) then
+		return true
+	end
+	if type(NPC.IsRunning) == "function" and not NPC.IsRunning(tgt) then return true end
+	return false
+end
+
+function H.point_to_seg_dist2d(px, py, ax, ay, bx, by)
+	local abx, aby = bx - ax, by - ay
+	local ab2 = abx * abx + aby * aby
+	if ab2 < 1 then
+		local dx, dy = px - ax, py - ay
+		return math.sqrt(dx * dx + dy * dy), 0
+	end
+	local t = ((px - ax) * abx + (py - ay) * aby) / ab2
+	local tc = H.clamp(t, 0, 1)
+	local cx, cy = ax + abx * tc, ay + aby * tc
+	local dx, dy = px - cx, py - cy
+	return math.sqrt(dx * dx + dy * dy), t
+end
+
+function H.creep_spell_margin(r, rem, is_cc)
+	if is_cc then return math.min(r * 0.15, 16) end
+	return math.max(28, math.min(r * 0.36, 20 + rem * 42))
+end
+
+function H.creep_spell_will_hit(u, sp, tgt, cast_pos, origin, rem_delay, now, farm_only, is_cancel)
+	if not (u and sp and sp.ab and tgt) then return false, "invalid" end
+	if not H.alive_npc(u) or not H.alive_npc(tgt) then return false, "dead" end
+	if not Entity.IsAbility(sp.ab) then return false, "no_ab" end
+	local valid_tgt = farm_only and H.alive_npc(tgt) or H.can_target_spell(tgt, sp.ab, true)
+	if not valid_tgt then return false, "immune" end
+	local upos = origin or Entity.GetAbsOrigin(u)
+	local tp = Entity.GetAbsOrigin(tgt)
+	if not (upos and tp) then return false, "no_pos" end
+	local spec = H.creep_spell_spec(sp)
+	local cr = (sp.cr and sp.cr > 0) and sp.cr or 0
+	if cr > 0 and NPC.GetCastRangeBonus then
+		cr = cr + (H.try(NPC.GetCastRangeBonus, u) or 0)
+	end
+	if spec.kind == "summon" then
+		return H.dist2d(upos, tp) <= (spec.radius or 550) + (is_cancel and 120 or 0), "range"
+	end
+	local is_cc = H.is_target_cc(tgt)
+	local rem = math.max(0.03, rem_delay or 0.1)
+
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
+		if cr <= 0 then cr = 420 end
+		local d = H.dist2d(upos, tp)
+		if is_cancel then
+			return d <= cr + 95, "ut_range"
+		end
+		local vx, vy = H.unit_velocity(tgt, now)
+		local rx, ry, rl = H.norm2d(tp.x - upos.x, tp.y - upos.y)
+		local radial_away = (rl > 1) and (vx * rx + vy * ry) or 0
+		local margin = (radial_away > 40) and math.min(60, radial_away * math.min(0.25, rem)) or 0
+		return d <= (cr - margin), "ut_range"
+	end
+
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
+		if cr <= 0 then cr = ui.uc_spells_rad and ui.uc_spells_rad:Get() or 420 end
+		local r = H.special_any(sp.ab, spec.radius_keys, spec.radius or 225)
+		local spd = H.special_any(sp.ab, spec.speed_keys, spec.speed or 0)
+		local pred, t_imp, _, _, move_d = H.predict_unit_pos(u, tgt, rem, spd, now)
+		local eff_r = math.max(24, r - H.creep_spell_margin(r, math.max(rem, t_imp), is_cc))
+		if spec.kind == "line" then
+			local max_r = math.max(cr, H.special_any(sp.ab, spec.range_keys, cr))
+			if is_cancel and cast_pos then
+				local end_p = H.extend2d(upos, cast_pos, max_r)
+				local perp, proj_t = H.point_to_seg_dist2d(pred.x, pred.y, upos.x, upos.y, end_p.x, end_p.y)
+				if proj_t < -0.05 or proj_t > 1.02 or perp > eff_r then
+					return false, "line_miss"
+				end
+				return true, "ok"
+			end
+			local d_pred = H.dist2d(upos, pred)
+			if d_pred > max_r - 16 then return false, "line_range" end
+			return true, "ok"
+		else
+			if is_cancel and cast_pos then
+				if H.dist2d(cast_pos, pred) > eff_r then
+					return false, "pt_miss"
+				end
+				return true, "ok"
+			end
+			if (spec.kind == "point_delay" or rem >= 0.70) and (not farm_only) and (not is_cc) and move_d > (r * 0.65) then
+				return false, "pt_dodge"
+			end
+			local d_pred = H.dist2d(upos, pred)
+			if d_pred > (cr - 8) then return false, "pt_range" end
+			return true, "ok"
+		end
+	end
+
+	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_NO_TARGET) then
+		local r = H.special_any(sp.ab, spec.radius_keys, spec.radius or math.min(280, ui.uc_spells_rad and ui.uc_spells_rad:Get() or 280))
+		if spec.kind == "forward_leap" then
+			local hop = H.special_any(sp.ab, spec.dist_keys, spec.dist or 400)
+			local pred = H.predict_unit_pos(u, tgt, rem + (spec.delay or 0.35), 0, now)
+			local fx, fy = H.forward_of(u)
+			local dx, dy, l = H.norm2d(pred.x - upos.x, pred.y - upos.y)
+			if l <= 20 or (dx * fx + dy * fy) < (is_cancel and 0.80 or 0.86) then
+				return false, "leap_dir"
+			end
+			local land = Vector(upos.x + fx * hop, upos.y + fy * hop, upos.z)
+			local eff_r = math.max(30, r - (is_cc and 15 or 45))
+			if H.dist2d(land, pred) > eff_r then return false, "leap_miss" end
+			return true, "ok"
+		end
+		local pred = H.predict_unit_pos(u, tgt, rem, 0, now)
+		local eff_r = math.max(24, r - H.creep_spell_margin(r, rem, is_cc))
+		if H.dist2d(upos, pred) > eff_r then return false, "aoe_miss" end
+		if (not is_cancel) and (not is_cc) and H.dist2d(upos, tp) > (r + 12) then
+			return false, "aoe_far"
+		end
+		return true, "ok"
+	end
+
+	return false, "unknown"
+end
+
+function H.tick_active_casts(now)
+	if not next(S.active_casts) then return end
+	local stop_ord = ORDER.DOTA_UNIT_ORDER_STOP or ORDER.DOTA_UNIT_ORDER_HOLD_POSITION
+	for idx, ac in pairs(S.active_casts) do
+		if (not ac) or (not H.alive_npc(ac.u)) or (not Entity.IsAbility(ac.ab)) or now >= (ac.cast_end + 0.08) then
+			S.active_casts[idx] = nil
+		elseif (now - ac.start_at) >= 0.05 and now < (ac.cast_end - 0.03) then
+			local in_phase = (Ability.IsInAbilityPhase and H.try(Ability.IsInAbilityPhase, ac.ab)) == true
+			if in_phase or (now - ac.start_at) < 0.16 then
+				local rem = math.max(0.03, ac.cast_end - now) + H.ping()
+				local spec = H.creep_spell_spec(ac.sp)
+				local cur_u = (spec.kind == "self_aoe" or spec.kind == "forward_leap") and Entity.GetAbsOrigin(ac.u) or ac.origin
+				local ok, reason = H.creep_spell_will_hit(ac.u, ac.sp, ac.tgt, ac.pos, cur_u, rem, now, ac.farm_only, true)
+				if not ok then
+					S.active_casts[idx] = nil
+					S.cast_lock[idx] = 0
+					S.cast_cd[ac.sp.key] = now + 0.25
+					S.spell_t = 0
+					H.issue_unit(stop_ord, nil, Vector(0, 0, 0), ac.u, nil, true)
+					H.log("spell_cancel: " .. tostring(ac.sp.name) .. " (" .. tostring(reason) .. ")")
+				end
+			else
+				S.active_casts[idx] = nil
+			end
+		end
+	end
+end
+
 function H.eval_creep_spell(u, sp, tgt, now, farm_only, ignore_wasteful)
 	if not tgt or not sp or not sp.ab then return nil end
 	local valid_tgt = farm_only and H.alive_npc(tgt) or H.can_target_spell(tgt, sp.ab, true)
@@ -4309,66 +4472,28 @@ function H.eval_creep_spell(u, sp, tgt, now, farm_only, ignore_wasteful)
 		return nil
 	end
 
+	local face_t = H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT)
+		and H.clamp((NPC.GetTimeToFacePosition and H.try(NPC.GetTimeToFacePosition, u, tp)) or 0.08, 0, 0.35)
+		or 0
+	local ok = H.creep_spell_will_hit(u, sp, tgt, nil, upos, face_t + cp + ping, now, farm_only, false)
+	if not ok then return nil end
+
 	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
-		if cr <= 0 then cr = 420 end
-		local d = H.dist2d(upos, tp)
-		local vx, vy = H.unit_velocity(tgt, now)
-		local rx, ry, rl = H.norm2d(tp.x - upos.x, tp.y - upos.y)
-		local radial_away = (rl > 1) and (vx * rx + vy * ry) or 0
-		local margin = (radial_away > 40) and math.min(60, radial_away * math.min(0.25, cp + ping)) or 0
-		if d <= (cr - margin) then
-			return ORDER.DOTA_UNIT_ORDER_CAST_TARGET, tgt, tp, 0.14
-		end
-		return nil
+		return ORDER.DOTA_UNIT_ORDER_CAST_TARGET, tgt, tp, 0.14
 	end
 
 	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT) then
-		if cr <= 0 then cr = ui.uc_spells_rad and ui.uc_spells_rad:Get() or 420 end
-		local r = H.special_any(sp.ab, spec.radius_keys, spec.radius or 225)
 		local spd = H.special_any(sp.ab, spec.speed_keys, spec.speed or 0)
-		local face_t = H.clamp((NPC.GetTimeToFacePosition and H.try(NPC.GetTimeToFacePosition, u, tp)) or 0.08, 0, 0.35)
-		local pred, t_imp, _, _, move_d = H.predict_unit_pos(u, tgt, face_t + cp + ping + (spec.delay or 0), spd, now)
+		local pred = H.predict_unit_pos(u, tgt, face_t + cp + ping + (spec.delay or 0), spd, now)
+		if cr <= 0 then cr = ui.uc_spells_rad and ui.uc_spells_rad:Get() or 420 end
 		local d_pred = H.dist2d(upos, pred)
-		if spec.kind == "point_delay" and (not farm_only) and t_imp >= 0.75 and move_d > (r * 0.92) then
-			return nil
-		end
-		if spec.kind == "line" then
-			local max_r = math.max(cr, H.special_any(sp.ab, spec.range_keys, cr))
-			if d_pred <= max_r + r * 0.35 then
-				local cast_p = (d_pred <= cr - 8) and pred or H.extend2d(upos, pred, math.max(120, cr - 10))
-				return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, cast_p, face_t + 0.16
-			end
-			return nil
-		else
-			if d_pred <= cr then
-				return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, face_t + 0.16
-			elseif d_pred <= cr + r * 0.45 then
-				return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, H.extend2d(upos, pred, math.max(60, cr - 6)), face_t + 0.16
-			end
-			return nil
-		end
+		if d_pred > cr - 8 then pred = H.extend2d(upos, pred, math.max(60, cr - 10)) end
+		return ORDER.DOTA_UNIT_ORDER_CAST_POSITION, nil, pred, face_t + 0.16
 	end
 
 	if H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_NO_TARGET) then
-		local r = H.special_any(sp.ab, spec.radius_keys, spec.radius or math.min(280, ui.uc_spells_rad and ui.uc_spells_rad:Get() or 280))
-		if spec.kind == "forward_leap" then
-			local hop = H.special_any(sp.ab, spec.dist_keys, spec.dist or 400)
-			local pred = H.predict_unit_pos(u, tgt, cp + ping + (spec.delay or 0.35), 0, now)
-			local fx, fy = H.forward_of(u)
-			local dx, dy, l = H.norm2d(pred.x - upos.x, pred.y - upos.y)
-			if l > 20 and (dx * fx + dy * fy) >= 0.78 then
-				local land = Vector(upos.x + fx * hop, upos.y + fy * hop, upos.z)
-				if H.dist2d(land, pred) <= (r - 20) then
-					return ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, upos, (spec.delay or 0.35) + 0.15
-				end
-			end
-			return nil
-		end
-		local pred = H.predict_unit_pos(u, tgt, cp + ping, 0, now)
-		if H.dist2d(upos, pred) <= (r - 12) and H.dist2d(upos, tp) <= (r + 45) then
-			return ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, upos, 0.14
-		end
-		return nil
+		local ex = (spec.kind == "forward_leap") and ((spec.delay or 0.35) + 0.15) or 0.14
+		return ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET, nil, upos, ex
 	end
 
 	return nil
@@ -4507,17 +4632,18 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 					and (S.cast_cd[sp.key] or 0) <= now
 					and Ability.IsCastable(sp.ab, mana) then
 					local cr = (sp.cr and sp.cr > 0) and sp.cr or (ui.uc_spells_rad and ui.uc_spells_rad:Get() or 420)
-					local kind, ct, cpos, lock_ex
+					local kind, ct, cpos, lock_ex, eval_tgt
 					if sp.team == TEAM.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
 						if ally_on and H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_UNIT_TARGET) then
 							if ally == nil then ally = H.wounded_ally(u, upos, cr) or false end
 							if ally and H.dist2d(upos, Entity.GetAbsOrigin(ally)) <= cr then
-								kind, ct, cpos, lock_ex = ORDER.DOTA_UNIT_ORDER_CAST_TARGET, ally, Entity.GetAbsOrigin(ally), 0.14
+								kind, ct, cpos, lock_ex, eval_tgt = ORDER.DOTA_UNIT_ORDER_CAST_TARGET, ally, Entity.GetAbsOrigin(ally), 0.14, ally
 							end
 						end
 					elseif enemy_on then
 						if t then
 							kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, t, now, farm_only, false)
+							if kind then eval_tgt = t end
 						end
 						if not kind and (not farm_only) and Heroes and Heroes.InRadius then
 							if nearby_heroes == nil then
@@ -4531,13 +4657,13 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 							for _, eh in ipairs(nearby_heroes) do
 								if not H.same(eh, t) then
 									kind, ct, cpos, lock_ex = H.eval_creep_spell(u, sp, eh, now, false, false)
-									if kind then break end
+									if kind then eval_tgt = eh; break end
 								end
 							end
 						end
 					end
 					if kind then
-						best = { u = u, idx = idx, sp = sp, kind = kind, t = ct, pos = cpos, score = sp.score, lock_ex = lock_ex }
+						best = { u = u, idx = idx, sp = sp, kind = kind, t = ct, eval_tgt = eval_tgt, pos = cpos, score = sp.score, lock_ex = lock_ex, farm_only = farm_only }
 					end
 				end
 				::cont_sp::
@@ -4545,9 +4671,25 @@ function H.cast_creep_spells(me, list, t, now, farm_only)
 		end
 	end
 	if best and H.can_order() then
+		local spec = H.creep_spell_spec(best.sp)
+		local cp = (Ability.GetCastPoint and H.try(Ability.GetCastPoint, best.sp.ab)) or spec.cp or 0.35
+		local face_ex = (best.lock_ex and best.lock_ex > 0.14) and (best.lock_ex - 0.14) or 0
 		S.cast_cd[best.sp.key] = now + 1.0
 		S.last_cast_t = now
 		S.busy[best.idx] = true
+		if best.eval_tgt and best.sp.team ~= TEAM.DOTA_UNIT_TARGET_TEAM_FRIENDLY and spec.kind ~= "summon" then
+			S.active_casts[best.idx] = {
+				u = best.u,
+				ab = best.sp.ab,
+				sp = best.sp,
+				tgt = best.eval_tgt,
+				pos = best.pos,
+				origin = Entity.GetAbsOrigin(best.u),
+				start_at = now,
+				cast_end = now + cp + face_ex,
+				farm_only = best.farm_only,
+			}
+		end
 		H.lock_cast(best.u, best.idx, best.sp.ab, best.lock_ex or 0.14, now)
 		H.issue_unit(best.kind, best.t, best.pos, best.u, best.sp.ab, false)
 	end
@@ -12131,6 +12273,7 @@ function script.OnUpdate()
 		return
 	end
 	H.tick_pending_vec(now)
+	H.tick_active_casts(now)
 	H.update_trackers(me, now)
 
 	-- Hotkey: Send all controlled NPCs to stack (updates Unit Control Panel)
@@ -12241,7 +12384,7 @@ function script.OnGameEnd()
 	S.units, S.units_map, S.scan, S.busy, S.sent, S.slot, S.spells = {}, {}, {}, {}, {}, {}, {}
 	S.unit_mode, S.unit_camp, S.camp_cleared, S.stack_st, S.int_chase = {}, {}, {}, {}, {}
 	S.stack_hits, S.flee_st, S.enemy_mem, S.tp_arrivals, S.unit_claims, S.force_one = {}, {}, {}, {}, {}, {}
-	S.cast_lock, S.vel = {}, {}
+	S.cast_lock, S.active_casts, S.vel = {}, {}, {}
 	STK.on_game_end()
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
 	S.hero_stop_until, S.fight_active_units = 0, {}
