@@ -1,4 +1,4 @@
--- Chen Pro v1.5.75 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.76 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.75 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.76 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.75",
+		chn_upd_status_lbl = "v1.5.76",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -661,7 +661,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.75 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.76 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -774,7 +774,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.75",
+		chn_upd_status_lbl = "v1.5.76",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1020,7 +1020,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.75",
+	VERSION = "v1.5.76",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1039,17 +1039,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"В «HUD и Панель юнитов» добавлен переключатель уменьшения худа «Юниты Чена» без наведения мыши (ui.pnl_auto_compact, по умолчанию вкл)",
-			"В «Юниты Чена» добавлены русские названия всех нейтральных крипов (включая 7 новых крипов 7.42a) при русской локализации",
-			"Клик ЛКМ по имени или иконке крипа в «Юниты Чена» выбирает этого юнита в таргет/выделение (с подсветкой при наведении и подсказкой)",
+			"Убрано растягивание панели «Юниты Чена» за угол (скрыт уголок ресайза, отключены обработчики ресайза в игре и в меню, а также подсказка ресайза)",
 		},
 		en = {
-			"Added Auto-shrink Unit Panel toggle (ui.pnl_auto_compact, default ON) under HUD & Unit Panel",
-			"Added Russian NPC display names for all neutral creeps (including all 7 patch 7.42a creeps) when Russian localization is active",
-			"Clicking a creep's name or icon in the Unit Control Panel selects that unit (with hover highlight and tooltip)",
+			"Removed corner resizing from the Unit Control Panel (removed resize grip, in-game/menu resize drag handlers, and resize tooltip)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.76",
+			ru = {
+				"Убрано растягивание худа «Юниты Чена» с краю/угла",
+			},
+			en = {
+				"Disabled edge/corner resizing on the Unit Control Panel",
+			},
+		},
 		{
 			ver = "v1.5.75",
 			ru = {
@@ -9716,7 +9721,7 @@ function H.draw_unit_panel(scr, now_t)
 	local expanded_ready = (enabled and presence == 1 and exp >= 0.96)
 	if enabled and presence == 1 then
 		h.pnl_rect = { x = px, y = py, w = cur_w, h = hh }
-		h.pnl_grip = expanded_ready and { x = px + full_w - 20, y = py + full_hh - 20, w = 20, h = 20 } or nil
+		h.pnl_grip = nil
 	end
 	h.pnl_btns = {}
 	h.rs_rows = n_rows
@@ -9808,17 +9813,6 @@ function H.draw_unit_panel(scr, now_t)
 		end
 	end
 
-	local function draw_grip()
-		if not h.pnl_grip then return end
-		local ghov = (h.drag_target == "pnl_resize") or (allow_hov and Input.IsCursorInRect(h.pnl_grip.x, h.pnl_grip.y, h.pnl_grip.w, h.pnl_grip.h))
-		local gt = H.hud_tween(motion, "hv_grip", ghov and 1 or 0, clk, 0.10, 0)
-		local gcol = H.panel_alpha(H.panel_lerp_col(pal.muted, ac, gt), (0.52 + 0.48 * gt) * presence)
-		local rx, ry = px + full_w - 5, py + full_hh - 4
-		Render.Line(Vec2(rx - 9, ry), Vec2(rx, ry - 9), gcol, 1.3)
-		Render.Line(Vec2(rx - 5, ry), Vec2(rx, ry - 5), gcol, 1.3)
-		Render.Line(Vec2(rx - 1, ry), Vec2(rx, ry - 1), gcol, 1.3)
-	end
-
 	-- Absolute screen Y start for unit rows (prevents overlapping ALL bar)
 	local list_y = py + top_h
 
@@ -9828,7 +9822,6 @@ function H.draw_unit_panel(scr, now_t)
 		Render.Rect(Vec2(px + pad_x - 2, list_y), Vec2(px + w - pad_x + 2, list_y + row_h), H.panel_alpha(pal.card_bdr, presence), 7, Enum.DrawFlags.RoundCornersAll, 1)
 		local esz = H.text_size(R.font_n, 11, L("chn_pnl_empty"))
 		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), math.floor(list_y + (row_h - esz.y) * 0.5)), H.panel_alpha(pal.muted, presence))
-		draw_grip()
 		if need_clip then Render.PopClip() end
 		return
 	end
@@ -9920,7 +9913,6 @@ function H.draw_unit_panel(scr, now_t)
 		end
 		::next_pnl_row::
 	end
-	draw_grip()
 	if need_clip then Render.PopClip() end
 end
 
@@ -9936,14 +9928,6 @@ function H.hud_on_key(data, in_menu)
 	if is_down then
 		if h.drag_target or h.pending_btn then return false end
 		local clk = os.clock()
-		if in_rect(h.pnl_grip) then
-			h.pending_btn = nil
-			h.drag_target = "pnl_resize"
-			h.rs_x0, h.rs_y0 = mx, my
-			h.rs_w0 = h.pnl_rect and h.pnl_rect.w or (h.pnl_w or 560)
-			h.rs_rh0 = h.pnl_row_h or 40
-			return false
-		end
 		-- Holding Ctrl always prioritizes smooth dragging over buttons
 		if H.ctrl_held() and in_rect(h.pnl_rect) then
 			h.pending_btn = nil
@@ -10039,12 +10023,6 @@ function H.hud_update_drag(scr)
 		end
 		h.pnl_pos.x = nx
 		h.pnl_pos.y = ny
-	elseif h.drag_target == "pnl_resize" then
-		local min_w = h.rs_min_w or 480
-		local max_w = scr and math.max(min_w, math.min(980, scr.x - h.pnl_pos.x - 6)) or 980
-		h.pnl_w = H.clamp((h.rs_w0 or 560) + (mx - (h.rs_x0 or mx)), min_w, max_w)
-		local rows = math.max(1, h.rs_rows or 1)
-		h.pnl_row_h = H.clamp((h.rs_rh0 or 40) + (my - (h.rs_y0 or my)) / rows, 30, 56)
 	end
 end
 
@@ -10101,12 +10079,7 @@ function H.poll_panel_input(menu_open)
 	local mx, my = Input.GetCursorPos()
 	if not H.hud_menu_area(mx, my) then return end
 	if h.drag_target then return end
-	if H.hud_contains(h.pnl_grip, mx, my) then
-		h.drag_target = "pnl_resize"
-		h.rs_x0, h.rs_y0 = mx, my
-		h.rs_w0 = h.pnl_rect and h.pnl_rect.w or (h.pnl_w or 560)
-		h.rs_rh0 = h.pnl_row_h or 40
-	elseif H.hud_contains(h.pnl_rect, mx, my) then
+	if H.hud_contains(h.pnl_rect, mx, my) then
 		h.drag_target = "pnl"
 		h.drag_ox = mx - h.pnl_pos.x
 		h.drag_oy = my - h.pnl_pos.y
@@ -10126,9 +10099,7 @@ function H.draw_hud_hint(scr, clk)
 	end
 	local mx, my = Input.GetCursorPos()
 	local id
-	if H.hud_contains(h.pnl_grip, mx, my) then
-		id = "chn_hint_resize"
-	elseif H.hud_contains(h.pnl_rect, mx, my) then
+	if H.hud_contains(h.pnl_rect, mx, my) then
 		id = (ui.ctrl_drag and ui.ctrl_drag:Get()) and "chn_hint_ctrl" or "chn_hint_drag"
 		for _, b in ipairs(h.pnl_btns or {}) do
 			if H.hud_contains(b, mx, my) then

@@ -1,3 +1,9 @@
+[v1.5.76]
+ru:
+- Убрано растягивание панели «Юниты Чена» за угол (скрыт уголок ресайза, отключены обработчики ресайза в игре и в меню, а также подсказка ресайза)
+en:
+- Removed corner resizing from the Unit Control Panel (removed resize grip, in-game/menu resize drag handlers, and resize tooltip)
+
 [v1.5.75]
 ru:
 - В «HUD и Панель юнитов» добавлен переключатель уменьшения худа «Юниты Чена» без наведения мыши (ui.pnl_auto_compact, по умолчанию вкл)
