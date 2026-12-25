@@ -1,4 +1,4 @@
--- Chen Pro v1.5.78 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.79 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.78 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.79 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.78",
+		chn_upd_status_lbl = "v1.5.79",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.78 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.79 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.78",
+		chn_upd_status_lbl = "v1.5.79",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.78",
+	VERSION = "v1.5.79",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,15 +1036,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Устранён конфликт с функцией «Автоконтроль иллюзий»: при включённых Enable + Auto Control в Illusion Controller скрипт Chen Pro автоматически уступает ему иллюзии в комбо (не трогая саммонов и прирученных крипов)",
-			"Добавлен фильтр NPC.IsIllusion(u) в Z.scan(), чтобы иллюзии никогда не попадали в расчёт цепочки Martyrdom / Anoint",
+			"Панель «Юниты Чена» больше не пропадает при смерти Чена: добавлен флаг S.is_chen_in_game (без Entity.IsAlive), список юнитов S.units, HP%, перетаскивание и клики по панели продолжают работать во время смерти героя",
 		},
 		en = {
-			"Fixed conflict with Illusion Controller Auto Control: when Enable + Auto Control are active, Chen Pro automatically yields illusions during combo (summons and persuaded creeps stay managed)",
-			"Added NPC.IsIllusion(u) guard in Z.scan() so illusions are never included in Martyrdom / Anoint chain math",
+			"Unit Control Panel no longer disappears when Chen dies: added S.is_chen_in_game (without Entity.IsAlive) so S.units, HP%, dragging, and panel clicks keep working while Chen is dead",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.79",
+			ru = {
+				"Панель «Юниты Чена» больше не исчезает при смерти героя",
+			},
+			en = {
+				"Keep Unit Control Panel visible and interactive while Chen is dead",
+			},
+		},
 		{
 			ver = "v1.5.78",
 			ru = {
@@ -2471,6 +2478,7 @@ local S = {
 	last_game_time = nil,
 	last_binds_hero_ok = nil,
 	is_hero_active = false,
+	is_chen_in_game = false,
 	manual_pause_until = 0,
 	ext_cast_yield_until = 0,
 	pending_cast = nil,
@@ -11945,7 +11953,7 @@ end
 
 function script.OnKeyEvent(data)
 	if not H.upd_on_key(data) then return false end
-	if not S.is_hero_active then return true end
+	if not S.is_chen_in_game and not S.is_hero_active then return true end
 	if Menu and Menu.Opened and Menu.Opened() then
 		if not (ui.hide_menu and ui.hide_menu:Get()) then
 			if not H.hud_menu_drag(data) then return false end
@@ -11960,8 +11968,10 @@ function script.OnKeyEvent(data)
 		end
 	end
 	if (S.hud.drag_target or S.hud.pending_btn) and not H.hud_on_key(data, false) then return false end
-	if not H.camp_btns_on_key(data) then return false end
-	if not H.inv_badges_on_key(data) then return false end
+	if S.is_hero_active then
+		if not H.camp_btns_on_key(data) then return false end
+		if not H.inv_badges_on_key(data) then return false end
+	end
 	if not H.hud_on_key(data, false) then return false end
 	return true
 end
@@ -11974,9 +11984,11 @@ function script.OnUpdate()
 		S.last_binds_hero_ok = hero_ok
 		refresh_disabled()
 	end
-	S.is_hero_active = (in_game and me_raw ~= nil and NPC.GetUnitName(me_raw) == K.HERO_NAME and Entity.IsAlive(me_raw) and ui.enable:Get())
+	local is_chen_game = (in_game and me_raw ~= nil and NPC.GetUnitName(me_raw) == K.HERO_NAME and ui.enable:Get())
+	S.is_chen_in_game = is_chen_game
+	S.is_hero_active = (is_chen_game and Entity.IsAlive(me_raw))
 	H.check_conflict()
-	if not S.is_hero_active then return end
+	if not is_chen_game then return end
 	if GameRules and GameRules.IsPaused and GameRules.IsPaused() then return end
 
 	local me = me_raw
@@ -11987,6 +11999,10 @@ function script.OnUpdate()
 	S.pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or 0
 
 	H.hud_update_drag(Render.ScreenSize())
+	if not S.is_hero_active then
+		H.collect_creeps(me, now)
+		return
+	end
 	H.tick_pending_vec(now)
 	H.update_trackers(me, now)
 
@@ -12045,7 +12061,7 @@ function script.OnUpdate()
 end
 
 function script.OnDraw()
-	if not S.is_hero_active then
+	if not S.is_chen_in_game then
 		if not (ui.enable and ui.enable:Get()) then
 			R.pnl_motion, R.hint_motion = nil, nil
 		end
@@ -12057,16 +12073,17 @@ function script.OnDraw()
 		H.poll_panel_input(false)
 		return
 	end
-	local me = H.local_chen()
-	if not me then return end
 	local scr = Render.ScreenSize()
 	R.scr_w, R.scr_h = scr.x, scr.y
 	local now = H.now()
 	H.poll_panel_input(menu_open)
-	if not menu_open then
-		H.draw_world(me, scr, now)
-		H.draw_inv_badges(me)
-		H.draw_conflict(scr)
+	if S.is_hero_active and not menu_open then
+		local me = H.local_chen()
+		if me then
+			H.draw_world(me, scr, now)
+			H.draw_inv_badges(me)
+			H.draw_conflict(scr)
+		end
 	end
 	H.draw_unit_panel(scr, now)
 	H.draw_hud_hint(scr, os.clock())

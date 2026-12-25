@@ -1,3 +1,9 @@
+[v1.5.79]
+ru:
+- Панель «Юниты Чена» больше не пропадает при смерти Чена: добавлен флаг S.is_chen_in_game (без Entity.IsAlive), список юнитов S.units, HP%, перетаскивание и клики по панели продолжают работать во время смерти героя
+en:
+- Unit Control Panel no longer disappears when Chen dies: added S.is_chen_in_game (without Entity.IsAlive) so S.units, HP%, dragging, and panel clicks keep working while Chen is dead
+
 [v1.5.78]
 ru:
 - Устранён конфликт с функцией «Автоконтроль иллюзий»: при включённых Enable + Auto Control в Illusion Controller скрипт Chen Pro автоматически уступает ему иллюзии в комбо (не трогая саммонов и прирученных крипов)
