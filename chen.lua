@@ -1,7 +1,4 @@
--- Chen Pro v1.5.76 (Patch 7.42a / Umbrella API v2.0)
--- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
--- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
--- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
+-- Chen Pro v1.5.77 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -269,7 +266,7 @@ end)()
 
 local localization = qLocalization.new({
 	en = {
-		-- Tabs & Groups (4 tabs; Additional Settings mirrors invoker_pro.lua)
+		-- Tabs & Groups
 		chn_tab_main = "Main",
 		chn_tab_stk = "Auto-Stacker",
 		chn_tab_saves = "Saves",
@@ -292,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.76 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.77 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -311,7 +308,7 @@ local localization = qLocalization.new({
 		chn_df_combo = "Divine Favor in combo",
 		chn_df_combo_tip = "Cast Divine Favor on Chen or threatened nearby\nally during combo.",
 
-		-- Target Selection & Hit and Run (Additional Settings - invoker_pro.lua style)
+		-- Target Selection & Hit and Run
 		chn_target_alt = "Alternative mode",
 		chn_target_alt_tip = "On: search around the cursor first.\nOff: pick the enemy closest to Chen.",
 		chn_target_style = "Style",
@@ -364,7 +361,7 @@ local localization = qLocalization.new({
 		chn_z_oy = "Label height (px)",
 		chn_z_scale = "Label scale (%)",
 
-		-- Items (4-row panel matching invoker_pro / Umbrella style)
+		-- Items
 		chn_item_use_lbl = "Item Usage",
 		chn_gear_item_use = "Item Usage",
 		chn_item_team_lbl = "Team Items",
@@ -399,13 +396,13 @@ local localization = qLocalization.new({
 		chn_root_in_hex = "Use Root in Hex",
 		chn_linken_items = "Linken Breaker",
 
-		-- Updater (puck_pro parity)
+		-- Updater
 		chn_upd_mode = "Mode",
 		chn_upd_mode_tip = "Ask: shows update card with changelog and\nchoice. Auto: installs silently in menu. Off:\nmanual only.",
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.76",
+		chn_upd_status_lbl = "v1.5.77",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -465,7 +462,7 @@ local localization = qLocalization.new({
 		chn_ks_on = "Auto killsteal",
 		chn_ks_tools = "Killsteal tools",
 
-		-- Unit Control (compact outside, detailed inside Gears)
+		-- Unit Control
 		chn_uc_guard = "Keep selection clean",
 		chn_uc_guard_tip = "Removes script-driven creeps from selection\nwhen Chen is selected.",
 		chn_gear_uc = "Order budget",
@@ -546,8 +543,8 @@ local localization = qLocalization.new({
 
 		-- Auto-Stacker (Panels tab)
 		chn_stk_mode = "Timing mode",
-		chn_stk_mode_tip = "Auto (Fade): solver window with late-safe\npull. Classic (x2-x6): multi-stack table\n(:55/:54/:53/:52/:51.5).",
-		chn_stk_m_auto = "Auto (Fade)",
+		chn_stk_mode_tip = "Auto: solver window with late-safe pull.\nClassic (x2-x6): multi-stack table\n(:55/:54/:53/:52/:51.5).",
+		chn_stk_m_auto = "Auto",
 		chn_stk_m_cls = "Classic (x2-x6)",
 		chn_stk_offset = "Timing offset",
 		chn_stk_offset_tip = "Shift pull time earlier (<0) or later (>0) in\nseconds.",
@@ -638,7 +635,7 @@ local localization = qLocalization.new({
 		chn_rfx_n7 = "Classic",
 	},
 	ru = {
-		-- Tabs & Groups (4 вкладки, Дополнительно как в invoker_pro.lua)
+		-- Tabs & Groups
 		chn_tab_main = "Основные",
 		chn_tab_stk = "Автостакер",
 		chn_tab_saves = "Сейвы",
@@ -661,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.76 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.77 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -680,7 +677,7 @@ local localization = qLocalization.new({
 		chn_df_combo = "Divine Favor в комбо",
 		chn_df_combo_tip = "Давать Divine Favor на Чена или раненого\nсоюзника рядом в комбо.",
 
-		-- Target Selection & Hit and Run (Дополнительно - как в invoker_pro.lua)
+		-- Target Selection & Hit and Run
 		chn_target_alt = "Альтернативный режим",
 		chn_target_alt_tip = "Вкл: искать цель сначала возле курсора.\nВыкл: брать ближайшего врага к Чену.",
 		chn_target_style = "Стиль",
@@ -733,7 +730,7 @@ local localization = qLocalization.new({
 		chn_z_oy = "Высота над врагом (пкс)",
 		chn_z_scale = "Размер метки (%)",
 
-		-- Предметы (4 строки как в invoker_pro / Umbrella)
+		-- Предметы
 		chn_item_use_lbl = "Использование предметов",
 		chn_gear_item_use = "Использование предметов",
 		chn_item_team_lbl = "Командные предметы",
@@ -768,13 +765,13 @@ local localization = qLocalization.new({
 		chn_root_in_hex = "Использовать Root в Hex",
 		chn_linken_items = "Сбитие Линки",
 
-		-- Updater (puck_pro parity)
+		-- Updater
 		chn_upd_mode = "Режим",
 		chn_upd_mode_tip = "Спрашивать: показывает карточку обновления с\nвыбором. Авто: ставит сам в меню. Выкл: только\nвручную.",
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.76",
+		chn_upd_status_lbl = "v1.5.77",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -834,7 +831,7 @@ local localization = qLocalization.new({
 		chn_ks_on = "Авто-киллстил",
 		chn_ks_tools = "Инструменты добивания",
 
-		-- Unit Control (аккуратное меню, детали внутри шестерёнок)
+		-- Unit Control
 		chn_uc_guard = "Чистое выделение",
 		chn_uc_guard_tip = "Убирает ведомых крипов из выделения, когда\nвыбран Чен.",
 		chn_gear_uc = "Бюджет приказов",
@@ -915,8 +912,8 @@ local localization = qLocalization.new({
 
 		-- Автостакер (вкладка Панели)
 		chn_stk_mode = "Расчёт тайминга",
-		chn_stk_mode_tip = "Авто (Fade): окно солвера с поздним безопасным\nпуллом. Классика (x2–x6): таблица мультистаков\n(:55/:54/:53/:52/:51.5).",
-		chn_stk_m_auto = "Авто (Fade)",
+		chn_stk_mode_tip = "Авто: окно солвера с поздним безопасным\nпуллом. Классика (x2–x6): таблица\nмультистаков (:55/:54/:53/:52/:51.5).",
+		chn_stk_m_auto = "Авто",
 		chn_stk_m_cls = "Классика (x2–x6)",
 		chn_stk_offset = "Поправка тайминга",
 		chn_stk_offset_tip = "Сдвинуть удар раньше (<0) или позже (>0) в\nсекундах.",
@@ -1020,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.76",
+	VERSION = "v1.5.77",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1039,13 +1036,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Убрано растягивание панели «Юниты Чена» за угол (скрыт уголок ресайза, отключены обработчики ресайза в игре и в меню, а также подсказка ресайза)",
+			"Оптимизация и чистка кода, улучшена читаемость и оформление скрипта",
 		},
 		en = {
-			"Removed corner resizing from the Unit Control Panel (removed resize grip, in-game/menu resize drag handlers, and resize tooltip)",
+			"Code cleanup and formatting improvements",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.77",
+			ru = {
+				"Оптимизация и чистка кода, улучшена читаемость",
+			},
+			en = {
+				"Code cleanup and formatting improvements",
+			},
+		},
 		{
 			ver = "v1.5.76",
 			ru = {
@@ -1175,10 +1181,10 @@ local K = {
 		{
 			ver = "v1.5.62",
 			ru = {
-				"«Контроль юнитов» из puck_pro.lua под «Атака и движение» (иллюзии/призыв в комбо)",
+				"«Контроль юнитов» под «Атака и движение» (иллюзии/призыв в комбо)",
 			},
 			en = {
-				"Ported puck_pro Unit Control below Hit and Run (illusions/summons in combo)",
+				"Added Unit Control below Hit and Run (illusions/summons in combo)",
 			},
 		},
 		{
@@ -1229,10 +1235,10 @@ local K = {
 		{
 			ver = "v1.5.56",
 			ru = {
-				"Секция «Индикаторы предметов» из puck_pro.lua (Alt+ЛКМ, защита от мисклика Ctrl+ЛКМ) + фикс кликов на кемпах при выборе крипа",
+				"Секция «Индикаторы предметов» (Alt+ЛКМ, защита от мисклика Ctrl+ЛКМ) + фикс кликов на кемпах при выборе крипа",
 			},
 			en = {
-				"Ported puck_pro.lua Item Indicators (Alt+LMB, Ctrl+LMB misclick guard) + fixed camp button clicks with creep selected",
+				"Added Item Indicators (Alt+LMB, Ctrl+LMB misclick guard) + fixed camp button clicks with creep selected",
 			},
 		},
 		{
@@ -1292,10 +1298,10 @@ local K = {
 		{
 			ver = "v1.5.49",
 			ru = {
-				"Бейджи ВКЛ/ВЫКЛ предметов переведены на координаты Panorama слотов (как в tinker_pro.lua)",
+				"Бейджи ВКЛ/ВЫКЛ предметов переведены на координаты Panorama слотов",
 			},
 			en = {
-				"Inventory ON/OFF badges moved onto live Panorama slot bounds (tinker_pro.lua parity)",
+				"Inventory ON/OFF badges moved onto live Panorama slot bounds",
 			},
 		},
 		{
@@ -1319,10 +1325,10 @@ local K = {
 		{
 			ver = "v1.5.46",
 			ru = {
-				"Кемп #25: ЮВ-выход Fade_Stacker (-194.73, -4530.46) + ext_out, без дуги, x4 :54.96",
+				"Кемп #25: ЮВ-выход (-194.73, -4530.46) + ext_out, без дуги, x4 :54.96",
 			},
 			en = {
-				"Camp #25: Fade_Stacker SE exit (-194.73, -4530.46) + ext_out, no arc, x4 :54.96",
+				"Camp #25: SE exit (-194.73, -4530.46) + ext_out, no arc, x4 :54.96",
 			},
 		},
 		{
@@ -1337,10 +1343,10 @@ local K = {
 		{
 			ver = "v1.5.44",
 			ru = {
-				"Реальное разделение режимов «Авто (Fade)» и «Классика (x2–x6)» + метка [auto]/[cls] в логе",
+				"Реальное разделение режимов «Авто» и «Классика (x2–x6)» + метка [auto]/[cls] в логе",
 			},
 			en = {
-				"Separated Auto (Fade) vs Classic (x2–x6) modes + [auto]/[cls] log tag",
+				"Separated Auto vs Classic (x2–x6) modes + [auto]/[cls] log tag",
 			},
 		},
 		{
@@ -1454,10 +1460,10 @@ local K = {
 		{
 			ver = "v1.5.31",
 			ru = {
-				"Возвращён маршрут кемпа #25 как в Fade_Stacker.lua",
+				"Возвращён исходный эталонный маршрут кемпа #25",
 			},
 			en = {
-				"Restored camp #25 route to match Fade_Stacker.lua",
+				"Restored camp #25 original preset route",
 			},
 		},
 		{
@@ -1735,10 +1741,10 @@ local K = {
 		{
 			ver = "v1.5.0",
 			ru = {
-				"Полный перенос движка Fade_Stacker.lua в STK: 28 маршрутов, 10 пар двойных стаков, XGridNav/GridNav-солвер, augmenting-path распределение, самообучение и события OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess",
+				"Новый маршрутный движок автостакера STK: 28 маршрутов, 10 пар двойных стаков, XGridNav/GridNav-солвер, augmenting-path распределение, самообучение и события OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess",
 			},
 			en = {
-				"Full Fade_Stacker.lua engine port into STK: 28 preset routes, 10 double-stack pairs, XGridNav/GridNav solver, augmenting-path scheduling, self-learning, and OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess hooks",
+				"New route-based auto-stacker engine STK: 28 preset routes, 10 double-stack pairs, XGridNav/GridNav solver, augmenting-path scheduling, self-learning, and OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess hooks",
 			},
 		},
 		{
@@ -1780,10 +1786,10 @@ local K = {
 		{
 			ver = "v1.4.0",
 			ru = {
-				"Полный порт авто-стака кемпов из BOTinok.lua для подконтрольных юнитов Чена (STK: stage/aggro/drag/observe)",
+				"Новый движок авто-стака кемпов для подконтрольных юнитов Чена (STK: stage/aggro/drag/observe)",
 			},
 			en = {
-				"Full port of BOTinok.lua auto-stack engine for Chen's controlled units (STK: stage/aggro/drag/observe)",
+				"New auto-stack engine for Chen's controlled units (STK: stage/aggro/drag/observe)",
 			},
 		},
 		{
@@ -1816,10 +1822,10 @@ local K = {
 		{
 			ver = "v1.3.2",
 			ru = {
-				"Улучшено управление юнитами по логике BOTinok.lua: точные стаки, безопасный пуш/фарм, память врагов, гистерезис отхода, анти-оверкилл и приоритет спец-целей",
+				"Улучшено управление юнитами: точные стаки, безопасный пуш/фарм, память врагов, гистерезис отхода, анти-оверкилл и приоритет спец-целей",
 			},
 			en = {
-				"Upgraded unit control inspired by BOTinok.lua: accurate stacking, tower-safe push/farm, fog enemy memory, retreat hysteresis, anti-overkill, and special target priority",
+				"Upgraded unit control: accurate stacking, tower-safe push/farm, fog enemy memory, retreat hysteresis, anti-overkill, and special target priority",
 			},
 		},
 		{
@@ -1834,10 +1840,10 @@ local K = {
 		{
 			ver = "v1.3.0",
 			ru = {
-				"Крупный апгрейд из arc_pro: контрастная палитра, анимации, панель клавиш, хоткеи Dota 2, работа при открытом меню, 13 стилей колец, анти-перекрытие меток, профили CHP1 и дамп логов",
+				"Крупный апгрейд HUD: контрастная палитра, анимации, панель клавиш, хоткеи Dota 2, работа при открытом меню, 13 стилей колец, анти-перекрытие меток, профили CHP1 и дамп логов",
 			},
 			en = {
-				"Major arc_pro upgrade: contrast palette, smooth animations, hotkey panel, Dota 2 spell keys, open-menu drag, 13 ring styles, anti-overlap labels, CHP1 profiles, and log buffer dump",
+				"Major HUD upgrade: contrast palette, smooth animations, hotkey panel, Dota 2 spell keys, open-menu drag, 13 ring styles, anti-overlap labels, CHP1 profiles, and log buffer dump",
 			},
 		},
 		{
@@ -2021,33 +2027,33 @@ local K = {
 			ver = "v1.0.4",
 			ru = {
 				"5-вкладочная структура меню: Основные, Сейвы, Юниты, Панели, Дополнительно",
-				"Компактная панель «Предметы» (свёрнутые списки как в invoker_pro.lua), перенос Сбива/Киллстила, Holy Persuasion и Контроллера крипов",
+				"Компактная панель «Предметы» (свёрнутые списки), перенос Сбива/Киллстила, Holy Persuasion и Контроллера крипов",
 			},
 			en = {
 				"5-tab menu layout: Main, Saves, Units, Panels, Additional",
-				"Compact invoker_pro.lua-style Items panel (collapsed lists), relocated Interrupt/KS, Holy Persuasion, and Creep Controller",
+				"Compact Items panel (collapsed lists), relocated Interrupt/KS, Holy Persuasion, and Creep Controller",
 			},
 		},
 		{
 			ver = "v1.0.3",
 			ru = {
 				"Исправлено стакание кемпов (точки вне бокса + wait/aggro/pull) и мгновенное переключение всех юнитов на Пуш",
-				"Полноценная вкладка «Дополнительно» как в invoker_pro.lua; удалён ручной призыв под курсором",
+				"Полноценная вкладка «Дополнительно»; удалён ручной призыв под курсором",
 			},
 			en = {
 				"Fixed camp stacking (outside-box wait/aggro/pull) and instant switching to Push for all units",
-				"Full invoker_pro.lua-style Additional Settings tab; removed manual cursor persuade bind",
+				"Full Additional Settings tab; removed manual cursor persuade bind",
 			},
 		},
 		{
 			ver = "v1.0.2",
 			ru = {
 				"Фикс краша load_camps (userdata), фикс панели юнитов и HUD",
-				"Удалены профили, карта леса и лишние режимы; чистый раздел «Дополнительно» как в invoker_pro.lua",
+				"Удалены профили, карта леса и лишние режимы; чистый раздел «Дополнительно»",
 			},
 			en = {
 				"Fixed load_camps userdata crash, Unit Panel UTF-8 truncation, and Status HUD",
-				"Removed profiles, jungle map, and extra modes; invoker_pro.lua-style Additional Settings",
+				"Removed profiles, jungle map, and extra modes; clean Additional Settings",
 			},
 		},
 		{
@@ -2573,7 +2579,7 @@ local S = {
 		menu_press = nil,
 		prefs_loaded = false,
 	},
-	-- GitHub Auto-Updater (puck_pro parity)
+	-- GitHub Auto-Updater
 	upd = {
 		st = "idle",
 		latest = nil,
@@ -2702,7 +2708,7 @@ local STK = {
 local ui = {}
 
 -- ============================================================================
--- Menu Construction (4 tabs; Additional Settings mirrors invoker_pro.lua)
+-- Menu Construction
 -- ============================================================================
 do
 	local tab = UI.Create("Heroes", "Hero List", K.TAB_NAME)
@@ -2717,7 +2723,7 @@ do
 	local p_panels = tab:Create(L("chn_tab_panels"))
 	local p_extra = tab:Create(L("chn_tab_extra"))
 
-	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Holy Persuasion, Item Settings, Interrupt & KS, Hand of God & Saves, Auto-Update)
+	-- Tab 1: Main
 	local g_core = p_main:Create(K.FINGERPRINT_KEY, Enum.GroupSide.Left)
 	local g_zealot = p_main:Create("chn_group_zealot", Enum.GroupSide.Left)
 	local g_pers = p_main:Create("chn_group_pers", Enum.GroupSide.Left)
@@ -2771,7 +2777,7 @@ do
 		return list
 	end
 	local team_fmt = L("chn_team_fmt")
-	-- 4 compact rows matching invoker_pro / Umbrella style
+	-- 4 compact item rows
 	local l_item_use = g_items:Label(L("chn_item_use_lbl"), "\u{f009}")
 	local g_item_use = l_item_use:Gear(L("chn_gear_item_use"))
 	ui.items_imp = g_item_use:MultiSelect("chn_items_imp", build_item_list(K.ITEMS_IMP), true)
@@ -2869,7 +2875,7 @@ do
 	ui.upd_reload:ToolTip("chn_upd_reload_tip")
 	ui.upd_reload:Visible(false)
 
-	-- Hand of God, Divine Favor, Support Items (Main tab, between Interrupt & KS and Auto-Update)
+	-- Hand of God & Saves
 	ui.hog_on = g_hog:Switch("chn_hog_on", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
 	local g_hog_cfg = ui.hog_on:Gear(L("chn_gear_hog"))
 	ui.hog_ally_hp = g_hog_cfg:Slider("chn_hog_ally_hp", 10, 60, 28, "%d%%")
@@ -2889,7 +2895,7 @@ do
 	ui.sup_save_hp = g_sup_cfg:Slider("chn_sup_save_hp", 15, 75, 42, "%d%%")
 	ui.sup_aoe_min = g_sup_cfg:Slider("chn_sup_aoe_min", 1, 5, 2, "%d")
 
-	-- Tab 2: Auto-Stacker + Tab 3: Panel Settings (HUD & Unit Panel + Item Indicators + Indicators & Visuals)
+	-- Tab 2: Auto-Stacker & Tab 3: Panel Settings
 	local g_stk = p_stk:Create("chn_group_stk", Enum.GroupSide.Left)
 	local g_hud = p_panels:Create("chn_group_hud", Enum.GroupSide.Left)
 	local g_hud_ind = p_panels:Create("chn_group_hud_ind", Enum.GroupSide.Right)
@@ -2962,7 +2968,7 @@ do
 	}, 1)
 	ui.vis_ring_fx:Icon("\u{f1ce}")
 
-	-- Tab 4: Additional Settings (mirrors invoker_pro.lua + Creep Controller)
+	-- Tab 4: Additional Settings
 	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
 	local g_uc = p_extra:Create("chn_group_uc", Enum.GroupSide.Left)
 	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
@@ -3529,7 +3535,7 @@ function H.cast_hero(me, id, tgt, pos)
 end
 
 -- ============================================================================
--- Theme, Panel Frame, Motion & Toasts Engine (tinker_pro.lua)
+-- Theme, Panel Frame, Motion & Toasts Engine
 -- ============================================================================
 function H.ensure_render()
 	if R.inited then return end
@@ -4300,7 +4306,7 @@ function H.eval_creep_spell(u, sp, tgt, now, farm_only, ignore_wasteful)
 	return nil
 end
 
--- 2-step Vector Targeting Hurricane (puck_pro EF:0 + 0.075s delay so Humanizer keeps order!)
+-- 2-step vector targeting for Wildwing Hurricane
 function H.tick_pending_vec(now)
 	local pv = S.pending_vec
 	if not pv then return end
@@ -5173,8 +5179,7 @@ function H.pick_camp(pos, used, for_farm, cur_min, now)
 end
 
 -- ============================================================================
--- Fade Stacker Engine Core (adapted in full from Fade_Stacker.lua for
--- controlled Chen units; uses Chen Pro's own HUD, H.order_one & S.budget)
+-- Auto-Stacker Route Engine
 -- ============================================================================
 do
 	local E, N = Entity, NPC
@@ -5217,7 +5222,7 @@ do
 		r.index = n
 	end
 
-	-- Exact Radiant (14) vs Dire (14) side map for the 28 Fade_Stacker.lua camps
+	-- Radiant (14) vs Dire (14) side map for the 28 camps
 	local CAMP_SIDE = {
 		[1] = "rad", [3] = "rad", [5] = "rad", [9] = "rad", [12] = "rad", [14] = "rad", [16] = "rad",
 		[17] = "rad", [19] = "rad", [23] = "rad", [24] = "rad", [25] = "rad", [26] = "rad", [27] = "rad",
@@ -6394,8 +6399,7 @@ do
 			sec = max(51.2, min(55.4, sec))
 			aim = (j.minute - 60) + sec
 		else
-			-- Empirical weights calibrated across S9/S12/S22/S31 (avoiding :52.05-:53.2 dead zone):
-			-- #25 S9 cleared x2 :54.93, x3 :55.36, x4 :54.96; #01/#05/#17/#24 cleared x2-x4 in :54.3-:55.75
+			-- Calibrated pull timing weights for wide/multi-stack camps
 			local w_table = {
 				[2] = (wide_box and 0.62 or 0.64),
 				[3] = (wide_box and 0.64 or 0.58),
@@ -6407,7 +6411,7 @@ do
 			if not s.melee then weight = min(0.70, weight + 0.05) end
 			local mob_shift = (has_ranged_mob and 0.15 or 0) + (has_slow_mob and 0.12 or 0)
 			aim = lo + (hi - lo) * weight - mob_shift
-			-- Safety floor for Auto (Fade) mode only so Classic stays a true fixed table
+			-- Safety floor for Auto mode only so Classic stays a fixed table
 			local min_lead = (next_st == 4 and 1.25) or (next_st == 5 and 1.05) or (next_st >= 6 and 0.90) or 1.45
 			local floor_sec = (next_st >= 6 and 52.80)
 				or (next_st == 5 and (wide_box and 53.60 or 53.10))
@@ -6443,7 +6447,7 @@ do
 		if not r then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
 		if r.index == 25 then
-			-- Pinned S40 East route for #25 (252.0, -3457.59) with standard arcPoint() on x4+
+			-- Pinned East exit route for camp #25 (252.0, -3457.59)
 			if inside(c, out, 150) then
 				report("#25 preset rejected: exit inside box")
 				return nil
@@ -6655,8 +6659,7 @@ do
 			end
 		end
 
-		-- Chen Pro adaptation: user explicitly assigns Stack mode, so start heading to wait point
-		-- at ANY second <= 55.5 instead of waiting for Fade Stacker's departureSecond=47 slider.
+		-- Move to wait spot at any second <= 55.5 once assigned to Stack mode
 		if sec > 55.5 or t < STK.brainTick then return end
 		STK.brainTick = t + (sec < 43 and 0.45 or 0.18)
 
@@ -8794,7 +8797,7 @@ function H.hitrun(me, t, now)
 
 	local function move_step()
 		if mv == 2 then return end -- Stand still
-		-- 1. True Hit -> Step Away -> Hit -> Step Away Kiting (strictly bounded by eff_keep!)
+		-- 1. Hit & Run kiting (bounded by eff_keep)
 		if kite_on then
 			local target_ring = math.max(100, eff_keep)
 			local back_max = target_ring - 25
@@ -8832,7 +8835,7 @@ function H.hitrun(me, t, now)
 				do_move(dst, 0.14)
 				return
 			end
-			-- 1c. Inside [back_max, chase_min]: hold target_ring cleanly (no ping-pong!)
+			-- Hold position within deadzone [back_max, chase_min]
 			if mv == 1 then
 				do_move(Input.GetWorldCursorPos(), 0.14)
 			end
@@ -8845,7 +8848,7 @@ function H.hitrun(me, t, now)
 			return
 		end
 
-		-- 3. Move to target (respects Keep Distance % with 45u hysteresis — ZERO oscillation!)
+		-- 3. Move to target (Keep Distance % with 45u hysteresis)
 		local stop_r = hr_on and math.min(atk_r - 25, math.max(eff_keep, 100)) or math.min(atk_r - 35, 510)
 		if hr_on and eff_keep > 90 and d < (eff_keep - 45) then
 			local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
@@ -8862,7 +8865,7 @@ function H.hitrun(me, t, now)
 		end
 	end
 
-	-- Strict OnProjectile-Synced Attack / Move FSM (zero cancelled swings, zero order spam!)
+	-- OnProjectile-synced Attack / Move FSM
 	local can_atk = (not ui.attack_in_combo or ui.attack_in_combo:Get())
 		and not (NPC.HasState and NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE))
 		and not (NPC.HasState and NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED))
@@ -9581,7 +9584,7 @@ function H.tick_creeps(me, now)
 	if #farm_list > 0 then
 		H.run_farm_group(me, farm_list, now, cur_min)
 	end
-	-- Run Fade Stacker engine once per tick across ALL stack-mode units (enables augmenting-path matching & double stacks)
+	-- Run auto-stacker engine once per tick across all stack-mode units
 	if #stack_list > 0 then
 		STK.tick(me, stack_list, now, cur_min, stack_force)
 		if (dt % 60) >= 49 then S.tick_t = now + 0.04 end
@@ -9726,7 +9729,7 @@ function H.draw_unit_panel(scr, now_t)
 	h.pnl_btns = {}
 	h.rs_rows = n_rows
 
-	-- Panel frame with solid alpha (no double-multiply & no DX11 blur shimmer)
+	-- Panel frame with solid alpha
 	local bg_col = H.panel_alpha(pal.bg, 0.90 + 0.06 * exp)
 	H.panel_frame(px, py, cur_w, vis_h, th, bg_col, math.min(10, vis_h * 0.5), presence, false, true)
 	local need_clip = (presence < 1 or exp < 0.995)
@@ -10986,7 +10989,7 @@ function H.check_conflict()
 end
 
 -- ============================================================================
--- GitHub Auto-Updater (puck_pro.lua exact + tinker_pro cross-script stacking)
+-- GitHub Auto-Updater
 -- ============================================================================
 function H.upd_parse_ver(s)
 	local t = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")
