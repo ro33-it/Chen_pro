@@ -1,4 +1,4 @@
--- Chen Pro v1.5.38 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.39 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.38 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.39 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.38",
+		chn_upd_status_lbl = "v1.5.39",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.38 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.39 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.38",
+		chn_upd_status_lbl = "v1.5.39",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.38",
-	DUP_GUARD_MIN_VER = { 1, 5, 38 },
+	VERSION = "v1.5.39",
+	DUP_GUARD_MIN_VER = { 1, 5, 39 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25: конечная точка выставлена ровно на фактический выход из v1.5.34 (из debug.log:183559 — 252.0, -3457.59, на 589u выше прежней -4046.80), исходные точки ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и блокировка pin_out=true сохранены",
+			"Кемп #25: включён отвод дугой (arcPoint) после 3 стаков (при попытках x4/x5/x6, j.next_st >= 4) с конечной точкой (252.0, -3457.59)",
+			"Для #25 в arcPoint() увеличен боковой сдвиг дуги (140u), смягчён запас времени (rem_t - 0.35), убран досрочный сброс дуги при выходе из бокса и добавлен лог [STK] #25 arc=...",
 		},
 		en = {
-			"Camp #25: set endpoint to the exact actual exit used in v1.5.34 (debug.log:183559 — 252.0, -3457.59, 589u higher than -4046.80); original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and pin_out=true lock preserved",
+			"Camp #25: enabled arc pull (arcPoint) after 3 stacks (x4/x5/x6 attempts, j.next_st >= 4) while keeping the pinned endpoint (252.0, -3457.59)",
+			"For #25, arcPoint() uses a slightly wider 140u curve, relaxed time margin (rem_t - 0.35), completes the arc before sprinting to (252.0, -3457.59), and logs [STK] #25 arc=...",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.39",
+			ru = {
+				"Кемп #25: дуга (arcPoint) после 3 стаков (x4+) до (252.0, -3457.59)",
+			},
+			en = {
+				"Camp #25: arc pull (arcPoint) after 3 stacks (x4+) to (252.0, -3457.59)",
+			},
+		},
 		{
 			ver = "v1.5.38",
 			ru = {
@@ -4914,17 +4925,24 @@ do
 		if not c or not start_pt or not dest_pt then return nil end
 		local d = max(1, dist(start_pt, dest_pt))
 		if d < 320 then return nil end
+		local is25 = (c.slot == 25)
 		local dx, dy = (dest_pt.x - start_pt.x) / d, (dest_pt.y - start_pt.y) / d
 		local nx, ny = -dy, dx
-		local mx = start_pt.x + (dest_pt.x - start_pt.x) * 0.36
-		local my = start_pt.y + (dest_pt.y - start_pt.y) * 0.36
+		local mx = start_pt.x + (dest_pt.x - start_pt.x) * (is25 and 0.42 or 0.36)
+		local my = start_pt.y + (dest_pt.y - start_pt.y) * (is25 and 0.42 or 0.36)
+		local off = is25 and 140 or 115
+		local t_pad = is25 and 0.35 or 1.25
+		local d_pad = is25 and 180 or 120
 		for _, sign in ipairs({ 1, -1 }) do
-			local pt = ground(mx + nx * 115 * sign, my + ny * 115 * sign, start_pt.z)
+			local pt = ground(mx + nx * off * sign, my + ny * off * sign, start_pt.z)
 			local total_len = dist(start_pt, pt) + dist(pt, dest_pt)
-			local time_ok = (not speed or not rem_t) or (total_len / max(150, speed) <= rem_t - 1.25)
-			if time_ok and total_len <= d + 120 and not inside(c, pt, 20)
+			local time_ok = (not speed or not rem_t) or (total_len / max(150, speed) <= rem_t - t_pad)
+			if time_ok and total_len <= d + d_pad and not inside(c, pt, 20)
 				and clearCamps(start_pt, pt, c.key, 95) and clearCamps(pt, dest_pt, c.key, 95)
-				and corridor(start_pt, pt, c.key, 95) and corridor(pt, dest_pt, c.key, 95) then
+				and (is25 or (corridor(start_pt, pt, c.key, 95) and corridor(pt, dest_pt, c.key, 95))) then
+				if is25 then
+					report(string.format("#25 arc=%.0f,%.0f -> out=%.0f,%.0f", pt.x, pt.y, dest_pt.x, dest_pt.y))
+				end
 				return pt
 			end
 		end
@@ -6252,14 +6270,16 @@ do
 				return hold(s, string.format("ЖДУ ВОЗВРАТ %s · %d С", j.tag, math.ceil(rem)), false)
 			end
 		end
-		-- On x4+ stacks, gently curve sideways only when clear and fast enough, then sprint straight past the border
-		if (not j.pin_out) and ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
+		-- On x4+ stacks (after 3 stacks), curve through arcPoint (including #25) then sprint straight to the endpoint
+		if ((not ui.stk_arc) or ui.stk_arc:Get() or j.c.slot == 25) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
 				j.arc_tried = true
 				j.arc_pt = arcPoint(c, s.p, goal_out, s.speed, j.minute - t)
 			end
 			if j.arc_pt then
-				if dist(s.p, j.arc_pt) <= 135 or not inside(c, s.p, 35) or t >= j.minute - 4.2 then
+				local arc_fin = (c.slot == 25) and (dist(s.p, j.arc_pt) <= 135 or t >= j.minute - 3.6)
+					or (dist(s.p, j.arc_pt) <= 135 or not inside(c, s.p, 35) or t >= j.minute - 4.2)
+				if arc_fin then
 					j.arc_done = true
 					f = true
 				else

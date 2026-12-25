@@ -1,3 +1,11 @@
+[v1.5.39]
+ru:
+- Кемп #25: включён отвод дугой (arcPoint) после 3 стаков (при попытках x4/x5/x6, j.next_st >= 4) с конечной точкой (252.0, -3457.59)
+- Для #25 в arcPoint() увеличен боковой сдвиг дуги (140u), смягчён запас времени (rem_t - 0.35), убран досрочный сброс дуги при выходе из бокса и добавлен лог [STK] #25 arc=...
+en:
+- Camp #25: enabled arc pull (arcPoint) after 3 stacks (x4/x5/x6 attempts, j.next_st >= 4) while keeping the pinned endpoint (252.0, -3457.59)
+- For #25, arcPoint() uses a slightly wider 140u curve, relaxed time margin (rem_t - 0.35), completes the arc before sprinting to (252.0, -3457.59), and logs [STK] #25 arc=...
+
 [v1.5.38]
 ru:
 - Кемп #25: конечная точка выставлена ровно на фактический выход из v1.5.34 (из debug.log:183559 — 252.0, -3457.59, на 589u выше прежней -4046.80), исходные точки ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и блокировка pin_out=true сохранены
