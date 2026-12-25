@@ -1,3 +1,9 @@
+[v1.5.37]
+ru:
+- Кемп #25 (pin_out=true): запрещено удлинение конечной точки через j.ext_out (+300/+360u) в exitCamp() и подмена через двойной стак pairsOfCamps ({25, 17} -> -574, -4795) в upgradePairs() — теперь конечная точка всегда ровно (162.63, -4046.80)
+en:
+- Camp #25 (pin_out=true): disabled j.ext_out (+300/+360u) extension in exitCamp() and blocked double-stack override pairsOfCamps ({25, 17} -> -574, -4795) in upgradePairs() so the endpoint always stays exactly at (162.63, -4046.80)
+
 [v1.5.36]
 ru:
 - Исправлен реальный баг из debug.log (26946s): reference() тихо отбрасывал routes[25] из-за строгой проверки walk()/clearCamps(), и candidate() уводил #25 на Восток (-848, -3457) / ЮВ (-1197, -4002) вместо (162.63, -4046.80)

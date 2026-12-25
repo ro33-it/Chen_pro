@@ -1,4 +1,4 @@
--- Chen Pro v1.5.36 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.37 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.36 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.37 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.36",
+		chn_upd_status_lbl = "v1.5.37",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.36 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.37 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.36",
+		chn_upd_status_lbl = "v1.5.37",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.36",
-	DUP_GUARD_MIN_VER = { 1, 5, 36 },
+	VERSION = "v1.5.37",
+	DUP_GUARD_MIN_VER = { 1, 5, 37 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен реальный баг из debug.log (26946s): reference() тихо отбрасывал routes[25] из-за строгой проверки walk()/clearCamps(), и candidate() уводил #25 на Восток (-848, -3457) / ЮВ (-1197, -4002) вместо (162.63, -4046.80)",
-			"Для кемпа #25 добавлен pin_out=true: жёсткая фиксация исходных точек ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и вывода (162.63, -4046.80) в reference(), window() и exitCamp() (без дуги arcPoint и без подмены направления), плюс лог [STK] #25 preset=...",
+			"Кемп #25 (pin_out=true): запрещено удлинение конечной точки через j.ext_out (+300/+360u) в exitCamp() и подмена через двойной стак pairsOfCamps ({25, 17} -> -574, -4795) в upgradePairs() — теперь конечная точка всегда ровно (162.63, -4046.80)",
 		},
 		en = {
-			"Fixed the real bug proved in debug.log (26946s): reference() silently rejected routes[25] on strict walk()/clearCamps(), causing candidate() to send #25 East (-848, -3457) / SE (-1197, -4002) instead of (162.63, -4046.80)",
-			"Added pin_out=true for camp #25: locks original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and exit (162.63, -4046.80) across reference(), window(), and exitCamp() (skips arcPoint curve and blocks exit redirection), plus [STK] #25 preset=... log",
+			"Camp #25 (pin_out=true): disabled j.ext_out (+300/+360u) extension in exitCamp() and blocked double-stack override pairsOfCamps ({25, 17} -> -574, -4795) in upgradePairs() so the endpoint always stays exactly at (162.63, -4046.80)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.37",
+			ru = {
+				"Кемп #25: точная конечная точка (162.63, -4046.80) без ext_out и без pairsOfCamps",
+			},
+			en = {
+				"Camp #25: exact endpoint (162.63, -4046.80) with no ext_out or pairsOfCamps override",
+			},
+		},
 		{
 			ver = "v1.5.36",
 			ru = {
@@ -6009,7 +6016,7 @@ do
 			local c, two = slots[r[1]], slots[r[2]]
 			local s = c and STK.states[STK.booked[c.key]]
 			local j = s and s.job
-			if j and j.minute == minute and j.c == c and not j.second and not j.previous
+			if j and j.minute == minute and j.c == c and not j.pin_out and not j.second and not j.previous
 				and not j.sentAt and not s.melee and two and not campFull(two) and not STK.booked[two.key]
 				and (STK.skip[two.key] or 0) <= STK.t and (not s.skip_camps or (s.skip_camps[two.key] or 0) <= STK.t)
 				and not near(two.p, STK.foes, 850) and dist(s.p, two.p) <= 3000 then
@@ -6214,7 +6221,7 @@ do
 		-- Extend exit waypoint further past the box on x4+ stacks and wide boxes (>=900u, e.g. #25) so packs don't re-enter at :59.5-:59.9
 		local goal_out = j.ext_out or j.out
 		local is_wide = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
-		if j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
+		if (not j.pin_out) and j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
 			j.ext_tried = true
 			local base_ext = ((j.next_st or 0) >= 5) and 360 or (is_wide and 300 or 240)
 			local dir_d = max(1, dist(c.mid, j.out))
