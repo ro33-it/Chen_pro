@@ -1,3 +1,11 @@
+[v1.5.71]
+ru:
+- Панель «Юниты Чена» плавно сворачивается в компактную плашку (заголовок + число юнитов), когда на неё не наведена мышь (задержка 0.25с против дёрганья); при наведении, перетаскивании или открытом меню плавно раскрывается
+- Подсказки кнопок режимов в панели заменены с общих «Задать режим юниту» на точное описание каждой кнопки (Строй, Пуш, Макс, Стак, Фарм; с префиксом «ВСЕ •» для верхнего ряда)
+en:
+- Unit Control Panel smoothly compacts to a slim header pill (title + count) when not hovered (0.25s leave delay); expands back on hover, drag/resize, or open menu
+- Replaced generic 'Set mode for this unit' tooltips with per-button descriptions (Follow, Push, Max, Stack, Farm; prefixed with 'ALL •' on the top row)
+
 [v1.5.70]
 ru:
 - Режим «Фарм» теперь ходит ТОЛЬКО на маленькие кемпы (tier == 0) — средние (1), большие (2) и древние (3) полностью пропускаются

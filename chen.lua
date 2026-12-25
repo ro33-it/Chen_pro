@@ -1,4 +1,4 @@
--- Chen Pro v1.5.70 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.71 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.70 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.71 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.70",
+		chn_upd_status_lbl = "v1.5.71",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -614,6 +614,12 @@ local localization = qLocalization.new({
 		chn_hint_resize = "Drag corner to resize panel",
 		chn_hint_all = "Apply mode to all units",
 		chn_hint_unit = "Set mode for this unit",
+		chn_hint_m_follow = "Follow: stay near Chen, assist his target & bodyblock in combo",
+		chn_hint_m_push = "Push: move with allied lane wave and push towers safely",
+		chn_hint_m_push_max = "Max: aggressively shove lane waves and pressure towers",
+		chn_hint_m_stack = "Stack: auto-pull and stack camps on your side",
+		chn_hint_m_farm = "Farm: clear Small camps in pairs and help nearby allies",
+		chn_hint_all_pfx = "ALL • ",
 		chn_vis_ring_fx = "Radius Effect",
 		chn_rfx_thin = "Thin Line",
 		chn_rfx_glow = "Glow",
@@ -653,7 +659,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.70 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.71 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -766,7 +772,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.70",
+		chn_upd_status_lbl = "v1.5.71",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -975,6 +981,12 @@ local localization = qLocalization.new({
 		chn_hint_resize = "Тяните угол для размера",
 		chn_hint_all = "Применить ко всем юнитам",
 		chn_hint_unit = "Задать режим юниту",
+		chn_hint_m_follow = "Строй: держаться у Чена, бить его цель и стопить в комбо",
+		chn_hint_m_push = "Пуш: идти со своей пачкой крипов и давить вышку",
+		chn_hint_m_push_max = "Макс: агрессивно пушить линию до сноса вышек",
+		chn_hint_m_stack = "Стак: автоматически отводить и стакать свои кемпы",
+		chn_hint_m_farm = "Фарм: бить маленькие кемпы парами и помогать по пути",
+		chn_hint_all_pfx = "ВСЕ • ",
 		chn_vis_ring_fx = "Эффект радиуса",
 		chn_rfx_thin = "Тонкая линия",
 		chn_rfx_glow = "Свечение",
@@ -1004,7 +1016,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.70",
+	VERSION = "v1.5.71",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1023,15 +1035,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Режим «Фарм» теперь ходит ТОЛЬКО на маленькие кемпы (tier == 0) — средние (1), большие (2) и древние (3) полностью пропускаются",
-			"Дополнительная защита: если видимый маленький кемп сильно застакан (>=4 нейтралов, суммарное HP >=1800 или есть ancient-крип), он тоже пропускается",
+			"Панель «Юниты Чена» плавно сворачивается в компактную плашку (заголовок + число юнитов), когда на неё не наведена мышь (задержка 0.25с против дёрганья); при наведении, перетаскивании или открытом меню плавно раскрывается",
+			"Подсказки кнопок режимов в панели заменены с общих «Задать режим юниту» на точное описание каждой кнопки (Строй, Пуш, Макс, Стак, Фарм; с префиксом «ВСЕ •» для верхнего ряда)",
 		},
 		en = {
-			"Farm mode now strictly targets Small camps only (tier == 0) — Medium (1), Large (2), and Ancient (3) camps are skipped completely",
-			"Extra safety guard: skips visible Small camps that are heavily stacked (>=4 neutrals, >=1800 total HP, or containing an ancient creep)",
+			"Unit Control Panel smoothly compacts to a slim header pill (title + count) when not hovered (0.25s leave delay); expands back on hover, drag/resize, or open menu",
+			"Replaced generic 'Set mode for this unit' tooltips with per-button descriptions (Follow, Push, Max, Stack, Farm; prefixed with 'ALL •' on the top row)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.71",
+			ru = {
+				"Авто-компакт панели «Юниты Чена» без наведения мыши + описания для каждой кнопки режима",
+			},
+			en = {
+				"Auto-compact Unit Panel when unhovered + descriptive per-mode button hints",
+			},
+		},
 		{
 			ver = "v1.5.70",
 			ru = {
@@ -9554,65 +9575,92 @@ function H.draw_unit_panel(scr, now_t)
 	local n_rows = math.max(1, math.min(8, #S.units))
 	local top_h = hdr_h + 8 + all_h + 10
 	local list_h = n_rows * row_h + math.max(0, n_rows - 1) * row_gap
-	local hh = top_h + list_h + bot_pad
+	local full_hh = top_h + list_h + bot_pad
+	local full_w = w
 
-	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - w - 6)))
-	local py = math.floor(H.clamp(h.pnl_pos.y, 6, math.max(6, scr.y - hh - 6)))
+	-- Auto-compact when cursor is not hovering (0.25s leave grace to prevent flicker)
+	local title_txt = L("chn_pnl_title")
+	local t_sz = H.text_size(R.font_b, 12, title_txt)
+	local cnt_txt = tostring(#S.units)
+	local c_sz = H.text_size(R.font_b, 10, cnt_txt)
+	local pill_w = math.max(20, math.ceil(c_sz.x + 12))
+	local h_ic = H.img(K.HERO_ICON)
+	local col_w = math.min(full_w, math.ceil(pad_x * 2 + (h_ic and 25 or 0) + t_sz.x + 8 + pill_w + 30))
+	local col_h = hdr_h
+	local menu_open_now = (Menu and Menu.Opened and Menu.Opened()) or false
+	local force_exp = (h.drag_target ~= nil) or menu_open_now
+	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - full_w - 6)))
+	local py = math.floor(H.clamp(h.pnl_pos.y, 6, math.max(6, scr.y - full_hh - 6)))
 	h.pnl_pos.x, h.pnl_pos.y = px, py
+	local prev_exp = (motion.expand and motion.expand.value) or 0
+	local hit_w = (prev_exp > 0.08) and full_w or col_w
+	local hit_h = (prev_exp > 0.08) and full_hh or col_h
+	local hov_pnl = Input.IsCursorInRect(px - 4, py - 4, hit_w + 8, hit_h + 8)
+	if hov_pnl or force_exp then
+		motion.last_hov_at = clk
+	end
+	local want_exp = (force_exp or hov_pnl or ((clk - (motion.last_hov_at or -10)) < 0.25)) and 1 or 0
+	local exp = H.hud_tween(motion, "expand", want_exp, clk, want_exp == 1 and 0.14 or 0.18, want_exp)
+	local cur_w = math.floor(col_w + (full_w - col_w) * exp + 0.5)
+	local hh = math.floor(col_h + (full_hh - col_h) * exp + 0.5)
 	local vis_h = math.max(1, math.floor(hh * presence + 0.5))
+	local expanded_ready = (enabled and presence == 1 and exp >= 0.96)
 	if enabled and presence == 1 then
-		h.pnl_rect = { x = px, y = py, w = w, h = hh }
-		h.pnl_grip = { x = px + w - 20, y = py + hh - 20, w = 20, h = 20 }
+		h.pnl_rect = { x = px, y = py, w = cur_w, h = hh }
+		h.pnl_grip = expanded_ready and { x = px + full_w - 20, y = py + full_hh - 20, w = 20, h = 20 } or nil
 	end
 	h.pnl_btns = {}
 	h.rs_rows = n_rows
 
 	-- Panel frame with solid alpha (no double-multiply & no DX11 blur shimmer)
-	local bg_col = H.panel_alpha(pal.bg, 0.96)
-	H.panel_frame(px, py, w, vis_h, th, bg_col, math.min(10, vis_h * 0.5), presence, false, true)
-	if presence < 1 then
-		Render.PushClip(Vec2(px, py), Vec2(px + w, py + vis_h), false)
+	local bg_col = H.panel_alpha(pal.bg, 0.90 + 0.06 * exp)
+	H.panel_frame(px, py, cur_w, vis_h, th, bg_col, math.min(10, vis_h * 0.5), presence, false, true)
+	local need_clip = (presence < 1 or exp < 0.995)
+	if need_clip then
+		Render.PushClip(Vec2(px, py), Vec2(px + cur_w, py + vis_h), false)
 	end
 
 	-- Header bar
 	local hx = px + pad_x
-	local h_ic = H.img(K.HERO_ICON)
 	if h_ic then
 		H.hud_image(h_ic, Vec2(hx, py + 8), Vec2(18, 18), Color(255, 255, 255, math.floor(245 * presence)), 4)
 		hx = hx + 25
 	end
-	local title_txt = L("chn_pnl_title")
-	local t_sz = H.text_size(R.font_b, 12, title_txt)
 	Render.Text(R.font_b, 12, title_txt, Vec2(hx, math.floor(py + (hdr_h - t_sz.y) * 0.5)), H.panel_alpha(pal.text, presence))
 	-- Count pill badge
-	local cnt_txt = tostring(#S.units)
-	local c_sz = H.text_size(R.font_b, 10, cnt_txt)
-	local pill_w = math.max(20, math.ceil(c_sz.x + 12))
 	local pill_x = math.floor(hx + t_sz.x + 8)
 	local pill_y = py + math.floor((hdr_h - 17) * 0.5)
 	H.panel_fill(pill_x, pill_y, pill_w, 17, H.panel_alpha(pal.wash(ac, 0.25), presence), 9)
 	Render.Rect(Vec2(pill_x, pill_y), Vec2(pill_x + pill_w, pill_y + 17), H.panel_alpha(ac, 0.62 * presence), 9, Enum.DrawFlags.RoundCornersAll, 1)
 	Render.Text(R.font_b, 10, cnt_txt, Vec2(math.floor(pill_x + (pill_w - c_sz.x) * 0.5), math.floor(pill_y + (17 - c_sz.y) * 0.5)), H.panel_alpha(ac, presence))
 
-	-- Vector close button with smooth hover tween
+	-- Vector close button with smooth hover tween (only while expanded)
 	local cb_sz = 20
-	local cx_x, cx_y = px + w - pad_x - cb_sz, py + math.floor((hdr_h - cb_sz) * 0.5)
-	local xhov = allow_hov and Input.IsCursorInRect(cx_x, cx_y, cb_sz, cb_sz)
-	local x_t = H.hud_tween(motion, "hov_close", xhov and 1 or 0, clk, 0.11, 0)
-	local xbg = H.panel_lerp_col(pal.btn_idle, Color(242, 96, 98, 72), x_t)
-	local xbdr = H.panel_lerp_col(pal.btn_bdr, Color(242, 96, 98, 190), x_t)
-	H.panel_fill(cx_x, cx_y, cb_sz, cb_sz, H.panel_alpha(xbg, presence), 5)
-	Render.Rect(Vec2(cx_x, cx_y), Vec2(cx_x + cb_sz, cx_y + cb_sz), H.panel_alpha(xbdr, presence), 5, Enum.DrawFlags.RoundCornersAll, 1)
-	local ccx, ccy = cx_x + cb_sz * 0.5, cx_y + cb_sz * 0.5
-	local xcol = H.panel_alpha(H.panel_lerp_col(pal.muted, Color(255, 220, 220, 255), x_t), presence)
-	Render.Line(Vec2(ccx - 3.5, ccy - 3.5), Vec2(ccx + 3.5, ccy + 3.5), xcol, 1.5)
-	Render.Line(Vec2(ccx + 3.5, ccy - 3.5), Vec2(ccx - 3.5, ccy + 3.5), xcol, 1.5)
-	if enabled and presence == 1 then
-		h.pnl_btns[#h.pnl_btns + 1] = { id = "close_pnl", x = cx_x, y = cx_y, w = cb_sz, h = cb_sz }
+	local cx_x, cx_y = px + cur_w - pad_x - cb_sz, py + math.floor((hdr_h - cb_sz) * 0.5)
+	if exp > 0.35 then
+		local xhov = allow_hov and expanded_ready and Input.IsCursorInRect(cx_x, cx_y, cb_sz, cb_sz)
+		local x_t = H.hud_tween(motion, "hov_close", xhov and 1 or 0, clk, 0.11, 0)
+		local xbg = H.panel_lerp_col(pal.btn_idle, Color(242, 96, 98, 72), x_t)
+		local xbdr = H.panel_lerp_col(pal.btn_bdr, Color(242, 96, 98, 190), x_t)
+		local xa = presence * H.clamp((exp - 0.35) / 0.65, 0, 1)
+		H.panel_fill(cx_x, cx_y, cb_sz, cb_sz, H.panel_alpha(xbg, xa), 5)
+		Render.Rect(Vec2(cx_x, cx_y), Vec2(cx_x + cb_sz, cx_y + cb_sz), H.panel_alpha(xbdr, xa), 5, Enum.DrawFlags.RoundCornersAll, 1)
+		local ccx, ccy = cx_x + cb_sz * 0.5, cx_y + cb_sz * 0.5
+		local xcol = H.panel_alpha(H.panel_lerp_col(pal.muted, Color(255, 220, 220, 255), x_t), xa)
+		Render.Line(Vec2(ccx - 3.5, ccy - 3.5), Vec2(ccx + 3.5, ccy + 3.5), xcol, 1.5)
+		Render.Line(Vec2(ccx + 3.5, ccy - 3.5), Vec2(ccx - 3.5, ccy + 3.5), xcol, 1.5)
+		if expanded_ready then
+			h.pnl_btns[#h.pnl_btns + 1] = { id = "close_pnl", x = cx_x, y = cx_y, w = cb_sz, h = cb_sz }
+		end
+	end
+
+	if exp <= 0.03 then
+		if need_clip then Render.PopClip() end
+		return
 	end
 
 	-- Divider below header
-	Render.FilledRect(Vec2(px + pad_x, py + hdr_h), Vec2(px + w - pad_x, py + hdr_h + 1), H.panel_alpha(pal.divider, presence))
+	Render.FilledRect(Vec2(px + pad_x, py + hdr_h), Vec2(px + cur_w - pad_x, py + hdr_h + 1), H.panel_alpha(pal.divider, presence * exp))
 
 	-- Helper to draw a crisp animated mode button
 	local function draw_mode_btn(key_id, bx, by, bw, bh, lbl, mc, act, hov)
@@ -9646,7 +9694,7 @@ function H.draw_unit_panel(scr, now_t)
 		local act = (m.k == "follow" and S.mode == nil) or (S.mode == m.k)
 		local hov = allow_hov and Input.IsCursorInRect(bx, all_y, btn_w, all_h)
 		draw_mode_btn("all_" .. m.k, bx, all_y, btn_w, all_h, m.lbl, m.col, act, hov)
-		if enabled and presence == 1 then
+		if expanded_ready then
 			h.pnl_btns[#h.pnl_btns + 1] = { id = "all", mode = m.k, x = bx, y = all_y, w = btn_w, h = all_h }
 		end
 	end
@@ -9656,7 +9704,7 @@ function H.draw_unit_panel(scr, now_t)
 		local ghov = (h.drag_target == "pnl_resize") or (allow_hov and Input.IsCursorInRect(h.pnl_grip.x, h.pnl_grip.y, h.pnl_grip.w, h.pnl_grip.h))
 		local gt = H.hud_tween(motion, "hv_grip", ghov and 1 or 0, clk, 0.10, 0)
 		local gcol = H.panel_alpha(H.panel_lerp_col(pal.muted, ac, gt), (0.52 + 0.48 * gt) * presence)
-		local rx, ry = px + w - 5, py + hh - 4
+		local rx, ry = px + full_w - 5, py + full_hh - 4
 		Render.Line(Vec2(rx - 9, ry), Vec2(rx, ry - 9), gcol, 1.3)
 		Render.Line(Vec2(rx - 5, ry), Vec2(rx, ry - 5), gcol, 1.3)
 		Render.Line(Vec2(rx - 1, ry), Vec2(rx, ry - 1), gcol, 1.3)
@@ -9672,7 +9720,7 @@ function H.draw_unit_panel(scr, now_t)
 		local esz = H.text_size(R.font_n, 11, L("chn_pnl_empty"))
 		Render.Text(R.font_n, 11, L("chn_pnl_empty"), Vec2(math.floor(px + (w - esz.x) * 0.5), math.floor(list_y + (row_h - esz.y) * 0.5)), H.panel_alpha(pal.muted, presence))
 		draw_grip()
-		if presence < 1 then Render.PopClip() end
+		if need_clip then Render.PopClip() end
 		return
 	end
 
@@ -9751,14 +9799,14 @@ function H.draw_unit_panel(scr, now_t)
 			local act = (cur_m == m.k)
 			local hov = allow_hov and Input.IsCursorInRect(bx, by, btn_w, bh)
 			draw_mode_btn("u" .. tostring(uid) .. "_" .. m.k, bx, by, btn_w, bh, m.lbl, m.col, act, hov)
-			if enabled and presence == 1 then
+			if expanded_ready then
 				h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
 			end
 		end
 		::next_pnl_row::
 	end
 	draw_grip()
-	if presence < 1 then Render.PopClip() end
+	if need_clip then Render.PopClip() end
 end
 
 function H.hud_on_key(data, in_menu)
@@ -9958,8 +10006,11 @@ function H.draw_hud_hint(scr, clk)
 		for _, b in ipairs(h.pnl_btns or {}) do
 			if H.hud_contains(b, mx, my) then
 				if b.id == "close_pnl" then id = "chn_hint_close"
-				elseif b.id == "all" then id = "chn_hint_all"
-				elseif b.id == "one" then id = "chn_hint_unit" end
+				elseif b.id == "all" then
+					id = "all:" .. tostring(b.mode or "")
+				elseif b.id == "one" then
+					id = "one:" .. tostring(b.mode or "")
+				end
 				break
 			end
 		end
@@ -9973,7 +10024,17 @@ function H.draw_hud_hint(scr, clk)
 	R.hint_motion = a
 	local fade = H.hud_tween(a, "opacity", visible and 1 or 0, clk, visible and 0.11 or 0.085, 0)
 	if visible then
-		a.text, a.mx, a.my = L(id), mx, my
+		local txt
+		if id:sub(1, 4) == "all:" then
+			local mk = id:sub(5)
+			txt = L("chn_hint_all_pfx") .. (L("chn_hint_m_" .. mk) or L("chn_hint_all"))
+		elseif id:sub(1, 4) == "one:" then
+			local mk = id:sub(5)
+			txt = L("chn_hint_m_" .. mk) or L("chn_hint_unit")
+		else
+			txt = L(id)
+		end
+		a.text, a.mx, a.my = txt, mx, my
 	elseif fade <= 0 then
 		R.hint_motion = nil
 		return
