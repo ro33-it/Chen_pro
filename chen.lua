@@ -1,4 +1,4 @@
--- Chen Pro v1.5.49 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.50 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.49 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.50 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.49",
+		chn_upd_status_lbl = "v1.5.50",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.49 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.50 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.49",
+		chn_upd_status_lbl = "v1.5.50",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,7 +946,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.49",
+	VERSION = "v1.5.50",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлено отображение бейджей ВКЛ/ВЫКЛ предметов в инвентаре (как в tinker_pro.lua): вместо жёсткого scr.y - 190 (из-за чего бейдж улетал под панель Dota 2 над Blink) теперь берутся реальные координаты слотов Panorama inventory_slot_0..5 и inventory_neutral_slot, бейджи рисуются ровно в правом верхнем углу каждого слота",
-			"Добавлено мгновенное обновление статуса бейджа по клику и подсветка наведения; остальной код не трогался",
+			"Исправлен баг бейджей инвентаря при выборе крипа/другого юнита (как в tinker_pro.lua): добавлена проверка H.is_my_hero_hud_active(me) по Player.GetSelectedUnits и видимости lower_hud, бейджи показываются и кликаются только когда активен HUD самого Чена",
+			"При возврате выбора на Чена кэш координат слотов и состояний предметов сразу перечитывается из Panorama",
 		},
 		en = {
-			"Fixed inventory ON/OFF badges positioning (tinker_pro.lua parity): replaced hardcoded scr.y - 190 (which clipped behind the Dota 2 inventory panel above Blink) with live Panorama bounds for inventory_slot_0..5 and inventory_neutral_slot, drawing each badge cleanly in the slot's top-right corner",
-			"Added instant badge state refresh on click and hover highlight; all other code untouched",
+			"Fixed inventory ON/OFF badges staying visible when selecting a creep or other unit (tinker_pro.lua parity): added H.is_my_hero_hud_active(me) checking Player.GetSelectedUnits and lower_hud visibility so badges only render and accept clicks on Chen's own HUD",
+			"Slot bounds and item badge cache immediately refresh when switching selection back to Chen",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.50",
+			ru = {
+				"Бейджи ВКЛ/ВЫКЛ скрываются при выборе крипа/другого юнита (H.is_my_hero_hud_active + lower_hud)",
+			},
+			en = {
+				"Hide inventory ON/OFF badges when another unit is selected (H.is_my_hero_hud_active + lower_hud)",
+			},
+		},
 		{
 			ver = "v1.5.49",
 			ru = {
@@ -2325,6 +2334,11 @@ local R = {
 	hud_motion = {},
 	inv_badge_cache = {},
 	inv_badge_cache_at = -1,
+	inv_rects = {},
+	inv_panels = {},
+	inv_rects_at = -1,
+	lower_hud_panel = nil,
+	inv_was_hero_hud = false,
 	inv_hits = {},
 	inv_swallow_up = false,
 	inv_last_at = 0,
@@ -9754,6 +9768,20 @@ function H.draw_world(me, scr, now)
 	H.prune_ring_cache(fid)
 end
 
+function H.is_my_hero_hud_active(me)
+	if not me then return false end
+	local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+	if not pl or not Player or type(Player.GetSelectedUnits) ~= "function" then return false end
+	local sel = Player.GetSelectedUnits(pl)
+	if type(sel) ~= "table" or #sel == 0 or not H.same(sel[1], me) then
+		return false
+	end
+	if R.lower_hud_panel and R.lower_hud_panel:IsValid() and not R.lower_hud_panel:IsVisible() then
+		return false
+	end
+	return true
+end
+
 function H.refresh_inv_rects(scr, now)
 	local has_inv = (R.inv_rects and next(R.inv_rects) ~= nil)
 	local ttl = has_inv and 2.5 or 0.65
@@ -9767,6 +9795,7 @@ function H.refresh_inv_rects(scr, now)
 	R.inv_panels = {}
 	if not Panorama or type(Panorama.GetPanelByPath) ~= "function" then return end
 	local hud = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
+	R.lower_hud_panel = hud
 	local function add_slot(slot, name)
 		local p = hud and hud:FindChildTraverse(name) or (Panorama.GetPanelByName and Panorama.GetPanelByName(name, false))
 		if p and p:IsValid() and p:IsVisible() then
@@ -9789,6 +9818,15 @@ function H.draw_inv_badges(me)
 	if not NPC.GetItemByIndex then return end
 	if not (Engine and Engine.IsInGame and Engine.IsInGame()) then return end
 	if Menu and type(Menu.Opened) == "function" and Menu.Opened() then return end
+	if not H.is_my_hero_hud_active(me) then
+		R.inv_was_hero_hud = false
+		return
+	end
+	if not R.inv_was_hero_hud then
+		R.inv_was_hero_hud = true
+		R.inv_rects_at = -1
+		R.inv_badge_cache_at = -1
+	end
 	local scr = Render.ScreenSize()
 	local clk = os.clock()
 	H.ensure_render()
@@ -9880,6 +9918,7 @@ function H.camp_btns_on_key(data)
 		return true
 	end
 	if data.event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN or Input.IsInputCaptured() then return true end
+	if not H.is_my_hero_hud_active(H.local_chen()) then return true end
 	local mx, my = Input.GetCursorPos()
 	for _, b in ipairs(R.camp_btns or {}) do
 		if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
@@ -9899,6 +9938,7 @@ function H.inv_badges_on_key(data)
 		return true
 	end
 	if data.event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN or Input.IsInputCaptured() then return true end
+	if not H.is_my_hero_hud_active(H.local_chen()) then return true end
 	local mx, my = Input.GetCursorPos()
 	for _, h in ipairs(R.inv_hits or {}) do
 		if mx >= h.x and mx <= h.x + h.w and my >= h.y and my <= h.y + h.h then

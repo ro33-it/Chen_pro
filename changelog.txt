@@ -1,3 +1,11 @@
+[v1.5.50]
+ru:
+- Исправлен баг бейджей инвентаря при выборе крипа/другого юнита (как в tinker_pro.lua): добавлена проверка H.is_my_hero_hud_active(me) по Player.GetSelectedUnits и видимости lower_hud, бейджи показываются и кликаются только когда активен HUD самого Чена
+- При возврате выбора на Чена кэш координат слотов и состояний предметов сразу перечитывается из Panorama
+en:
+- Fixed inventory ON/OFF badges staying visible when selecting a creep or other unit (tinker_pro.lua parity): added H.is_my_hero_hud_active(me) checking Player.GetSelectedUnits and lower_hud visibility so badges only render and accept clicks on Chen's own HUD
+- Slot bounds and item badge cache immediately refresh when switching selection back to Chen
+
 [v1.5.49]
 ru:
 - Исправлено отображение бейджей ВКЛ/ВЫКЛ предметов в инвентаре (как в tinker_pro.lua): вместо жёсткого scr.y - 190 (из-за чего бейдж улетал под панель Dota 2 над Blink) теперь берутся реальные координаты слотов Panorama inventory_slot_0..5 и inventory_neutral_slot, бейджи рисуются ровно в правом верхнем углу каждого слота
