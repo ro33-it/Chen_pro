@@ -1,4 +1,4 @@
--- Chen Pro v1.5.90 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.91 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.90 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.91 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -303,8 +303,8 @@ local localization = qLocalization.new({
 		chn_combo_key_tip = "Hold: Penitence, Divine Favor, items, hit &\nrun, creeps focus & spells.",
 		chn_harass_key = "Harass key",
 		chn_harass_key_tip = "Hold: Penitence + creep harass spells without\nfull item dump.",
-		chn_z_burst_key = "Anoint + Martyrdom key",
-		chn_z_burst_key_tip = "Press: launch Anoint + Martyrdom chain on\nthe enemy hero near cursor (ignores lethal\ncheck).",
+		chn_z_burst_key = "Sacrifice creeps Anoint + Martyrdom",
+		chn_z_burst_key_tip = "Press: picks target like Combo and casts\nAnoint + Martyrdom sequentially with up to\nthe configured creep count.",
 		chn_gear_z_burst = "Martyrdom key limit",
 		chn_z_burst_creeps = "Creeps to sacrifice",
 		chn_z_burst_creeps_tip = "How many creeps to sacrifice when pressing\nthe Anoint + Martyrdom key (1-5).",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.90",
+		chn_upd_status_lbl = "v1.5.91",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.90 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.91 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -677,8 +677,8 @@ local localization = qLocalization.new({
 		chn_combo_key_tip = "Удерживать: Penitence, Divine Favor, предметы,\nхит-энд-ран, фокус и спеллы крипов.",
 		chn_harass_key = "Клавиша харасса",
 		chn_harass_key_tip = "Удерживать: Penitence + спеллы крипов без\nполного слива предметов.",
-		chn_z_burst_key = "Клавиша Anoint + Martyrdom",
-		chn_z_burst_key_tip = "Нажатие: запускает цепочку Anoint +\nMartyrdom по врагу у курсора (без проверки\nна летальный урон).",
+		chn_z_burst_key = "Слив крипов Anoint + Martyrdom",
+		chn_z_burst_key_tip = "Нажатие: цель как в «Комбо», по очереди даёт\nAnoint + Martyrdom заданным числом крипов\n(из шестерёнки).",
 		chn_gear_z_burst = "Лимит кнопки Martyrdom",
 		chn_z_burst_creeps = "Крипов для слива",
 		chn_z_burst_creeps_tip = "Сколько крипов пожертвовать по нажатию\nклавиши Anoint + Martyrdom (1-5).",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.90",
+		chn_upd_status_lbl = "v1.5.91",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.90",
+	VERSION = "v1.5.91",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,13 +1046,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) вынесены из шестерёнки «Настройки сбива» напрямую в группу «Сбив и киллстил» под «Авто-сбив» (ключи конфига сохранены)",
+			"Кнопка переименована в «Слив крипов Anoint + Martyrdom»",
+			"Переработана логика кнопки (ui.z_burst_key): цель выбирается через H.combo_target() точно как в «Клавише комбо» (с сохранением S.combo_locked вне комбо), крипы в радиусе 1200u запускаются строго ПО ОЧЕРЕДИ (Anoint -> Martyrdom -> следующий) с учётом лимита из шестерёнки (1–5)",
+			"Исправлен баг из debug.log (martyr_retry -> killed_early dt=0.03): добавлены first_sent[], проверка Ability.IsInAbilityPhase() перед ретраем (порог 0.70с) и увеличен таймаут ожидания Anoint до 0.95с",
 		},
 		en = {
-			"Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) out of the Interrupt settings gear directly into the Interrupt & Killsteal group below Auto interrupt (config keys preserved)",
+			"Renamed hotkey to 'Sacrifice creeps Anoint + Martyrdom'",
+			"Reworked hotkey logic (ui.z_burst_key): acquires target via H.combo_target() exactly like Combo key (preserving S.combo_locked outside combo) and casts Anoint + Martyrdom strictly sequentially across creeps within 1200u up to the gear limit (1-5)",
+			"Fixed debug.log bug (martyr_retry -> killed_early dt=0.03): added first_sent[], Ability.IsInAbilityPhase() guard before retry (0.70s), and raised Anoint conversion timeout to 0.95s",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.91",
+			ru = {
+				"«Слив крипов Anoint + Martyrdom»: цель как в комбо, каст крипов по очереди и фикс martyr_retry",
+			},
+			en = {
+				"Sacrifice creeps Anoint + Martyrdom: combo target, sequential casts, martyr_retry fix",
+			},
+		},
 		{
 			ver = "v1.5.90",
 			ru = {
@@ -8509,6 +8522,8 @@ function Z.advance(now)
 	local mult = c.mult or 1.0
 	local states = c.states
 	local sent = c.sent
+	local first_sent = c.first_sent
+	if not first_sent then first_sent = {}; c.first_sent = first_sent end
 	local retries = c.retries
 	local flight = c.flight
 	local used = c.used
@@ -8520,38 +8535,42 @@ function Z.advance(now)
 		local u = c.steps[i]
 		if st == "sacrifice" then
 			local dt = now - (sent[i] or now)
+			local dt_first = now - (first_sent[i] or sent[i] or now)
 			if not H.alive_npc(u) then
-				if dt >= 0.20 then
+				if dt_first >= 0.20 then
 					Z.push_in_flight(c.target, (c.step_raw[i] or 0) * mult, flight[i] or 0.45, now)
 					states[i] = "done"
-					H.log(string.format("[Z] martyr_done #%d (sacrificed dt=%.2f)", i, dt))
+					H.log(string.format("[Z] martyr_done #%d (sacrificed dt=%.2f)", i, dt_first))
 				else
 					states[i] = "skip"
-					H.log(string.format("[Z] martyr_skip #%d (killed_early dt=%.2f)", i, dt))
+					H.log(string.format("[Z] martyr_skip #%d (killed_early dt=%.2f)", i, dt_first))
 				end
-			elseif dt >= 0.42 then
+			else
 				local m = Z.spell(u, "chen_martyrdom")
-				if not m or not Z.ready(u, m) then
+				local in_phase = m and Ability.IsInAbilityPhase and (H.try(Ability.IsInAbilityPhase, m) == true) or false
+				if (not m or not Z.ready(u, m)) and (not in_phase) and dt >= 0.25 then
 					Z.push_in_flight(c.target, (c.step_raw[i] or 0) * mult, flight[i] or 0.45, now)
 					states[i] = "done"
-					H.log(string.format("[Z] martyr_done #%d (cd_started dt=%.2f)", i, dt))
-				elseif (retries[i] or 0) < 2 and not invuln then
-					local cr = Ability.GetCastRange(m); if cr <= 0 then cr = 500 end
-					local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
-					if dist <= cr then
-						Ability.CastTarget(m, c.target)
-						sent[i] = now
-						flight[i] = dist / 1000
-						retries[i] = (retries[i] or 0) + 1
-						c.deadline = math.max(c.deadline or 0, now + 1.8)
-						H.log(string.format("[Z] martyr_retry #%d attempt=%d", i, retries[i]))
+					H.log(string.format("[Z] martyr_done #%d (cd_started dt=%.2f)", i, dt_first))
+				elseif (not in_phase) and dt >= (c.manual and 1.80 or 0.70) then
+					if (retries[i] or 0) < 2 and not invuln then
+						local cr = m and Ability.GetCastRange(m) or 500; if cr <= 0 then cr = 500 end
+						local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
+						if c.manual or dist <= cr then
+							if m then Ability.CastTarget(m, c.target) end
+							sent[i] = now
+							flight[i] = dist / 1000
+							retries[i] = (retries[i] or 0) + 1
+							c.deadline = math.max(c.deadline or 0, now + 2.5)
+							H.log(string.format("[Z] martyr_retry #%d attempt=%d", i, retries[i]))
+						else
+							states[i] = "skip"
+							H.log(string.format("[Z] martyr_skip #%d (oor %.0f>%.0f)", i, dist, cr))
+						end
 					else
 						states[i] = "skip"
-						H.log(string.format("[Z] martyr_skip #%d (oor %.0f>%.0f)", i, dist, cr))
+						H.log(string.format("[Z] martyr_skip #%d (retry_exhausted)", i))
 					end
-				else
-					states[i] = "skip"
-					H.log(string.format("[Z] martyr_skip #%d (retry_exhausted)", i))
 				end
 			end
 		elseif st == "anoint" then
@@ -8565,7 +8584,7 @@ function Z.advance(now)
 					c.step_is_martyr[i] = true
 					anointed[i] = true
 					H.log(string.format("[Z] anoint_swap #%d -> %d", i, cid))
-				elseif dt >= 0.35 then
+				elseif dt >= 0.45 then
 					states[i] = "skip"
 					H.log(string.format("[Z] anoint_skip #%d (no_replacement dt=%.2f)", i, dt))
 				end
@@ -8573,24 +8592,107 @@ function Z.advance(now)
 				states[i] = "ready"
 				c.step_is_martyr[i] = true
 				anointed[i] = true
-			elseif dt >= 0.60 then
+			elseif dt >= 0.95 then
 				states[i] = "skip"
 				H.log(string.format("[Z] anoint_skip #%d (timeout dt=%.2f)", i, dt))
+			end
+		elseif st == "approach" then
+			local dt = now - (sent[i] or now)
+			if not H.alive_npc(u) then
+				states[i] = "skip"
+			elseif dt >= 2.20 then
+				states[i] = "skip"
+				H.log(string.format("[Z] approach_skip #%d (timeout dt=%.2f)", i, dt))
+			else
+				local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
+				if dist <= 520 or Z.spell(u, "chen_martyrdom") then
+					states[i] = "ready"
+				elseif (now - (c.move_at or 0)) >= 0.35 then
+					c.move_at = now
+					local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+					if pl then
+						Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, tpos, nil,
+							ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
+					end
+					c.deadline = math.max(c.deadline or 0, now + 2.5)
+				end
 			end
 		end
 	end
 
-	-- Pass 2: dispatch ready steps simultaneously (anointed creeps first)
+	-- Pass 2: sequential dispatch for manual hotkey, simultaneous burst for auto-killsteal
 	local pending = Z.pending_dmg(c.target, now)
 	local eff_hp = Entity.GetHealth(c.target) + Z.barrier_total(c.target, c.dtype) - pending
 	local queued_dmg = 0
 	for i = 1, #c.steps do
-		if states[i] == "sacrifice" or states[i] == "anoint" or (states[i] == "ready" and anointed[i]) then
+		if states[i] == "sacrifice" or states[i] == "anoint" or states[i] == "approach" or (states[i] == "ready" and anointed[i]) then
 			queued_dmg = queued_dmg + (c.step_raw[i] or 0) * mult
 		end
 	end
 
-	if not invuln then
+	if c.manual then
+		-- Strictly one creep at a time: Anoint -> Martyrdom -> next creep
+		local busy_now = false
+		for i = 1, #c.steps do
+			local st = states[i]
+			if st == "anoint" or st == "sacrifice" or st == "approach" then
+				busy_now = true; break
+			end
+		end
+		if (not busy_now) and (not invuln) then
+			for i = 1, #c.steps do
+				if states[i] == "ready" then
+					local u = c.steps[i]
+					local step_dmg = (c.step_raw[i] or 0) * mult
+					if not H.alive_npc(u) then
+						states[i] = "skip"
+					else
+						local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
+						local m = Z.spell(u, "chen_martyrdom")
+						if m then
+							if Z.ready(u, m) and dist <= 1200 then
+								Ability.CastTarget(m, c.target)
+								states[i] = "sacrifice"
+								sent[i] = now
+								first_sent[i] = now
+								flight[i] = dist / 1000
+								c.deadline = math.max(c.deadline or 0, now + 3.0)
+								H.log(string.format("[Z] seq_martyr #%d u=%d dist=%.0f d=%.0f", i, H.idx(u), dist, step_dmg))
+								break
+							else
+								states[i] = "skip"
+							end
+						else
+							local an = Z.spell(u, "chen_anoint")
+							if Z.ready(u, an) and dist <= 520 then
+								Ability.CastNoTarget(an)
+								states[i] = "anoint"
+								anointed[i] = true
+								sent[i] = now
+								c.deadline = math.max(c.deadline or 0, now + 2.8)
+								H.log(string.format("[Z] seq_anoint #%d u=%d dist=%.0f d=%.0f", i, H.idx(u), dist, step_dmg))
+								break
+							elseif Z.ready(u, an) and dist <= 1200 then
+								states[i] = "approach"
+								sent[i] = now
+								c.move_at = now
+								local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+								if pl then
+									Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, tpos, nil,
+										ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
+								end
+								c.deadline = math.max(c.deadline or 0, now + 3.2)
+								H.log(string.format("[Z] seq_approach #%d u=%d dist=%.0f", i, H.idx(u), dist))
+								break
+							else
+								states[i] = "skip"
+							end
+						end
+					end
+				end
+			end
+		end
+	elseif not invuln then
 		local order = {}
 		for i = 1, #c.steps do
 			if states[i] == "ready" and anointed[i] then order[#order + 1] = i end
@@ -8604,7 +8706,7 @@ function Z.advance(now)
 			local step_dmg = (c.step_raw[i] or 0) * mult
 			if not H.alive_npc(u) then
 				states[i] = "skip"
-			elseif c.manual or is_an or eff_hp > queued_dmg then
+			elseif is_an or eff_hp > queued_dmg then
 				local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
 				local m = Z.spell(u, "chen_martyrdom")
 				if m then
@@ -8613,6 +8715,7 @@ function Z.advance(now)
 						Ability.CastTarget(m, c.target)
 						states[i] = "sacrifice"
 						sent[i] = now
+						first_sent[i] = now
 						flight[i] = dist / 1000
 						c.deadline = math.max(c.deadline or 0, now + 2.2)
 						if not is_an then queued_dmg = queued_dmg + step_dmg end
@@ -8638,11 +8741,11 @@ function Z.advance(now)
 		end
 	end
 
-	-- Only finish when no step is actively casting or waiting to convert
+	-- Only finish when no step is actively casting, waiting to convert, or queued (manual)
 	local active = 0
 	for i = 1, #c.steps do
 		local st = states[i]
-		if st == "anoint" or st == "sacrifice" or (st == "ready" and anointed[i]) then
+		if st == "anoint" or st == "sacrifice" or st == "approach" or (st == "ready" and (anointed[i] or c.manual)) then
 			active = active + 1
 		end
 	end
@@ -8706,38 +8809,69 @@ function Z.tick(me, now)
 		end
 	end
 
-	-- Manual Anoint + Martyrdom hotkey (edge-triggered, uses its own gear creep limit)
+	-- Manual Anoint + Martyrdom hotkey (edge-triggered, Combo target selection, sequential casts)
 	if not Input.IsInputCaptured() then
 		local b_dn = (ui.z_burst_key and ui.z_burst_key.IsDown and ui.z_burst_key:IsDown()) or false
 		if b_dn and not z.burst_was then
 			z.burst_was = true
 			if not z.chain then
-				local btgt = Z.target_near_cursor(me)
+				local prev_lock = S.combo_locked
+				local btgt = H.combo_target(me)
+				if not S.combo_held then S.combo_locked = prev_lock end
 				if btgt and H.attackable(btgt) then
 					local pid = Z.player_id(me)
 					local cap = (ui.z_burst_creeps and ui.z_burst_creeps:Get()) or 4
 					Z.scan(me, S.team, pid, btgt)
-					local ch = Z.plan(me, btgt, false, cap)
-					if #ch.steps > 0 then
-						ch.states, ch.sent, ch.retries, ch.flight, ch.used, ch.anointed = {}, {}, {}, {}, {}, {}
+					local full = Z.plan(me, btgt, true, 5)
+					local btpos = Entity.GetAbsOrigin(btgt)
+					local steps, step_raw, step_is_martyr = {}, {}, {}
+					for i = 1, #full.steps do
+						if #steps >= cap then break end
+						local su = full.steps[i]
+						if H.alive_npc(su) and H.dist2d(Entity.GetAbsOrigin(su), btpos) <= 1200 then
+							local k = #steps + 1
+							steps[k] = su
+							step_raw[k] = full.step_raw[i]
+							step_is_martyr[k] = full.step_is_martyr[i]
+						end
+					end
+					if #steps > 0 then
+						local ch = {
+							target = btgt,
+							steps = steps,
+							step_raw = step_raw,
+							step_is_martyr = step_is_martyr,
+							mult = full.mult,
+							dtype = full.dtype,
+							amount = full.amount,
+							raw = full.raw,
+							index = 1,
+							states = {},
+							sent = {},
+							first_sent = {},
+							retries = {},
+							flight = {},
+							used = {},
+							anointed = {},
+							started_at = now,
+							deadline = now + 3.0,
+							manual = true,
+						}
 						for i = 1, #ch.steps do
 							ch.states[i] = "ready"
 							ch.retries[i] = 0
 							ch.used[H.idx(ch.steps[i])] = true
 						end
-						ch.started_at = now
-						ch.deadline = now + 2.5
-						ch.manual = true
 						z.chain, z.preview, z.armed, z.automatic = ch, nil, nil, nil
-						H.log(string.format("[Z] manual_start tgt=%d hp=%d dmg=%d steps=%d cap=%d",
+						H.log(string.format("[Z] manual_start tgt=%d hp=%d dmg=%d steps=%d cap=%d (seq)",
 							H.idx(btgt), Entity.GetHealth(btgt), ch.amount, #ch.steps, cap))
 						Z.advance(now)
 						return
 					else
-						H.log(string.format("[Z] manual_skip tgt=%d (no ready creeps in range, cap=%d)", H.idx(btgt), cap))
+						H.log(string.format("[Z] manual_skip tgt=%d (no ready creeps within 1200u, cap=%d)", H.idx(btgt), cap))
 					end
 				else
-					H.log("[Z] manual_skip (no enemy hero near cursor)")
+					H.log("[Z] manual_skip (no combo target)")
 				end
 			end
 		elseif not b_dn then

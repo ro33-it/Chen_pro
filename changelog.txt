@@ -1,3 +1,13 @@
+[v1.5.91]
+ru:
+- Кнопка переименована в «Слив крипов Anoint + Martyrdom»
+- Переработана логика кнопки (ui.z_burst_key): цель выбирается через H.combo_target() точно как в «Клавише комбо» (с сохранением S.combo_locked вне комбо), крипы в радиусе 1200u запускаются строго ПО ОЧЕРЕДИ (Anoint -> Martyrdom -> следующий) с учётом лимита из шестерёнки (1–5)
+- Исправлен баг из debug.log (martyr_retry -> killed_early dt=0.03): добавлены first_sent[], проверка Ability.IsInAbilityPhase() перед ретраем (порог 0.70с) и увеличен таймаут ожидания Anoint до 0.95с
+en:
+- Renamed hotkey to 'Sacrifice creeps Anoint + Martyrdom'
+- Reworked hotkey logic (ui.z_burst_key): acquires target via H.combo_target() exactly like Combo key (preserving S.combo_locked outside combo) and casts Anoint + Martyrdom strictly sequentially across creeps within 1200u up to the gear limit (1-5)
+- Fixed debug.log bug (martyr_retry -> killed_early dt=0.03): added first_sent[], Ability.IsInAbilityPhase() guard before retry (0.70s), and raised Anoint conversion timeout to 0.95s
+
 [v1.5.90]
 ru:
 - Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) вынесены из шестерёнки «Настройки сбива» напрямую в группу «Сбив и киллстил» под «Авто-сбив» (ключи конфига сохранены)
