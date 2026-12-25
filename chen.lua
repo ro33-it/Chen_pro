@@ -1,4 +1,4 @@
--- Chen Pro v1.5.89 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.90 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.89 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.90 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.89",
+		chn_upd_status_lbl = "v1.5.90",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.89 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.90 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.89",
+		chn_upd_status_lbl = "v1.5.90",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.89",
+	VERSION = "v1.5.90",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,15 +1046,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"В «Ядро и комбо» сразу после «Клавиши харасса» добавлена кнопка запуска цепочки Anoint + Martyrdom (ui.z_burst_key) по врагу у курсора — работает независимо от авто-киллстила и без проверки на летальный урон",
-			"К кнопке добавлена шестерёнка с ползунком «Крипов для слива» (ui.z_burst_creeps, 1–5, по умолчанию 4), изолированная от лимита авто-киллстила и метки урона",
+			"Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) вынесены из шестерёнки «Настройки сбива» напрямую в группу «Сбив и киллстил» под «Авто-сбив» (ключи конфига сохранены)",
 		},
 		en = {
-			"Added an Anoint + Martyrdom hotkey (ui.z_burst_key) in Core & Combo right after the Harass key; pressing it launches the chain on the enemy hero near cursor regardless of auto-killsteal or lethal check",
-			"Added a gear slider for Creeps to sacrifice (ui.z_burst_creeps, 1-5, default 4) isolated from the auto-killsteal and damage label cap",
+			"Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) out of the Interrupt settings gear directly into the Interrupt & Killsteal group below Auto interrupt (config keys preserved)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.90",
+			ru = {
+				"Вынесены «Сбивать телепорты» и «Сбивать каналы» из шестерёнки в «Сбив и киллстил»",
+			},
+			en = {
+				"Moved Interrupt teleports & Interrupt channels out of gear into Interrupt & Killsteal",
+			},
+		},
 		{
 			ver = "v1.5.89",
 			ru = {
@@ -2980,9 +2987,8 @@ do
 	ui.linken_items:DragAllowed(true)
 
 	ui.int_on = g_auto:Switch("chn_int_on", true, "\u{f05e}")
-	local g_int_cfg = ui.int_on:Gear(L("chn_gear_int"))
-	ui.int_tp = g_int_cfg:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
-	ui.int_chan = g_int_cfg:Switch("chn_int_chan", true, "\u{f017}")
+	ui.int_tp = g_auto:Switch("chn_int_tp", true, "panorama/images/items/tpscroll_png.vtex_c")
+	ui.int_chan = g_auto:Switch("chn_int_chan", true, "\u{f017}")
 	ui.int_chan:ToolTip("chn_int_chan_tip")
 	local int_list = build_item_list(K.INT_ITEMS)
 	for _, cs in ipairs(K.INT_CREEP_LIST) do

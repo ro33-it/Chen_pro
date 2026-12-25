@@ -1,3 +1,9 @@
+[v1.5.90]
+ru:
+- Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) вынесены из шестерёнки «Настройки сбива» напрямую в группу «Сбив и киллстил» под «Авто-сбив» (ключи конфига сохранены)
+en:
+- Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) out of the Interrupt settings gear directly into the Interrupt & Killsteal group below Auto interrupt (config keys preserved)
+
 [v1.5.89]
 ru:
 - В «Ядро и комбо» сразу после «Клавиши харасса» добавлена кнопка запуска цепочки Anoint + Martyrdom (ui.z_burst_key) по врагу у курсора — работает независимо от авто-киллстила и без проверки на летальный урон
