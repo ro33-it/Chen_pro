@@ -1,4 +1,4 @@
--- Chen Pro v1.5.68 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.69 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.68 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.69 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.68",
+		chn_upd_status_lbl = "v1.5.69",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -653,7 +653,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.68 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.69 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -766,7 +766,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.68",
+		chn_upd_status_lbl = "v1.5.69",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1004,7 +1004,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.68",
+	VERSION = "v1.5.69",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1023,13 +1023,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Поправка карты сторон автостакера (CAMP_SIDE): кемп #27 перенесён в Radiant, кемп #21 — в Dire (14/14 сохранено)",
+			"Режим «Фарм» переделан на групповой H.run_farm_group(): подконтрольные крипы теперь автоматически объединяются в пары (2 на кемп в пределах 1450u)",
+			"Добавлена помощь по пути: если крип пробегает рядом (<=950u) с другим фармящим крипом, он подключается помочь зачистить кемп (до 2 на обычный и до 3 на тяжёлый/стакнутый кемп); общий сброс кемпа при зачистке, чтобы пара уходила вместе",
 		},
 		en = {
-			"Corrected CAMP_SIDE mapping: moved camp #27 to Radiant and camp #21 to Dire (still 14/14)",
+			"Upgraded Farm mode to batch H.run_farm_group(): controlled creeps now automatically pair up (2 per camp within 1450u)",
+			"Added passing-by assist: if a farming creep passes within 950u of another friendly creep actively clearing a camp, it joins to help (up to 2 on normal camps, up to 3 on stacked/tier-3 camps); paired creeps clear and move on together",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.69",
+			ru = {
+				"Фарм парами (2 на кемп) и помощь соседнему крипу по пути",
+			},
+			en = {
+				"Pair-farming (2 per camp) and passing-by assist for friendly farm creeps",
+			},
+		},
 		{
 			ver = "v1.5.68",
 			ru = {
@@ -7572,48 +7583,181 @@ function H.run_stack_unit(u, used, cur_min, force_cmd)
 	return STK.tick(me, { u }, H.now(), cur_min, f)
 end
 
+function H.run_farm_group(me, farm_list, now, cur_min)
+	if not farm_list or #farm_list == 0 then return end
+	H.load_camps()
+	local active = {}
+	local camp_units = {}
+	local camp_neut_cache = {}
+	local camp_hp_cache = {}
+	local function get_neut(c)
+		local n = camp_neut_cache[c.id]
+		if n == nil then
+			n = H.camp_neutrals(c)
+			camp_neut_cache[c.id] = n
+			local hp = 0
+			for _, m in ipairs(n) do
+				if H.alive_npc(m) then hp = hp + (Entity.GetHealth(m) or 0) end
+			end
+			camp_hp_cache[c.id] = hp
+		end
+		return n, camp_hp_cache[c.id] or 0
+	end
+	local function camp_cap(c)
+		local n, hp = get_neut(c)
+		if (c.tier == 3) or (#n >= 4) or (hp >= 1800) then return 3 end
+		return 2
+	end
+	-- Pass 1: flee low-HP units and validate existing camp assignments
+	for _, u in ipairs(farm_list) do
+		local idx = H.idx(u)
+		local up = Entity.GetAbsOrigin(u)
+		if up then
+			if H.should_flee(u, now, 22, 48, 850) then
+				S.unit_camp[idx] = nil
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmflee", 1.2, nil, true)
+			else
+				local c = S.unit_camp[idx]
+				if c and (S.camp_cleared[c.id] == cur_min or H.danger_score(c.pos, now) > 0.75) then
+					c = nil
+					S.unit_camp[idx] = nil
+				end
+				local entry = { u = u, idx = idx, p = up, camp = c }
+				active[#active + 1] = entry
+				if c then
+					camp_units[c.id] = camp_units[c.id] or {}
+					camp_units[c.id][#camp_units[c.id] + 1] = entry
+				end
+			end
+		end
+	end
+	if #active == 0 then return end
+	-- Trim any over-stacked camp beyond its cap (keep closest units)
+	for cid, list_c in pairs(camp_units) do
+		if #list_c > 0 and list_c[1].camp then
+			local cap = camp_cap(list_c[1].camp)
+			if #list_c > cap then
+				table.sort(list_c, function(a, b)
+					return H.dist2d(a.p, a.camp.pos) < H.dist2d(b.p, b.camp.pos)
+				end)
+				for i = cap + 1, #list_c do
+					list_c[i].camp = nil
+					S.unit_camp[list_c[i].idx] = nil
+					list_c[i] = nil
+				end
+			end
+		end
+	end
+	local function add_to_camp(entry, c)
+		if entry.camp and entry.camp.id == c.id then return end
+		if entry.camp and camp_units[entry.camp.id] then
+			local old = camp_units[entry.camp.id]
+			for i = #old, 1, -1 do
+				if old[i] and old[i].idx == entry.idx then table.remove(old, i); break end
+			end
+		end
+		entry.camp = c
+		S.unit_camp[entry.idx] = c
+		camp_units[c.id] = camp_units[c.id] or {}
+		camp_units[c.id][#camp_units[c.id] + 1] = entry
+	end
+	-- Pass 2: if a traveling/free unit passes near another friendly creep's active camp, jump in to help
+	for _, entry in ipairs(active) do
+		local own_d = entry.camp and H.dist2d(entry.p, entry.camp.pos) or math.huge
+		if (not entry.camp) or own_d > 260 then
+			local best_c, best_d = nil, 950
+			for cid, list_c in pairs(camp_units) do
+				local n_here = 0
+				local ref_c = nil
+				for _, o in ipairs(list_c) do
+					if o then n_here = n_here + 1; ref_c = ref_c or o.camp end
+				end
+				if ref_c and (not entry.camp or ref_c.id ~= entry.camp.id) and n_here > 0 and n_here < camp_cap(ref_c) then
+					local neut = get_neut(ref_c)
+					if #neut > 0 and S.camp_cleared[ref_c.id] ~= cur_min and H.danger_score(ref_c.pos, now) <= 0.75 then
+						local d_other = H.dist2d(entry.p, ref_c.pos)
+						if d_other < best_d and ((not entry.camp) or d_other <= own_d * 0.85 or (d_other <= 650 and own_d > 420)) then
+							best_d = d_other
+							best_c = ref_c
+						end
+					end
+				end
+			end
+			if best_c then add_to_camp(entry, best_c) end
+		end
+	end
+	-- Pass 3: pair up unassigned units with a nearby solo farm creep (within 1450u), else claim closest free camp
+	local occupied = {}
+	for cid, list_c in pairs(camp_units) do
+		local cnt = 0
+		for _, o in ipairs(list_c) do if o then cnt = cnt + 1 end end
+		if cnt > 0 then occupied[cid] = true end
+	end
+	for _, entry in ipairs(active) do
+		if not entry.camp then
+			local pair_c, pair_d = nil, 1450
+			for cid, list_c in pairs(camp_units) do
+				local n_here, ref_c = 0, nil
+				for _, o in ipairs(list_c) do
+					if o then n_here = n_here + 1; ref_c = ref_c or o.camp end
+				end
+				if ref_c and n_here == 1 and S.camp_cleared[ref_c.id] ~= cur_min and H.danger_score(ref_c.pos, now) <= 0.75 then
+					local dc = H.dist2d(entry.p, ref_c.pos)
+					if dc < pair_d then
+						pair_d = dc
+						pair_c = ref_c
+					end
+				end
+			end
+			local chosen = pair_c or H.pick_camp(entry.p, occupied, true, cur_min, now)
+			if chosen then
+				add_to_camp(entry, chosen)
+				occupied[chosen.id] = true
+			end
+		end
+	end
+	-- Pass 4: issue attack/spell/move orders (spread damage claims cleanly across pairs)
+	local cleared_now = {}
+	for _, entry in ipairs(active) do
+		local camp = entry.camp
+		if camp and not cleared_now[camp.id] then
+			local neut = get_neut(camp)
+			local d = H.dist2d(entry.p, camp.pos)
+			if #neut > 0 then
+				local claims = S.unit_claims
+				local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(entry.u)) or 40
+				local sorted = {}
+				for i = 1, #neut do sorted[i] = neut[i] end
+				table.sort(sorted, function(a, b)
+					local ra = Entity.GetHealth(a) - (claims[H.idx(a)] or 0)
+					local rb = Entity.GetHealth(b) - (claims[H.idx(b)] or 0)
+					return ra < rb
+				end)
+				local tgt = sorted[1]
+				for _, cand in ipairs(sorted) do
+					if (Entity.GetHealth(cand) - (claims[H.idx(cand)] or 0)) > 0 then tgt = cand; break end
+				end
+				local tid = H.idx(tgt)
+				claims[tid] = (claims[tid] or 0) + u_dmg
+				H.order_one(entry.u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "frmhit" .. tid, 1.0, tgt)
+				if #neut >= 2 or Entity.GetHealth(tgt) >= 220 then
+					H.cast_creep_spells(me, { entry.u }, tgt, now, true)
+				end
+			elseif d < 220 then
+				S.camp_cleared[camp.id] = cur_min
+				cleared_now[camp.id] = true
+				for _, o in ipairs(camp_units[camp.id] or {}) do
+					if o then S.unit_camp[o.idx] = nil end
+				end
+			else
+				H.order_one(entry.u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, camp.pos, "frmmv" .. camp.id, 1.5, nil, false)
+			end
+		end
+	end
+end
+
 function H.run_farm_unit(me, u, used, now, cur_min)
-	local idx = H.idx(u)
-	local up = Entity.GetAbsOrigin(u)
-	if H.should_flee(u, now, 22, 48, 850) then
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmflee", 1.2, nil, true)
-		return
-	end
-	local camp = S.unit_camp[idx]
-	local camp_dng = camp and H.danger_score(camp.pos, now) or 0
-	if (not camp) or used[camp.id] or S.camp_cleared[camp.id] == cur_min or camp_dng > 0.75 then
-		camp = H.pick_camp(up, used, true, cur_min, now)
-		S.unit_camp[idx] = camp
-	end
-	if not camp then return end
-	used[camp.id] = true
-	local neut = H.camp_neutrals(camp)
-	local d = H.dist2d(up, camp.pos)
-	if #neut > 0 then
-		local claims = S.unit_claims
-		local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 40
-		table.sort(neut, function(a, b)
-			local ra = Entity.GetHealth(a) - (claims[H.idx(a)] or 0)
-			local rb = Entity.GetHealth(b) - (claims[H.idx(b)] or 0)
-			return ra < rb
-		end)
-		local tgt = neut[1]
-		for _, cand in ipairs(neut) do
-			if (Entity.GetHealth(cand) - (claims[H.idx(cand)] or 0)) > 0 then tgt = cand; break end
-		end
-		local tid = H.idx(tgt)
-		claims[tid] = (claims[tid] or 0) + u_dmg
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(tgt), "frmhit" .. tid, 1.0, tgt)
-		-- Only cast farm AoE/nuke spells when camp has >= 2 creeps or a tanky creep
-		if #neut >= 2 or Entity.GetHealth(tgt) >= 220 then
-			H.cast_creep_spells(me, { u }, tgt, now, true)
-		end
-	elseif d < 220 then
-		S.camp_cleared[camp.id] = cur_min
-		S.unit_camp[idx] = nil
-	else
-		H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, camp.pos, "frmmv" .. camp.id, 1.5, nil, false)
-	end
+	return H.run_farm_group(me, { u }, now, cur_min)
 end
 
 -- ============================================================================
@@ -9212,6 +9356,7 @@ function H.tick_creeps(me, now)
 	local auto_list = {}
 	local stack_list = {}
 	local stack_force = {}
+	local farm_list = {}
 	local blocked_units, follow_blockers = H.run_block_camps(me, list, now, cur_min)
 	for _, u in ipairs(list) do
 		local id = H.idx(u)
@@ -9237,7 +9382,7 @@ function H.tick_creeps(me, now)
 					stack_list[#stack_list + 1] = u
 					if fc then stack_force[id] = true end
 				elseif um == "farm" then
-					H.run_farm_unit(me, u, used_camps, now, cur_min)
+					farm_list[#farm_list + 1] = u
 				elseif um == "follow" then
 					follow_list[#follow_list + 1] = u
 				else
@@ -9259,10 +9404,14 @@ function H.tick_creeps(me, now)
 				if S.force_one[aid] == true then stack_force[aid] = true end
 			end
 		elseif S.mode == "farm" then
-			for _, u in ipairs(auto_list) do H.run_farm_unit(me, u, used_camps, now, cur_min) end
+			for _, u in ipairs(auto_list) do farm_list[#farm_list + 1] = u end
 		else
 			for _, u in ipairs(auto_list) do follow_list[#follow_list + 1] = u end
 		end
+	end
+	-- Run group pair-farming & nearby assist once per tick across ALL farm-mode units
+	if #farm_list > 0 then
+		H.run_farm_group(me, farm_list, now, cur_min)
 	end
 	-- Run Fade Stacker engine once per tick across ALL stack-mode units (enables augmenting-path matching & double stacks)
 	if #stack_list > 0 then

@@ -1,3 +1,11 @@
+[v1.5.69]
+ru:
+- Режим «Фарм» переделан на групповой H.run_farm_group(): подконтрольные крипы теперь автоматически объединяются в пары (2 на кемп в пределах 1450u)
+- Добавлена помощь по пути: если крип пробегает рядом (<=950u) с другим фармящим крипом, он подключается помочь зачистить кемп (до 2 на обычный и до 3 на тяжёлый/стакнутый кемп); общий сброс кемпа при зачистке, чтобы пара уходила вместе
+en:
+- Upgraded Farm mode to batch H.run_farm_group(): controlled creeps now automatically pair up (2 per camp within 1450u)
+- Added passing-by assist: if a farming creep passes within 950u of another friendly creep actively clearing a camp, it joins to help (up to 2 on normal camps, up to 3 on stacked/tier-3 camps); paired creeps clear and move on together
+
 [v1.5.68]
 ru:
 - Поправка карты сторон автостакера (CAMP_SIDE): кемп #27 перенесён в Radiant, кемп #21 — в Dire (14/14 сохранено)
