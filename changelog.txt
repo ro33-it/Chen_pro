@@ -1,3 +1,9 @@
+[v1.5.99]
+ru:
+- Исправлен отказ атаковать Трон и T4 в «Пуш» и «Макс» (в debug.log:261205–261661 крипы на базе Dire (5710,4210) спамили MOVE_TO_POSITION и ATTACK_MOVE к мид-вышке (832,848)): внутри H.push_units() добавлен поиск ближайшего уязвимого вражеского fort (до 1800u) или tower4 (до 1400u), который переопределяет цель и сразу бьёт Трон/T4 (приоритет выше обычных крипов)
+en:
+- Fixed creeps refusing to hit the Ancient and T4s in Push and Max (debug.log:261205-261661 showed creeps inside Dire base at (5710,4210) spamming MOVE_TO_POSITION and ATTACK_MOVE toward mid tower (832,848)): H.push_units() now detects any vulnerable enemy fort (<=1800u) or tower4 (<=1400u) nearby, overrides the lane goal, and attacks the Ancient/T4 immediately
+
 [v1.5.98]
 ru:
 - Синхронизирован «Авто-киллстил Martyrdom» (z_autokill) с меткой урона (ui.z_show): Z.tick() теперь тоже передаёт include_zealot = true в Z.plan(), а при needs_zealot сначала кастует chen_zealot, подхватывает заспавненного фанатика в Z.advance() и жертвует его по цели

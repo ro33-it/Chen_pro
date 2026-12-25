@@ -1,4 +1,4 @@
--- Chen Pro v1.5.98 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.99 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.98 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.99 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.98",
+		chn_upd_status_lbl = "v1.5.99",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.98 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.99 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.98",
+		chn_upd_status_lbl = "v1.5.99",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.98",
+	VERSION = "v1.5.99",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,15 +1046,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Синхронизирован «Авто-киллстил Martyrdom» (z_autokill) с меткой урона (ui.z_show): Z.tick() теперь тоже передаёт include_zealot = true в Z.plan(), а при needs_zealot сначала кастует chen_zealot, подхватывает заспавненного фанатика в Z.advance() и жертвует его по цели",
-			"Добавлен редкий диагностический лог [Z] ak_diag (раз в 3с рядом с врагом) и [Z] zealot_cast / zealot_summon / zealot_ready, чтобы точно видеть в debug.log причину любого несрабатывания",
+			"Исправлен отказ атаковать Трон и T4 в «Пуш» и «Макс» (в debug.log:261205–261661 крипы на базе Dire (5710,4210) спамили MOVE_TO_POSITION и ATTACK_MOVE к мид-вышке (832,848)): внутри H.push_units() добавлен поиск ближайшего уязвимого вражеского fort (до 1800u) или tower4 (до 1400u), который переопределяет цель и сразу бьёт Трон/T4 (приоритет выше обычных крипов)",
 		},
 		en = {
-			"Synced Martyrdom auto-killsteal (z_autokill) with the damage preview label (ui.z_show): Z.tick() now also passes include_zealot = true to Z.plan(), and when needs_zealot is set Z.advance() casts chen_zealot first, binds the spawned Zealot, and sacrifices it on the target",
-			"Added throttled [Z] ak_diag (every 3s near an enemy hero) plus zealot_cast / zealot_summon / zealot_ready logging so any future mismatch is immediately visible in debug.log",
+			"Fixed creeps refusing to hit the Ancient and T4s in Push and Max (debug.log:261205-261661 showed creeps inside Dire base at (5710,4210) spamming MOVE_TO_POSITION and ATTACK_MOVE toward mid tower (832,848)): H.push_units() now detects any vulnerable enemy fort (<=1800u) or tower4 (<=1400u) nearby, overrides the lane goal, and attacks the Ancient/T4 immediately",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.99",
+			ru = {
+				"Пуш и Макс: приоритетный фокус ближайшего уязвимого Трона (fort) и T4 на базе врага",
+			},
+			en = {
+				"Push & Max: auto-target vulnerable nearby Ancient (fort) and T4 towers",
+			},
+		},
 		{
 			ver = "v1.5.98",
 			ru = {
@@ -5138,15 +5145,39 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 		else
 			local lk = forced_lk or H.pick_lane(me, up, lane_mode)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
+			-- Inside enemy base, always prioritize any vulnerable nearby Ancient (fort) or T4 over a distant lane tower!
+			local near_fort, near_fort_d = nil, 1801
+			local near_t4, near_t4_d = nil, 1401
+			for _, st in ipairs(NPCs.InRadius(up, 1800, team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+				if H.alive_npc(st) and NPC.IsStructure(st) and not NPC.HasState(st, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+					local snm = NPC.GetUnitName(st) or ""
+					local sp = Entity.GetAbsOrigin(st)
+					if sp then
+						local sd = H.dist2d(up, sp)
+						if snm:find("fort", 1, true) and sd < near_fort_d then
+							near_fort, near_fort_d = st, sd
+						elseif snm:find("tower4", 1, true) and sd < near_t4_d then
+							near_t4, near_t4_d = st, sd
+						end
+					end
+				end
+			end
+			if near_fort then
+				g_unit, g_pos = near_fort, Entity.GetAbsOrigin(near_fort)
+			elseif near_t4 then
+				g_unit, g_pos = near_t4, Entity.GetAbsOrigin(near_t4)
+			end
 			if not g_pos then g_pos = en_f end
 			local tw_alive = (g_unit and H.alive_npc(g_unit))
 			local g_name = tw_alive and (NPC.GetUnitName(g_unit) or "") or ""
+			local is_fort_or_t4 = (g_name:find("fort", 1, true) ~= nil) or (g_name:find("tower4", 1, true) ~= nil)
 			local is_base_push = (not tw_alive)
 				or (g_name:find("tower3", 1, true) ~= nil)
-				or (g_name:find("tower4", 1, true) ~= nil)
-				or (g_name:find("fort", 1, true) ~= nil)
+				or is_fort_or_t4
 			local tw_safe = (not tw_alive) or is_base_push or H.tower_tanked(me, g_unit)
 			local d_tw = H.dist2d(up, g_pos)
+			local g_invuln = tw_alive and NPC.HasState(g_unit, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+			local fort_focus = tw_alive and is_fort_or_t4 and (not g_invuln) and d_tw <= 1450
 			-- If already inside an untanked T1/T2 enemy tower range, IMMEDIATELY step back outside!
 			if (not is_base_push) and tw_alive and (not tw_safe) and d_tw <= 780 then
 				local wait_pt = H.extend2d(g_pos, own_f, 940)
@@ -5189,15 +5220,17 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 						end
 					end
 				end
-				if best and best_sc > 0 then
+				if fort_focus and (not best or (not NPC.IsHero(best) and H.special_target_prio(best) == 0)) then
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, g_name:find("fort", 1, true) and "pfort" or "pt4", 1.4, g_unit, force_cmd)
+				elseif best and best_sc > 0 then
 					pack_t = pack_t or best
 					local bid = H.idx(best)
 					claims[bid] = (claims[bid] or 0) + u_dmg
 					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. bid, 1.0, best, force_cmd)
-				elseif is_base_push and ((tw_alive and d_tw <= r + 140) or ((not tw_alive) and H.dist2d(up, en_f) <= 2400) or (not wave or not wave.escort)) then
+				elseif is_base_push and ((tw_alive and d_tw <= (is_fort_or_t4 and 1600 or (r + 140))) or ((not tw_alive) and H.dist2d(up, en_f) <= 2400) or (not wave or not wave.escort)) then
 					-- At T3/T4/Ancient (or no wave): push continuously toward goal / enemy fountain (no HOLD_POSITION stall)
-					if tw_alive and d_tw <= r then
-						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 1.5, g_unit, force_cmd)
+					if tw_alive and (not g_invuln) and d_tw <= (is_fort_or_t4 and 1500 or r) then
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, g_name:find("fort", 1, true) and "pfort" or "ptw", 1.5, g_unit, force_cmd)
 					else
 						local push_goal = tw_alive and g_pos or en_f
 						if H.dist2d(up, push_goal) > 250 then
