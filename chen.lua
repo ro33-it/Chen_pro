@@ -1,4 +1,4 @@
--- Chen Pro v1.5.41 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.42 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.41 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.42 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.41",
+		chn_upd_status_lbl = "v1.5.42",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.41 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.42 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.41",
+		chn_upd_status_lbl = "v1.5.42",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.41",
-	DUP_GUARD_MIN_VER = { 1, 5, 41 },
+	VERSION = "v1.5.42",
+	DUP_GUARD_MIN_VER = { 1, 5, 42 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Точечно устранены 2 ошибки из debug.log (невалидный NPC после смерти крипа): добавлена проверка H.alive_npc(u) в H.run_persuade() (200x OnUpdate HasModifier) и H.draw_unit_panel() (353x OnDraw GetUnitName)",
+			"Кемп #25: исправлен баг приоритета and/or в exitCamp() (строка 6308), из-за которого дуга обрывалась через 0.60с при выходе из бокса — заменено на явный if c.slot == 25 then ... else ... end",
+			"Точечно для #25 (остальные 27 кемпов не тронуты): верхняя граница удара на x4 = :54.85 (было :55.05) и на x5 = :54.35 (было :54.65) для пачки 7+ крипов",
 		},
 		en = {
-			"Fixed 2 stale-NPC errors from debug.log: added H.alive_npc(u) guard in H.run_persuade() (200x OnUpdate HasModifier) and H.draw_unit_panel() (353x OnDraw GetUnitName)",
+			"Camp #25: fixed Lua and/or precedence bug in exitCamp() (line 6308) that aborted the arc after 0.60s on box exit — replaced with explicit if c.slot == 25 then ... else ... end",
+			"Camp #25 only (all other 27 camps untouched): capped x4 pull at :54.85 (was :55.05) and x5 at :54.35 (was :54.65) for 7+ creep packs",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.42",
+			ru = {
+				"Кемп #25: фикс обрыва дуги (if/else вместо and/or) и потолок удара x4 :54.85 / x5 :54.35",
+			},
+			en = {
+				"Camp #25: fixed arc cutoff (if/else instead of and/or) and x4 :54.85 / x5 :54.35 cap",
+			},
+		},
 		{
 			ver = "v1.5.41",
 			ru = {
@@ -5894,12 +5905,12 @@ do
 		if aim < min_aim then aim = min_aim end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
 		local tuned = aim + bias
-		if not use_classic then
+		if (not use_classic) or c.slot == 25 then
 			if next_st >= 5 then
-				local max_x5 = (j.minute - 60) + 54.65
+				local max_x5 = (j.minute - 60) + ((c.slot == 25) and 54.35 or 54.65)
 				if tuned > max_x5 then tuned = max_x5 end
 			elseif next_st == 4 then
-				local max_x4 = (j.minute - 60) + 55.05
+				local max_x4 = (j.minute - 60) + ((c.slot == 25) and 54.85 or 55.05)
 				if tuned > max_x4 then tuned = max_x4 end
 			end
 		end
@@ -6305,8 +6316,12 @@ do
 				j.arc_pt = arcPoint(c, s.p, goal_out, s.speed, j.minute - t)
 			end
 			if j.arc_pt then
-				local arc_fin = (c.slot == 25) and (dist(s.p, j.arc_pt) <= 135 or t >= j.minute - 2.0)
-					or (dist(s.p, j.arc_pt) <= 135 or not inside(c, s.p, 35) or t >= j.minute - 4.2)
+				local arc_fin
+				if c.slot == 25 then
+					arc_fin = (dist(s.p, j.arc_pt) <= 135 or t >= j.minute - 2.0)
+				else
+					arc_fin = (dist(s.p, j.arc_pt) <= 135 or not inside(c, s.p, 35) or t >= j.minute - 4.2)
+				end
 				if arc_fin then
 					j.arc_done = true
 					f = true

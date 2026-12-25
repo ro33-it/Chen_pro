@@ -1,3 +1,11 @@
+[v1.5.42]
+ru:
+- Кемп #25: исправлен баг приоритета and/or в exitCamp() (строка 6308), из-за которого дуга обрывалась через 0.60с при выходе из бокса — заменено на явный if c.slot == 25 then ... else ... end
+- Точечно для #25 (остальные 27 кемпов не тронуты): верхняя граница удара на x4 = :54.85 (было :55.05) и на x5 = :54.35 (было :54.65) для пачки 7+ крипов
+en:
+- Camp #25: fixed Lua and/or precedence bug in exitCamp() (line 6308) that aborted the arc after 0.60s on box exit — replaced with explicit if c.slot == 25 then ... else ... end
+- Camp #25 only (all other 27 camps untouched): capped x4 pull at :54.85 (was :55.05) and x5 at :54.35 (was :54.65) for 7+ creep packs
+
 [v1.5.41]
 ru:
 - Точечно устранены 2 ошибки из debug.log (невалидный NPC после смерти крипа): добавлена проверка H.alive_npc(u) в H.run_persuade() (200x OnUpdate HasModifier) и H.draw_unit_panel() (353x OnDraw GetUnitName)
