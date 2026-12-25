@@ -1,4 +1,4 @@
--- Chen Pro v1.5.45 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.46 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.45 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.46 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.45",
+		chn_upd_status_lbl = "v1.5.46",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.45 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.46 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.45",
+		chn_upd_status_lbl = "v1.5.46",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.45",
-	DUP_GUARD_MIN_VER = { 1, 5, 45 },
+	VERSION = "v1.5.46",
+	DUP_GUARD_MIN_VER = { 1, 5, 46 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,15 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25 (тест вывода №3 из S40 / v1.5.34): вместо северной петли off=320 поставлен пологий промежуточный выход (-708.48, -3430.84) -> (252.0, -3457.59) с переключением на прямую при <=135u или :56.4 и потолком x4 :54.75 (вместо :54.45)",
-			"Все остальные 27 кемпов, режим «Классика», [auto]/[cls] и защиты H.alive_npc не трогались",
+			"Кемп #25 переключён на проверенный ЮВ-выход Fade_Stacker.lua (-194.73, -4530.46) без дуги, с включённым дотягиванием ext_out (как в победах S9 и S38 на :54.96) и потолком x4 :54.96",
+			"Остальные 27 кемпов, режим «Классика», [auto]/[cls] и защиты H.alive_npc не трогались",
 		},
 		en = {
-			"Camp #25 (restored #3 exit from S40 / v1.5.34 for testing): replaced the wide north off=320 loop with the gentle (-708.48, -3430.84) -> (252.0, -3457.59) handoff (<=135u or :56.4) and raised x4 cap back to :54.75 (was :54.45)",
+			"Switched camp #25 to the proven Fade_Stacker.lua SE exit (-194.73, -4530.46) with no arc, re-enabled ext_out pull extension (matching S9 and S38 x4 clears at :54.96), and set #25 x4 cap to :54.96",
 			"All other 27 camps, Classic mode, [auto]/[cls] tag, and H.alive_npc guards untouched",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.46",
+			ru = {
+				"Кемп #25: ЮВ-выход Fade_Stacker (-194.73, -4530.46) + ext_out, без дуги, x4 :54.96",
+			},
+			en = {
+				"Camp #25: Fade_Stacker SE exit (-194.73, -4530.46) + ext_out, no arc, x4 :54.96",
+			},
+		},
 		{
 			ver = "v1.5.45",
 			ru = {
@@ -4717,7 +4726,7 @@ do
 		{ -852.0, 4940.0, -838.75, 4506.84, -865.79, 3278.52, -279.21, 4089.07 },
 		{ -8023.0, -1838.0, -7615.07, -1541.57, -6527.31, -669.67, -8264.24, -1187.86 },
 		{ 186.0, -5197.16, 297.39, -4658.47, 288.11, -3413.49, -303.8, -5045.9 },
-		{ -1453.75, -3356.22, -1164.52, -3740.0, 252.0, -3457.59, -1443.97, -4236.46 },
+		{ -1453.75, -3356.22, -1164.52, -3740.0, -194.73, -4530.46, -1443.97, -4236.46 },
 		{ 4416.0, -8432.0, 4155.08, -7883.85, 3657.93, -7127.89, 4931.08, -8035.1 },
 		{ 4649.25, -3698.84, 4380.87, -4261.12, 2486.53, -5408.68, 4499.13, -4531.69 },
 		{ -2595.53, 3850.06, -2539.14, 4206.5, -2631.73, 5303.1, -2348.41, 4546.47 },
@@ -4985,12 +4994,7 @@ do
 		local mx = start_pt.x + (dest_pt.x - start_pt.x) * (is25 and 0.34 or 0.36)
 		local my = start_pt.y + (dest_pt.y - start_pt.y) * (is25 and 0.34 or 0.36)
 		if is25 then
-			-- Restore #3 exit from S40 / v1.5.34 for testing: gentle (-708.48, -3430.84) -> (252.0, -3457.59)
-			local pt = ground(-708.48, -3430.84, start_pt.z)
-			if safe(start_pt, pt, true) and safe(pt, dest_pt, true) then
-				report(string.format("#25 exit3=%.0f,%.0f -> out=%.0f,%.0f", pt.x, pt.y, dest_pt.x, dest_pt.y))
-				return pt
-			end
+			-- Proven S9/S38 SE exit runs straight with ext_out (no arc diversion)
 			return nil
 		end
 		for _, sign in ipairs({ 1, -1 }) do
@@ -5817,7 +5821,7 @@ do
 						len = len + tail
 					end
 					if not edge and j.pin_out then
-						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 exit (252.0, -3457.59)
+						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 SE exit (-194.73, -4530.46)
 						local dst = j.via or j.out
 						local dx, dy = dst.x - v.p.x, dst.y - v.p.y
 						local pad = 2 * hull
@@ -5928,7 +5932,7 @@ do
 				local max_x5 = (j.minute - 60) + ((c.slot == 25) and 54.05 or 54.65)
 				if tuned > max_x5 then tuned = max_x5 end
 			elseif next_st == 4 then
-				local max_x4 = (j.minute - 60) + ((c.slot == 25) and 54.75 or 55.05)
+				local max_x4 = (j.minute - 60) + ((c.slot == 25) and 54.96 or 55.05)
 				if tuned > max_x4 then tuned = max_x4 end
 			elseif next_st == 3 and c.slot == 25 then
 				local max_x3 = (j.minute - 60) + 54.75
@@ -5946,7 +5950,7 @@ do
 		if not r then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
 		if r.index == 25 then
-			-- Pinned user route for #25: keep original staging points (-1164.52,-3740 / -1443.97,-4236.46) and v1.5.34 exit (252.0,-3457.59)
+			-- Pinned Fade_Stacker SE route for #25 (matches S9 and S38 x4 clears at :54.96)
 			if inside(c, out, 150) then
 				report("#25 preset rejected: exit inside box")
 				return nil
@@ -6308,7 +6312,7 @@ do
 		-- Extend exit waypoint further past the box on x4+ stacks and wide boxes (>=900u, e.g. #25) so packs don't re-enter at :59.5-:59.9
 		local goal_out = j.ext_out or j.out
 		local is_wide = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
-		if (not j.pin_out) and j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
+		if j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
 			j.ext_tried = true
 			local base_ext = ((j.next_st or 0) >= 5) and 360 or (is_wide and 300 or 240)
 			local dir_d = max(1, dist(c.mid, j.out))
@@ -6330,8 +6334,8 @@ do
 				return hold(s, string.format("ЖДУ ВОЗВРАТ %s · %d С", j.tag, math.ceil(rem)), false)
 			end
 		end
-		-- On x4+ stacks (after 3 stacks), curve through arcPoint (including #25) then sprint straight to the endpoint
-		if ((not ui.stk_arc) or ui.stk_arc:Get() or j.c.slot == 25) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
+		-- On x4+ stacks (after 3 stacks), curve through arcPoint (skipped on #25 straight SE route) then sprint past the border
+		if (not j.pin_out) and ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
 				j.arc_tried = true
 				j.arc_pt = arcPoint(c, s.p, goal_out, s.speed, j.minute - t)

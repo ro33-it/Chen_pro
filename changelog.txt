@@ -1,3 +1,11 @@
+[v1.5.46]
+ru:
+- Кемп #25 переключён на проверенный ЮВ-выход Fade_Stacker.lua (-194.73, -4530.46) без дуги, с включённым дотягиванием ext_out (как в победах S9 и S38 на :54.96) и потолком x4 :54.96
+- Остальные 27 кемпов, режим «Классика», [auto]/[cls] и защиты H.alive_npc не трогались
+en:
+- Switched camp #25 to the proven Fade_Stacker.lua SE exit (-194.73, -4530.46) with no arc, re-enabled ext_out pull extension (matching S9 and S38 x4 clears at :54.96), and set #25 x4 cap to :54.96
+- All other 27 camps, Classic mode, [auto]/[cls] tag, and H.alive_npc guards untouched
+
 [v1.5.45]
 ru:
 - Кемп #25 (тест вывода №3 из S40 / v1.5.34): вместо северной петли off=320 поставлен пологий промежуточный выход (-708.48, -3430.84) -> (252.0, -3457.59) с переключением на прямую при <=135u или :56.4 и потолком x4 :54.75 (вместо :54.45)
