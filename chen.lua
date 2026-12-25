@@ -1,4 +1,4 @@
--- Chen Pro v1.5.84 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.85 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.84 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.85 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.84",
+		chn_upd_status_lbl = "v1.5.85",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.84 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.85 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.84",
+		chn_upd_status_lbl = "v1.5.85",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.84",
+	VERSION = "v1.5.85",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,15 +1036,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Убраны промахи спеллами у подконтрольных крипов: добавлена строгая проверка попадания H.creep_spell_will_hit() (убраны допуски перелёта +35%/+45% радиуса на line/point спеллах, ужесточены углы прыжка ogre_seal_flop и запас по скорости для длинных замахов 0.7–1.0с)",
-			"Добавлена отмена промахивающегося каста прямо во время замаха (H.tick_active_casts() в OnUpdate() + S.active_casts): если цель ушла из AoE/линии, умерла или нажала BKB — крип срочно жмёт ORDER_STOP (EF:1) и ждёт верного момента (короткий КД 0.25с)",
+			"Исправлена цепочка «Фанатики и Martyrdom»: Z.plan() теперь собирает всех готовых фанатиков (а не только одного), Z.advance() кастует Anoint + Martyrdom всеми выбранными крипами одновременно и не обрывает цепочку до прилёта снарядов (учёт урона в полёте S.z.in_flight и замена хендла после Anoint)",
+			"Скорректирован тайминг пулла кемпа #19 (-0.35с) по данным debug.log для стабильного вывода новых 7.42a крипов (ogre_seal_pup / древние)",
+			"Добавлено событийное логирование [Z] (start / anoint / martyr / done / abort) для диагностики цепочки в debug.log",
 		},
 		en = {
-			"Eliminated missed creep spells: added strict hit-confidence check H.creep_spell_will_hit() (removed +35%/+45% out-of-range overshoot on line/point spells, tightened ogre_seal_flop leap cone, and added speed-scaled safety margins for 0.7-1.0s cast points)",
-			"Added live cast-windup cancellation (H.tick_active_casts() in OnUpdate() + S.active_casts): if the target moves out of AoE/line, dies, or pops BKB mid-cast, the creep immediately cancels with ORDER_STOP (EF:1) and retries in 0.25s when guaranteed to land",
+			"Fixed Zealot & Martyrdom chain: Z.plan() now collects all ready Zealots (not just the first), Z.advance() dispatches Anoint + Martyrdom across all selected creeps simultaneously without aborting mid-flight (tracks S.z.in_flight projectiles and handles entity replacement after Anoint)",
+			"Adjusted camp #19 pull timing offset (-0.35s) based on debug.log data for reliable pulls on 7.42a ancient creeps (ogre_seal_pup)",
+			"Added event-driven [Z] logging (start / anoint / martyr / done / abort) for chain diagnostics in debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.85",
+			ru = {
+				"Фикс цепочки Anoint + Martyrdom (все крипы, учёт снарядов в полёте) и тайминг кемпа #19 (-0.35с)",
+			},
+			en = {
+				"Fixed Anoint + Martyrdom full creep chain (in-flight damage tracking) and camp #19 timing (-0.35s)",
+			},
+		},
 		{
 			ver = "v1.5.84",
 			ru = {
@@ -2624,6 +2635,7 @@ local S = {
 		scan_at = 0,
 		markers = {},
 		marker_t = 0,
+		in_flight = {},
 	},
 	-- HUD / Drag
 	hud = {
@@ -6648,7 +6660,7 @@ do
 			end
 		end
 		j.earliest, j.latest = lo, hi
-		local camp_offset = (c.slot == 25) and -0.02 or 0
+		local camp_offset = (c.slot == 25) and -0.02 or ((c.slot == 19) and -0.35 or 0)
 		j.impact = max(lo + 0.12, min(hi - 0.12, j.fixed or (tuned + user_offset + camp_offset)))
 		j.calcAt, j.known = t + 0.48, true
 		return j.impact
@@ -8186,40 +8198,106 @@ function Z.scan(hero, team, pid, target)
 	S.z.creeps = out
 end
 
-function Z.plan(hero, target, ignore_dist)
-	local first = nil
-	for _, row in ipairs(S.z.creeps) do
-		if row.martyr then first = row; break end
-	end
-	local steps = {}
-	if first and Z.ready(first.unit, first.martyr) then
-		local r = Ability.GetCastRange(first.martyr); if r <= 0 then r = 500 end
-		if ignore_dist or H.dist2d(Entity.GetAbsOrigin(first.unit), Entity.GetAbsOrigin(target)) <= r then
-			steps[1] = first.unit
+function Z.barrier_total(target, dtype)
+	local shields = (NPC.GetBarriers and NPC.GetBarriers(target)) or {}
+	local function sh(kind) return (shields[kind] and shields[kind].current) or 0 end
+	local typed = 0
+	if dtype == Enum.DamageTypes.DAMAGE_TYPE_MAGICAL then typed = sh("magic")
+	elseif dtype == Enum.DamageTypes.DAMAGE_TYPE_PHYSICAL then typed = sh("physical")
+	elseif dtype ~= Enum.DamageTypes.DAMAGE_TYPE_PURE then typed = math.max(sh("physical"), sh("magic")) end
+	return sh("all") + typed
+end
+
+function Z.prune_in_flight(now)
+	local list = S.z.in_flight
+	if not list or #list == 0 then return end
+	local keep = {}
+	for i = 1, #list do
+		local e = list[i]
+		if e and now < (e.impact_at or 0) and H.attackable(e.target) then
+			keep[#keep + 1] = e
 		end
 	end
+	S.z.in_flight = keep
+end
+
+function Z.pending_dmg(target, now)
+	Z.prune_in_flight(now)
+	local list = S.z.in_flight
+	if not list or #list == 0 then return 0 end
+	local tid = H.idx(target)
+	local sum = 0
+	for i = 1, #list do
+		local e = list[i]
+		if e and e.tid == tid then
+			sum = sum + (e.dmg or 0)
+		end
+	end
+	return sum
+end
+
+function Z.push_in_flight(target, dmg, flight_sec, now)
+	if not dmg or dmg <= 0 or not H.attackable(target) then return end
+	if not S.z.in_flight then S.z.in_flight = {} end
+	S.z.in_flight[#S.z.in_flight + 1] = {
+		target = target,
+		tid = H.idx(target),
+		dmg = dmg,
+		impact_at = now + math.max(0.25, flight_sec or 0.45) + 0.12,
+	}
+end
+
+function Z.plan(hero, target, ignore_dist)
+	local innate = NPC.GetAbility(hero, "chen_zealot")
+	local talent = NPC.GetAbility(hero, "special_bonus_unique_chen_zealot")
+	local hp_bonus = (talent and Ability.GetLevel(talent) > 0) and H.special(innate, "bonus_hp", 25) or 0
+	local amp = H.special(innate, "damage_bonus", 0)
+	local tpos = Entity.GetAbsOrigin(target)
+	local ref_martyr = nil
+	local candidates = {}
 	for _, row in ipairs(S.z.creeps) do
-		if not row.martyr and Z.ready(row.unit, Z.spell(row.unit, "chen_anoint")) then
-			if ignore_dist or H.dist2d(Entity.GetAbsOrigin(row.unit), Entity.GetAbsOrigin(target)) <= 500 then
-				steps[#steps + 1] = row.unit
+		local u = row.unit
+		if H.alive_npc(u) then
+			if row.martyr and not ref_martyr then ref_martyr = row.martyr end
+			if row.martyr and Z.ready(u, row.martyr) then
+				local r = Ability.GetCastRange(row.martyr); if r <= 0 then r = 500 end
+				if ignore_dist or H.dist2d(Entity.GetAbsOrigin(u), tpos) <= r then
+					candidates[#candidates + 1] = {
+						unit = u,
+						is_martyr = true,
+						hp = Entity.GetHealth(u),
+						raw = Z.sacrifice_dmg(u, row.martyr, hp_bonus, amp),
+					}
+				end
+			elseif not row.martyr and Z.ready(u, Z.spell(u, "chen_anoint")) then
+				if ignore_dist or H.dist2d(Entity.GetAbsOrigin(u), tpos) <= 500 then
+					candidates[#candidates + 1] = {
+						unit = u,
+						is_martyr = false,
+						hp = Entity.GetHealth(u),
+						raw = Z.sacrifice_dmg(u, nil, hp_bonus, amp),
+					}
+				end
 			end
 		end
 	end
-	table.sort(steps, function(a, b)
-		if first and a ~= b then
-			if a == first.unit then return true end
-			if b == first.unit then return false end
-		end
-		return Entity.GetHealth(a) > Entity.GetHealth(b)
+	table.sort(candidates, function(a, b)
+		if a.is_martyr ~= b.is_martyr then return a.is_martyr end
+		return a.hp > b.hp
 	end)
 	local max_creeps = math.min(5, (ui.z_max_creeps and ui.z_max_creeps:Get()) or 4)
-	if #steps > max_creeps then
-		local trimmed = {}
-		for i = 1, max_creeps do trimmed[i] = steps[i] end
-		steps = trimmed
+	local count = math.min(#candidates, max_creeps)
+	local steps, step_raw, step_is_martyr = {}, {}, {}
+	local raw = 0
+	for i = 1, count do
+		local item = candidates[i]
+		steps[i] = item.unit
+		step_raw[i] = item.raw
+		step_is_martyr[i] = item.is_martyr
+		raw = raw + item.raw
 	end
 	local mult = 1.0
-	local dtype = first and Ability.GetDamageType(first.martyr) or 0
+	local dtype = ref_martyr and Ability.GetDamageType(ref_martyr) or 0
 	if dtype == Enum.DamageTypes.DAMAGE_TYPE_MAGICAL then
 		mult = NPC.GetMagicalArmorDamageMultiplier(target)
 	elseif dtype == Enum.DamageTypes.DAMAGE_TYPE_PHYSICAL then
@@ -8227,61 +8305,203 @@ function Z.plan(hero, target, ignore_dist)
 	elseif dtype ~= Enum.DamageTypes.DAMAGE_TYPE_PURE then
 		mult = math.max(0, math.min(1, NPC.GetArmorDamageMultiplier(target), NPC.GetMagicalArmorDamageMultiplier(target)))
 	end
-	local innate = NPC.GetAbility(hero, "chen_zealot")
-	local talent = NPC.GetAbility(hero, "special_bonus_unique_chen_zealot")
-	local hp_bonus = (talent and Ability.GetLevel(talent) > 0) and H.special(innate, "bonus_hp", 25) or 0
-	local amp = H.special(innate, "damage_bonus", 0)
-	local raw = 0
-	for _, u in ipairs(steps) do
-		raw = raw + Z.sacrifice_dmg(u, Z.spell(u, "chen_martyrdom"), hp_bonus, amp)
+	local barrier = Z.barrier_total(target, dtype)
+	local amount = math.max(0, math.floor(raw * mult - barrier))
+	return {
+		target = target,
+		steps = steps,
+		step_raw = step_raw,
+		step_is_martyr = step_is_martyr,
+		mult = mult,
+		dtype = dtype,
+		amount = amount,
+		raw = math.floor(raw + 0.5),
+		index = 1,
+	}
+end
+
+function Z.find_replacement_zealot(target, used)
+	local tpos = Entity.GetAbsOrigin(target)
+	local pid = S.pid or 0
+	local near = NPCs.InRadius(tpos, 650, S.team, Enum.TeamType.TEAM_FRIEND, true, true) or {}
+	for _, cand in ipairs(near) do
+		if H.alive_npc(cand) and not (NPC.IsIllusion and NPC.IsIllusion(cand))
+			and Entity.GetTeamNum(cand) == S.team and NPC.IsControllableByPlayer(cand, pid) then
+			local cid = H.idx(cand)
+			if not used[cid] then
+				local m = Z.spell(cand, "chen_martyrdom")
+				if m and Z.ready(cand, m) then return cand, cid end
+			end
+		end
 	end
-	local shields = (NPC.GetBarriers and NPC.GetBarriers(target)) or {}
-	local function sh(kind) return (shields[kind] and shields[kind].current) or 0 end
-	local typed = 0
-	if dtype == Enum.DamageTypes.DAMAGE_TYPE_MAGICAL then typed = sh("magic")
-	elseif dtype == Enum.DamageTypes.DAMAGE_TYPE_PHYSICAL then typed = sh("physical")
-	elseif dtype ~= Enum.DamageTypes.DAMAGE_TYPE_PURE then typed = math.max(sh("physical"), sh("magic")) end
-	local amount = math.max(0, math.floor(raw * mult - sh("all") - typed))
-	return { target = target, steps = steps, amount = amount, raw = math.floor(raw + 0.5), index = 1 }
+	return nil, nil
 end
 
 function Z.advance(now)
 	local z = S.z
 	local c = z.chain
 	if not c then return end
-	local u = c.steps[c.index]
-	if not H.attackable(c.target) or not u or now > (c.deadline or 0) then
-		z.chain = nil
+	if not H.attackable(c.target) then
+		H.log("[Z] done (target gone)")
+		z.chain, z.armed, z.automatic, z.scan_at = nil, nil, nil, now + 0.10
 		return
 	end
-	if c.phase == "sacrifice" then
-		if H.alive_npc(u) then return end
-		z.armed, z.chain, z.scan_at = c.target, nil, 0
+	if now > (c.deadline or 0) then
+		H.log("[Z] abort (deadline)")
+		z.chain, z.armed, z.automatic, z.scan_at = nil, nil, nil, now + 0.10
 		return
 	end
-	if not H.alive_npc(u) then
-		z.armed, z.chain, z.scan_at = c.target, nil, 0
-		return
-	end
-	if NPC.HasState(c.target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then return end
-	local m = Z.spell(u, "chen_martyrdom")
-	if m then
-		if c.phase == "anoint" then
-			z.armed, z.chain, z.scan_at = c.target, nil, 0
-			return
+	local invuln = NPC.HasState(c.target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+	local tpos = Entity.GetAbsOrigin(c.target)
+	local mult = c.mult or 1.0
+	local states = c.states
+	local sent = c.sent
+	local retries = c.retries
+	local flight = c.flight
+	local used = c.used
+	local anointed = c.anointed
+
+	-- Pass 1: advance in-progress anoint & sacrifice steps
+	for i = 1, #c.steps do
+		local st = states[i]
+		local u = c.steps[i]
+		if st == "sacrifice" then
+			local dt = now - (sent[i] or now)
+			if not H.alive_npc(u) then
+				if dt >= 0.20 then
+					Z.push_in_flight(c.target, (c.step_raw[i] or 0) * mult, flight[i] or 0.45, now)
+					states[i] = "done"
+					H.log(string.format("[Z] martyr_done #%d (sacrificed dt=%.2f)", i, dt))
+				else
+					states[i] = "skip"
+					H.log(string.format("[Z] martyr_skip #%d (killed_early dt=%.2f)", i, dt))
+				end
+			elseif dt >= 0.42 then
+				local m = Z.spell(u, "chen_martyrdom")
+				if not m or not Z.ready(u, m) then
+					Z.push_in_flight(c.target, (c.step_raw[i] or 0) * mult, flight[i] or 0.45, now)
+					states[i] = "done"
+					H.log(string.format("[Z] martyr_done #%d (cd_started dt=%.2f)", i, dt))
+				elseif (retries[i] or 0) < 2 and not invuln then
+					local cr = Ability.GetCastRange(m); if cr <= 0 then cr = 500 end
+					local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
+					if dist <= cr then
+						Ability.CastTarget(m, c.target)
+						sent[i] = now
+						flight[i] = dist / 1000
+						retries[i] = (retries[i] or 0) + 1
+						c.deadline = math.max(c.deadline or 0, now + 1.8)
+						H.log(string.format("[Z] martyr_retry #%d attempt=%d", i, retries[i]))
+					else
+						states[i] = "skip"
+						H.log(string.format("[Z] martyr_skip #%d (oor %.0f>%.0f)", i, dist, cr))
+					end
+				else
+					states[i] = "skip"
+					H.log(string.format("[Z] martyr_skip #%d (retry_exhausted)", i))
+				end
+			end
+		elseif st == "anoint" then
+			local dt = now - (sent[i] or now)
+			if not H.alive_npc(u) then
+				local cand, cid = Z.find_replacement_zealot(c.target, used)
+				if cand then
+					c.steps[i] = cand
+					used[cid] = true
+					states[i] = "ready"
+					c.step_is_martyr[i] = true
+					anointed[i] = true
+					H.log(string.format("[Z] anoint_swap #%d -> %d", i, cid))
+				elseif dt >= 0.35 then
+					states[i] = "skip"
+					H.log(string.format("[Z] anoint_skip #%d (no_replacement dt=%.2f)", i, dt))
+				end
+			elseif Z.spell(u, "chen_martyrdom") then
+				states[i] = "ready"
+				c.step_is_martyr[i] = true
+				anointed[i] = true
+			elseif dt >= 0.60 then
+				states[i] = "skip"
+				H.log(string.format("[Z] anoint_skip #%d (timeout dt=%.2f)", i, dt))
+			end
 		end
-		local cr = Ability.GetCastRange(m); if cr <= 0 then cr = 500 end
-		if Z.ready(u, m) and H.dist2d(Entity.GetAbsOrigin(u), Entity.GetAbsOrigin(c.target)) <= cr then
-			Ability.CastTarget(m, c.target)
-			c.phase, c.deadline = "sacrifice", now + 2.0
-		end
-		return
 	end
-	if c.phase == "anoint" then return end
-	local an = Z.spell(u, "chen_anoint")
-	if Z.ready(u, an) then
-		Ability.CastNoTarget(an)
-		c.phase, c.deadline = "anoint", now + 2.0
+
+	-- Pass 2: dispatch ready steps simultaneously (anointed creeps first)
+	local pending = Z.pending_dmg(c.target, now)
+	local eff_hp = Entity.GetHealth(c.target) + Z.barrier_total(c.target, c.dtype) - pending
+	local queued_dmg = 0
+	for i = 1, #c.steps do
+		if states[i] == "sacrifice" or states[i] == "anoint" or (states[i] == "ready" and anointed[i]) then
+			queued_dmg = queued_dmg + (c.step_raw[i] or 0) * mult
+		end
+	end
+
+	if not invuln then
+		local order = {}
+		for i = 1, #c.steps do
+			if states[i] == "ready" and anointed[i] then order[#order + 1] = i end
+		end
+		for i = 1, #c.steps do
+			if states[i] == "ready" and not anointed[i] then order[#order + 1] = i end
+		end
+		for _, i in ipairs(order) do
+			local u = c.steps[i]
+			local is_an = anointed[i]
+			local step_dmg = (c.step_raw[i] or 0) * mult
+			if not H.alive_npc(u) then
+				states[i] = "skip"
+			elseif is_an or eff_hp > queued_dmg then
+				local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
+				local m = Z.spell(u, "chen_martyrdom")
+				if m then
+					local cr = Ability.GetCastRange(m); if cr <= 0 then cr = 500 end
+					if Z.ready(u, m) and dist <= cr then
+						Ability.CastTarget(m, c.target)
+						states[i] = "sacrifice"
+						sent[i] = now
+						flight[i] = dist / 1000
+						c.deadline = math.max(c.deadline or 0, now + 2.2)
+						if not is_an then queued_dmg = queued_dmg + step_dmg end
+						H.log(string.format("[Z] martyr #%d u=%d dist=%.0f d=%.0f", i, H.idx(u), dist, step_dmg))
+					elseif (not Z.ready(u, m)) or (dist > cr and (now - (c.started_at or now)) >= 0.35) then
+						states[i] = "skip"
+					end
+				else
+					local an = Z.spell(u, "chen_anoint")
+					if Z.ready(u, an) and dist <= 500 then
+						Ability.CastNoTarget(an)
+						states[i] = "anoint"
+						anointed[i] = true
+						sent[i] = now
+						c.deadline = math.max(c.deadline or 0, now + 2.2)
+						queued_dmg = queued_dmg + step_dmg
+						H.log(string.format("[Z] anoint #%d u=%d dist=%.0f d=%.0f", i, H.idx(u), dist, step_dmg))
+					elseif (not Z.ready(u, an)) or (dist > 500 and (now - (c.started_at or now)) >= 0.35) then
+						states[i] = "skip"
+					end
+				end
+			end
+		end
+	end
+
+	-- Only finish when no step is actively casting or waiting to convert
+	local active = 0
+	for i = 1, #c.steps do
+		local st = states[i]
+		if st == "anoint" or st == "sacrifice" or (st == "ready" and anointed[i]) then
+			active = active + 1
+		end
+	end
+	if active == 0 then
+		local done_n, skip_n = 0, 0
+		for i = 1, #c.steps do
+			if states[i] == "done" then done_n = done_n + 1
+			elseif states[i] == "skip" then skip_n = skip_n + 1 end
+		end
+		H.log(string.format("[Z] done steps=%d done=%d skip=%d pending=%.0f hp=%d",
+			#c.steps, done_n, skip_n, Z.pending_dmg(c.target, now), Entity.GetHealth(c.target)))
+		z.chain, z.armed, z.automatic, z.scan_at = nil, nil, nil, now + 0.12
 	end
 end
 
@@ -8319,6 +8539,7 @@ end
 
 function Z.tick(me, now)
 	local z = S.z
+	Z.prune_in_flight(now)
 
 	-- Optional active Zealot resurrect when no zealot is alive
 	if ui.z_resurrect and ui.z_resurrect:Get() and (now - S.last_zealot_t) > 2.0 then
@@ -8350,9 +8571,12 @@ function Z.tick(me, now)
 		for _, h in ipairs(Heroes.GetAll() or {}) do
 			if H.attackable(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h) then
 				local hp = Entity.GetHealth(h)
-				local p = Z.plan(me, h, false)
-				if (not lowest or hp < lowest) and p.amount >= hp and #p.steps > 0 then
-					lowest, tgt = hp, h
+				local eff_hp = hp - Z.pending_dmg(h, now)
+				if eff_hp > 0 then
+					local p = Z.plan(me, h, false)
+					if (not lowest or eff_hp < lowest) and p.amount >= eff_hp and #p.steps > 0 then
+						lowest, tgt = eff_hp, h
+					end
 				end
 			end
 		end
@@ -8360,12 +8584,24 @@ function Z.tick(me, now)
 	end
 	z.preview = nil
 	if not tgt or not H.attackable(tgt) then z.armed, z.automatic = nil, nil; return end
+	local eff_hp = Entity.GetHealth(tgt) - Z.pending_dmg(tgt, now)
+	if eff_hp <= 0 then z.armed, z.automatic = nil, nil; return end
 	Z.scan(me, S.team, pid, tgt)
 	z.preview = Z.plan(me, tgt, false)
-	if z.automatic and z.preview.amount < Entity.GetHealth(tgt) then z.armed, z.automatic = nil, nil; return end
-	if z.armed and z.preview.amount >= Entity.GetHealth(tgt) and #z.preview.steps > 0 then
-		z.chain, z.preview, z.armed = z.preview, nil, nil
-		z.chain.deadline = now + 2.0
+	if z.automatic and z.preview.amount < eff_hp then z.armed, z.automatic = nil, nil; return end
+	if z.armed and z.preview.amount >= eff_hp and #z.preview.steps > 0 then
+		local ch = z.preview
+		ch.states, ch.sent, ch.retries, ch.flight, ch.used, ch.anointed = {}, {}, {}, {}, {}, {}
+		for i = 1, #ch.steps do
+			ch.states[i] = "ready"
+			ch.retries[i] = 0
+			ch.used[H.idx(ch.steps[i])] = true
+		end
+		ch.started_at = now
+		ch.deadline = now + 2.5
+		z.chain, z.preview, z.armed = ch, nil, nil
+		H.log(string.format("[Z] start tgt=%d hp=%d eff_hp=%.0f dmg=%d steps=%d pending=%.0f",
+			H.idx(tgt), Entity.GetHealth(tgt), eff_hp, ch.amount, #ch.steps, Z.pending_dmg(tgt, now)))
 		Z.advance(now)
 	end
 end
@@ -12396,7 +12632,7 @@ function script.OnGameEnd()
 	S.last_unit_order_at = 0
 	S.force_mode_tick = false
 	S.pending_vec, S.hog_alert, S.projs = nil, nil, {}
-	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0 }
+	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0, in_flight = {} }
 	S.last_game_time = nil
 	S.hud.menu_lmb, S.hud.menu_press, S.hud.drag_target, S.hud.pending_btn = nil, nil, nil, nil
 	R.pnl_motion, R.hint_motion, R.ring_world = nil, nil, {}

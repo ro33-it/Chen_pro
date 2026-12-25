@@ -1,3 +1,13 @@
+[v1.5.85]
+ru:
+- Исправлена цепочка «Фанатики и Martyrdom»: Z.plan() теперь собирает всех готовых фанатиков (а не только одного), Z.advance() кастует Anoint + Martyrdom всеми выбранными крипами одновременно и не обрывает цепочку до прилёта снарядов (учёт урона в полёте S.z.in_flight и замена хендла после Anoint)
+- Скорректирован тайминг пулла кемпа #19 (-0.35с) по данным debug.log для стабильного вывода новых 7.42a крипов (ogre_seal_pup / древние)
+- Добавлено событийное логирование [Z] (start / anoint / martyr / done / abort) для диагностики цепочки в debug.log
+en:
+- Fixed Zealot & Martyrdom chain: Z.plan() now collects all ready Zealots (not just the first), Z.advance() dispatches Anoint + Martyrdom across all selected creeps simultaneously without aborting mid-flight (tracks S.z.in_flight projectiles and handles entity replacement after Anoint)
+- Adjusted camp #19 pull timing offset (-0.35s) based on debug.log data for reliable pulls on 7.42a ancient creeps (ogre_seal_pup)
+- Added event-driven [Z] logging (start / anoint / martyr / done / abort) for chain diagnostics in debug.log
+
 [v1.5.84]
 ru:
 - Убраны промахи спеллами у подконтрольных крипов: добавлена строгая проверка попадания H.creep_spell_will_hit() (убраны допуски перелёта +35%/+45% радиуса на line/point спеллах, ужесточены углы прыжка ogre_seal_flop и запас по скорости для длинных замахов 0.7–1.0с)
