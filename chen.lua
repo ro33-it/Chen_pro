@@ -1,4 +1,4 @@
--- Chen Pro v1.6.0 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.6.1 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.6.0 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.6.1 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.6.0",
+		chn_upd_status_lbl = "v1.6.1",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.6.0 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.6.1 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.6.0",
+		chn_upd_status_lbl = "v1.6.1",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.6.0",
+	VERSION = "v1.6.1",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,13 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Устранён флуд ордеров в H.control_combo_units() (в debug.log вызывал очередь [ProcessOrders: 92–93] и задержку 4.03с, до 52 орд./с и 11 ордеров за один кадр): добавлены проверка H.can_order() с бюджетом S.budget и Humanizer, пропуск юнитов уже атакующих цель (NPC.GetAttackTarget), кэш S.combo_unit_sent (кулдаун 1.2с на ту же цель, мгновенное переключение при смене), глобальный интервал 0.45с (0.20с при смене цели) и лимит 3 ордера за тик",
+			"Улучшено ожидание призыва Zealot в Z.advance() / Z.find_replacement_zealot() (фикс zealot_timeout из debug.log:345794, 346028): окно увеличено с 1.20с до 2.00с без сброса во время анимации каста, добавлен резервный поиск нового Zealot вокруг Чена (700u, не далее 900u от цели) и подробный лог dt/cd/tgt_d",
+			"Сглажена остановка крипов ucstop в «Бить вместе с Ченом» (в debug.log:386981–386993 было 5 STOP за один кадр): пропуск уже стоящих крипов, проверка H.can_order(), лимит 2 STOP за тик с доотправкой через 0.05с и паузой formation до завершения остановки",
 		},
 		en = {
-			"Fixed order flooding in H.control_combo_units() (caused [ProcessOrders: 92-93] queue depth, 4.03s max delay, 52 orders/s peak, and 11 orders in a single frame in debug.log): added H.can_order() with S.budget and Humanizer gate, NPC.GetAttackTarget skip for units already attacking target, per-unit S.combo_unit_sent cooldown (1.2s same target, instant switch on new target), 0.45s/0.20s global gate, and a 3-orders-per-tick cap",
+			"Improved Zealot summon wait in Z.advance() / Z.find_replacement_zealot() (addresses zealot_timeout in debug.log:345794, 346028): raised window from 1.20s to 2.00s without expiring during ability phase, added fallback scan around Chen (700u, within 900u of target), and enriched timeout logging with dt/cd/tgt_d",
+			"Smoothed ucstop in Fight with Chen (debug.log:386981-386993 showed 5 STOP orders in one frame): skip already-idle creeps, check H.can_order(), cap at 2 STOP orders per tick with 0.05s follow-up and brief formation hold until pending stops finish",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.6.1",
+			ru = {
+				"Улучшено ожидание Zealot (2.00с, поиск вокруг Чена, лог dt/cd/tgt_d) и сглажена остановка ucstop (лимит 2/тик)",
+			},
+			en = {
+				"Improved Zealot summon wait (2.00s, Chen fallback scan, dt/cd/tgt_d log) and smoothed ucstop (2/tick cap)",
+			},
+		},
 		{
 			ver = "v1.6.0",
 			ru = {
@@ -8667,18 +8678,32 @@ function Z.plan(hero, target, ignore_dist, cap_override, include_zealot)
 	}
 end
 
-function Z.find_replacement_zealot(target, used)
+function Z.find_replacement_zealot(target, used, hero_opt)
 	local tpos = Entity.GetAbsOrigin(target)
 	local pid = S.pid or 0
-	local near = NPCs.InRadius(tpos, 650, S.team, Enum.TeamType.TEAM_FRIEND, true, true) or {}
-	for _, cand in ipairs(near) do
-		if H.alive_npc(cand) and not (NPC.IsIllusion and NPC.IsIllusion(cand))
-			and Entity.GetTeamNum(cand) == S.team and NPC.IsControllableByPlayer(cand, pid) then
-			local cid = H.idx(cand)
-			if not used[cid] then
-				local m = Z.spell(cand, "chen_martyrdom")
-				if m and Z.ready(cand, m) then return cand, cid end
+	local function pick_from(list, max_t_dist)
+		for _, cand in ipairs(list or {}) do
+			if cand and cand ~= hero_opt and H.alive_npc(cand) and not (NPC.IsIllusion and NPC.IsIllusion(cand))
+				and Entity.GetTeamNum(cand) == S.team and NPC.IsControllableByPlayer(cand, pid) then
+				local cid = H.idx(cand)
+				if not used[cid] then
+					local cpos = max_t_dist and Entity.GetAbsOrigin(cand) or nil
+					if (not max_t_dist) or (cpos and tpos and H.dist2d(cpos, tpos) <= max_t_dist) then
+						local m = Z.spell(cand, "chen_martyrdom")
+						if m and Z.ready(cand, m) then return cand, cid end
+					end
+				end
 			end
+		end
+		return nil, nil
+	end
+	local cand, cid = pick_from(NPCs.InRadius(tpos, 650, S.team, Enum.TeamType.TEAM_FRIEND, true, true), nil)
+	if cand then return cand, cid end
+	if hero_opt then
+		local hpos = Entity.GetAbsOrigin(hero_opt)
+		if hpos then
+			cand, cid = pick_from(NPCs.InRadius(hpos, 700, S.team, Enum.TeamType.TEAM_FRIEND, true, true), 900)
+			if cand then return cand, cid end
 		end
 	end
 	return nil, nil
@@ -8717,14 +8742,20 @@ function Z.advance(now)
 			if me_z and H.cast_hero(me_z, "zealot") then
 				c.zealot_cast = true
 				c.zealot_at = now
-				c.deadline = math.max(c.deadline or 0, now + 3.0)
+				c.zealot_seen_cd = false
+				c.deadline = math.max(c.deadline or 0, now + 3.5)
 				H.log(string.format("[Z] zealot_summon tgt=%d raw=%.0f", H.idx(c.target), c.zealot_raw or 0))
 			else
 				c.zealot_done = true
 				H.log("[Z] zealot_summon_fail (not castable)")
 			end
 		else
-			local cand, cid = Z.find_replacement_zealot(c.target, used)
+			local me_z = H.local_chen()
+			local innate = me_z and NPC.GetAbility and NPC.GetAbility(me_z, "chen_zealot") or nil
+			local z_phase = innate and Ability.IsInAbilityPhase and (H.try(Ability.IsInAbilityPhase, innate) == true) or false
+			local z_cd = innate and Entity.IsAbility(innate) and not Ability.IsCastable(innate, NPC.GetMana(me_z)) or false
+			if z_phase or z_cd then c.zealot_seen_cd = true end
+			local cand, cid = Z.find_replacement_zealot(c.target, used, me_z)
 			if cand then
 				local k = #c.steps + 1
 				c.steps[k] = cand
@@ -8736,9 +8767,11 @@ function Z.advance(now)
 				c.zealot_done = true
 				c.deadline = math.max(c.deadline or 0, now + 2.5)
 				H.log(string.format("[Z] zealot_ready #%d u=%d", k, cid))
-			elseif (now - (c.zealot_at or now)) >= 1.20 then
+			elseif (not z_phase) and (now - (c.zealot_at or now)) >= 2.00 then
 				c.zealot_done = true
-				H.log("[Z] zealot_timeout")
+				local hp = me_z and Entity.GetAbsOrigin(me_z) or nil
+				local td = (hp and tpos) and H.dist2d(hp, tpos) or -1
+				H.log(string.format("[Z] zealot_timeout dt=%.2f cd=%s tgt_d=%.0f", now - (c.zealot_at or now), tostring(c.zealot_seen_cd == true), td))
 			end
 		end
 	end
@@ -10739,18 +10772,39 @@ function H.tick_creeps(me, now)
 		H.attack_all(follow_list, t)
 		return H.cast_creep_spells(me, follow_list, t, now, false)
 	end
+	local hold_form = false
 	if next(S.fight_active_units) then
 		local stop_ord = ORDER.DOTA_UNIT_ORDER_STOP or ORDER.DOTA_UNIT_ORDER_HOLD_POSITION
+		local stopped_n, more_stop = 0, false
+		local in_follow = {}
 		for _, fu in ipairs(follow_list) do
 			local fid = H.idx(fu)
+			in_follow[fid] = true
 			if S.fight_active_units[fid] then
-				S.fight_active_units[fid] = nil
-				H.order_one(fu, stop_ord, Vector(0, 0, 0), "ucstop", 0.25, nil, true)
+				local active_now = (NPC.IsAttacking and NPC.IsAttacking(fu) == true)
+					or (NPC.GetAttackTarget and NPC.GetAttackTarget(fu) ~= nil)
+					or (NPC.IsRunning and NPC.IsRunning(fu) == true)
+				if not active_now then
+					S.fight_active_units[fid] = nil
+				elseif stopped_n < 2 and H.can_order() then
+					S.fight_active_units[fid] = nil
+					H.order_one(fu, stop_ord, Vector(0, 0, 0), "ucstop", 0.25, nil, true)
+					stopped_n = stopped_n + 1
+				else
+					more_stop = true
+				end
 			end
+		end
+		for fid in pairs(S.fight_active_units) do
+			if not in_follow[fid] then S.fight_active_units[fid] = nil end
+		end
+		if more_stop then
+			S.tick_t = math.min(S.tick_t, now + 0.05)
+			hold_form = true
 		end
 	end
 	H.cast_creep_spells(me, follow_list, nil, now, false)
-	if ui.uc_follow:Get() then
+	if (not hold_form) and ui.uc_follow:Get() then
 		H.formation(me, follow_list, ui.uc_spread:Get())
 	end
 end

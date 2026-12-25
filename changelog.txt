@@ -1,3 +1,11 @@
+[v1.6.1]
+ru:
+- Улучшено ожидание призыва Zealot в Z.advance() / Z.find_replacement_zealot() (фикс zealot_timeout из debug.log:345794, 346028): окно увеличено с 1.20с до 2.00с без сброса во время анимации каста, добавлен резервный поиск нового Zealot вокруг Чена (700u, не далее 900u от цели) и подробный лог dt/cd/tgt_d
+- Сглажена остановка крипов ucstop в «Бить вместе с Ченом» (в debug.log:386981–386993 было 5 STOP за один кадр): пропуск уже стоящих крипов, проверка H.can_order(), лимит 2 STOP за тик с доотправкой через 0.05с и паузой formation до завершения остановки
+en:
+- Improved Zealot summon wait in Z.advance() / Z.find_replacement_zealot() (addresses zealot_timeout in debug.log:345794, 346028): raised window from 1.20s to 2.00s without expiring during ability phase, added fallback scan around Chen (700u, within 900u of target), and enriched timeout logging with dt/cd/tgt_d
+- Smoothed ucstop in Fight with Chen (debug.log:386981-386993 showed 5 STOP orders in one frame): skip already-idle creeps, check H.can_order(), cap at 2 STOP orders per tick with 0.05s follow-up and brief formation hold until pending stops finish
+
 [v1.6.0]
 ru:
 - Устранён флуд ордеров в H.control_combo_units() (в debug.log вызывал очередь [ProcessOrders: 92–93] и задержку 4.03с, до 52 орд./с и 11 ордеров за один кадр): добавлены проверка H.can_order() с бюджетом S.budget и Humanizer, пропуск юнитов уже атакующих цель (NPC.GetAttackTarget), кэш S.combo_unit_sent (кулдаун 1.2с на ту же цель, мгновенное переключение при смене), глобальный интервал 0.45с (0.20с при смене цели) и лимит 3 ордера за тик
