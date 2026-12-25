@@ -1,3 +1,11 @@
+[v1.5.93]
+ru:
+- Устранён вечный бег туда-сюда между углами спавн-бокса в автостакере (в debug.log было 13 циклов подряд (3595.7,-4602.8) <-> (3595.7,-5582.9) каждые 2.5с вокруг кемпа #3): в avoidCampDetour() добавлен счётчик обходов s.detour_skip[blk.key] (после 2 обходов одного бокса крип идёт напрямую к цели), сброс достигнутого угла и отсев углов, уводящих дальше от цели
+- Убрано микро-дёрганье на подходе к стаку (в debug.log (-4218,952) -> (-4201,899) -> (-4122,918) каждые 0.47с): в move() для фазы pre-pull (до :50) увеличен порог сдвига до 120u и пауза до 0.90с без влияния на тайминг пулла и stkdrag
+en:
+- Fixed infinite camp-box corner ping-pong in Auto-Stacker (debug.log showed 13 consecutive cycles (3595.7,-4602.8) <-> (3595.7,-5582.9) every 2.5s around camp #3): added s.detour_skip[blk.key] anti-loop counter in avoidCampDetour() (bypasses the box directly after 2 detours), cleared reached corners immediately, and rejected corners farther from the target
+- Reduced pre-pull staging micro-jitter (debug.log showed (-4218,952) -> (-4201,899) -> (-4122,918) every 0.47s): widened move() deadzone to 120u / 0.90s strictly before :50 without affecting pull timing or stkdrag
+
 [v1.5.92]
 ru:
 - В кнопку «Слив крипов Anoint + Martyrdom» добавлен параллельный каст комбо (H.run_combo + H.control_combo_units) на ту же цель во время нажатия/удержания или выполнения ручной цепочки; крипы, занятые сливом (S.z.chain.used), изолированы от перебивания атакой/спеллами комбо

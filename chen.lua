@@ -1,4 +1,4 @@
--- Chen Pro v1.5.92 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.93 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.92 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.93 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.92",
+		chn_upd_status_lbl = "v1.5.93",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.92 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.93 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.92",
+		chn_upd_status_lbl = "v1.5.93",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.92",
+	VERSION = "v1.5.93",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,15 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"В кнопку «Слив крипов Anoint + Martyrdom» добавлен параллельный каст комбо (H.run_combo + H.control_combo_units) на ту же цель во время нажатия/удержания или выполнения ручной цепочки; крипы, занятые сливом (S.z.chain.used), изолированы от перебивания атакой/спеллами комбо",
-			"Добавлен учёт киллстиллера (H.run_killsteal): если цель можно добить Penitence/Dagon до старта или между крипами в очереди, киллстилл срабатывает сразу и экономит оставшихся крипов",
+			"Устранён вечный бег туда-сюда между углами спавн-бокса в автостакере (в debug.log было 13 циклов подряд (3595.7,-4602.8) <-> (3595.7,-5582.9) каждые 2.5с вокруг кемпа #3): в avoidCampDetour() добавлен счётчик обходов s.detour_skip[blk.key] (после 2 обходов одного бокса крип идёт напрямую к цели), сброс достигнутого угла и отсев углов, уводящих дальше от цели",
+			"Убрана микро-дёрганье на подходе к стаку (в debug.log (-4218,952) -> (-4201,899) -> (-4122,918) каждые 0.47с): в move() для фазы pre-pull (до :50) увеличен порог сдвига до 120u и пауза до 0.90с без влияния на тайминг пулла и stkdrag",
 		},
 		en = {
-			"Added combo execution (H.run_combo + H.control_combo_units) to the 'Sacrifice creeps Anoint + Martyrdom' hotkey on the same target while pressed/held or during the manual chain; creeps queued for sacrifice (S.z.chain.used) are protected from combo attack/spell overrides",
-			"Added killsteal integration (H.run_killsteal): if Penitence/Dagon can finish the target before start or between sequential creeps, killsteal fires immediately and saves the remaining creeps",
+			"Fixed infinite camp-box corner ping-pong in Auto-Stacker (debug.log showed 13 consecutive cycles (3595.7,-4602.8) <-> (3595.7,-5582.9) every 2.5s around camp #3): added s.detour_skip[blk.key] anti-loop counter in avoidCampDetour() (bypasses the box directly after 2 detours), cleared reached corners immediately, and rejected corners farther from the target",
+			"Reduced pre-pull staging micro-jitter (debug.log showed (-4218,952) -> (-4201,899) -> (-4122,918) every 0.47s): widened move() deadzone to 120u / 0.90s strictly before :50 without affecting pull timing or stkdrag",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.93",
+			ru = {
+				"Фикс цикличного бега между углами кемпа в автостакере (avoidCampDetour) и микро-дёрганья до :50",
+			},
+			en = {
+				"Fixed Auto-Stacker camp-box corner ping-pong (avoidCampDetour) and pre-pull staging jitter",
+			},
+		},
 		{
 			ver = "v1.5.92",
 			ru = {
@@ -5872,6 +5881,7 @@ do
 		end
 		s.job, s.pending, s.text, s.order = nil, nil, nil, nil
 		s.detour_key, s.detour_wp, s.detour_until, s.detour_check_at = nil, nil, nil, nil
+		s.detour_skip, s.detour_target = nil, nil
 		s.lock, s.ready, s.sent, s.search = -1, -1, -5, nil
 		S.unit_camp[s.k] = nil
 		S.stack_st[s.k] = nil
@@ -5971,10 +5981,32 @@ do
 			return target
 		end
 		local t = STK.t or clock()
+		-- Reset detour loop memory when moving to a significantly different target
+		if (not s.detour_target) or dist(s.detour_target, target) > 220 then
+			s.detour_target = target
+			s.detour_skip = nil
+			s.detour_wp, s.detour_key, s.detour_until = nil, nil, nil
+		end
 		-- Hold active corner waypoint smoothly until reached or expired
-		if s.detour_wp and t < (s.detour_until or 0) and dist(s.p, s.detour_wp) > 95
-			and safe(s.p, s.detour_wp, avoid_enemies) then
-			return s.detour_wp
+		if s.detour_wp then
+			if dist(s.p, s.detour_wp) <= 95 then
+				if s.detour_key then
+					s.detour_skip = s.detour_skip or {}
+					local rec = s.detour_skip[s.detour_key]
+					if (not rec) or t >= (rec.until_t or 0) then
+						rec = { cnt = 0, until_t = t + 8.0 }
+						s.detour_skip[s.detour_key] = rec
+					end
+					rec.cnt = rec.cnt + 1
+					rec.until_t = t + 8.0
+				end
+				s.detour_wp, s.detour_key, s.detour_until = nil, nil, nil
+				s.detour_check_at = nil
+			elseif t < (s.detour_until or 0) and safe(s.p, s.detour_wp, avoid_enemies) then
+				return s.detour_wp
+			else
+				s.detour_wp, s.detour_key, s.detour_until = nil, nil, nil
+			end
 		end
 		-- Throttle GridNav path scans to avoid thrashing every tick
 		if s.detour_check_at and t < s.detour_check_at then
@@ -5999,7 +6031,9 @@ do
 				local p1, p2 = leg[1], leg[2]
 				local best_c, best_d = nil, math.huge
 				for _, c in ipairs(STK.camps) do
-					if (not c.clear) and (not own_key or c.key ~= own_key) and (not inside(c, target, 40)) then
+					local sk = s.detour_skip and s.detour_skip[c.key]
+					local bypassed = sk and t < (sk.until_t or 0) and (sk.cnt or 0) >= 2
+					if (not bypassed) and (not c.clear) and (not own_key or c.key ~= own_key) and (not inside(c, target, 40)) then
 						if crosses(p1, p2, c, 35) then
 							local cd = dist(p1, c.mid)
 							if cd < best_d then best_c, best_d = c, cd end
@@ -6041,6 +6075,7 @@ do
 		end
 
 		local pm = 145
+		local cur_d = dist(s.p, target)
 		local corners = {
 			ground(blk.lo.x - pm, blk.lo.y - pm, s.p.z),
 			ground(blk.lo.x - pm, blk.hi.y + pm, s.p.z),
@@ -6050,10 +6085,11 @@ do
 		local best, score = nil, math.huge
 		for pass = 1, 2 do
 			for _, wp in ipairs(corners) do
-				if dist(s.p, wp) > 100 and safe(s.p, wp, avoid_enemies) and (not crosses(s.p, wp, blk, 25)) then
+				local d_wp_t = dist(wp, target)
+				if dist(s.p, wp) > 100 and d_wp_t <= (cur_d + 600) and safe(s.p, wp, avoid_enemies) and (not crosses(s.p, wp, blk, 25)) then
 					local ok_path = (pass == 1) and isTrav(s.p, wp) or (pathLen(s.p, wp) ~= nil)
 					if ok_path then
-						local sc = dist(s.p, wp) + dist(wp, target)
+						local sc = dist(s.p, wp) + d_wp_t
 						if not clearCamps(s.p, wp, own_key, 35) then sc = sc + 500 end
 						if not crosses(wp, target, blk, 35) then sc = sc - 300 end
 						if sc < score then best, score = wp, sc end
@@ -6063,7 +6099,7 @@ do
 			if best then break end
 		end
 		if best then
-			s.detour_key, s.detour_wp, s.detour_until = blk.key, best, t + 3.0
+			s.detour_key, s.detour_wp, s.detour_until = blk.key, best, t + 3.5
 			return best
 		end
 		s.detour_key, s.detour_wp, s.detour_until = nil, nil, nil
@@ -6085,6 +6121,8 @@ do
 		local force_now = (force == true)
 		if (not force_now) and (t < s.lock or t - s.sent < (s.job and 0.14 or 0.25)) then return end
 		if (not force_now) and s.order == "move" and s.dest then
+			local pre_pull = s.job and (not s.job.flee) and (not s.job.shot) and (t < (s.job.minute or 0) - 9.5)
+			if pre_pull and t - s.sent < 0.90 and dist(q, s.dest) < 120 then return end
 			if t - s.sent < 0.42 and dist(q, s.dest) < (s.job and 65 or 240) then return end
 			if dist(q, s.dest) < (s.job and 32 or 95) then
 				local elapsed = t - s.sent
