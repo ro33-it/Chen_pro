@@ -1,4 +1,4 @@
--- Chen Pro v1.5.47 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.48 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.47 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.48 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.47",
+		chn_upd_status_lbl = "v1.5.48",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.47 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.48 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.47",
+		chn_upd_status_lbl = "v1.5.48",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.47",
-	DUP_GUARD_MIN_VER = { 1, 5, 47 },
+	VERSION = "v1.5.48",
+	DUP_GUARD_MIN_VER = { 1, 5, 48 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25: убрано спец-отключение дуги в arcPoint() и exitCamp() — теперь #25 использует обычную стандартную дугу (115u на 0.36 пути, управляется общим переключателем stk_arc) как и остальные кемпы",
+			"Кемп #25: возвращён восточный выход S40 (252.0, -3457.59) + оставлена стандартная дуга arcPoint() (115u на 0.36 пути, как на остальных кемпах)",
 		},
 		en = {
-			"Camp #25: removed the special arc disable in arcPoint() and exitCamp() so #25 uses the standard arc (115u at 0.36 of the pull vector, controlled by ui.stk_arc) just like every other camp",
+			"Camp #25: restored S40 East exit (252.0, -3457.59) while keeping the standard arcPoint() curve (115u at 0.36 of the pull vector, same as all camps)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.48",
+			ru = {
+				"Кемп #25: восточный выход S40 (252.0, -3457.59) + стандартная дуга",
+			},
+			en = {
+				"Camp #25: S40 East exit (252.0, -3457.59) + standard arc",
+			},
+		},
 		{
 			ver = "v1.5.47",
 			ru = {
@@ -4733,7 +4742,7 @@ do
 		{ -852.0, 4940.0, -838.75, 4506.84, -865.79, 3278.52, -279.21, 4089.07 },
 		{ -8023.0, -1838.0, -7615.07, -1541.57, -6527.31, -669.67, -8264.24, -1187.86 },
 		{ 186.0, -5197.16, 297.39, -4658.47, 288.11, -3413.49, -303.8, -5045.9 },
-		{ -1453.75, -3356.22, -1164.52, -3740.0, -194.73, -4530.46, -1443.97, -4236.46 },
+		{ -1453.75, -3356.22, -1164.52, -3740.0, 252.0, -3457.59, -1443.97, -4236.46 },
 		{ 4416.0, -8432.0, 4155.08, -7883.85, 3657.93, -7127.89, 4931.08, -8035.1 },
 		{ 4649.25, -3698.84, 4380.87, -4261.12, 2486.53, -5408.68, 4499.13, -4531.69 },
 		{ -2595.53, 3850.06, -2539.14, 4206.5, -2631.73, 5303.1, -2348.41, 4546.47 },
@@ -5823,7 +5832,7 @@ do
 						len = len + tail
 					end
 					if not edge and j.pin_out then
-						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 SE exit (-194.73, -4530.46)
+						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 East exit (252.0, -3457.59)
 						local dst = j.via or j.out
 						local dx, dy = dst.x - v.p.x, dst.y - v.p.y
 						local pad = 2 * hull
@@ -5952,7 +5961,7 @@ do
 		if not r then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
 		if r.index == 25 then
-			-- Pinned Fade_Stacker SE route for #25 (matches S9 and S38 x4 clears at :54.96)
+			-- Pinned S40 East route for #25 (252.0, -3457.59) with standard arcPoint() on x4+
 			if inside(c, out, 150) then
 				report("#25 preset rejected: exit inside box")
 				return nil
