@@ -1,4 +1,4 @@
--- Chen Pro v1.5.43 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.44 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.43 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.44 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.43",
+		chn_upd_status_lbl = "v1.5.44",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.43 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.44 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.43",
+		chn_upd_status_lbl = "v1.5.44",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.43",
-	DUP_GUARD_MIN_VER = { 1, 5, 43 },
+	VERSION = "v1.5.44",
+	DUP_GUARD_MIN_VER = { 1, 5, 44 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25 (по debug.log:28861–29046): x2 прошёл (1/1 на :55.44), а x3 упал 2 раза подряд на :55.36 (exit=:55.53 — не успевают выйти 6 крипов за 4.47с); добавлен потолок #25: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (остальные 27 кемпов без изменений)",
+			"Разведены режимы расчёта тайминга: «Классика (x2–x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто (Fade)» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)",
+			"В лог [STK] добавлена метка активного режима ([auto] / [cls]) для проверки переключения в debug.log",
 		},
 		en = {
-			"Camp #25 (debug.log:28861–29046): x2 passed (1/1 at :55.44), while x3 missed twice at :55.36 (exit=:55.53 — not enough time for 6 creeps to clear the box in 4.47s); added #25-only caps: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (all other 27 camps unchanged)",
+			"Separated timing modes: Classic (x2–x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto (Fade) keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)",
+			"Added active mode tag ([auto] / [cls]) to [STK] hit log lines for instant verification in debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.44",
+			ru = {
+				"Реальное разделение режимов «Авто (Fade)» и «Классика (x2–x6)» + метка [auto]/[cls] в логе",
+			},
+			en = {
+				"Separated Auto (Fade) vs Classic (x2–x6) modes + [auto]/[cls] log tag",
+			},
+		},
 		{
 			ver = "v1.5.43",
 			ru = {
@@ -5866,25 +5877,25 @@ do
 		local next_st = min(6, est_cur + 1)
 		j.next_st = next_st
 		local wide_box = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
-		j.solver = (lower and "XGridNav" or "GridNav") .. " x" .. next_st
+		local use_classic = (ui.stk_mode and ui.stk_mode:Get() == 1)
+		j.solver = (lower and "XGridNav" or "GridNav") .. " x" .. next_st .. (use_classic and " [cls]" or " [auto]")
 		local earliest = j.minute - back
 		local latest = j.minute - exit - 0.18 - max(0, n - 3) * 0.08 - min(0.28, ping() + 0.04)
 		local reaction = s.melee and 0.18 or 0
 		local lo, hi = earliest - reaction, latest - reaction
 		if hi <= lo + 0.12 then return nil end
 		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or 0
-		local use_classic = (ui.stk_mode and ui.stk_mode:Get() == 1)
 		local aim
 		if use_classic then
-			-- Calibrated from debug.log (S9/S12/S16-S35): x2 :54.8-55.3 (93%), x3 :54.3-54.8 (67%) & #25 S9 :55.36, x4 :54.3-54.8 (56%) & #25 S9 :54.96
-			local sec = (next_st == 2) and (wide_box and 55.00 or 55.20)
-				or (next_st == 3 and (wide_box and 55.15 or 54.55))
-				or (next_st == 4 and (wide_box and 54.75 or 54.25))
-				or (next_st == 5 and (wide_box and 54.15 or 53.55))
-				or 53.10
-			if has_ranged_mob then sec = sec - 0.20 end
-			if has_slow_mob then sec = sec - 0.15 end
-			sec = max(52.4, min(55.5, sec))
+			-- Pure classic multi-stack table (:55/:54/:53/:52/:51.5) matching menu tooltip
+			local sec = (next_st == 2) and 55.00
+				or (next_st == 3 and 54.00)
+				or (next_st == 4 and 53.00)
+				or (next_st == 5 and 52.00)
+				or 51.50
+			if has_ranged_mob then sec = sec - 0.35 end
+			if has_slow_mob then sec = sec - 0.20 end
+			sec = max(51.2, min(55.4, sec))
 			aim = (j.minute - 60) + sec
 		else
 			-- Empirical weights calibrated across S9/S12/S22/S31 (avoiding :52.05-:53.2 dead zone):
@@ -5900,19 +5911,19 @@ do
 			if not s.melee then weight = min(0.70, weight + 0.05) end
 			local mob_shift = (has_ranged_mob and 0.15 or 0) + (has_slow_mob and 0.12 or 0)
 			aim = lo + (hi - lo) * weight - mob_shift
+			-- Safety floor for Auto (Fade) mode only so Classic stays a true fixed table
+			local min_lead = (next_st == 4 and 1.25) or (next_st == 5 and 1.05) or (next_st >= 6 and 0.90) or 1.45
+			local floor_sec = (next_st >= 6 and 52.80)
+				or (next_st == 5 and (wide_box and 53.60 or 53.10))
+				or (next_st == 4 and (wide_box and 54.30 or 53.80))
+				or (next_st == 3 and (wide_box and 54.70 or 54.30))
+				or 54.30
+			local min_aim = max(lo + min_lead, (j.minute - 60) + floor_sec)
+			if aim < min_aim then aim = min_aim end
 		end
-		-- Shared safety floor so neither Classic nor Adaptive collapses onto lo + 0.08 (:52.05-:52.95)
-		local min_lead = (next_st == 4 and 1.25) or (next_st == 5 and 1.05) or (next_st >= 6 and 0.90) or 1.45
-		local floor_sec = (next_st >= 6 and 52.80)
-			or (next_st == 5 and (wide_box and 53.60 or 53.10))
-			or (next_st == 4 and (wide_box and 54.30 or 53.80))
-			or (next_st == 3 and (wide_box and 54.70 or 54.30))
-			or 54.30
-		local min_aim = max(lo + min_lead, (j.minute - 60) + floor_sec)
-		if aim < min_aim then aim = min_aim end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and STK.cache.tuning and STK.cache.tuning[j.profile]) or 0
 		local tuned = aim + bias
-		if (not use_classic) or c.slot == 25 then
+		if not use_classic then
 			if next_st >= 5 then
 				local max_x5 = (j.minute - 60) + ((c.slot == 25) and 54.05 or 54.65)
 				if tuned > max_x5 then tuned = max_x5 end

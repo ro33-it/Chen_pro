@@ -1,3 +1,11 @@
+[v1.5.44]
+ru:
+- Разведены режимы расчёта тайминга: «Классика (x2–x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто (Fade)» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)
+- В лог [STK] добавлена метка активного режима ([auto] / [cls]) для проверки переключения в debug.log
+en:
+- Separated timing modes: Classic (x2–x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto (Fade) keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)
+- Added active mode tag ([auto] / [cls]) to [STK] hit log lines for instant verification in debug.log
+
 [v1.5.43]
 ru:
 - Кемп #25 (по debug.log:28861–29046): x2 прошёл (1/1 на :55.44), а x3 упал 2 раза подряд на :55.36 (exit=:55.53 — не успевают выйти 6 крипов за 4.47с); добавлен потолок #25: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (остальные 27 кемпов без изменений)
