@@ -1,4 +1,4 @@
--- Chen Pro v1.5.65 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.66 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.65 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.66 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.65",
+		chn_upd_status_lbl = "v1.5.66",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -651,7 +651,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.65 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.66 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -764,7 +764,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.65",
+		chn_upd_status_lbl = "v1.5.66",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1000,7 +1000,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.65",
+	VERSION = "v1.5.66",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1019,15 +1019,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"В шестерёнку «Авто-киллстил Martyrdom» добавлена настройка «Макс. крипов для жертвы» (1–8, по умолчанию 4)",
-			"Лимит применяется внутри Z.plan() после сортировки по урону — его автоматически учитывают и авто-киллстил, и метка «Показывать урон цепочки» (вместе с пометкой УБЬЁТ)",
+			"Слайдер «Макс. крипов для жертвы» (Martyrdom) исправлен с 1–8 на 1–5 (по умолчанию 4, защита math.min(5, ...) в Z.plan())",
 		},
 		en = {
-			"Added Max creeps to sacrifice slider (1-8, default 4) inside the Martyrdom auto-killsteal gear",
-			"Applied inside Z.plan() after sorting by sacrifice damage so both auto-killsteal and Show chain damage label (including KILL tag) respect the exact cap",
+			"Fixed Martyrdom Max creeps to sacrifice slider range from 1-8 to 1-5 (default 4, math.min(5, ...) clamp in Z.plan())",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.66",
+			ru = {
+				"Лимит жертв Martyrdom исправлен: 1–5 (было 1–8)",
+			},
+			en = {
+				"Fixed Martyrdom sacrifice cap: 1-5 (was 1-8)",
+			},
+		},
 		{
 			ver = "v1.5.65",
 			ru = {
@@ -2633,7 +2640,7 @@ do
 	ui.z_autokill = g_zealot:Switch("chn_z_autokill", false, "\u{f54c}")
 	ui.z_autokill:ToolTip("chn_z_autokill_tip")
 	local g_z_ak = ui.z_autokill:Gear(L("chn_gear_z_ak"))
-	ui.z_max_creeps = g_z_ak:Slider("chn_z_max_creeps", 1, 8, 4, "%d")
+	ui.z_max_creeps = g_z_ak:Slider("chn_z_max_creeps", 1, 5, 4, "%d")
 	ui.z_max_creeps:Icon("\u{f0c0}")
 	ui.z_max_creeps:ToolTip("chn_z_max_creeps_tip")
 	ui.z_resurrect = g_zealot:Switch("chn_z_resurrect", false, "panorama/images/spellicons/chen_zealot_png.vtex_c")
@@ -7589,7 +7596,7 @@ function Z.plan(hero, target, ignore_dist)
 		end
 		return Entity.GetHealth(a) > Entity.GetHealth(b)
 	end)
-	local max_creeps = (ui.z_max_creeps and ui.z_max_creeps:Get()) or 4
+	local max_creeps = math.min(5, (ui.z_max_creeps and ui.z_max_creeps:Get()) or 4)
 	if #steps > max_creeps then
 		local trimmed = {}
 		for i = 1, max_creeps do trimmed[i] = steps[i] end

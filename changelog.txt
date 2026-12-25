@@ -1,3 +1,9 @@
+[v1.5.66]
+ru:
+- Слайдер «Макс. крипов для жертвы» (Martyrdom) исправлен с 1–8 на 1–5 (по умолчанию 4, защита math.min(5, ...) в Z.plan())
+en:
+- Fixed Martyrdom Max creeps to sacrifice slider range from 1-8 to 1-5 (default 4, math.min(5, ...) clamp in Z.plan())
+
 [v1.5.65]
 ru:
 - В шестерёнку «Авто-киллстил Martyrdom» добавлена настройка «Макс. крипов для жертвы» (1–8, по умолчанию 4)
