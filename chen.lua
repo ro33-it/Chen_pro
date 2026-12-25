@@ -1,4 +1,4 @@
--- Chen Pro v1.5.48 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.49 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.48 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.49 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.48",
+		chn_upd_status_lbl = "v1.5.49",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.48 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.49 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.48",
+		chn_upd_status_lbl = "v1.5.49",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.48",
-	DUP_GUARD_MIN_VER = { 1, 5, 48 },
+	VERSION = "v1.5.49",
+	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25: возвращён восточный выход S40 (252.0, -3457.59) + оставлена стандартная дуга arcPoint() (115u на 0.36 пути, как на остальных кемпах)",
+			"Исправлено отображение бейджей ВКЛ/ВЫКЛ предметов в инвентаре (как в tinker_pro.lua): вместо жёсткого scr.y - 190 (из-за чего бейдж улетал под панель Dota 2 над Blink) теперь берутся реальные координаты слотов Panorama inventory_slot_0..5 и inventory_neutral_slot, бейджи рисуются ровно в правом верхнем углу каждого слота",
+			"Добавлено мгновенное обновление статуса бейджа по клику и подсветка наведения; остальной код не трогался",
 		},
 		en = {
-			"Camp #25: restored S40 East exit (252.0, -3457.59) while keeping the standard arcPoint() curve (115u at 0.36 of the pull vector, same as all camps)",
+			"Fixed inventory ON/OFF badges positioning (tinker_pro.lua parity): replaced hardcoded scr.y - 190 (which clipped behind the Dota 2 inventory panel above Blink) with live Panorama bounds for inventory_slot_0..5 and inventory_neutral_slot, drawing each badge cleanly in the slot's top-right corner",
+			"Added instant badge state refresh on click and hover highlight; all other code untouched",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.49",
+			ru = {
+				"Бейджи ВКЛ/ВЫКЛ предметов переведены на координаты Panorama слотов (как в tinker_pro.lua)",
+			},
+			en = {
+				"Inventory ON/OFF badges moved onto live Panorama slot bounds (tinker_pro.lua parity)",
+			},
+		},
 		{
 			ver = "v1.5.48",
 			ru = {
@@ -9743,77 +9754,118 @@ function H.draw_world(me, scr, now)
 	H.prune_ring_cache(fid)
 end
 
-function H.draw_inv_badges(me)
-	R.inv_hits = {}
-	if not (ui.inv_badges and ui.inv_badges:Get()) or not H.alive_npc(me) then return end
-	if not (Render.WorldToScreen and NPC.GetItemByIndex) then return end
-	if not (Engine and Engine.IsInGame and Engine.IsInGame()) then return end
-	if Menu and Menu.Opened and Menu.Opened() then return end
-	local th = H.panel_theme()
-	local ac = th.primary
-	local item_map = {}
-	for _, grp in ipairs({
-		{ "items_imp", K.ITEMS_IMP },
-		{ "items_semi", K.ITEMS_SEMI },
-		{ "items_other", K.ITEMS_OTHER },
-		{ "items_add", K.ITEMS_ADD },
-		{ "items_neu", K.ITEMS_NEU },
-	}) do
-		for _, id in ipairs(grp[2]) do
-			local d = K.ITEMS[id]
-			if d then
-				local entry = { w = grp[1], item = d.menu }
-				item_map[d.name] = entry
-				if d.aliases then
-					for _, al in ipairs(d.aliases) do item_map[al] = entry end
-				end
+function H.refresh_inv_rects(scr, now)
+	local has_inv = (R.inv_rects and next(R.inv_rects) ~= nil)
+	local ttl = has_inv and 2.5 or 0.65
+	if (now >= (R.inv_rects_at or 0)) and (now - (R.inv_rects_at or 0) < ttl) and R.inv_rects_w == scr.x and R.inv_rects_h == scr.y then
+		return
+	end
+	R.inv_rects_at = now
+	R.inv_rects_w = scr.x
+	R.inv_rects_h = scr.y
+	R.inv_rects = {}
+	R.inv_panels = {}
+	if not Panorama or type(Panorama.GetPanelByPath) ~= "function" then return end
+	local hud = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
+	local function add_slot(slot, name)
+		local p = hud and hud:FindChildTraverse(name) or (Panorama.GetPanelByName and Panorama.GetPanelByName(name, false))
+		if p and p:IsValid() and p:IsVisible() then
+			local b = p:GetBounds()
+			if b and b.w and b.w > 12 and b.h > 12 and b.x >= 0 and b.x < scr.x and b.y >= 0 and b.y < scr.y then
+				R.inv_rects[slot] = { x = b.x, y = b.y, w = b.w, h = b.h }
+				R.inv_panels[slot] = p
 			end
 		end
 	end
+	for slot = 0, 5 do
+		add_slot(slot, "inventory_slot_" .. slot)
+	end
+	add_slot(16, "inventory_neutral_slot")
+end
+
+function H.draw_inv_badges(me)
+	R.inv_hits = {}
+	if not (ui.inv_badges and ui.inv_badges:Get()) or not H.alive_npc(me) then return end
+	if not NPC.GetItemByIndex then return end
+	if not (Engine and Engine.IsInGame and Engine.IsInGame()) then return end
+	if Menu and type(Menu.Opened) == "function" and Menu.Opened() then return end
+	local scr = Render.ScreenSize()
 	local clk = os.clock()
-	if clk - (R.inv_badge_cache_at or -1) > 0.35 then
-		R.inv_badge_cache_at = clk
-		R.inv_badge_cache = {}
-		for slot = 0, 16 do
-			if slot <= 5 or slot == 16 then
-				local it = NPC.GetItemByIndex(me, slot)
-				if it and Entity.IsAbility(it) then
-					local nm = Ability.GetName(it)
-					local info = item_map[nm]
-					if info and ui[info.w] then
-						local is_on
-						if info.item then
-							is_on = (ui[info.w]:Get(info.item) == true)
-						else
-							is_on = (ui[info.w]:Get() == true)
-						end
-						R.inv_badge_cache[slot] = { info = info, on = is_on, nm = nm }
+	H.ensure_render()
+	H.refresh_inv_rects(scr, clk)
+	local th = H.panel_theme()
+	local ac = th.primary
+	if not R.inv_item_map then
+		local item_map = {}
+		for _, grp in ipairs({
+			{ "items_imp", K.ITEMS_IMP },
+			{ "items_semi", K.ITEMS_SEMI },
+			{ "items_other", K.ITEMS_OTHER },
+			{ "items_add", K.ITEMS_ADD },
+			{ "items_neu", K.ITEMS_NEU },
+		}) do
+			for _, id in ipairs(grp[2]) do
+				local d = K.ITEMS[id]
+				if d then
+					local entry = { w = grp[1], item = d.menu }
+					item_map[d.name] = entry
+					if d.aliases then
+						for _, al in ipairs(d.aliases) do item_map[al] = entry end
 					end
 				end
 			end
 		end
+		R.inv_item_map = item_map
 	end
-	if not next(R.inv_badge_cache) then return end
-	local scr = Render.ScreenSize()
-	local row = 0
-	for slot = 0, 16 do
+	local item_map = R.inv_item_map
+	if (not R.inv_badge_cache_at) or (clk - R.inv_badge_cache_at) >= 0.12 or clk < R.inv_badge_cache_at then
+		R.inv_badge_cache_at = clk
+		local nc = {}
+		for _, slot in ipairs({ 0, 1, 2, 3, 4, 5, 16 }) do
+			local it = NPC.GetItemByIndex(me, slot)
+			if it and Entity.IsAbility(it) then
+				local nm = Ability.GetName(it) or ""
+				local info = item_map[nm]
+				if info and ui[info.w] then
+					local is_on
+					if info.item then
+						is_on = (ui[info.w]:Get(info.item) == true)
+					else
+						is_on = (ui[info.w]:Get() == true)
+					end
+					nc[slot] = { info = info, on = is_on, nm = nm }
+				end
+			end
+		end
+		R.inv_badge_cache = nc
+	end
+	if not R.inv_badge_cache or next(R.inv_badge_cache) == nil then return end
+	local fsz = math.max(9, math.floor(scr.y / 102))
+	local on_lbl = L("chn_badge_on")
+	local off_lbl = L("chn_badge_off")
+	local bw_fixed = math.max(30, math.floor(math.max(H.text_size(R.font_b, fsz, on_lbl).x, H.text_size(R.font_b, fsz, off_lbl).x) + 10))
+	local mx, my = Input.GetCursorPos()
+	for _, slot in ipairs({ 0, 1, 2, 3, 4, 5, 16 }) do
 		local c = R.inv_badge_cache[slot]
-		if c then
-			row = row + 1
-			local ic = K.ITEMS[c.nm]
-			local lbl = c.on and L("chn_badge_on") or L("chn_badge_off")
-			local short = c.nm:gsub("^item_", ""):gsub("_", " ")
-			if #short > 12 then short = short:sub(1, 12) end
-			local txt = short .. ": " .. lbl
-			local tsz = H.text_size(R.font_b, 10, txt)
-			local bw, bh = tsz.x + 14, 18
-			local bx = math.floor(scr.x - bw - 14)
-			local by = math.floor(scr.y - 190 - (row - 1) * 21)
-			H.panel_fill(bx, by, bw, bh, H.panel_alpha(th.main_background, 0.90), 4)
-			Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), c.on and H.panel_alpha(ac, 0.72) or th.outline, 4, Enum.DrawFlags.RoundCornersAll, 1)
-			Render.Text(R.font_b, 10, txt, Vec2(bx + 7, by + 3), c.on and ac or th.primary_widgets_text)
-			R.inv_hits[#R.inv_hits + 1] = { x = bx, y = by, w = bw, h = bh, slot = slot, info = c.info }
-			local _ = ic
+		local b = R.inv_rects and R.inv_rects[slot]
+		local sp = R.inv_panels and R.inv_panels[slot]
+		local sp_vis = (not sp) or (not sp:IsValid()) or sp:IsVisible()
+		if c and b and sp_vis then
+			local lbl = c.on and on_lbl or off_lbl
+			local bw = bw_fixed
+			local tsz = H.text_size(R.font_b, fsz, lbl)
+			local bh = math.max(15, math.floor(tsz.y + 4))
+			local bx = math.floor(b.x + b.w - bw - 1)
+			local by = math.floor(b.y + 1)
+			local hx, hy, hw, hh = bx - 3, by - 2, bw + 6, bh + 4
+			local hov = (mx >= hx and mx <= hx + hw and my >= hy and my <= hy + hh)
+			H.panel_fill(bx, by, bw, bh, H.panel_alpha(th.main_background, 0.92), 3)
+			if c.on then
+				H.panel_fill(bx, by, bw, bh, H.panel_alpha(ac, 0.18), 3)
+			end
+			Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), hov and ac or (c.on and H.panel_alpha(ac, 0.65) or th.outline), 3, Enum.DrawFlags.RoundCornersAll, 1.0)
+			Render.Text(R.font_b, fsz, lbl, Vec2(bx + math.floor((bw - tsz.x) * 0.5), by + math.floor((bh - tsz.y) * 0.5)), c.on and ac or th.primary_widgets_text)
+			R.inv_hits[#R.inv_hits + 1] = { x = hx, y = hy, w = hw, h = hh, slot = slot, info = c.info }
 		end
 	end
 end
@@ -9861,6 +9913,9 @@ function H.inv_badges_on_key(data)
 					w:Set(new_on)
 				end
 				refresh_disabled()
+				if R.inv_badge_cache and R.inv_badge_cache[h.slot] then
+					R.inv_badge_cache[h.slot].on = new_on
+				end
 				R.inv_badge_cache_at = -1
 			end
 			R.inv_swallow_up = true

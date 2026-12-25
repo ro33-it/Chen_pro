@@ -1,3 +1,11 @@
+[v1.5.49]
+ru:
+- Исправлено отображение бейджей ВКЛ/ВЫКЛ предметов в инвентаре (как в tinker_pro.lua): вместо жёсткого scr.y - 190 (из-за чего бейдж улетал под панель Dota 2 над Blink) теперь берутся реальные координаты слотов Panorama inventory_slot_0..5 и inventory_neutral_slot, бейджи рисуются ровно в правом верхнем углу каждого слота
+- Добавлено мгновенное обновление статуса бейджа по клику и подсветка наведения; остальной код не трогался
+en:
+- Fixed inventory ON/OFF badges positioning (tinker_pro.lua parity): replaced hardcoded scr.y - 190 (which clipped behind the Dota 2 inventory panel above Blink) with live Panorama bounds for inventory_slot_0..5 and inventory_neutral_slot, drawing each badge cleanly in the slot's top-right corner
+- Added instant badge state refresh on click and hover highlight; all other code untouched
+
 [v1.5.48]
 ru:
 - Кемп #25: возвращён восточный выход S40 (252.0, -3457.59) + оставлена стандартная дуга arcPoint() (115u на 0.36 пути, как на остальных кемпах)
