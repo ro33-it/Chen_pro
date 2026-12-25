@@ -1,4 +1,4 @@
--- Chen Pro v1.5.80 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.81 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.80 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.81 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.80",
+		chn_upd_status_lbl = "v1.5.81",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.80 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.81 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.80",
+		chn_upd_status_lbl = "v1.5.81",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.80",
+	VERSION = "v1.5.81",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,17 +1036,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Устранён спам EF:1 приказов в H.order_one() (в debug.log было 2769x к фонтану и 156x STOP за матч), забивавший очередь ProcessOrders и мешавший управлению героем",
-			"Флаг force больше не обходит кулдаун hold для одного и того же тега (кроме разового клика через панель S.force_one), а exec_fast (EF:1) оставлен только для срочных сбивов (intmv) и тычки пулла (stkhit)",
-			"Добавлена проверка дистанции до фонтана (>350u) в pflee / frmflee / blkflee / stkflee, чтобы крипы на базе не спамили приказами",
+			"Переделана логика «Бить вместе с Ченом» (ui.uc_fight): подконтрольные крипы больше не срываются атаковать врагов сами, пока Чен никого не бьёт",
+			"Когда Чен атакует цель (ПКМ, автоатака или комбо) — крипы атакуют вместе с ним; как только Чен перестаёт бить (движение, S/H, отпуск комбо или смерть цели) — крипы сразу получают разовый ORDER_STOP и возвращаются в строй",
 		},
 		en = {
-			"Fixed EF:1 order flood in H.order_one() (debug.log showed 2769x fountain moves and 156x STOP per match) that clogged ProcessOrders and disrupted hero control",
-			"force now still respects hold cooldown for the same tag (except one-shot panel clicks via S.force_one), and exec_fast (EF:1) is reserved strictly for urgent interrupts (intmv) and single stack pull strikes (stkhit)",
-			"Added fountain distance check (>350u) in pflee / frmflee / blkflee / stkflee so low-HP creeps already in base stop re-issuing moves",
+			"Reworked 'Fight with Chen' (ui.uc_fight): controlled creeps no longer run off to attack enemies on their own while Chen is not attacking",
+			"Creeps now attack only while Chen is actively attacking (right-click, auto-attack, or combo), and immediately stop (single ORDER_STOP) and return to formation when Chen stops attacking",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.81",
+			ru = {
+				"«Бить вместе с Ченом»: крипы атакуют только когда бьёт Чен и сразу останавливаются вместе с ним",
+			},
+			en = {
+				"Fight with Chen: creeps only attack while Chen attacks and stop immediately when Chen stops",
+			},
+		},
 		{
 			ver = "v1.5.80",
 			ru = {
@@ -2515,6 +2522,8 @@ local S = {
 	hog_alert = nil,
 	active_target = nil,
 	hero_target = nil,
+	hero_stop_until = 0,
+	fight_active_units = {},
 	builtin_widget = nil,
 	builtin_conflict = false,
 	illu_ctrl_t = -1,
@@ -8686,17 +8695,41 @@ end
 -- ============================================================================
 -- Combat, Combo, Hit & Run & Selection Guard
 -- ============================================================================
+function H.hero_is_attacking(me)
+	if S.combo_held and H.attackable(S.combo_locked) and not Entity.IsSameTeam(S.combo_locked, me) then
+		return S.combo_locked
+	end
+	if S.hero_target then
+		if H.attackable(S.hero_target) and not Entity.IsSameTeam(S.hero_target, me) then
+			return S.hero_target
+		end
+		S.hero_target = nil
+	end
+	local now = H.now()
+	if now >= (S.hero_stop_until or 0) and NPC.IsAttacking and NPC.IsAttacking(me) and NPC.GetAttackTarget then
+		local at = NPC.GetAttackTarget(me)
+		if H.attackable(at) and not Entity.IsSameTeam(at, me) then
+			return at
+		end
+	end
+	return nil
+end
+
 function H.pick_fight_target(me)
+	local hero_atk = H.hero_is_attacking(me)
+	if not hero_atk then return nil end
 	local pos, r = Entity.GetAbsOrigin(me), ui.uc_fight_rad:Get()
 	local focus = ui.uc_focus:Get()
+	if focus == 0 then
+		if H.dist2d(pos, Entity.GetAbsOrigin(hero_atk)) <= r then
+			return hero_atk
+		end
+	end
 	local list = {}
 	for _, h in ipairs(Heroes.InRadius(pos, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
 		if H.attackable(h) and not NPC.IsIllusion(h) then list[#list + 1] = h end
 	end
 	if #list == 0 then return nil end
-	if focus == 0 and H.attackable(S.hero_target) and H.dist2d(pos, Entity.GetAbsOrigin(S.hero_target)) <= r then
-		return S.hero_target
-	end
 	local best, bv = nil, nil
 	for _, h in ipairs(list) do
 		local v = (focus == 2) and H.dist2d(pos, Entity.GetAbsOrigin(h)) or (Entity.GetHealth(h) / math.max(1, Entity.GetMaxHealth(h)))
@@ -9175,6 +9208,7 @@ function H.set_all_mode(mode)
 	STK.reset(true)
 	S.flee_st = {}
 	S.int_chase = {}
+	S.fight_active_units = {}
 	S.sent = {}
 	S.force_one = {}
 	for _, u in ipairs(S.units or {}) do
@@ -9223,6 +9257,7 @@ function H.set_one_mode(u_idx, mode)
 	STK.clear_unit(u_idx)
 	S.flee_st[u_idx] = nil
 	S.int_chase[u_idx] = nil
+	S.fight_active_units[u_idx] = nil
 	S.sent[u_idx] = nil
 	S.force_one[u_idx] = true
 	S.tick_t = 0
@@ -9688,15 +9723,29 @@ function H.tick_creeps(me, now)
 		S.active_target = bb_target
 		local bb_used, attackers = H.bodyblock_tick(me, follow_list, bb_target, now)
 		if bb_used then S.tick_t = math.min(S.tick_t, now + 0.08) end
-		if #attackers > 0 then H.attack_all(attackers, bb_target) end
+		if #attackers > 0 then
+			for _, au in ipairs(attackers) do S.fight_active_units[H.idx(au)] = true end
+			H.attack_all(attackers, bb_target)
+		end
 		return H.cast_creep_spells(me, follow_list, bb_target, now, false)
 	end
 	if S.bb_track or next(S.bb_sent) then S.bb_track = nil; S.bb_sent = {} end
 	local t = ui.uc_fight:Get() and H.pick_fight_target(me) or nil
 	S.active_target = t
 	if t then
+		for _, fu in ipairs(follow_list) do S.fight_active_units[H.idx(fu)] = true end
 		H.attack_all(follow_list, t)
 		return H.cast_creep_spells(me, follow_list, t, now, false)
+	end
+	if next(S.fight_active_units) then
+		local stop_ord = ORDER.DOTA_UNIT_ORDER_STOP or ORDER.DOTA_UNIT_ORDER_HOLD_POSITION
+		for _, fu in ipairs(follow_list) do
+			local fid = H.idx(fu)
+			if S.fight_active_units[fid] then
+				S.fight_active_units[fid] = nil
+				H.order_one(fu, stop_ord, Vector(0, 0, 0), "ucstop", 0.25, nil, true)
+			end
+		end
 	end
 	H.cast_creep_spells(me, follow_list, nil, now, false)
 	if ui.uc_follow:Get() then
@@ -11954,6 +12003,8 @@ function script.OnPrepareUnitOrders(data)
 		units = Player.GetSelectedUnits(data.player) or {}
 	elseif data.orderIssuer == ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY then
 		units = { me }
+	elseif #units == 0 and data.player then
+		units = Player.GetSelectedUnits(data.player) or {}
 	end
 	local my = H.idx(me)
 	local mine, others = 0, 0
@@ -11963,8 +12014,16 @@ function script.OnPrepareUnitOrders(data)
 			others = others + 1
 			if data.order == ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET and data.target and not Entity.IsSameTeam(data.target, me) then
 				S.hero_target = data.target
-			elseif data.order == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or data.order == ORDER.DOTA_UNIT_ORDER_STOP or data.order == ORDER.DOTA_UNIT_ORDER_HOLD_POSITION then
+				S.hero_stop_until = 0
+				S.tick_t = 0
+			elseif data.order == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or data.order == ORDER.DOTA_UNIT_ORDER_STOP or data.order == ORDER.DOTA_UNIT_ORDER_HOLD_POSITION or data.order == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE then
+				local had_tgt = (S.hero_target ~= nil) or next(S.fight_active_units) ~= nil
 				S.hero_target = nil
+				S.last_atk_target = nil
+				if data.order ~= ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE then
+					S.hero_stop_until = now + 0.35
+				end
+				if had_tgt then S.tick_t = 0 end
 			end
 			if data.order == ORDER.DOTA_UNIT_ORDER_CAST_TARGET or data.order == ORDER.DOTA_UNIT_ORDER_CAST_POSITION or data.order == ORDER.DOTA_UNIT_ORDER_CAST_NO_TARGET then
 				S.manual_pause_until = now + (ui.manual_pause:Get() or 0.4)
@@ -12145,6 +12204,7 @@ function script.OnGameEnd()
 	S.cast_lock, S.vel = {}, {}
 	STK.on_game_end()
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
+	S.hero_stop_until, S.fight_active_units = 0, {}
 	S.combo_held, S.bb_track, S.bb_sent = false, nil, {}
 	S.stk_all_key_was = false
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil

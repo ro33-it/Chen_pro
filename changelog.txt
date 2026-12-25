@@ -1,3 +1,11 @@
+[v1.5.81]
+ru:
+- Переделана логика «Бить вместе с Ченом» (ui.uc_fight): подконтрольные крипы больше не срываются атаковать врагов сами, пока Чен никого не бьёт
+- Когда Чен атакует цель (ПКМ, автоатака или комбо) — крипы атакуют вместе с ним; как только Чен перестаёт бить (движение, S/H, отпуск комбо или смерть цели) — крипы сразу получают разовый ORDER_STOP и возвращаются в строй
+en:
+- Reworked 'Fight with Chen' (ui.uc_fight): controlled creeps no longer run off to attack enemies on their own while Chen is not attacking
+- Creeps now attack only while Chen is actively attacking (right-click, auto-attack, or combo), and immediately stop (single ORDER_STOP) and return to formation when Chen stops attacking
+
 [v1.5.80]
 ru:
 - Устранён спам EF:1 приказов в H.order_one() (в debug.log было 2769x к фонтану и 156x STOP за матч), забивавший очередь ProcessOrders и мешавший управлению героем
