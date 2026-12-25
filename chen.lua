@@ -1,4 +1,4 @@
--- Chen Pro v1.5.40 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.41 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.40 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.41 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.40",
+		chn_upd_status_lbl = "v1.5.41",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.40 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.41 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.40",
+		chn_upd_status_lbl = "v1.5.41",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.40",
-	DUP_GUARD_MIN_VER = { 1, 5, 40 },
+	VERSION = "v1.5.41",
+	DUP_GUARD_MIN_VER = { 1, 5, 41 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,17 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлена дуга кемпа #25 (по debug.log:190991–191510): смещение увеличено со 140u (+49u от юнита) до 320/260/200u на 0.34 пути (настоящий поворот в обход пачки)",
-			"Убран преждевременный сброс дуги через 0.8–1.0с на :56.4 (теперь держит дугу до подхода <=135u к точке дуги или :58.0, затем идёт в (252.0, -3457.59))",
-			"В mirrorUnit() визуальная оранжевая дуга гаснет сразу после j.arc_done = true, чтобы линия всегда совпадала с реальным движением",
+			"Точечно устранены 2 ошибки из debug.log (невалидный NPC после смерти крипа): добавлена проверка H.alive_npc(u) в H.run_persuade() (200x OnUpdate HasModifier) и H.draw_unit_panel() (353x OnDraw GetUnitName)",
 		},
 		en = {
-			"Fixed camp #25 arc pull (debug.log:190991–191510): widened curve offset from 140u (+49u actual bend) to 320/260/200u at 0.34 of the pull vector",
-			"Removed the premature :56.4 cutoff (0.8–1.0s into the pull): unit now completes the arc (<=135u or :58.0) before running straight to (252.0, -3457.59)",
-			"Cleared via_pos in mirrorUnit() once j.arc_done is true so the visual arc always matches actual movement",
+			"Fixed 2 stale-NPC errors from debug.log: added H.alive_npc(u) guard in H.run_persuade() (200x OnUpdate HasModifier) and H.draw_unit_panel() (353x OnDraw GetUnitName)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.41",
+			ru = {
+				"Защита H.alive_npc(u) в H.run_persuade() и H.draw_unit_panel() (2 ошибки из debug.log)",
+			},
+			en = {
+				"H.alive_npc(u) guards in H.run_persuade() and H.draw_unit_panel() (2 debug.log errors)",
+			},
+		},
 		{
 			ver = "v1.5.40",
 			ru = {
@@ -7824,7 +7829,7 @@ function H.run_persuade(me, now, force_key)
 	local sr = force_key and (cr + 300) or cr
 	local pers_cnt, anc_cnt, worst_rk = 0, 0, -1
 	for _, u in ipairs(S.units) do
-		if NPC.HasModifier(u, "modifier_chen_holy_persuasion") then
+		if H.alive_npc(u) and NPC.HasModifier(u, "modifier_chen_holy_persuasion") then
 			pers_cnt = pers_cnt + 1
 			if NPC.IsAncient and NPC.IsAncient(u) then anc_cnt = anc_cnt + 1 end
 			local pi = K.PERS_BY_UNIT[NPC.GetUnitName(u) or ""]
@@ -8800,6 +8805,7 @@ function H.draw_unit_panel(scr, now_t)
 	local seen_hp = {}
 	for i = 1, n_rows do
 		local u = S.units[i]
+		if not H.alive_npc(u) then goto next_pnl_row end
 		local uid = H.idx(u)
 		seen_hp[uid] = true
 		local ry = list_y + (i - 1) * (row_h + row_gap)
@@ -8870,6 +8876,7 @@ function H.draw_unit_panel(scr, now_t)
 				h.pnl_btns[#h.pnl_btns + 1] = { id = "one", uid = uid, mode = m.k, x = bx, y = by, w = btn_w, h = bh }
 			end
 		end
+		::next_pnl_row::
 	end
 	draw_grip()
 	if presence < 1 then Render.PopClip() end

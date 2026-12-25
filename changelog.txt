@@ -1,3 +1,9 @@
+[v1.5.41]
+ru:
+- Точечно устранены 2 ошибки из debug.log (невалидный NPC после смерти крипа): добавлена проверка H.alive_npc(u) в H.run_persuade() (200x OnUpdate HasModifier) и H.draw_unit_panel() (353x OnDraw GetUnitName)
+en:
+- Fixed 2 stale-NPC errors from debug.log: added H.alive_npc(u) guard in H.run_persuade() (200x OnUpdate HasModifier) and H.draw_unit_panel() (353x OnDraw GetUnitName)
+
 [v1.5.40]
 ru:
 - Исправлена дуга кемпа #25 (по debug.log:190991–191510): смещение увеличено со 140u (+49u от юнита) до 320/260/200u на 0.34 пути (настоящий поворот в обход пачки)
