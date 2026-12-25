@@ -1,4 +1,4 @@
--- Chen Pro v1.5.51 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.52 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.51 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.52 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.51",
+		chn_upd_status_lbl = "v1.5.52",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.51 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.52 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.51",
+		chn_upd_status_lbl = "v1.5.52",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,7 +946,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.51",
+	VERSION = "v1.5.52",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -964,13 +964,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Значение по умолчанию слайдера «Поправка тайминга» изменено с 0.00 s на -0.02 s",
+			"Откат v1.5.51: глобальная «Поправка тайминга» возвращена к 0.00 s по умолчанию",
+			"Поправка -0.02 s применена только для кемпа #25 (camp_offset в window())",
 		},
 		en = {
-			"Changed default value of Timing offset slider from 0.00 s to -0.02 s",
+			"Reverted v1.5.51: restored global Timing offset default back to 0.00 s",
+			"Applied -0.02 s offset exclusively to camp #25 (camp_offset in window())",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.52",
+			ru = {
+				"Откат глобального -0.02 s; поправка -0.02 s оставлена только для кемпа #25",
+			},
+			en = {
+				"Reverted global -0.02 s default; applied -0.02 s only to camp #25",
+			},
+		},
 		{
 			ver = "v1.5.51",
 			ru = {
@@ -2601,7 +2612,7 @@ do
 	ui.stk_sticky:ToolTip("chn_stk_sticky_tip")
 	ui.stk_arc = g_stk:Switch("chn_stk_arc", true, "\u{f0e2}")
 	ui.stk_arc:ToolTip("chn_stk_arc_tip")
-	ui.stk_offset = g_stk:Slider("chn_stk_offset", -2.0, 2.0, -0.02, "%+.2f s")
+	ui.stk_offset = g_stk:Slider("chn_stk_offset", -2.0, 2.0, 0.0, "%+.2f s")
 	ui.stk_offset:Icon("\u{f2f2}")
 	ui.stk_offset:ToolTip("chn_stk_offset_tip")
 	ui.stk_return_delay = g_stk:Slider("chn_stk_ret_delay", 0.0, 12.0, 4.5, "%.1f s")
@@ -5931,7 +5942,7 @@ do
 		local reaction = s.melee and 0.18 or 0
 		local lo, hi = earliest - reaction, latest - reaction
 		if hi <= lo + 0.12 then return nil end
-		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or -0.02
+		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or 0
 		local aim
 		if use_classic then
 			-- Pure classic multi-stack table (:55/:54/:53/:52/:51.5) matching menu tooltip
@@ -5983,7 +5994,8 @@ do
 			end
 		end
 		j.earliest, j.latest = lo, hi
-		j.impact = max(lo + 0.12, min(hi - 0.12, j.fixed or (tuned + user_offset)))
+		local camp_offset = (c.slot == 25) and -0.02 or 0
+		j.impact = max(lo + 0.12, min(hi - 0.12, j.fixed or (tuned + user_offset + camp_offset)))
 		j.calcAt, j.known = t + 0.48, true
 		return j.impact
 	end

@@ -1,3 +1,11 @@
+[v1.5.52]
+ru:
+- Откат v1.5.51: глобальная «Поправка тайминга» возвращена к 0.00 s по умолчанию
+- Поправка -0.02 s применена только для кемпа #25 (camp_offset в window())
+en:
+- Reverted v1.5.51: restored global Timing offset default back to 0.00 s
+- Applied -0.02 s offset exclusively to camp #25 (camp_offset in window())
+
 [v1.5.51]
 ru:
 - Значение по умолчанию слайдера «Поправка тайминга» изменено с 0.00 s на -0.02 s
