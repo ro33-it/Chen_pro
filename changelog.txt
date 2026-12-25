@@ -1,3 +1,11 @@
+[v1.5.58]
+ru:
+- Вкладка «Панели» переименована в «Настройки Панели»
+- Добавлена отдельная вкладка «Автостакер» между «Основные» и «Настройки Панели», все настройки автостакера (g_stk) перенесены туда
+en:
+- Renamed Panels tab to Panel Settings
+- Added dedicated Auto-Stacker tab between Main and Panel Settings and moved all auto-stacker settings (g_stk) into it
+
 [v1.5.57]
 ru:
 - Группа «Hand of God и Сейвы» перенесена на вкладку «Основные» между «Сбив и Киллстил» и «Автообновление»; пустая вкладка «Сейвы» убрана
