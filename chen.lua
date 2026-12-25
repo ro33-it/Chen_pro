@@ -1,4 +1,4 @@
--- Chen Pro v1.5.71 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.72 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.71 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.72 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.71",
+		chn_upd_status_lbl = "v1.5.72",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -659,7 +659,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.71 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.72 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -772,7 +772,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.71",
+		chn_upd_status_lbl = "v1.5.72",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1016,7 +1016,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.71",
+	VERSION = "v1.5.72",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1035,15 +1035,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Панель «Юниты Чена» плавно сворачивается в компактную плашку (заголовок + число юнитов), когда на неё не наведена мышь (задержка 0.25с против дёрганья); при наведении, перетаскивании или открытом меню плавно раскрывается",
-			"Подсказки кнопок режимов в панели заменены с общих «Задать режим юниту» на точное описание каждой кнопки (Строй, Пуш, Макс, Стак, Фарм; с префиксом «ВСЕ •» для верхнего ряда)",
+			"Бинд «Отправить всех стакать» (ui.stk_all_key) перенесён из «Основные» во вкладку «Автостакер» прямо над «Расчёт тайминга»",
 		},
 		en = {
-			"Unit Control Panel smoothly compacts to a slim header pill (title + count) when not hovered (0.25s leave delay); expands back on hover, drag/resize, or open menu",
-			"Replaced generic 'Set mode for this unit' tooltips with per-button descriptions (Follow, Push, Max, Stack, Farm; prefixed with 'ALL •' on the top row)",
+			"Moved 'Send all to stack' bind (ui.stk_all_key) from Main to the Auto-Stacker tab right above Timing mode",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.72",
+			ru = {
+				"«Отправить всех стакать» перенесено в «Автостакер» над «Расчёт тайминга»",
+			},
+			en = {
+				"Moved 'Send all to stack' into Auto-Stacker above Timing mode",
+			},
+		},
 		{
 			ver = "v1.5.71",
 			ru = {
@@ -2687,8 +2694,6 @@ do
 	ui.combo_key:ToolTip("chn_combo_key_tip")
 	ui.harass_key = g_core:Bind("chn_harass_key", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
 	ui.harass_key:ToolTip("chn_harass_key_tip")
-	ui.stk_all_key = g_core:Bind("chn_stk_all_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
-	ui.stk_all_key:ToolTip("chn_stk_all_key_tip")
 	ui.pen_first = g_core:Switch("chn_pen_first", true, "panorama/images/spellicons/chen_penitence_png.vtex_c")
 	ui.pen_first:ToolTip("chn_pen_first_tip")
 	ui.df_combo = g_core:Switch("chn_df_combo", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
@@ -2851,6 +2856,8 @@ do
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
 
+	ui.stk_all_key = g_stk:Bind("chn_stk_all_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
+	ui.stk_all_key:ToolTip("chn_stk_all_key_tip")
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
