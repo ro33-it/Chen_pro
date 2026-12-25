@@ -1,3 +1,11 @@
+[v1.5.98]
+ru:
+- Синхронизирован «Авто-киллстил Martyrdom» (z_autokill) с меткой урона (ui.z_show): Z.tick() теперь тоже передаёт include_zealot = true в Z.plan(), а при needs_zealot сначала кастует chen_zealot, подхватывает заспавненного фанатика в Z.advance() и жертвует его по цели
+- Добавлен редкий диагностический лог [Z] ak_diag (раз в 3с рядом с врагом) и [Z] zealot_cast / zealot_summon / zealot_ready, чтобы точно видеть в debug.log причину любого несрабатывания
+en:
+- Synced Martyrdom auto-killsteal (z_autokill) with the damage preview label (ui.z_show): Z.tick() now also passes include_zealot = true to Z.plan(), and when needs_zealot is set Z.advance() casts chen_zealot first, binds the spawned Zealot, and sacrifices it on the target
+- Added throttled [Z] ak_diag (every 3s near an enemy hero) plus zealot_cast / zealot_summon / zealot_ready logging so any future mismatch is immediately visible in debug.log
+
 [v1.5.97]
 ru:
 - Исправлено сопровождение пачки в «Пуш» и «Макс»: ветка is_base_push в v1.5.94 перехватывала выполнение до wave.escort и гнала крипов одних прямо в (7150,6600) (debug.log:247558). Теперь при наличии пачки вне радиуса T3/T4/Трона крипы снова идут вместе с волной (стабильный тег pwv .. lk без HOLD_POSITION), а у T3/T4/Трона или без волны плавно пушат в сторону вражеского фонтана

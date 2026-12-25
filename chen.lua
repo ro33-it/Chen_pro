@@ -1,4 +1,4 @@
--- Chen Pro v1.5.97 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.98 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.97 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.98 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.97",
+		chn_upd_status_lbl = "v1.5.98",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.97 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.98 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.97",
+		chn_upd_status_lbl = "v1.5.98",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.97",
+	VERSION = "v1.5.98",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,13 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлено сопровождение пачки в «Пуш» и «Макс»: ветка is_base_push в v1.5.94 перехватывала выполнение до wave.escort и гнала крипов одних прямо в (7150,6600) (debug.log:247558). Теперь при наличии пачки вне радиуса T3/T4/Трона крипы снова идут вместе с волной (стабильный тег pwv .. lk без HOLD_POSITION), а у T3/T4/Трона или без волны плавно пушат в сторону вражеского фонтана",
+			"Синхронизирован «Авто-киллстил Martyrdom» (z_autokill) с меткой урона (ui.z_show): Z.tick() теперь тоже передаёт include_zealot = true в Z.plan(), а при needs_zealot сначала кастует chen_zealot, подхватывает заспавненного фанатика в Z.advance() и жертвует его по цели",
+			"Добавлен редкий диагностический лог [Z] ak_diag (раз в 3с рядом с врагом) и [Z] zealot_cast / zealot_summon / zealot_ready, чтобы точно видеть в debug.log причину любого несрабатывания",
 		},
 		en = {
-			"Fixed wave escort in Push and Max: in v1.5.94 the is_base_push branch bypassed wave.escort and sent creeps solo toward (7150,6600) (debug.log:247558). Creeps now walk with the allied wave whenever it exists outside T3/T4/Ancient range (stable pwv .. lk tag without HOLD_POSITION), and push continuously toward the enemy fountain at T3/T4/Ancient or when no wave is present",
+			"Synced Martyrdom auto-killsteal (z_autokill) with the damage preview label (ui.z_show): Z.tick() now also passes include_zealot = true to Z.plan(), and when needs_zealot is set Z.advance() casts chen_zealot first, binds the spawned Zealot, and sacrifices it on the target",
+			"Added throttled [Z] ak_diag (every 3s near an enemy hero) plus zealot_cast / zealot_summon / zealot_ready logging so any future mismatch is immediately visible in debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.98",
+			ru = {
+				"Фанатики и Martyrdom: z_autokill учитывает и сам призывает готового Zealot + диагностика [Z] ak_diag",
+			},
+			en = {
+				"Zealot & Martyrdom: z_autokill now counts & summons ready Zealot + [Z] ak_diag logging",
+			},
+		},
 		{
 			ver = "v1.5.97",
 			ru = {
@@ -8571,9 +8582,13 @@ function Z.plan(hero, target, ignore_dist, cap_override, include_zealot)
 	local count = math.min(#candidates, max_creeps)
 	local steps, step_raw, step_is_martyr = {}, {}, {}
 	local raw = 0
+	local needs_zealot, zealot_raw = false, 0
 	for i = 1, count do
 		local item = candidates[i]
-		if item.unit then
+		if item.is_virtual then
+			needs_zealot = true
+			zealot_raw = item.raw
+		elseif item.unit then
 			local k = #steps + 1
 			steps[k] = item.unit
 			step_raw[k] = item.raw
@@ -8597,6 +8612,8 @@ function Z.plan(hero, target, ignore_dist, cap_override, include_zealot)
 		steps = steps,
 		step_raw = step_raw,
 		step_is_martyr = step_is_martyr,
+		needs_zealot = needs_zealot,
+		zealot_raw = zealot_raw,
 		mult = mult,
 		dtype = dtype,
 		amount = amount,
@@ -8647,6 +8664,39 @@ function Z.advance(now)
 	local flight = c.flight
 	local used = c.used
 	local anointed = c.anointed
+
+	-- If chain counted on a ready Zealot summon, cast chen_zealot and wait for the spawned unit
+	if c.needs_zealot and not c.zealot_done then
+		if not c.zealot_cast then
+			local me_z = H.local_chen()
+			if me_z and H.cast_hero(me_z, "zealot") then
+				c.zealot_cast = true
+				c.zealot_at = now
+				c.deadline = math.max(c.deadline or 0, now + 3.0)
+				H.log(string.format("[Z] zealot_summon tgt=%d raw=%.0f", H.idx(c.target), c.zealot_raw or 0))
+			else
+				c.zealot_done = true
+				H.log("[Z] zealot_summon_fail (not castable)")
+			end
+		else
+			local cand, cid = Z.find_replacement_zealot(c.target, used)
+			if cand then
+				local k = #c.steps + 1
+				c.steps[k] = cand
+				c.step_raw[k] = c.zealot_raw or 0
+				c.step_is_martyr[k] = true
+				states[k] = "ready"
+				retries[k] = 0
+				used[cid] = true
+				c.zealot_done = true
+				c.deadline = math.max(c.deadline or 0, now + 2.5)
+				H.log(string.format("[Z] zealot_ready #%d u=%d", k, cid))
+			elseif (now - (c.zealot_at or now)) >= 1.20 then
+				c.zealot_done = true
+				H.log("[Z] zealot_timeout")
+			end
+		end
+	end
 
 	-- Pass 1: advance in-progress anoint & sacrifice steps
 	for i = 1, #c.steps do
@@ -8867,7 +8917,7 @@ function Z.advance(now)
 	end
 
 	-- Only finish when no step is actively casting, waiting to convert, or queued (manual)
-	local active = 0
+	local active = (c.needs_zealot and not c.zealot_done) and 1 or 0
 	for i = 1, #c.steps do
 		local st = states[i]
 		if st == "anoint" or st == "sacrifice" or st == "approach" or (st == "ready" and (anointed[i] or c.manual)) then
@@ -8930,7 +8980,11 @@ function Z.tick(me, now)
 			for _, u in ipairs(S.units) do
 				if Z.spell(u, "chen_martyrdom") then has_z = true; break end
 			end
-			if not has_z then H.cast_hero(me, "zealot") end
+			if not has_z then
+				if H.cast_hero(me, "zealot") then
+					H.log("[Z] zealot_cast (auto resurrect)")
+				end
+			end
 		end
 	end
 
@@ -9025,40 +9079,52 @@ function Z.tick(me, now)
 	if not z.armed and ui.z_autokill and ui.z_autokill:Get() then
 		Z.scan(me, S.team, pid, nil)
 		local lowest = nil
+		local diag_h, diag_p, diag_hp = nil, nil, 0
+		local mp_z = Entity.GetAbsOrigin(me)
 		for _, h in ipairs(Heroes.GetAll() or {}) do
 			if H.attackable(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h) then
 				local hp = Entity.GetHealth(h)
 				local eff_hp = hp - Z.pending_dmg(h, now)
 				if eff_hp > 0 then
-					local p = Z.plan(me, h, false)
-					if (not lowest or eff_hp < lowest) and p.amount >= eff_hp and #p.steps > 0 then
+					local p = Z.plan(me, h, false, nil, true)
+					if (not diag_h) and mp_z and H.dist2d(mp_z, Entity.GetAbsOrigin(h)) <= 700 then
+						diag_h, diag_p, diag_hp = h, p, eff_hp
+					end
+					if (not lowest or eff_hp < lowest) and p.amount >= eff_hp and (#p.steps > 0 or p.needs_zealot) then
 						lowest, tgt = eff_hp, h
 					end
 				end
 			end
 		end
-		if lowest then z.armed, z.automatic = tgt, true end
+		if lowest then
+			z.armed, z.automatic = tgt, true
+		elseif diag_h and diag_p and now >= (z.diag_at or 0) then
+			z.diag_at = now + 3.0
+			local z_rdy = H.can_cast(me, "zealot", false)
+			H.log(string.format("[Z] ak_diag tgt=%d eff=%.0f dmg=%d steps=%d need_z=%s z_rdy=%s scanned=%d",
+				H.idx(diag_h), diag_hp, diag_p.amount, #diag_p.steps, tostring(diag_p.needs_zealot), tostring(z_rdy), #(S.z.creeps or {})))
+		end
 	end
 	z.preview = nil
 	if not tgt or not H.attackable(tgt) then z.armed, z.automatic = nil, nil; return end
 	local eff_hp = Entity.GetHealth(tgt) - Z.pending_dmg(tgt, now)
 	if eff_hp <= 0 then z.armed, z.automatic = nil, nil; return end
 	Z.scan(me, S.team, pid, tgt)
-	z.preview = Z.plan(me, tgt, false)
+	z.preview = Z.plan(me, tgt, false, nil, true)
 	if z.automatic and z.preview.amount < eff_hp then z.armed, z.automatic = nil, nil; return end
-	if z.armed and z.preview.amount >= eff_hp and #z.preview.steps > 0 then
+	if z.armed and z.preview.amount >= eff_hp and (#z.preview.steps > 0 or z.preview.needs_zealot) then
 		local ch = z.preview
-		ch.states, ch.sent, ch.retries, ch.flight, ch.used, ch.anointed = {}, {}, {}, {}, {}, {}
+		ch.states, ch.sent, ch.first_sent, ch.retries, ch.flight, ch.used, ch.anointed = {}, {}, {}, {}, {}, {}, {}
 		for i = 1, #ch.steps do
 			ch.states[i] = "ready"
 			ch.retries[i] = 0
 			ch.used[H.idx(ch.steps[i])] = true
 		end
 		ch.started_at = now
-		ch.deadline = now + 2.5
+		ch.deadline = now + 3.0
 		z.chain, z.preview, z.armed = ch, nil, nil
-		H.log(string.format("[Z] start tgt=%d hp=%d eff_hp=%.0f dmg=%d steps=%d pending=%.0f",
-			H.idx(tgt), Entity.GetHealth(tgt), eff_hp, ch.amount, #ch.steps, Z.pending_dmg(tgt, now)))
+		H.log(string.format("[Z] start tgt=%d hp=%d eff_hp=%.0f dmg=%d steps=%d need_z=%s pending=%.0f",
+			H.idx(tgt), Entity.GetHealth(tgt), eff_hp, ch.amount, #ch.steps, tostring(ch.needs_zealot), Z.pending_dmg(tgt, now)))
 		Z.advance(now)
 	end
 end
