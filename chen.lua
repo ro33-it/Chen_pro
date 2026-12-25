@@ -1,4 +1,4 @@
--- Chen Pro v1.5.63 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.64 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.63 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.64 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -345,7 +345,7 @@ local localization = qLocalization.new({
 		chn_kiting = "Kite while attack on CD",
 		chn_kiting_tip = "Step away from melee threats between attacks.",
 		chn_unit_control = "Units in Combo",
-		chn_unit_control_tip = "Command illusions (Manta / Illusion / Prism)\nand summons (Book of the Dead / neutrals) in\ncombo.",
+		chn_unit_control_tip = "Command illusions (Manta / Illusion / Prism)\nand non-persuaded summons (Book of the Dead)\nin combo; persuaded creeps stay on Controller.",
 		chn_unit_types = "Controlled Unit Types",
 		chn_unit_attack = "Attack Combo Target",
 
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.63",
+		chn_upd_status_lbl = "v1.5.64",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -648,7 +648,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.63 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.64 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -701,7 +701,7 @@ local localization = qLocalization.new({
 		chn_kiting = "Кайтить в откате атаки",
 		chn_kiting_tip = "Отходить от врага между тычками.",
 		chn_unit_control = "Юниты в комбо",
-		chn_unit_control_tip = "Управлять иллюзиями (Manta / Illusion / Prism)\nи призывом (Book of the Dead / крипы) во\nвремя комбо.",
+		chn_unit_control_tip = "Управлять иллюзиями (Manta / Illusion / Prism)\nи сторонним призывом (Book of the Dead) в\nкомбо; прирученными крипами рулит Контроллер.",
 		chn_unit_types = "Типы юнитов",
 		chn_unit_attack = "Атаковать цель комбо",
 
@@ -758,7 +758,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.63",
+		chn_upd_status_lbl = "v1.5.64",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -994,7 +994,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.63",
+	VERSION = "v1.5.64",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1013,15 +1013,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлено автообновление (ошибка 403 rate-limit api.github.com и рассинхрон кэша CDN на ветке main): точный SHA коммита теперь берётся из commits/main.atom (без лимитов API), с фоллбеком на api.github.com и main",
-			"Добавлены заголовки Cache-Control: no-cache / Pragma: no-cache и принудительное обновление SHA перед установкой",
+			"Разделены «Контроль юнитов» и «Контроллер крипов»: H.control_combo_units() теперь полностью пропускает прирученных крипов (S.units_map) и кастующих юнитов — без двойных ATTACK_TARGET и конфликта на 1-м тике бодиблока",
 		},
 		en = {
-			"Fixed auto-updater failing when api.github.com returned 403 (rate limit) and main CDN cache served stale chen.lua: resolves immutable commit SHA via commits/main.atom first, falling back to api.github.com then main",
-			"Added Cache-Control: no-cache / Pragma: no-cache headers and fresh SHA lookup on install",
+			"Cleanly separated Unit Control from Creep Controller: H.control_combo_units() now skips all persuaded creeps (S.units_map) and casting units — eliminating duplicate ATTACK_TARGET orders and first-tick bodyblock interference",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.64",
+			ru = {
+				"«Контроль юнитов» отделён от прирученных крипов (S.units_map) и кастов",
+			},
+			en = {
+				"Unit Control skips persuaded creeps (S.units_map) and casting units",
+			},
+		},
 		{
 			ver = "v1.5.63",
 			ru = {
@@ -8500,9 +8507,10 @@ function H.control_combo_units(me, target, now)
 			if (not owner) and Entity.RecursiveGetOwner then owner = Entity.RecursiveGetOwner(u) end
 			if owner and (H.same(owner, me) or H.same(owner, pl)) then
 				local uid = H.idx(u)
-				local um = (uid >= 0 and (S.unit_mode[uid] or S.mode)) or nil
-				local skip_role = (um == "push" or um == "push_max" or um == "stack" or um == "farm")
+				-- Persuaded Chen creeps belong strictly to Creep Controller (g_uc); Unit Control owns illusions & other summons only
+				local skip_role = (uid >= 0 and S.units_map and S.units_map[uid])
 					or (S.busy and S.busy[uid])
+					or (uid >= 0 and H.unit_casting(u, uid, now))
 					or (S.bb_sent and S.bb_sent[uid] and (now - (S.bb_sent[uid].t or 0)) < 0.5)
 				if not skip_role then
 					local is_illu = (NPC.IsIllusion and NPC.IsIllusion(u)) == true

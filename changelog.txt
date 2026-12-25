@@ -1,3 +1,9 @@
+[v1.5.64]
+ru:
+- Разделены «Контроль юнитов» и «Контроллер крипов»: H.control_combo_units() теперь полностью пропускает прирученных крипов (S.units_map) и кастующих юнитов — без двойных ATTACK_TARGET и конфликта на 1-м тике бодиблока
+en:
+- Cleanly separated Unit Control from Creep Controller: H.control_combo_units() now skips all persuaded creeps (S.units_map) and casting units — eliminating duplicate ATTACK_TARGET orders and first-tick bodyblock interference
+
 [v1.5.63]
 ru:
 - Исправлено автообновление (ошибка 403 rate-limit api.github.com и рассинхрон кэша CDN на ветке main): точный SHA коммита теперь берётся из commits/main.atom (без лимитов API), с фоллбеком на api.github.com и main
