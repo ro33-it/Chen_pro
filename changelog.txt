@@ -1,3 +1,9 @@
+[v1.5.97]
+ru:
+- Исправлено сопровождение пачки в «Пуш» и «Макс»: ветка is_base_push в v1.5.94 перехватывала выполнение до wave.escort и гнала крипов одних прямо в (7150,6600) (debug.log:247558). Теперь при наличии пачки вне радиуса T3/T4/Трона крипы снова идут вместе с волной (стабильный тег pwv .. lk без HOLD_POSITION), а у T3/T4/Трона или без волны плавно пушат в сторону вражеского фонтана
+en:
+- Fixed wave escort in Push and Max: in v1.5.94 the is_base_push branch bypassed wave.escort and sent creeps solo toward (7150,6600) (debug.log:247558). Creeps now walk with the allied wave whenever it exists outside T3/T4/Ancient range (stable pwv .. lk tag without HOLD_POSITION), and push continuously toward the enemy fountain at T3/T4/Ancient or when no wave is present
+
 [v1.5.96]
 ru:
 - Метка «Показывать урон цепочки» (ui.z_show) теперь учитывает юнита, которого можно призвать готовым спеллом Zealot (chen_zealot: health_min из VPK 400 + 50/ур + талант 1300, bonus_hp и damage_bonus; при проверке УБЬЁТ учитывается дистанция 500u от Чена)

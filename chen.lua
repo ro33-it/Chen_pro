@@ -1,4 +1,4 @@
--- Chen Pro v1.5.96 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.97 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.96 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.97 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.96",
+		chn_upd_status_lbl = "v1.5.97",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.96 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.97 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.96",
+		chn_upd_status_lbl = "v1.5.97",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.96",
+	VERSION = "v1.5.97",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,15 +1046,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Метка «Показывать урон цепочки» (ui.z_show) теперь учитывает юнита, которого можно призвать готовым спеллом Zealot (chen_zealot: health_min из VPK 400 + 50/ур + талант 1300, bonus_hp и damage_bonus; при проверке УБЬЁТ учитывается дистанция 500u от Чена)",
-			"Опциональный 5-й параметр include_zealot в Z.plan() включён только для расчёта метки урона — авто-киллстил и кнопка слива крипов не изменены",
+			"Исправлено сопровождение пачки в «Пуш» и «Макс»: ветка is_base_push в v1.5.94 перехватывала выполнение до wave.escort и гнала крипов одних прямо в (7150,6600) (debug.log:247558). Теперь при наличии пачки вне радиуса T3/T4/Трона крипы снова идут вместе с волной (стабильный тег pwv .. lk без HOLD_POSITION), а у T3/T4/Трона или без волны плавно пушат в сторону вражеского фонтана",
 		},
 		en = {
-			"Chain damage label (ui.z_show) now includes the unit that can be summoned by a ready Zealot spell (chen_zealot: VPK health_min 400 + 50/lvl + 1300 talent, bonus_hp, and damage_bonus; KILL check verifies 500u range from Chen)",
-			"Optional 5th parameter include_zealot in Z.plan() is enabled strictly for the damage preview label without changing auto-killsteal or the manual sacrifice hotkey",
+			"Fixed wave escort in Push and Max: in v1.5.94 the is_base_push branch bypassed wave.escort and sent creeps solo toward (7150,6600) (debug.log:247558). Creeps now walk with the allied wave whenever it exists outside T3/T4/Ancient range (stable pwv .. lk tag without HOLD_POSITION), and push continuously toward the enemy fountain at T3/T4/Ancient or when no wave is present",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.97",
+			ru = {
+				"Пуш и Макс: возвращено движение с пачкой крипов + непрерывный пуш на T3/T4/Троне",
+			},
+			en = {
+				"Push & Max: restored allied wave escort + continuous push at T3/T4/Ancient",
+			},
+		},
 		{
 			ver = "v1.5.96",
 			ru = {
@@ -5176,8 +5183,8 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 					local bid = H.idx(best)
 					claims[bid] = (claims[bid] or 0) + u_dmg
 					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. bid, 1.0, best, force_cmd)
-				elseif is_base_push then
-					-- Push continuously toward T3/T4/Ancient -> enemy fountain (no HOLD_POSITION stall)
+				elseif is_base_push and ((tw_alive and d_tw <= r + 140) or ((not tw_alive) and H.dist2d(up, en_f) <= 2400) or (not wave or not wave.escort)) then
+					-- At T3/T4/Ancient (or no wave): push continuously toward goal / enemy fountain (no HOLD_POSITION stall)
 					if tw_alive and d_tw <= r then
 						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 1.5, g_unit, force_cmd)
 					else
