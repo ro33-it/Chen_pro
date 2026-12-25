@@ -1,4 +1,4 @@
--- Chen Pro v1.5.93 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.94 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.93 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.94 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.93",
+		chn_upd_status_lbl = "v1.5.94",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.93 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.94 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.93",
+		chn_upd_status_lbl = "v1.5.94",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.93",
+	VERSION = "v1.5.94",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,15 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Устранён вечный бег туда-сюда между углами спавн-бокса в автостакере (в debug.log было 13 циклов подряд (3595.7,-4602.8) <-> (3595.7,-5582.9) каждые 2.5с вокруг кемпа #3): в avoidCampDetour() добавлен счётчик обходов s.detour_skip[blk.key] (после 2 обходов одного бокса крип идёт напрямую к цели), сброс достигнутого угла и отсев углов, уводящих дальше от цели",
-			"Убрана микро-дёрганье на подходе к стаку (в debug.log (-4218,952) -> (-4201,899) -> (-4122,918) каждые 0.47с): в move() для фазы pre-pull (до :50) увеличен порог сдвига до 120u и пауза до 0.90с без влияния на тайминг пулла и stkdrag",
+			"Исправлен режим «Пуш» и «Макс пуш» на T3/T4/Троне (в debug.log крипы спамили HOLD_POSITION на (4225,5731) и отбегали назад): на башнях tower3/tower4/fort и при отсутствии живой вышки (is_base_push) крипы больше не жмут pback/pwait/phold/pwhold, а стабильно пушат с ATTACK_MOVE в сторону вражеского фонтана (en_f) и бьют ближайшую цель/вышку",
+			"Убрано спам-переключение тега H.cell() в pwv (заменено на стабильный тег pwv .. lk), чтобы крипы ровно шли за волной без дёрганья каждые 0.5с; логика безопасности на T1/T2 сохранена",
 		},
 		en = {
-			"Fixed infinite camp-box corner ping-pong in Auto-Stacker (debug.log showed 13 consecutive cycles (3595.7,-4602.8) <-> (3595.7,-5582.9) every 2.5s around camp #3): added s.detour_skip[blk.key] anti-loop counter in avoidCampDetour() (bypasses the box directly after 2 detours), cleared reached corners immediately, and rejected corners farther from the target",
-			"Reduced pre-pull staging micro-jitter (debug.log showed (-4218,952) -> (-4201,899) -> (-4122,918) every 0.47s): widened move() deadzone to 120u / 0.90s strictly before :50 without affecting pull timing or stkdrag",
+			"Fixed Push and Max Push stalling at T3/T4/Ancient (debug.log showed HOLD_POSITION spam at (4225,5731) and backward retreats): on tower3/tower4/fort or when no tower remains (is_base_push), creeps no longer issue pback/pwait/phold/pwhold and continuously ATTACK_MOVE toward the enemy fountain (en_f)",
+			"Removed H.cell() tag churn on pwv (now uses stable tag pwv .. lk) to stop 0.5s wave-escort stutter while keeping T1/T2 tower-tank safety intact",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.94",
+			ru = {
+				"Пуш и Макс: непрерывный пуш к вражескому фонтану на T3/T4/Троне без HOLD_POSITION на месте",
+			},
+			en = {
+				"Push & Max: continuous push toward enemy fountain at T3/T4/Ancient without stalling",
+			},
+		},
 		{
 			ver = "v1.5.93",
 			ru = {
@@ -5094,10 +5103,15 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
 			if not g_pos then g_pos = en_f end
 			local tw_alive = (g_unit and H.alive_npc(g_unit))
-			local tw_safe = (not tw_alive) or H.tower_tanked(me, g_unit)
+			local g_name = tw_alive and (NPC.GetUnitName(g_unit) or "") or ""
+			local is_base_push = (not tw_alive)
+				or (g_name:find("tower3", 1, true) ~= nil)
+				or (g_name:find("tower4", 1, true) ~= nil)
+				or (g_name:find("fort", 1, true) ~= nil)
+			local tw_safe = (not tw_alive) or is_base_push or H.tower_tanked(me, g_unit)
 			local d_tw = H.dist2d(up, g_pos)
-			-- If already inside an untanked enemy tower range, IMMEDIATELY step back outside!
-			if tw_alive and (not tw_safe) and d_tw <= 780 then
+			-- If already inside an untanked T1/T2 enemy tower range, IMMEDIATELY step back outside!
+			if (not is_base_push) and tw_alive and (not tw_safe) and d_tw <= 780 then
 				local wait_pt = H.extend2d(g_pos, own_f, 940)
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wait_pt, "pback" .. H.cell(wait_pt), 0.9, nil, true)
 			else
@@ -5112,9 +5126,9 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 						if sp > 0 or not is_ward then
 							local np = Entity.GetAbsOrigin(n)
 							local d = H.dist2d(up, np)
-							local in_danger_tw = tw_alive and (not tw_safe) and (H.dist2d(np, g_pos) <= 780)
-							-- NEVER dive under an untanked enemy tower for any target!
-							if (not in_danger_tw) and (near_wave or sp > 0 or d <= 520) then
+							local in_danger_tw = (not is_base_push) and tw_alive and (not tw_safe) and (H.dist2d(np, g_pos) <= 780)
+							-- Push toward enemy fountain at T3/T4/Ancient; keep T1/T2 untanked safety intact
+							if (not in_danger_tw) and (is_base_push or near_wave or sp > 0 or d <= 520) then
 								local nid = H.idx(n)
 								local hp = Entity.GetHealth(n)
 								local rem = hp - (claims[nid] or 0)
@@ -5143,12 +5157,22 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 					local bid = H.idx(best)
 					claims[bid] = (claims[bid] or 0) + u_dmg
 					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. bid, 1.0, best, force_cmd)
+				elseif is_base_push then
+					-- Push continuously toward T3/T4/Ancient -> enemy fountain (no HOLD_POSITION stall)
+					if tw_alive and d_tw <= r then
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 1.5, g_unit, force_cmd)
+					else
+						local push_goal = tw_alive and g_pos or en_f
+						if H.dist2d(up, push_goal) > 250 then
+							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, push_goal, "ppush" .. lk, 1.4, nil, force_cmd)
+						end
+					end
 				elseif tw_alive and d_tw <= r + 140 then
 					if tw_safe then
 						if d_tw <= r then
 							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, "ptw", 1.8, g_unit, force_cmd)
 						else
-							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. H.cell(g_pos), 1.4, nil, force_cmd)
+							H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos, "pm" .. lk, 1.4, nil, force_cmd)
 						end
 					else
 						local wait_pt = H.extend2d(g_pos, own_f, 940)
@@ -5162,11 +5186,11 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 					local d_w = H.dist2d(up, wave.escort)
 					if d_w > 340 then
 						local kind = (d_w <= 950 and near_wave and tw_safe) and ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE or ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION
-						H.order_one(u, kind, wave.escort, "pwv" .. lk .. H.cell(wave.escort), 1.0, nil, force_cmd)
+						H.order_one(u, kind, wave.escort, "pwv" .. lk, 1.1, nil, force_cmd)
 					elseif d_w > 140 then
-						H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wave.escort, "pwv" .. lk .. H.cell(wave.escort), 0.9, nil, force_cmd)
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wave.escort, "pwv" .. lk, 1.1, nil, force_cmd)
 					else
-						H.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, wave.escort, "pwhold" .. lk, 1.2, nil, false)
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, g_pos or en_f, "ppush" .. lk, 1.4, nil, false)
 					end
 				else
 					local _, own_tw_pos = H.own_outer_tower(me, lk)

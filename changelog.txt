@@ -1,3 +1,11 @@
+[v1.5.94]
+ru:
+- Исправлен режим «Пуш» и «Макс пуш» на T3/T4/Троне (в debug.log крипы спамили HOLD_POSITION на (4225,5731) и отбегали назад): на башнях tower3/tower4/fort и при отсутствии живой вышки (is_base_push) крипы больше не жмут pback/pwait/phold/pwhold, а стабильно пушат с ATTACK_MOVE в сторону вражеского фонтана (en_f) и бьют ближайшую цель/вышку
+- Убрано спам-переключение тега H.cell() в pwv (заменено на стабильный тег pwv .. lk), чтобы крипы ровно шли за волной без дёрганья каждые 0.5с; логика безопасности на T1/T2 сохранена
+en:
+- Fixed Push and Max Push stalling at T3/T4/Ancient (debug.log showed HOLD_POSITION spam at (4225,5731) and backward retreats): on tower3/tower4/fort or when no tower remains (is_base_push), creeps no longer issue pback/pwait/phold/pwhold and continuously ATTACK_MOVE toward the enemy fountain (en_f)
+- Removed H.cell() tag churn on pwv (now uses stable tag pwv .. lk) to stop 0.5s wave-escort stutter while keeping T1/T2 tower-tank safety intact
+
 [v1.5.93]
 ru:
 - Устранён вечный бег туда-сюда между углами спавн-бокса в автостакере (в debug.log было 13 циклов подряд (3595.7,-4602.8) <-> (3595.7,-5582.9) каждые 2.5с вокруг кемпа #3): в avoidCampDetour() добавлен счётчик обходов s.detour_skip[blk.key] (после 2 обходов одного бокса крип идёт напрямую к цели), сброс достигнутого угла и отсев углов, уводящих дальше от цели
