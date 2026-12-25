@@ -1,4 +1,4 @@
--- Chen Pro v1.5.99 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.6.0 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.99 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.6.0 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.99",
+		chn_upd_status_lbl = "v1.6.0",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.99 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.6.0 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.99",
+		chn_upd_status_lbl = "v1.6.0",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.99",
+	VERSION = "v1.6.0",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,13 +1046,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Исправлен отказ атаковать Трон и T4 в «Пуш» и «Макс» (в debug.log:261205–261661 крипы на базе Dire (5710,4210) спамили MOVE_TO_POSITION и ATTACK_MOVE к мид-вышке (832,848)): внутри H.push_units() добавлен поиск ближайшего уязвимого вражеского fort (до 1800u) или tower4 (до 1400u), который переопределяет цель и сразу бьёт Трон/T4 (приоритет выше обычных крипов)",
+			"Устранён флуд ордеров в H.control_combo_units() (в debug.log вызывал очередь [ProcessOrders: 92–93] и задержку 4.03с, до 52 орд./с и 11 ордеров за один кадр): добавлены проверка H.can_order() с бюджетом S.budget и Humanizer, пропуск юнитов уже атакующих цель (NPC.GetAttackTarget), кэш S.combo_unit_sent (кулдаун 1.2с на ту же цель, мгновенное переключение при смене), глобальный интервал 0.45с (0.20с при смене цели) и лимит 3 ордера за тик",
 		},
 		en = {
-			"Fixed creeps refusing to hit the Ancient and T4s in Push and Max (debug.log:261205-261661 showed creeps inside Dire base at (5710,4210) spamming MOVE_TO_POSITION and ATTACK_MOVE toward mid tower (832,848)): H.push_units() now detects any vulnerable enemy fort (<=1800u) or tower4 (<=1400u) nearby, overrides the lane goal, and attacks the Ancient/T4 immediately",
+			"Fixed order flooding in H.control_combo_units() (caused [ProcessOrders: 92-93] queue depth, 4.03s max delay, 52 orders/s peak, and 11 orders in a single frame in debug.log): added H.can_order() with S.budget and Humanizer gate, NPC.GetAttackTarget skip for units already attacking target, per-unit S.combo_unit_sent cooldown (1.2s same target, instant switch on new target), 0.45s/0.20s global gate, and a 3-orders-per-tick cap",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.6.0",
+			ru = {
+				"Убран лаг очереди ордеров в H.control_combo_units() (лимит 3/тик, H.can_order/S.budget, пропуск уже атакующих)",
+			},
+			en = {
+				"Fixed ProcessOrders lag spike in H.control_combo_units() (3/tick cap, H.can_order/S.budget, skip already attacking)",
+			},
+		},
 		{
 			ver = "v1.5.99",
 			ru = {
@@ -2688,6 +2697,9 @@ local S = {
 	last_atk_target = nil,
 	last_move_at = 0,
 	last_move_pos = nil,
+	last_unit_order_at = 0,
+	combo_unit_sent = {},
+	combo_last_tid = nil,
 	pers_cd = {},
 	hog_alert = nil,
 	active_target = nil,
@@ -9999,7 +10011,13 @@ end
 function H.control_combo_units(me, target, now)
 	if not (ui.unit_control and ui.unit_control:Get()) or not (ui.unit_attack and ui.unit_attack:Get()) then return end
 	if not H.attackable(target) or Entity.IsSameTeam(target, me) then return end
-	if (now - (S.last_unit_order_at or 0)) < 0.30 then return end
+	local target_id = H.idx(target)
+	local same_global = (S.combo_last_tid ~= nil and S.combo_last_tid == target_id)
+	local min_global = same_global and 0.45 or 0.20
+	if (now - (S.last_unit_order_at or 0)) < min_global then return end
+	H.refill_budget(now)
+	H.update_gate()
+	if not H.can_order() then return end
 	local pl = Players.GetLocal()
 	local tp = Entity.GetAbsOrigin(target)
 	if not pl or not tp then return end
@@ -10007,9 +10025,16 @@ function H.control_combo_units(me, target, now)
 	if allow_illus and H.illu_ctrl_active() then allow_illus = false end
 	local allow_summons = (not ui.unit_types) or ui.unit_types:Get("Summons")
 	if not allow_illus and not allow_summons then return end
+	if not S.combo_unit_sent then S.combo_unit_sent = {} end
+	if S.combo_last_tid ~= target_id then
+		S.combo_unit_sent = {}
+		S.combo_last_tid = target_id
+	end
 	local my_team = Entity.GetTeamNum(me)
-	local ordered = false
+	local sent_n = 0
+	local max_per_tick = 3
 	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if sent_n >= max_per_tick or not H.can_order() then break end
 		if u and not H.same(u, me) and H.alive_npc(u) and not Entity.IsDormant(u)
 			and Entity.GetTeamNum(u) == my_team
 			and not (NPC.IsStructure and NPC.IsStructure(u))
@@ -10027,15 +10052,25 @@ function H.control_combo_units(me, target, now)
 					local is_illu = (NPC.IsIllusion and NPC.IsIllusion(u)) == true
 					local is_summon = (not is_illu) and not (Entity.IsHero and Entity.IsHero(u))
 					if (is_illu and allow_illus) or (is_summon and allow_summons) then
-						Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil,
-							ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
-						ordered = true
+						local cur_atk = NPC.GetAttackTarget and NPC.GetAttackTarget(u) or nil
+						if cur_atk and H.same(cur_atk, target) then
+							if uid >= 0 then S.combo_unit_sent[uid] = { tid = target_id, t = now } end
+						else
+							local prev = (uid >= 0) and S.combo_unit_sent[uid] or nil
+							if not (prev and prev.tid == target_id and (now - (prev.t or 0)) < 1.2) then
+								S.budget = math.max(0, (S.budget or 0) - 1)
+								Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil,
+									ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
+								if uid >= 0 then S.combo_unit_sent[uid] = { tid = target_id, t = now } end
+								sent_n = sent_n + 1
+							end
+						end
 					end
 				end
 			end
 		end
 	end
-	if ordered then S.last_unit_order_at = now end
+	S.last_unit_order_at = now
 end
 
 function H.run_combo(me, t, now, harass)
@@ -13202,6 +13237,7 @@ function script.OnGameEnd()
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
 	S.last_unit_order_at = 0
+	S.combo_unit_sent, S.combo_last_tid = {}, nil
 	S.force_mode_tick = false
 	S.pending_vec, S.hog_alert, S.projs = nil, nil, {}
 	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, burst_was = false, scan_at = 0, markers = {}, marker_t = 0, in_flight = {} }

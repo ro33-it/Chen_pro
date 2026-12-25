@@ -1,3 +1,9 @@
+[v1.6.0]
+ru:
+- Устранён флуд ордеров в H.control_combo_units() (в debug.log вызывал очередь [ProcessOrders: 92–93] и задержку 4.03с, до 52 орд./с и 11 ордеров за один кадр): добавлены проверка H.can_order() с бюджетом S.budget и Humanizer, пропуск юнитов уже атакующих цель (NPC.GetAttackTarget), кэш S.combo_unit_sent (кулдаун 1.2с на ту же цель, мгновенное переключение при смене), глобальный интервал 0.45с (0.20с при смене цели) и лимит 3 ордера за тик
+en:
+- Fixed order flooding in H.control_combo_units() (caused [ProcessOrders: 92-93] queue depth, 4.03s max delay, 52 orders/s peak, and 11 orders in a single frame in debug.log): added H.can_order() with S.budget and Humanizer gate, NPC.GetAttackTarget skip for units already attacking target, per-unit S.combo_unit_sent cooldown (1.2s same target, instant switch on new target), 0.45s/0.20s global gate, and a 3-orders-per-tick cap
+
 [v1.5.99]
 ru:
 - Исправлен отказ атаковать Трон и T4 в «Пуш» и «Макс» (в debug.log:261205–261661 крипы на базе Dire (5710,4210) спамили MOVE_TO_POSITION и ATTACK_MOVE к мид-вышке (832,848)): внутри H.push_units() добавлен поиск ближайшего уязвимого вражеского fort (до 1800u) или tower4 (до 1400u), который переопределяет цель и сразу бьёт Трон/T4 (приоритет выше обычных крипов)
