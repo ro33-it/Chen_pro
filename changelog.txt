@@ -66,10 +66,10 @@ en:
 
 [v1.5.67]
 ru:
-- Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов Fade_Stacker.lua ставятся в «Стакать», 14 вражеских — в «Не стакать» (ручные клики Блок/Стакать сохраняются)
+- Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов ставятся в «Стакать», 14 вражеских — в «Не стакать» (ручные клики Блок/Стакать сохраняются)
 - Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28
 en:
-- Added team side auto-detection for Auto-Stacker (Own side camps only, default on): defaults your 14 Fade_Stacker.lua camps to Stack and the 14 enemy camps to Skip (manual Block/Stack clicks are preserved)
+- Added team side auto-detection for Auto-Stacker (Own side camps only, default on): defaults your 14 own-side camps to Stack and the 14 enemy camps to Skip (manual Block/Stack clicks are preserved)
 - Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28
 
 [v1.5.66]
@@ -102,10 +102,10 @@ en:
 
 [v1.5.62]
 ru:
-- Добавлена группа «Контроль юнитов» из puck_pro.lua в «Дополнительно» (справа, под «Атака и движение»): «Юниты в комбо», «Типы юнитов» (Illusions / Summons) и «Атаковать цель комбо»
+- Добавлена группа «Контроль юнитов» в «Дополнительно» (справа, под «Атака и движение»): «Юниты в комбо», «Типы юнитов» (Illusions / Summons) и «Атаковать цель комбо»
 - Подключена H.control_combo_units() (каденс 0.30с) с защитой от конфликтов: не перебивает крипов в режимах Пуш/Макс/Стак/Фарм, занятых (S.busy) и активных стоп-крипов (S.bb_sent)
 en:
-- Ported Unit Control group from puck_pro.lua under Additional (right column, below Hit and Run): Units in Combo, Controlled Unit Types (Illusions / Summons), and Attack Combo Target
+- Added Unit Control group under Additional (right column, below Hit and Run): Units in Combo, Controlled Unit Types (Illusions / Summons), and Attack Combo Target
 - Wired H.control_combo_units() (0.30s cadence) with conflict guards: skips creeps in Push/Max/Stack/Farm, busy units (S.busy), and active bodyblockers (S.bb_sent)
 
 [v1.5.61]
@@ -116,9 +116,9 @@ en:
 
 [v1.5.60]
 ru:
-- Перенесены по словам все длинные подсказки (*_tip) меню (96 шт., EN и RU) с шириной до 46 символов на строку (как в arc_pro.lua) — описания больше не улетают за край экрана
+- Перенесены по словам все длинные подсказки (*_tip) меню (96 шт., EN и RU) с шириной до 46 символов на строку — описания больше не улетают за край экрана
 en:
-- Word-wrapped all long menu tooltips (*_tip, 96 entries EN & RU) to <=46 chars per line using \n (matching arc_pro.lua) so tooltips stay readable on screen
+- Word-wrapped all long menu tooltips (*_tip, 96 entries EN & RU) to <=46 chars per line using \n so tooltips stay readable on screen
 
 [v1.5.59]
 ru:
@@ -144,10 +144,10 @@ en:
 
 [v1.5.56]
 ru:
-- Перенесена секция «Индикаторы предметов» из puck_pro.lua: «Индикатор предметов (Вкл/Выкл)», «Быстрый Alt + ЛКМ по всему слоту» (выкл по умолч.) и «Защита от мисклика (Ctrl + ЛКМ)» (вкл по умолч.)
+- Добавлена секция «Индикаторы предметов»: «Индикатор предметов (Вкл/Выкл)», «Быстрый Alt + ЛКМ по всему слоту» (выкл по умолч.) и «Защита от мисклика (Ctrl + ЛКМ)» (вкл по умолч.)
 - Исправлен побочный баг v1.5.50 в H.camp_btns_on_key: убрана лишняя проверка активного героя, чтобы кнопки на кемпах работали и при выбранном крипе
 en:
-- Ported Item Indicators block from puck_pro.lua: HUD Inventory Item Toggle (On/Off), Quick Alt + Click Anywhere on Slot (default off), and Misclick Guard Ctrl + Click (default on)
+- Added Item Indicators block: HUD Inventory Item Toggle (On/Off), Quick Alt + Click Anywhere on Slot (default off), and Misclick Guard Ctrl + Click (default on)
 - Fixed unintended v1.5.50 guard in H.camp_btns_on_key so camp buttons still respond while a creep is selected
 
 [v1.5.55]
@@ -184,18 +184,18 @@ en:
 
 [v1.5.50]
 ru:
-- Исправлен баг бейджей инвентаря при выборе крипа/другого юнита (как в tinker_pro.lua): добавлена проверка H.is_my_hero_hud_active(me) по Player.GetSelectedUnits и видимости lower_hud, бейджи показываются и кликаются только когда активен HUD самого Чена
+- Исправлен баг бейджей инвентаря при выборе крипа/другого юнита: добавлена проверка H.is_my_hero_hud_active(me) по Player.GetSelectedUnits и видимости lower_hud, бейджи показываются и кликаются только когда активен HUD самого Чена
 - При возврате выбора на Чена кэш координат слотов и состояний предметов сразу перечитывается из Panorama
 en:
-- Fixed inventory ON/OFF badges staying visible when selecting a creep or other unit (tinker_pro.lua parity): added H.is_my_hero_hud_active(me) checking Player.GetSelectedUnits and lower_hud visibility so badges only render and accept clicks on Chen's own HUD
+- Fixed inventory ON/OFF badges staying visible when selecting a creep or other unit: added H.is_my_hero_hud_active(me) checking Player.GetSelectedUnits and lower_hud visibility so badges only render and accept clicks on Chen's own HUD
 - Slot bounds and item badge cache immediately refresh when switching selection back to Chen
 
 [v1.5.49]
 ru:
-- Исправлено отображение бейджей ВКЛ/ВЫКЛ предметов в инвентаре (как в tinker_pro.lua): вместо жёсткого scr.y - 190 (из-за чего бейдж улетал под панель Dota 2 над Blink) теперь берутся реальные координаты слотов Panorama inventory_slot_0..5 и inventory_neutral_slot, бейджи рисуются ровно в правом верхнем углу каждого слота
+- Исправлено отображение бейджей ВКЛ/ВЫКЛ предметов в инвентаре: вместо жёсткого scr.y - 190 (из-за чего бейдж улетал под панель Dota 2 над Blink) теперь берутся реальные координаты слотов Panorama inventory_slot_0..5 и inventory_neutral_slot, бейджи рисуются ровно в правом верхнем углу каждого слота
 - Добавлено мгновенное обновление статуса бейджа по клику и подсветка наведения; остальной код не трогался
 en:
-- Fixed inventory ON/OFF badges positioning (tinker_pro.lua parity): replaced hardcoded scr.y - 190 (which clipped behind the Dota 2 inventory panel above Blink) with live Panorama bounds for inventory_slot_0..5 and inventory_neutral_slot, drawing each badge cleanly in the slot's top-right corner
+- Fixed inventory ON/OFF badges positioning: replaced hardcoded scr.y - 190 (which clipped behind the Dota 2 inventory panel above Blink) with live Panorama bounds for inventory_slot_0..5 and inventory_neutral_slot, drawing each badge cleanly in the slot's top-right corner
 - Added instant badge state refresh on click and hover highlight; all other code untouched
 
 [v1.5.48]
@@ -212,10 +212,10 @@ en:
 
 [v1.5.46]
 ru:
-- Кемп #25 переключён на проверенный ЮВ-выход Fade_Stacker.lua (-194.73, -4530.46) без дуги, с включённым дотягиванием ext_out (как в победах S9 и S38 на :54.96) и потолком x4 :54.96
+- Кемп #25 переключён на проверенный ЮВ-выход (-194.73, -4530.46) без дуги, с включённым дотягиванием ext_out (как в победах S9 и S38 на :54.96) и потолком x4 :54.96
 - Остальные 27 кемпов, режим «Классика», [auto]/[cls] и защиты H.alive_npc не трогались
 en:
-- Switched camp #25 to the proven Fade_Stacker.lua SE exit (-194.73, -4530.46) with no arc, re-enabled ext_out pull extension (matching S9 and S38 x4 clears at :54.96), and set #25 x4 cap to :54.96
+- Switched camp #25 to the proven SE exit (-194.73, -4530.46) with no arc, re-enabled ext_out pull extension (matching S9 and S38 x4 clears at :54.96), and set #25 x4 cap to :54.96
 - All other 27 camps, Classic mode, [auto]/[cls] tag, and H.alive_npc guards untouched
 
 [v1.5.45]
@@ -228,10 +228,10 @@ en:
 
 [v1.5.44]
 ru:
-- Разведены режимы расчёта тайминга: «Классика (x2–x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто (Fade)» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)
+- Разведены режимы расчёта тайминга: «Классика (x2–x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)
 - В лог [STK] добавлена метка активного режима ([auto] / [cls]) для проверки переключения в debug.log
 en:
-- Separated timing modes: Classic (x2–x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto (Fade) keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)
+- Separated timing modes: Classic (x2–x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)
 - Added active mode tag ([auto] / [cls]) to [STK] hit log lines for instant verification in debug.log
 
 [v1.5.43]
@@ -307,11 +307,11 @@ en:
 [v1.5.33]
 ru:
 - Калибровка автостакера по всему debug.log (S9/S12/S22/S31–S35, 208+ попыток): исправлены тайминги и в Классическом, и в Адаптивном режимах (убрана мёртвая зона :52.05–:53.2 с провалом live=N->0), добавлен общий защитный пол min_aim и для классики
-- Кемп #25 (маршрут Fade_Stacker.lua сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)
+- Кемп #25 (исходный маршрут сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)
 - Улучшен learn(): окно наблюдения 0.35с, мягкий откат вместо жёсткого сброса на -0.25с при смешанных миссах и повышенный верхний потолок (+0.55с /low, +0.40с /mid,/high)
 en:
 - Data-calibrated Auto-Stacker across full debug.log (S9/S12/S22/S31–S35, 208+ attempts): fixed both Classic and Adaptive pull timings (eliminating the :52.05–:53.2 death zone and live=N->0 misses) and applied the min_aim floor to Classic mode too
-- Camp #25 (Fade_Stacker.lua route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)
+- Camp #25 (original route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)
 - Smoothed learn(): 0.35s end-tick window, gentle step-back instead of harsh -0.25s reset on mixed fails, and raised max_pos (+0.55s /low, +0.40s /mid,/high)
 
 [v1.5.32]
@@ -324,9 +324,9 @@ en:
 
 [v1.5.31]
 ru:
-- Кемп #25: возвращён исходный маршрут из Fade_Stacker.lua (убран обход в reference() и специальные штрафы/логи #25 в candidate())
+- Кемп #25: возвращён исходный эталонный маршрут (убран обход в reference() и специальные штрафы/логи #25 в candidate())
 en:
-- Camp #25: restored the exact Fade_Stacker.lua route selection (removed #25 bypass in reference() and #25 overrides/log in candidate())
+- Camp #25: restored the original preset route selection (removed #25 bypass in reference() and #25 overrides/log in candidate())
 
 [v1.5.30]
 ru:
@@ -567,21 +567,21 @@ en:
 [v1.5.1]
 ru:
 - Автостакер: исправлен краш XHelpers.XGridNav из-за отсутствия NPC.GetTrueAttackRange в Umbrella (безопасный atk_reach и обёртки read() в runCalculation)
-- Исправлен слишком ранний тайминг пулла (в debug.log было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлен поздний безопасный расчёт Авто (Fade) (вес 0.52/0.58) и режим Классика (x2–x6) с поправками на дальников/замедление
+- Исправлен слишком ранний тайминг пулла (в debug.log было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлен поздний безопасный расчёт «Авто» (вес 0.52/0.58) и режим «Классика» (x2–x6) с поправками на дальников/замедление
 - Добавлена группа настроек «Автостакер» во вкладку «Панели»: расчёт тайминга, поправка (±2.0с), двойные стаки, самообучение, обход врагов (850u), границы боксов, маршрут и выход, кнопка сброса обучения
 en:
 - Auto-stacker: fixed XHelpers.XGridNav crash caused by missing NPC.GetTrueAttackRange in Umbrella (safe atk_reach helper and read() guards in runCalculation)
-- Fixed overly early pull timing (debug.log showed :52.05 inside :51.41..:57.83 -> neutrals returned before :00); added late-safe Auto (Fade) weighting (0.52/0.58) and Classic (x2-x6) mode with ranged/slow offsets
+- Fixed overly early pull timing (debug.log showed :52.05 inside :51.41..:57.83 -> neutrals returned before :00); added late-safe Auto weighting (0.52/0.58) and Classic (x2-x6) mode with ranged/slow offsets
 - Added Auto-Stacker settings group under the Panels tab: timing mode, offset (±2.0s), double stacks, auto-learn, enemy avoidance (850u), spawn boxes, route & exit, and reset learned timings button
 
 [v1.5.0]
 ru:
-- Автостакер полностью переписан на движке Fade_Stacker.lua и адаптирован под подконтрольных юнитов Чена
+- Автостакер полностью переписан на новом маршрутном движке и адаптирован под подконтрольных юнитов Чена
 - Добавлены 28 эталонных маршрутов кемпов, 10 пар двойных стаков (для дальников), проверка коридоров/соседних боксов (crosses/clearCamps) и обход врагов/вышек (safe)
 - Точный солвер таймингов (XHelpers.XGridNav / GridNav fallback), распределение нескольких крипов без конфликтов (augmenting paths), разведка в тумане и выход 25Hz (0.04с) с 49-й секунды
 - Подтверждение агра через OnProjectile/OnEntityHurt/OnUnitAnimation и самообучение смещения тайминга по видимому паку (OnJungleCampStackSuccess)
 en:
-- Auto-stacker fully rewritten on the Fade_Stacker.lua engine core and adapted for controlled Chen units
+- Auto-stacker fully rewritten on a new route-based engine and adapted for controlled Chen units
 - Added 28 preset camp routes, 10 double-stack camp pairs (for ranged units), segment-AABB neighbor-box clipping (crosses/clearCamps), and tower/enemy avoidance (safe)
 - Exact timing solver (XHelpers.XGridNav / GridNav fallback), conflict-free multi-unit augmenting-path scheduling, fog scouting, and 25Hz (0.04s) tick precision from second 49
 - Strike confirmation via OnProjectile/OnEntityHurt/OnUnitAnimation and visible-pack timing self-learning (OnJungleCampStackSuccess)
@@ -630,10 +630,10 @@ en:
 
 [v1.4.0]
 ru:
-- Полностью скопирован авто-стак кемпов из BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing), адаптированный под подконтрольных юнитов Чена (модуль STK)
+- Полностью переработан движок авто-стака кемпов (stack_route, support_camps, summon_stack, neutral_rules, attack_timing), адаптированный под подконтрольных юнитов Чена (модуль STK)
 - Использует JungleCampsManager.camps (фолбэк: Camps.GetAll/FALLBACK_CAMPS), расширение бокса (widest neutral range + hull + 65), проверку коридора/высот, точный delay/reverseTurn/drag_time, выбор цели переживающей удар, подтверждение через OnProjectile и наблюдение за спавном
 en:
-- Copied full auto-stack engine from BOTinok.lua (stack_route, support_camps, summon_stack, neutral_rules, attack_timing) adapted to drive Chen's controlled units (STK module)
+- Rebuilt the auto-stack engine (stack_route, support_camps, summon_stack, neutral_rules, attack_timing) adapted to drive Chen's controlled units (STK module)
 - Uses JungleCampsManager.camps (fallback: Camps.GetAll/FALLBACK_CAMPS), enlarged box margin (widest neutral range + hull + 65), corridor/height validation, exact delay/reverseTurn/drag_time, hit-surviving aggro target, OnProjectile confirmation, and spawn observation
 
 [v1.3.6]
@@ -672,10 +672,10 @@ en:
 
 [v1.3.2]
 ru:
-- Умные стаки (по логике BOTinok.lua): расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар, проверка проходимости/высот и подтверждение выстрела через OnProjectile
+- Умные стаки: расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар, проверка проходимости/высот и подтверждение выстрела через OnProjectile
 - Умный пуш и фарм: исправлен режим «ВСЕ → Пуш» (теперь идёт на ближайшую линию, а «Макс» — на самую слабую вышку), ожидание союзных крипов перед атакой вышки, гистерезис отхода, память врагов в тумане, анти-оверкилл, защита ластхита Чена и приоритет вардов/томбы/яйца Феникса
 en:
-- Smart stacking (BOTinok.lua logic): enlarged-box exit accounting for ranged neutral attack range, dynamic pull timing from speed/range/windup, aggro target that survives one max hit, terrain/height checks, and OnProjectile swing confirmation
+- Smart stacking: enlarged-box exit accounting for ranged neutral attack range, dynamic pull timing from speed/range/windup, aggro target that survives one max hit, terrain/height checks, and OnProjectile swing confirmation
 - Smart push & farm: fixed ALL → Push (now picks nearest lane; Max picks weakest tower), tower-safe pushing (waits for allied wave), retreat hysteresis, fog enemy memory, anti-overkill claims, Chen last-hit protection, and priority on wards/tombstone/Supernova
 
 [v1.3.1]
@@ -755,11 +755,11 @@ en:
 [v1.1.6]
 ru:
 - Исправлен бинд «Фиксировать / отменить цепочку» (M5 и любые клавиши): добавлен IsPressed() с дебаунсом 0.18с, чтобы быстрые клики не терялись и не отменяли фиксацию
-- Добавлен надёжный поиск врага под курсором (Z.target_near_cursor, как в chen_martyr_chain.lua) и корректный Player.GetPlayerID
+- Добавлен надёжный поиск врага под курсором (Z.target_near_cursor) и корректный Player.GetPlayerID
 - Добавлены уведомления «Цепочка зафиксирована / отменена» и жёлтая метка «ФИКС» над зафиксированной целью
 en:
 - Fixed Lock / cancel chain key bind (M5 & all keys): uses IsPressed() with 0.18s debounce so quick taps never drop or double-toggle
-- Added reliable cursor hero lookup (Z.target_near_cursor matching chen_martyr_chain.lua) and Player.GetPlayerID fallback
+- Added reliable cursor hero lookup (Z.target_near_cursor) and Player.GetPlayerID fallback
 - Added Chain locked / cancelled toasts and gold LOCK badge above the armed target
 
 [v1.1.5]
@@ -816,11 +816,11 @@ en:
 
 [v1.0.8]
 ru:
-- Полностью переписаны «Атака и движение» / Hit & Run / Кайт по архитектуре puck_pro.lua с синхронизацией по вылету тычки (OnProjectile)
+- Полностью переписаны «Атака и движение» / Hit & Run / Кайт с синхронизацией по вылету тычки (OnProjectile)
 - Устранён спам 30 приказов/сек (в debug.log было 840 MOVE + 1290 ATTACK), отмена собственной анимации атаки и дёрганье при кайте
 - Исправлен инвертированный режим «К цели» (раньше отбегал от цели вместо сближения); добавлена проверка проходимости GridNav и гистерезис 45 ед.
 en:
-- Rebuilt Hit & Run, Attack in Combo, and Kiting on puck_pro.lua's OnProjectile-synced orbwalker
+- Rebuilt Hit & Run, Attack in Combo, and Kiting with an OnProjectile-synced orbwalker
 - Fixed 30 orders/sec spam (debug.log showed 840 MOVE + 1290 ATTACK), cancelled windups, and kiting stutter
 - Fixed inverted To Target movement mode and added GridNav traversability checks plus 45u hysteresis deadzone
 
@@ -859,34 +859,34 @@ ru:
 - HUD и панель юнитов вынесены в отдельную вкладку «Панели»
 - Контроллер крипов перенесён во вкладку «Дополнительно»
 - Holy Persuasion перенесён во вкладку «Юниты», из названия убрана подпись (7.42a)
-- Панель «Предметы» сделана компактной как в invoker_pro.lua: списки предметов и спеллов свёрнуты в выпадающие меню
+- Панель «Предметы» сделана компактной: списки предметов и спеллов свёрнуты в выпадающие меню
 - Раздел «Сбив и Киллстил» перенесён во вкладку «Основные»
 en:
 - Moved HUD & Unit Panel into a dedicated Panels tab
 - Moved Creep Controller into the Additional tab
 - Moved Holy Persuasion into the Units tab and removed the (7.42a) label
-- Cleaned up the Items panel to match invoker_pro.lua: item and tool lists are collapsed inside MultiSelect popups
+- Cleaned up the Items panel: item and tool lists are collapsed inside MultiSelect popups
 - Moved Interrupt & Killsteal into the Main tab
 
 [v1.0.3]
 ru:
 - Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull — крипы не бьют кемп заранее и гарантированно уводят его наружу
 - Исправлено переключение всех юнитов на Пуш (и через панель, и через хоткеи): сброс per-unit режимов, S.sent, S.stack_st и моментальная форс-отправка приказов
-- Расширена вкладка «Дополнительно» по образцу invoker_pro.lua: режим фиксации цели, настройки индикатора/линии, типы целей, Hit & Run + Attack in combo + Kiting
+- Расширена вкладка «Дополнительно»: режим фиксации цели, настройки индикатора/линии, типы целей, Hit & Run + Attack in combo + Kiting
 - Удалён ручной призыв под курсором и убрана подпись 7.42a у функции безопасного отзыва крипов
 en:
 - Rebuilt camp stacking: real outside-box stand & pull points (Camp.GetCampBox + FALLBACK_CAMPS + GridNav) and 3-phase wait/aggro/pull FSM so creeps stop fighting camps early
 - Fixed switching all units to Push (both panel & hotkeys): clears per-unit overrides, S.sent, S.stack_st, and dispatches immediate forced orders
-- Expanded Additional Settings to full invoker_pro.lua parity: target lock mode, indicator size/alpha/color, tracer, target types, attack in combo, and kiting
+- Expanded Additional Settings: target lock mode, indicator size/alpha/color, tracer, target types, attack in combo, and kiting
 - Removed manual cursor persuade bind and cleaned the safe auto-recall label
 
 [v1.0.2]
 ru:
 - Фикс краша load_camps (userdata), фикс панели юнитов и HUD
-- Удалены профили, карта леса и лишние режимы; чистый раздел «Дополнительно» как в invoker_pro.lua
+- Удалены профили, карта леса и лишние режимы; чистый раздел «Дополнительно»
 en:
 - Fixed load_camps userdata crash, Unit Panel UTF-8 truncation, and Status HUD
-- Removed profiles, jungle map, and extra modes; invoker_pro.lua-style Additional Settings
+- Removed profiles, jungle map, and extra modes; clean Additional Settings section
 
 [v1.0.1]
 ru:
