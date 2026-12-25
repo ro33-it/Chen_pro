@@ -1,3 +1,13 @@
+[v1.5.80]
+ru:
+- Устранён спам EF:1 приказов в H.order_one() (в debug.log было 2769x к фонтану и 156x STOP за матч), забивавший очередь ProcessOrders и мешавший управлению героем
+- Флаг force больше не обходит кулдаун hold для одного и того же тега (кроме разового клика через панель S.force_one), а exec_fast (EF:1) оставлен только для срочных сбивов (intmv) и тычки пулла (stkhit)
+- Добавлена проверка дистанции до фонтана (>350u) в pflee / frmflee / blkflee / stkflee, чтобы крипы на базе не спамили приказами
+en:
+- Fixed EF:1 order flood in H.order_one() (debug.log showed 2769x fountain moves and 156x STOP per match) that clogged ProcessOrders and disrupted hero control
+- force now still respects hold cooldown for the same tag (except one-shot panel clicks via S.force_one), and exec_fast (EF:1) is reserved strictly for urgent interrupts (intmv) and single stack pull strikes (stkhit)
+- Added fountain distance check (>350u) in pflee / frmflee / blkflee / stkflee so low-HP creeps already in base stop re-issuing moves
+
 [v1.5.79]
 ru:
 - Панель «Юниты Чена» больше не пропадает при смерти Чена: добавлен флаг S.is_chen_in_game (без Entity.IsAlive), список юнитов S.units, HP%, перетаскивание и клики по панели продолжают работать во время смерти героя

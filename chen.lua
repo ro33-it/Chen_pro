@@ -1,4 +1,4 @@
--- Chen Pro v1.5.79 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.80 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.79 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.80 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.79",
+		chn_upd_status_lbl = "v1.5.80",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.79 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.80 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.79",
+		chn_upd_status_lbl = "v1.5.80",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.79",
+	VERSION = "v1.5.80",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,13 +1036,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Панель «Юниты Чена» больше не пропадает при смерти Чена: добавлен флаг S.is_chen_in_game (без Entity.IsAlive), список юнитов S.units, HP%, перетаскивание и клики по панели продолжают работать во время смерти героя",
+			"Устранён спам EF:1 приказов в H.order_one() (в debug.log было 2769x к фонтану и 156x STOP за матч), забивавший очередь ProcessOrders и мешавший управлению героем",
+			"Флаг force больше не обходит кулдаун hold для одного и того же тега (кроме разового клика через панель S.force_one), а exec_fast (EF:1) оставлен только для срочных сбивов (intmv) и тычки пулла (stkhit)",
+			"Добавлена проверка дистанции до фонтана (>350u) в pflee / frmflee / blkflee / stkflee, чтобы крипы на базе не спамили приказами",
 		},
 		en = {
-			"Unit Control Panel no longer disappears when Chen dies: added S.is_chen_in_game (without Entity.IsAlive) so S.units, HP%, dragging, and panel clicks keep working while Chen is dead",
+			"Fixed EF:1 order flood in H.order_one() (debug.log showed 2769x fountain moves and 156x STOP per match) that clogged ProcessOrders and disrupted hero control",
+			"force now still respects hold cooldown for the same tag (except one-shot panel clicks via S.force_one), and exec_fast (EF:1) is reserved strictly for urgent interrupts (intmv) and single stack pull strikes (stkhit)",
+			"Added fountain distance check (>350u) in pflee / frmflee / blkflee / stkflee so low-HP creeps already in base stop re-issuing moves",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.80",
+			ru = {
+				"Убран спам EF:1 ордеров в H.order_one() (фикс забивания очереди приказов и лагов героя)",
+			},
+			en = {
+				"Eliminated EF:1 order spam in H.order_one() (fixes ProcessOrders queue flooding)",
+			},
+		},
 		{
 			ver = "v1.5.79",
 			ru = {
@@ -3388,16 +3401,21 @@ function H.order_one(u, kind, pos, tag, hold, target, force)
 	S.busy[idx] = true
 	local now = H.now()
 	if (not force) and H.unit_casting(u, idx, now) then return false end
-	local f_now = (force == true) or (S.force_one[idx] == true)
+	local is_panel_force = (S.force_one[idx] == true)
+	local f_now = (force == true) or is_panel_force
 	local s = S.sent[idx]
+	if s and s.key == tag and (not is_panel_force) and (now - s.t) < (hold or 0.8) then
+		return false
+	end
 	if not f_now then
 		if s and s.key == tag and NPC.IsAttacking(u) then return false end
-		if s and ((s.key == tag and (now - s.t) < (hold or 0.8)) or (now - s.t) < 0.42) then return false end
+		if s and (now - s.t) < 0.42 then return false end
 	end
 	if not H.can_order() then return false end
 	S.force_one[idx] = nil
 	S.sent[idx] = { key = tag, t = now }
-	H.issue_unit(kind, target, pos, u, nil, f_now)
+	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit")
+	H.issue_unit(kind, target, pos, u, nil, urgent)
 	return true
 end
 
@@ -4796,7 +4814,9 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 	for _, u in ipairs(list) do
 		local up = Entity.GetAbsOrigin(u)
 		if H.should_flee(u, now, 18, 42, nil) then
-			H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "pflee", 1.2, nil, true)
+			if H.dist2d(up, own_f) > 350 then
+				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "pflee", 1.2, nil, true)
+			end
 		else
 			local lk = forced_lk or H.pick_lane(me, up, lane_mode)
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
@@ -7097,9 +7117,12 @@ do
 		-- Single-force safe flee if critically low HP (no order spam!)
 		if s.reason == "МАЛО HP" then
 			if s.job then release(s) end
-			local first_flee = not s.flee_sent
-			s.flee_sent = true
-			H.order_one(s.u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(STK.team), "stkflee", 1.2, nil, first_flee)
+			local own_f = H.fountain(STK.team)
+			if H.dist2d(s.p or Entity.GetAbsOrigin(s.u), own_f) > 350 then
+				local first_flee = not s.flee_sent
+				s.flee_sent = true
+				H.order_one(s.u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "stkflee", 1.2, nil, first_flee)
+			end
 			return
 		end
 		s.flee_sent = false
@@ -7799,7 +7822,10 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 		if up then
 			if H.should_flee(u, now, 22, 48, 850) then
 				S.unit_camp[idx] = nil
-				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, H.fountain(S.team), "frmflee", 1.2, nil, true)
+				local own_f = H.fountain(S.team)
+				if H.dist2d(up, own_f) > 350 then
+					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "frmflee", 1.2, nil, true)
+				end
 			else
 				local c = S.unit_camp[idx]
 				if c and not farm_camp_ok(c) then
@@ -9376,7 +9402,9 @@ function H.run_block_camps(me, list, now, cur_min)
 				local bpos = H.camp_block_pos(c)
 				local up = Entity.GetAbsOrigin(u)
 				if H.should_flee(u, now, 18, 42, nil) then
-					H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "blkflee", 1.2, nil, true)
+					if (not up) or H.dist2d(up, own_f) > 350 then
+						H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, own_f, "blkflee", 1.2, nil, true)
+					end
 				elseif bpos and up then
 					local in_box = c.lo and c.hi
 						and up.x >= c.lo.x + 10 and up.x <= c.hi.x - 10
