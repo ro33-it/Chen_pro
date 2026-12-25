@@ -1,3 +1,11 @@
+[v1.5.83]
+ru:
+- Исправлен баг v1.5.82 в «Бить вместе с Ченом»: ветка else (когда комбо не зажато) каждый кадр сбрасывала S.last_atk_target = nil и стирала цель выстрела из OnProjectile
+- Цель автоатаки вынесена в отдельные поля S.hero_proj_target / S.hero_proj_at, изолированные от Hit & Run — автоатака без ПКМ и без комбо теперь держит крипов на цели стабильно
+en:
+- Fixed v1.5.82 bug in Fight with Chen: the non-combo else branch cleared S.last_atk_target every frame, wiping the OnProjectile target immediately
+- Isolated auto-attack projectile tracking into S.hero_proj_target / S.hero_proj_at separate from Hit & Run so auto-attacks work cleanly without right-click or combo
+
 [v1.5.82]
 ru:
 - «Бить вместе с Ченом» теперь стабильно срабатывает и без ПКМ (автоатака / A-click): OnProjectile запоминает цель выстрела (S.last_atk_target) на полный интервал атаки Чена (GetSecondsPerAttack + 0.55с), чтобы крипы не дёргались между тычками
