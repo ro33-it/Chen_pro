@@ -1,3 +1,9 @@
+[v1.5.61]
+ru:
+- Обновлён блок «Выбор цели» (7 пунктов как на скрине): «Альтернативный режим» (вкл), «Стиль» (Фиксированный / Свободный), «Радиус поиска» (800, новый ключ chn_target_rad2), «Индикатор цели» (вкл, «Линия до цели» внутри шестерёнки), «Перемещение к курсору» (вкл), «Работает на» (все 3 вкл, ключ chn_target_works_on2 + поиск Spirit Bear через NPCs.InRadius), «Небезопасный выбор» (выкл)
+en:
+- Upgraded Target Selection card (7 rows): Alternative mode (on), Style (Locked / Free), Search radius (800, key chn_target_rad2), Target indicator (on, Line to target moved inside its gear), Move to cursor (on), Works on (all 3 on, key chn_target_works_on2 + Spirit Bear lookup via NPCs.InRadius), Unsafe target select (off)
+
 [v1.5.60]
 ru:
 - Перенесены по словам все длинные подсказки (*_tip) меню (96 шт., EN и RU) с шириной до 46 символов на строку (как в arc_pro.lua) — описания больше не улетают за край экрана

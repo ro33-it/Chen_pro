@@ -1,4 +1,4 @@
--- Chen Pro v1.5.60 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.61 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.60 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.61 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -311,20 +311,27 @@ local localization = qLocalization.new({
 		chn_df_combo_tip = "Cast Divine Favor on Chen or threatened nearby\nally during combo.",
 
 		-- Target Selection & Hit and Run (Additional Settings - invoker_pro.lua style)
-		chn_target_style = "Target mode",
-		chn_target_style_tip = "Locked keeps your current target until it\nleaves range or dies; Free always follows\ncursor.",
+		chn_target_alt = "Alternative mode",
+		chn_target_alt_tip = "On: search around the cursor first.\nOff: pick the enemy closest to Chen.",
+		chn_target_style = "Style",
+		chn_target_style_tip = "Locked keeps your current target until it\nleaves range or dies; Free follows cursor.",
 		chn_ts_locked = "Locked",
-		chn_ts_free = "Free cursor",
-		chn_target_rad = "Target search radius",
-		chn_target_rad_tip = "Maximum range around Chen to pick combo\ntarget.",
-		chn_vis_target = "Target circle indicator",
+		chn_ts_free = "Free",
+		chn_target_rad2 = "Search radius",
+		chn_target_rad2_tip = "Maximum range for target acquisition\n(around cursor or hero).",
+		chn_vis_target = "Target indicator",
 		chn_gear_tgt_ind = "Indicator settings",
 		chn_tgt_ind_size = "Circle size",
 		chn_tgt_ind_alpha = "Opacity %",
 		chn_tgt_ind_color = "Color",
 		chn_target_tracer = "Line to target",
 		chn_target_tracer_tip = "Draw a line from Chen to the active combo\ntarget.",
-		chn_target_works_on = "Target types",
+		chn_target_move_cursor = "Move to cursor",
+		chn_target_move_cursor_tip = "While holding Combo with no target in range,\nwalk Chen toward the cursor.",
+		chn_target_works_on2 = "Works on",
+		chn_target_works_on2_tip = "Additional unit types eligible as combo\ntargets (Spirit Bear, Clones, Illusions).",
+		chn_target_unsafe = "Unsafe target select",
+		chn_target_unsafe_tip = "Prefer closest enemy hero to Chen even when\noutside the cursor search radius.",
 		chn_hitrun = "Hit & Run",
 		chn_hitrun_tip = "Move between attacks while holding Combo key.",
 		chn_attack_in_combo = "Attack in combo",
@@ -390,7 +397,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.60",
+		chn_upd_status_lbl = "v1.5.61",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -635,7 +642,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.60 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.61 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -655,20 +662,27 @@ local localization = qLocalization.new({
 		chn_df_combo_tip = "Давать Divine Favor на Чена или раненого\nсоюзника рядом в комбо.",
 
 		-- Target Selection & Hit and Run (Дополнительно - как в invoker_pro.lua)
-		chn_target_style = "Режим цели",
-		chn_target_style_tip = "Фиксация держит выбранную цель до выхода из\nрадиуса или смерти; Свободный следует за\nкурсором.",
-		chn_ts_locked = "Фиксация",
+		chn_target_alt = "Альтернативный режим",
+		chn_target_alt_tip = "Вкл: искать цель сначала возле курсора.\nВыкл: брать ближайшего врага к Чену.",
+		chn_target_style = "Стиль",
+		chn_target_style_tip = "Фиксированный держит цель до смерти или\nвыхода из радиуса; Свободный — за курсором.",
+		chn_ts_locked = "Фиксированный",
 		chn_ts_free = "Свободный",
-		chn_target_rad = "Радиус поиска цели",
-		chn_target_rad_tip = "Максимальный радиус вокруг Чена для выбора\nцели в комбо.",
-		chn_vis_target = "Круг на цели",
+		chn_target_rad2 = "Радиус поиска",
+		chn_target_rad2_tip = "Максимальный радиус поиска цели (вокруг\nкурсора или вокруг Чена).",
+		chn_vis_target = "Индикатор цели",
 		chn_gear_tgt_ind = "Настройки индикатора",
 		chn_tgt_ind_size = "Размер круга",
 		chn_tgt_ind_alpha = "Прозрачность %",
 		chn_tgt_ind_color = "Цвет",
 		chn_target_tracer = "Линия до цели",
 		chn_target_tracer_tip = "Рисует линию от Чена до активной цели комбо.",
-		chn_target_works_on = "Доп. типы целей",
+		chn_target_move_cursor = "Перемещение к курсору",
+		chn_target_move_cursor_tip = "Если в комбо нет цели в радиусе, двигать\nЧена к курсору.",
+		chn_target_works_on2 = "Работает на",
+		chn_target_works_on2_tip = "Дополнительные цели для комбо (медведь,\nклоны, иллюзии).",
+		chn_target_unsafe = "Небезопасный выбор",
+		chn_target_unsafe_tip = "Брать ближайшего к Чену врага даже далеко\nот курсора.",
 		chn_hitrun = "Hit & Run",
 		chn_hitrun_tip = "Двигаться между атаками при удержании клавиши\nкомбо.",
 		chn_attack_in_combo = "Атаковать в комбо",
@@ -734,7 +748,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.60",
+		chn_upd_status_lbl = "v1.5.61",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -970,7 +984,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.60",
+	VERSION = "v1.5.61",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -988,13 +1002,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Перенесены по словам все длинные подсказки (*_tip) меню (96 шт., EN и RU) с шириной до 46 символов на строку (как в arc_pro.lua) — описания больше не улетают за край экрана",
+			"Обновлён блок «Выбор цели» (7 пунктов как на скрине): «Альтернативный режим» (вкл), «Стиль» (Фиксированный / Свободный), «Радиус поиска» (800, новый ключ chn_target_rad2), «Индикатор цели» (вкл, «Линия до цели» внутри шестерёнки), «Перемещение к курсору» (вкл), «Работает на» (все 3 вкл, ключ chn_target_works_on2 + поиск Spirit Bear через NPCs.InRadius), «Небезопасный выбор» (выкл)",
 		},
 		en = {
-			"Word-wrapped all long menu tooltips (*_tip, 96 entries EN & RU) to <=46 chars per line using \\n (matching arc_pro.lua) so tooltips stay readable on screen",
+			"Upgraded Target Selection card (7 rows): Alternative mode (on), Style (Locked / Free), Search radius (800, key chn_target_rad2), Target indicator (on, Line to target moved inside its gear), Move to cursor (on), Works on (all 3 on, key chn_target_works_on2 + Spirit Bear lookup via NPCs.InRadius), Unsafe target select (off)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.61",
+			ru = {
+				"Полный рабочий блок «Выбор цели» (Альтернативный режим, 800, Перемещение к курсору, все 3 типа целей, Небезопасный выбор)",
+			},
+			en = {
+				"Full Target Selection card (Alternative mode, radius 800, Move to cursor, all 3 target types, Unsafe select)",
+			},
+		},
 		{
 			ver = "v1.5.60",
 			ru = {
@@ -2771,25 +2794,32 @@ do
 	ui.pers_recall_hp = g_rec:Slider("chn_pers_recall_hp", 10, 55, 25, "%d%%")
 	ui.pers_recall_hp:ToolTip("chn_pers_recall_hp_tip")
 
+	ui.target_alt = g_tgt:Switch("chn_target_alt", true, "\u{f0ec}")
+	ui.target_alt:ToolTip("chn_target_alt_tip")
 	ui.target_style = g_tgt:Combo("chn_target_style", { "chn_ts_locked", "chn_ts_free" }, 0)
 	ui.target_style:Icon("\u{f05b}")
 	ui.target_style:ToolTip("chn_target_style_tip")
-	ui.target_rad = g_tgt:Slider("chn_target_rad", 500, 1800, 1100, "%d")
+	ui.target_rad = g_tgt:Slider("chn_target_rad2", 400, 1800, 800, "%d")
 	ui.target_rad:Icon("\u{f1ce}")
-	ui.target_rad:ToolTip("chn_target_rad_tip")
+	ui.target_rad:ToolTip("chn_target_rad2_tip")
 	ui.vis_target = g_tgt:Switch("chn_vis_target", true, "\u{f06e}")
 	local g_t_ind = ui.vis_target:Gear(L("chn_gear_tgt_ind"))
 	ui.tgt_ind_size = g_t_ind:Slider("chn_tgt_ind_size", 12, 44, 22, "%d")
 	ui.tgt_ind_alpha = g_t_ind:Slider("chn_tgt_ind_alpha", 25, 100, 95, "%d%%")
 	ui.tgt_ind_color = g_t_ind:ColorPicker("chn_tgt_ind_color", Color(235, 92, 86, 225), "\u{f53f}")
-	ui.target_tracer = g_tgt:Switch("chn_target_tracer", true, "\u{f124}")
+	ui.target_tracer = g_t_ind:Switch("chn_target_tracer", true, "\u{f124}")
 	ui.target_tracer:ToolTip("chn_target_tracer_tip")
-	ui.target_works_on = g_tgt:MultiSelect("chn_target_works_on", {
-		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", false },
-		{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
+	ui.target_move_cursor = g_tgt:Switch("chn_target_move_cursor", true, "\u{f245}")
+	ui.target_move_cursor:ToolTip("chn_target_move_cursor_tip")
+	ui.target_works_on = g_tgt:MultiSelect("chn_target_works_on2", {
 		{ "Spirit Bear", "panorama/images/spellicons/lone_druid_spirit_bear_png.vtex_c", true },
-	}, false)
+		{ "Clones", "panorama/images/spellicons/meepo_divided_we_stand_png.vtex_c", true },
+		{ "Illusions", "panorama/images/spellicons/naga_siren_mirror_image_png.vtex_c", true },
+	}, true)
 	ui.target_works_on:Icon("\u{f0c0}")
+	ui.target_works_on:ToolTip("chn_target_works_on2_tip")
+	ui.target_unsafe = g_tgt:Switch("chn_target_unsafe", false, "\u{f071}")
+	ui.target_unsafe:ToolTip("chn_target_unsafe_tip")
 
 	ui.uc_guard = g_uc:Switch("chn_uc_guard", true, "\u{f245}")
 	ui.uc_guard:ToolTip("chn_uc_guard_tip")
@@ -2859,6 +2889,12 @@ local function refresh_disabled()
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_scale then ui.z_scale:Disabled(not on or not ui.z_show:Get()) end
+	if ui.target_alt then ui.target_alt:Disabled(not on) end
+	if ui.target_style then ui.target_style:Disabled(not on) end
+	if ui.target_rad then ui.target_rad:Disabled(not on) end
+	if ui.target_move_cursor then ui.target_move_cursor:Disabled(not on) end
+	if ui.target_works_on then ui.target_works_on:Disabled(not on) end
+	if ui.target_unsafe then ui.target_unsafe:Disabled(not on) end
 	if ui.keep_dist then ui.keep_dist:Disabled(not on or not ui.hitrun:Get()) end
 	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
 	local inv_on = on and ui.inv_badges and ui.inv_badges:Get()
@@ -8135,31 +8171,115 @@ function H.pick_fight_target(me)
 	return best
 end
 
+function H.target_unit_allowed(h, allow_ill, allow_clone, allow_bear)
+	if not H.attackable(h) then return false end
+	local un = (NPC.GetUnitName and (NPC.GetUnitName(h) or "")) or ""
+	local is_bear = (un:find("spirit_bear", 1, true) ~= nil)
+	local is_clone = (NPC.IsTempestDouble and NPC.IsTempestDouble(h))
+		or (NPC.HasModifier and (NPC.HasModifier(h, "modifier_arc_warden_tempest_double") or NPC.HasModifier(h, "modifier_meepo_divided_we_stand")))
+	local is_ill = (not is_clone) and (NPC.IsIllusion and NPC.IsIllusion(h))
+	if is_bear and not allow_bear then return false end
+	if is_clone and not allow_clone then return false end
+	if is_ill and not allow_ill then return false end
+	return true
+end
+
 function H.combo_target(me)
-	local mp, r = Entity.GetAbsOrigin(me), ui.target_rad:Get()
-	local allow_ill = ui.target_works_on and ui.target_works_on:Get("Illusions")
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then S.combo_locked = nil; return nil end
+	local r = (ui.target_rad and ui.target_rad:Get()) or 800
+	local allow_ill = (not ui.target_works_on) or ui.target_works_on:Get("Illusions")
 	local allow_clone = (not ui.target_works_on) or ui.target_works_on:Get("Clones")
 	local allow_bear = (not ui.target_works_on) or ui.target_works_on:Get("Spirit Bear")
-	if ui.target_style and ui.target_style:Get() == 0 and H.attackable(S.combo_locked) then
+	local alt_mode = (not ui.target_alt) or ui.target_alt:Get()
+	local unsafe = (ui.target_unsafe and ui.target_unsafe:Get() == true)
+	local locked = (not ui.target_style) or (ui.target_style:Get() == 0)
+
+	if locked and H.target_unit_allowed(S.combo_locked, allow_ill, allow_clone, allow_bear) then
 		if H.dist2d(mp, Entity.GetAbsOrigin(S.combo_locked)) <= r then
 			return S.combo_locked
 		end
 	end
+
+	local cands, seen = {}, {}
+	local search_r = alt_mode and (r + 500) or r
+	if unsafe and alt_mode then search_r = math.max(search_r, r + 400) end
+	for _, h in ipairs(Heroes.InRadius(mp, search_r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+		local hid = H.idx(h)
+		if hid >= 0 and not seen[hid] and H.target_unit_allowed(h, allow_ill, allow_clone, allow_bear) then
+			seen[hid] = true
+			cands[#cands + 1] = h
+		end
+	end
+	if allow_bear and NPCs and NPCs.InRadius then
+		for _, u in ipairs(NPCs.InRadius(mp, search_r, S.team, Enum.TeamType.TEAM_ENEMY) or {}) do
+			local uid = H.idx(u)
+			if uid >= 0 and not seen[uid] then
+				local un = (NPC.GetUnitName and (NPC.GetUnitName(u) or "")) or ""
+				if un:find("spirit_bear", 1, true) and H.target_unit_allowed(u, allow_ill, allow_clone, allow_bear) then
+					seen[uid] = true
+					cands[#cands + 1] = u
+				end
+			end
+		end
+	end
+
 	local cur = Input.GetWorldCursorPos()
 	local best, bsc = nil, math.huge
-	for _, h in ipairs(Heroes.InRadius(mp, r, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-		if H.attackable(h) then
-			local is_ill = NPC.IsIllusion and NPC.IsIllusion(h)
-			local is_clone = NPC.IsTempestDouble and NPC.IsTempestDouble(h)
-			local is_bear = (NPC.GetUnitName and (NPC.GetUnitName(h) or ""):find("spirit_bear", 1, true) ~= nil)
-			if (not is_ill or allow_ill) and (not is_clone or allow_clone) and (not is_bear or allow_bear) then
-				local d = cur and H.dist2d(cur, Entity.GetAbsOrigin(h)) or H.dist2d(mp, Entity.GetAbsOrigin(h))
-				if d < bsc then bsc = d; best = h end
+	if alt_mode and cur then
+		-- Alternative mode: cursor-first inside search radius
+		for _, h in ipairs(cands) do
+			local hp = Entity.GetAbsOrigin(h)
+			if hp then
+				local dc = H.dist2d(cur, hp)
+				local dm = H.dist2d(mp, hp)
+				if dc <= r and dm <= (r + 500) and dc < bsc then
+					bsc = dc; best = h
+				end
+			end
+		end
+		-- Unsafe select: fallback to closest enemy to hero even outside cursor radius
+		if (not best) and unsafe then
+			for _, h in ipairs(cands) do
+				local hp = Entity.GetAbsOrigin(h)
+				if hp then
+					local dm = H.dist2d(mp, hp)
+					if dm <= math.max(r, 1200) and dm < bsc then
+						bsc = dm; best = h
+					end
+				end
+			end
+		end
+	else
+		-- Hero-first mode: closest enemy to Chen within search radius
+		for _, h in ipairs(cands) do
+			local hp = Entity.GetAbsOrigin(h)
+			if hp then
+				local dm = H.dist2d(mp, hp)
+				if dm <= r and dm < bsc then
+					bsc = dm; best = h
+				end
 			end
 		end
 	end
 	S.combo_locked = best
 	return best
+end
+
+function H.move_chen_to_cursor(me, now)
+	if not (ui.target_move_cursor and ui.target_move_cursor:Get()) then return end
+	if (now - (S.last_move_at or 0)) < 0.15 then return end
+	local mp = Entity.GetAbsOrigin(me)
+	local cp = Input.GetWorldCursorPos()
+	local pl = Players.GetLocal()
+	if not mp or not cp or not pl then return end
+	local dst = H.clamp_traversable(mp, cp)
+	if H.dist2d(mp, dst) < 32 then return end
+	if S.last_move_pos and H.dist2d(dst, S.last_move_pos) < 35 and (now - (S.last_move_at or 0)) < 0.35 then return end
+	Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, dst, nil,
+		ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
+	S.last_move_at = now
+	S.last_move_pos = Vector(dst.x, dst.y, dst.z)
 end
 
 function H.hitrun(me, t, now)
@@ -11285,7 +11405,11 @@ function script.OnUpdate()
 		S.combo_held = (combo_dn == true)
 		if combo_dn or harass_dn then
 			local t = H.combo_target(me)
-			if t then H.run_combo(me, t, now, harass_dn and not combo_dn) end
+			if t then
+				H.run_combo(me, t, now, harass_dn and not combo_dn)
+			elseif combo_dn and not H.synergy_yield(now) and now >= (S.manual_pause_until or 0) then
+				H.move_chen_to_cursor(me, now)
+			end
 		else
 			S.combo_locked = nil
 			S.last_atk_target = nil
