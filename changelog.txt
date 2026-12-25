@@ -1,3 +1,9 @@
+[v1.5.55]
+ru:
+- Разнесены подписи и кнопки на кемпах: метки стаков/фарма подняты над иконкой золота (pc.y - 44), кнопки Стакать / Не стакать / Блок опущены под неё (pc.y + 18) — чистый коридор 42px
+en:
+- Separated camp labels and buttons around the gold value badge: stack/farm labels moved above (pc.y - 44) and Stack / Skip / Block buttons moved below (pc.y + 18), leaving a 42px clear gap
+
 [v1.5.54]
 ru:
 - Обновлён ключ конфига слайдера «Лимит стаков на кемпе» (chn_stk_max4), чтобы сбросить старое сохранённое значение 5 из gui.json — теперь сразу встаёт 4 по умолчанию (максимум 5)

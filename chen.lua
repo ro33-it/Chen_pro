@@ -1,4 +1,4 @@
--- Chen Pro v1.5.54 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.55 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.54 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.55 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.54",
+		chn_upd_status_lbl = "v1.5.55",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.54 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.55 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.54",
+		chn_upd_status_lbl = "v1.5.55",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,7 +946,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.54",
+	VERSION = "v1.5.55",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -964,13 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Обновлён ключ конфига слайдера «Лимит стаков на кемпе» (chn_stk_max4), чтобы сбросить старое сохранённое значение 5 из gui.json — теперь сразу встаёт 4 по умолчанию (максимум 5)",
+			"Разнесены подписи и кнопки на кемпах: метки стаков/фарма подняты над иконкой золота (pc.y - 44), кнопки Стакать / Не стакать / Блок опущены под неё (pc.y + 18) — чистый коридор 42px",
 		},
 		en = {
-			"Migrated Max stacks per camp slider key to chn_stk_max4 to bypass stale saved value 5 in gui.json so default 4 (max 5) applies immediately",
+			"Separated camp labels and buttons around the gold value badge: stack/farm labels moved above (pc.y - 44) and Stack / Skip / Block buttons moved below (pc.y + 18), leaving a 42px clear gap",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.55",
+			ru = {
+				"Метки кемпов перенесены выше иконки золота, кнопки — ниже (без перекрытия)",
+			},
+			en = {
+				"Moved camp labels above and action buttons below the gold value badge",
+			},
+		},
 		{
 			ver = "v1.5.54",
 			ru = {
@@ -9627,7 +9636,7 @@ function H.draw_world(me, scr, now)
 							or Color(135, 228, 255, 245)
 						local tsz = H.text_size(R.font_b, 11, txt)
 						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
-						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 18, lw, lh)
+						local lx, ly = H.timer_position(pc.x - lw * 0.5, pc.y - 44, lw, lh)
 						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.84), 4)
 						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
 					end
@@ -9638,7 +9647,7 @@ function H.draw_world(me, scr, now)
 						local txt = L("chn_lbl_farm")
 						local tsz = H.text_size(R.font_b, 11, txt)
 						local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
-						local lx, ly = H.timer_position(p2.x - lw * 0.5, p2.y - 18, lw, lh)
+						local lx, ly = H.timer_position(p2.x - lw * 0.5, p2.y - 44, lw, lh)
 						H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, 0.84), 4)
 						Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), Color(155, 245, 135, 240))
 					end
@@ -9685,7 +9694,8 @@ function H.draw_world(me, scr, now)
 						end
 					end
 					if vc then
-						local badge_y = pc.y - 18
+						local lbl_y = pc.y - 44
+						local btn_y = pc.y + 18
 						if (not drawn_camps[c.number]) and (show_count or cmode ~= "stack") then
 							local tracked = STK.camp_stacks and STK.camp_stacks[c.number]
 							local cs = (tracked ~= nil) and tracked or ((not c.clear and c.count and c.count > 0) and (c.count + 1) or 0)
@@ -9725,15 +9735,12 @@ function H.draw_world(me, scr, now)
 							end
 							local tsz = H.text_size(R.font_b, 11, txt)
 							local lw, lh = math.ceil(tsz.x + 12), math.ceil(tsz.y + 6)
-							local lx, ly = H.timer_position(pc.x - lw * 0.5, badge_y, lw, lh)
+							local lx, ly = H.timer_position(pc.x - lw * 0.5, lbl_y, lw, lh)
 							H.panel_fill(lx, ly, lw, lh, H.panel_alpha(pal.bg, (cmode == "block" or cs > 0) and 0.84 or 0.68), 4)
 							if cmode == "block" then
 								Render.Rect(Vec2(lx, ly), Vec2(lx + lw, ly + lh), Color(242, 96, 98, 190), 4, Enum.DrawFlags.RoundCornersAll, 1)
 							end
 							Render.Text(R.font_b, 11, txt, Vec2(lx + 6, ly + 3), tcol)
-							badge_y = ly + lh + 3
-						else
-							badge_y = pc.y + 8
 						end
 						-- 3-button selector bar: Stack / Skip / Block
 						if camp_modes then
@@ -9744,7 +9751,7 @@ function H.draw_world(me, scr, now)
 								bws[bi] = bw
 								tot_w = tot_w + bw + ((bi > 1) and b_gap or 0)
 							end
-							local row_x, row_y = H.timer_position(pc.x - tot_w * 0.5, badge_y, tot_w, b_h)
+							local row_x, row_y = H.timer_position(pc.x - tot_w * 0.5, btn_y, tot_w, b_h)
 							local cx_btn = row_x
 							for bi, bm in ipairs(camp_modes) do
 								local bw = bws[bi]
