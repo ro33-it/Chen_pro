@@ -1,4 +1,4 @@
--- Chen Pro v1.5.74 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.75 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.74 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.75 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.74",
+		chn_upd_status_lbl = "v1.5.75",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -528,6 +528,8 @@ local localization = qLocalization.new({
 		chn_pnl_on = "Show Unit Control Panel",
 		chn_gear_pnl = "Panel settings",
 		chn_pnl_compact = "Compact panel rows",
+		chn_pnl_auto_compact = "Auto-shrink Unit Panel",
+		chn_pnl_auto_compact_tip = "Collapse 'Chen Units' panel to a header pill\nwhen the mouse is not hovering over it.",
 		chn_vis_on = "Show world visuals",
 		chn_vis_camps = "Stack / farm camp lines",
 		chn_vis_ranges = "Penitence range ring",
@@ -613,6 +615,7 @@ local localization = qLocalization.new({
 		chn_hint_resize = "Drag corner to resize panel",
 		chn_hint_all = "Apply mode to all units",
 		chn_hint_unit = "Set mode for this unit",
+		chn_hint_select_unit = "Select this unit",
 		chn_hint_m_follow = "Follow: stay near Chen, assist his target & bodyblock in combo",
 		chn_hint_m_push = "Push: move with allied lane wave and push towers safely",
 		chn_hint_m_push_max = "Max: aggressively shove lane waves and pressure towers",
@@ -658,7 +661,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.74 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.75 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +774,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.74",
+		chn_upd_status_lbl = "v1.5.75",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -894,6 +897,8 @@ local localization = qLocalization.new({
 		chn_pnl_on = "Показывать панель юнитов",
 		chn_gear_pnl = "Настройки панели",
 		chn_pnl_compact = "Компактные строки",
+		chn_pnl_auto_compact = "Уменьшать «Юниты Чена» без наведения",
+		chn_pnl_auto_compact_tip = "Сворачивать «Юниты Чена» в компактную плашку,\nкогда мышь не наведена на панель.",
 		chn_vis_on = "Визуалы в мире",
 		chn_vis_camps = "Линии стака / фарма",
 		chn_vis_ranges = "Радиус Penitence",
@@ -979,6 +984,7 @@ local localization = qLocalization.new({
 		chn_hint_resize = "Тяните угол для размера",
 		chn_hint_all = "Применить ко всем юнитам",
 		chn_hint_unit = "Задать режим юниту",
+		chn_hint_select_unit = "Выбрать этого юнита",
 		chn_hint_m_follow = "Строй: держаться у Чена, бить его цель и стопить в комбо",
 		chn_hint_m_push = "Пуш: идти со своей пачкой крипов и давить вышку",
 		chn_hint_m_push_max = "Макс: агрессивно пушить линию до сноса вышек",
@@ -1014,7 +1020,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.74",
+	VERSION = "v1.5.75",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1033,15 +1039,26 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Добавлены все 7 новых нейтральных крипов патча 7.42a (точные имена из pak01_724.vpk) в K.PERS_LIST и H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup",
-			"Исправлены 3 расхождения в CREEP_SPELL_SPEC по pak01_724.vpk: radigull_eggstremism (self_aoe → point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); ogre_seal_flop добавлен в INT_CREEP_LIST",
+			"В «HUD и Панель юнитов» добавлен переключатель уменьшения худа «Юниты Чена» без наведения мыши (ui.pnl_auto_compact, по умолчанию вкл)",
+			"В «Юниты Чена» добавлены русские названия всех нейтральных крипов (включая 7 новых крипов 7.42a) при русской локализации",
+			"Клик ЛКМ по имени или иконке крипа в «Юниты Чена» выбирает этого юнита в таргет/выделение (с подсветкой при наведении и подсказкой)",
 		},
 		en = {
-			"Added all 7 Dota 2 7.42a neutral creeps (verified from pak01_724.vpk) to K.PERS_LIST and H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup",
-			"Fixed 3 CREEP_SPELL_SPEC mismatches against pak01_724.vpk: radigull_eggstremism (self_aoe -> point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); added ogre_seal_flop to INT_CREEP_LIST",
+			"Added Auto-shrink Unit Panel toggle (ui.pnl_auto_compact, default ON) under HUD & Unit Panel",
+			"Added Russian NPC display names for all neutral creeps (including all 7 patch 7.42a creeps) when Russian localization is active",
+			"Clicking a creep's name or icon in the Unit Control Panel selects that unit (with hover highlight and tooltip)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.75",
+			ru = {
+				"Переключатель авто-сворачивания «Юниты Чена», русские имена крипов, выбор юнита кликом",
+			},
+			en = {
+				"Auto-shrink Unit Panel toggle, Russian creep names, click-to-select unit",
+			},
+		},
 		{
 			ver = "v1.5.74",
 			ru = {
@@ -2881,6 +2898,8 @@ do
 	ui.pnl_on = g_hud:Switch("chn_pnl_on", true, "\u{f0c0}")
 	local g_pnl_cfg = ui.pnl_on:Gear(L("chn_gear_pnl"))
 	ui.pnl_compact = g_pnl_cfg:Switch("chn_pnl_compact", false, "\u{f066}")
+	ui.pnl_auto_compact = g_hud:Switch("chn_pnl_auto_compact", true, "\u{f422}")
+	ui.pnl_auto_compact:ToolTip("chn_pnl_auto_compact_tip")
 
 	ui.stk_all_key = g_stk:Bind("chn_stk_all_key", Enum.ButtonCode.KEY_NONE, "\u{f5fd}")
 	ui.stk_all_key:ToolTip("chn_stk_all_key_tip")
@@ -3076,6 +3095,7 @@ local function refresh_disabled()
 	if ui.unit_types then ui.unit_types:Disabled(not unt_on) end
 	if ui.unit_attack then ui.unit_attack:Disabled(not unt_on) end
 	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
+	if ui.pnl_auto_compact then ui.pnl_auto_compact:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
 	local inv_on = on and ui.inv_badges and ui.inv_badges:Get()
 	if ui.inv_badges then ui.inv_badges:Disabled(not on) end
 	if ui.inv_hotkey_toggle then ui.inv_hotkey_toggle:Disabled(not inv_on) end
@@ -3904,6 +3924,52 @@ function H.pretty_unit_name(un)
 		npc_dota_neutral_satyr_soulstealer = "Satyr Mindstealer",
 		npc_dota_chen_zealot = "Chen Zealot",
 	}
+	local is_ru = (localization and localization.GetLanguage and localization.GetLanguage() == "ru")
+	if is_ru then
+		local map_ru = {
+			npc_dota_neutral_centaur_khan = "Кентавр-завоеватель",
+			npc_dota_neutral_dark_troll_warlord = "Тёмный тролль",
+			npc_dota_neutral_satyr_hellcaller = "Сатир-мучитель",
+			npc_dota_neutral_polar_furbolg_ursa_warrior = "Адский медведь",
+			npc_dota_neutral_enraged_wildkin = "Дикокрыл-потрошитель",
+			npc_dota_neutral_alpha_wolf = "Альфа-волк",
+			npc_dota_neutral_mud_golem = "Грязевой голем",
+			npc_dota_neutral_ogre_mauler = "Огр-громила",
+			npc_dota_neutral_ogre_magi = "Огр-чародей",
+			npc_dota_neutral_harpy_storm = "Гарпия-буревестница",
+			npc_dota_neutral_harpy_scout = "Гарпия-разведчица",
+			npc_dota_neutral_forest_troll_high_priest = "Тролль-жрец",
+			npc_dota_neutral_satyr_trickster = "Сатир-изгнатель",
+			npc_dota_neutral_ghost = "Призрак",
+			npc_dota_neutral_ancient_frog = "Древняя лягушка",
+			npc_dota_neutral_warpine_raider = "Налётчик-иглоспин",
+			npc_dota_neutral_radigull = "Радигалл",
+			npc_dota_neutral_odobenus_frostmage = "Одобенус-криомаг",
+			npc_dota_neutral_odobenus_footman = "Пехотинец Одобенус",
+			npc_dota_neutral_eimermole_foreman = "Бригадир Эймермол",
+			npc_dota_neutral_eimermole = "Эймермол",
+			npc_dota_neutral_ogre_seal = "Древний огр-тюлень",
+			npc_dota_neutral_ogre_seal_pup = "Детёныш огра-тюленя",
+			npc_dota_neutral_black_dragon = "Чёрный дракон",
+			npc_dota_neutral_big_thunder_lizard = "Громозавр",
+			npc_dota_neutral_granite_golem = "Гранитный голем",
+			npc_dota_neutral_prowler_shaman = "Шаман-хищник",
+			npc_dota_neutral_ice_shaman = "Ледяной шаман",
+			npc_dota_neutral_forest_troll_berserker = "Горный тролль",
+			npc_dota_neutral_dark_troll = "Горный тролль",
+			npc_dota_neutral_kobold_taskmaster = "Кобольд-бригадир",
+			npc_dota_neutral_kobold = "Кобольд",
+			npc_dota_neutral_gnoll_assassin = "Гнолл-убийца",
+			npc_dota_neutral_fel_beast = "Тёмный призрак",
+			npc_dota_neutral_giant_wolf = "Гигантский волк",
+			npc_dota_neutral_centaur_outrunner = "Кентавр-бегун",
+			npc_dota_neutral_polar_furbolg_champion = "Медведь",
+			npc_dota_neutral_wildkin = "Дикокрыл",
+			npc_dota_neutral_satyr_soulstealer = "Сатир-душекрад",
+			npc_dota_chen_zealot = "Фанатик Чена",
+		}
+		if map_ru[un] then return map_ru[un] end
+	end
 	if map[un] then return map[un] end
 	local s = un:gsub("^npc_dota_neutral_", ""):gsub("^npc_dota_hero_", ""):gsub("^npc_dota_", ""):gsub("_", " ")
 	return (s:gsub("(%a)([%w']*)", function(a, b) return a:upper() .. b end))
@@ -9630,7 +9696,8 @@ function H.draw_unit_panel(scr, now_t)
 	local col_w = math.min(full_w, math.ceil(pad_x * 2 + (h_ic and 25 or 0) + t_sz.x + 8 + pill_w + 30))
 	local col_h = hdr_h
 	local menu_open_now = (Menu and Menu.Opened and Menu.Opened()) or false
-	local force_exp = (h.drag_target ~= nil) or menu_open_now
+	local auto_cmp = (not ui.pnl_auto_compact) or (ui.pnl_auto_compact:Get() == true)
+	local force_exp = (not auto_cmp) or (h.drag_target ~= nil) or menu_open_now
 	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - full_w - 6)))
 	local py = math.floor(H.clamp(h.pnl_pos.y, 6, math.max(6, scr.y - full_hh - 6)))
 	h.pnl_pos.x, h.pnl_pos.y = px, py
@@ -9799,22 +9866,24 @@ function H.draw_unit_panel(scr, now_t)
 		-- Left icon (aspect-preserving UV crop via H.hud_image)
 		local ix = px + pad_x + 5
 		local iy = ry + math.floor((row_h - ic_sz) * 0.5)
+		local tx = ix + ic_sz + 8
+		local tx_end = px + btn_x0 - 12
+		local sel_w = math.max(1, tx_end - ix)
+		local sel_hov = allow_hov and expanded_ready and Input.IsCursorInRect(ix, ry + 2, sel_w, row_h - 4)
 		local pi_t = K.PERS_BY_UNIT[un]
 		local ic_path = (pi_t and pi_t.rec and pi_t.rec.icon)
 			or (un:find("zealot") and "panorama/images/spellicons/chen_zealot_png.vtex_c")
 			or "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c"
 		local ic_img = H.img(ic_path)
 		if ic_img then
-			H.hud_image(ic_img, Vec2(ix, iy), Vec2(ic_sz, ic_sz), Color(255, 255, 255, math.floor(242 * presence)), 5)
-			Render.Rect(Vec2(ix, iy), Vec2(ix + ic_sz, iy + ic_sz), H.panel_alpha(hc, 0.52 * presence), 5, Enum.DrawFlags.RoundCornersAll, 1)
+			H.hud_image(ic_img, Vec2(ix, iy), Vec2(ic_sz, ic_sz), Color(255, 255, 255, math.floor((sel_hov and 255 or 242) * presence)), 5)
+			Render.Rect(Vec2(ix, iy), Vec2(ix + ic_sz, iy + ic_sz), H.panel_alpha(sel_hov and ac or hc, (sel_hov and 0.90 or 0.52) * presence), 5, Enum.DrawFlags.RoundCornersAll, 1)
 		else
 			H.panel_fill(ix, iy, ic_sz, ic_sz, H.panel_alpha(pal.btn_idle, presence), 5)
-			Render.FilledCircle(Vec2(ix + ic_sz * 0.5, iy + ic_sz * 0.5), 3.5, H.panel_alpha(hc, presence))
+			Render.FilledCircle(Vec2(ix + ic_sz * 0.5, iy + ic_sz * 0.5), 3.5, H.panel_alpha(sel_hov and ac or hc, presence))
 		end
 
-		-- Name, HP% and damped HP bar
-		local tx = ix + ic_sz + 8
-		local tx_end = px + btn_x0 - 12
+		-- Name, HP% and damped HP bar (clickable to select unit)
 		local info_w = math.max(60, tx_end - tx)
 		local hp_txt = string.format("%.0f%%", hp_raw)
 		local hsz = H.text_size(R.font_b, fs_hp, hp_txt)
@@ -9823,8 +9892,12 @@ function H.draw_unit_panel(scr, now_t)
 		local bar_h = 4
 		local block_h = nsz.y + 4 + bar_h
 		local line_y = ry + math.floor((row_h - block_h) * 0.5)
-		Render.Text(R.font_b, fs_name, nm, Vec2(tx, line_y), H.panel_alpha(pal.text, presence))
+		local nm_col = sel_hov and H.panel_lerp_col(pal.text, pal.readable(ac), 0.72) or pal.text
+		Render.Text(R.font_b, fs_name, nm, Vec2(tx, line_y), H.panel_alpha(nm_col, presence))
 		Render.Text(R.font_b, fs_hp, hp_txt, Vec2(tx_end - hsz.x, line_y + math.max(0, math.floor((nsz.y - hsz.y) * 0.5))), H.panel_alpha(hc, presence))
+		if expanded_ready then
+			h.pnl_btns[#h.pnl_btns + 1] = { id = "select_unit", uid = uid, x = ix, y = ry + 2, w = sel_w, h = math.max(1, row_h - 4) }
+		end
 
 		local bar_y = line_y + nsz.y + 4
 		H.panel_fill(tx, bar_y, info_w, bar_h, H.panel_alpha(pal.rail, presence), 2)
@@ -9915,7 +9988,19 @@ function H.hud_on_key(data, in_menu)
 				if b.id == "close_pnl" then
 					if ui.pnl_on then ui.pnl_on:Set(false) end
 				elseif b.id == "all" then H.set_all_mode(b.mode)
-				elseif b.id == "one" then H.set_one_mode(b.uid, b.mode) end
+				elseif b.id == "one" then H.set_one_mode(b.uid, b.mode)
+				elseif b.id == "select_unit" then
+					local pl = Players.GetLocal()
+					if pl and b.uid then
+						for _, su in ipairs(S.units or {}) do
+							if H.alive_npc(su) and H.idx(su) == b.uid then
+								Player.ClearSelectedUnits(pl)
+								Player.AddSelectedUnit(pl, su)
+								break
+							end
+						end
+					end
+				end
 			end
 			return false
 		end
@@ -10048,6 +10133,7 @@ function H.draw_hud_hint(scr, clk)
 		for _, b in ipairs(h.pnl_btns or {}) do
 			if H.hud_contains(b, mx, my) then
 				if b.id == "close_pnl" then id = "chn_hint_close"
+				elseif b.id == "select_unit" then id = "chn_hint_select_unit"
 				elseif b.id == "all" then
 					id = "all:" .. tostring(b.mode or "")
 				elseif b.id == "one" then

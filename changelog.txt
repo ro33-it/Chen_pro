@@ -1,3 +1,13 @@
+[v1.5.75]
+ru:
+- В «HUD и Панель юнитов» добавлен переключатель уменьшения худа «Юниты Чена» без наведения мыши (ui.pnl_auto_compact, по умолчанию вкл)
+- В «Юниты Чена» добавлены русские названия всех нейтральных крипов (включая 7 новых крипов 7.42a) при русской локализации
+- Клик ЛКМ по имени или иконке крипа в «Юниты Чена» выбирает этого юнита в таргет/выделение (с подсветкой при наведении и подсказкой)
+en:
+- Added Auto-shrink Unit Panel toggle (ui.pnl_auto_compact, default ON) under HUD & Unit Panel
+- Added Russian NPC display names for all neutral creeps (including all 7 patch 7.42a creeps) when Russian localization is active
+- Clicking a creep's name or icon in the Unit Control Panel selects that unit (with hover highlight and tooltip)
+
 [v1.5.74]
 ru:
 - Добавлены все 7 новых нейтральных крипов патча 7.42a (точные имена из pak01_724.vpk) в K.PERS_LIST и H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup
