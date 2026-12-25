@@ -1,4 +1,4 @@
--- Chen Pro v1.5.52 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.53 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.52 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.53 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.52",
+		chn_upd_status_lbl = "v1.5.53",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.52 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.53 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.52",
+		chn_upd_status_lbl = "v1.5.53",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,7 +946,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.52",
+	VERSION = "v1.5.53",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -964,15 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Откат v1.5.51: глобальная «Поправка тайминга» возвращена к 0.00 s по умолчанию",
-			"Поправка -0.02 s применена только для кемпа #25 (camp_offset в window())",
+			"Слайдер «Лимит стаков на кемпе»: максимум снижен до 5, значение по умолчанию — 4 (плюс защита math.min(5, ...))",
 		},
 		en = {
-			"Reverted v1.5.51: restored global Timing offset default back to 0.00 s",
-			"Applied -0.02 s offset exclusively to camp #25 (camp_offset in window())",
+			"Max stacks per camp slider: capped at 5 maximum, default set to 4 (with math.min(5, ...) clamp)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.53",
+			ru = {
+				"«Лимит стаков на кемпе»: максимум 5, по умолчанию 4",
+			},
+			en = {
+				"Max stacks per camp: max 5, default 4",
+			},
+		},
 		{
 			ver = "v1.5.52",
 			ru = {
@@ -2605,7 +2612,7 @@ do
 	ui.stk_mode = g_stk:Combo("chn_stk_mode", { "chn_stk_m_auto", "chn_stk_m_cls" }, 0)
 	ui.stk_mode:Icon("\u{f017}")
 	ui.stk_mode:ToolTip("chn_stk_mode_tip")
-	ui.stk_max_stacks = g_stk:Slider("chn_stk_max", 2, 6, 5, "%d")
+	ui.stk_max_stacks = g_stk:Slider("chn_stk_max", 2, 5, 4, "%d")
 	ui.stk_max_stacks:Icon("\u{f5fd}")
 	ui.stk_max_stacks:ToolTip("chn_stk_max_tip")
 	ui.stk_sticky = g_stk:Switch("chn_stk_sticky", true, "\u{f08d}")
@@ -5022,7 +5029,7 @@ do
 	end
 
 	local function maxStacks()
-		return (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 5
+		return math.min(5, (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 4)
 	end
 
 	-- Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs)
@@ -9555,7 +9562,7 @@ function H.draw_world(me, scr, now)
 	if ui.vis_camps:Get() then
 		local show_time = (not ui.stk_show_time) or ui.stk_show_time:Get()
 		local show_count = (not ui.stk_show_count) or ui.stk_show_count:Get()
-		local cap = (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 5
+		local cap = math.min(5, (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 4)
 		local drawn_camps = {}
 		for _, u in ipairs(S.units) do
 			local uid = H.idx(u)
