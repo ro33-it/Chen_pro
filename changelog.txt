@@ -1,3 +1,11 @@
+[v1.5.63]
+ru:
+- Исправлено автообновление (ошибка 403 rate-limit api.github.com и рассинхрон кэша CDN на ветке main): точный SHA коммита теперь берётся из commits/main.atom (без лимитов API), с фоллбеком на api.github.com и main
+- Добавлены заголовки Cache-Control: no-cache / Pragma: no-cache и принудительное обновление SHA перед установкой
+en:
+- Fixed auto-updater failing when api.github.com returned 403 (rate limit) and main CDN cache served stale chen.lua: resolves immutable commit SHA via commits/main.atom first, falling back to api.github.com then main
+- Added Cache-Control: no-cache / Pragma: no-cache headers and fresh SHA lookup on install
+
 [v1.5.62]
 ru:
 - Добавлена группа «Контроль юнитов» из puck_pro.lua в «Дополнительно» (справа, под «Атака и движение»): «Юниты в комбо», «Типы юнитов» (Illusions / Summons) и «Атаковать цель комбо»

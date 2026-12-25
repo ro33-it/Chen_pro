@@ -1,4 +1,4 @@
--- Chen Pro v1.5.62 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.63 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.62 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.63 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.62",
+		chn_upd_status_lbl = "v1.5.63",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -648,7 +648,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.62 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.63 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -758,7 +758,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.62",
+		chn_upd_status_lbl = "v1.5.63",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -994,8 +994,9 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.62",
+	VERSION = "v1.5.63",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
+	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -1012,15 +1013,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Добавлена группа «Контроль юнитов» из puck_pro.lua в «Дополнительно» (справа, под «Атака и движение»): «Юниты в комбо», «Типы юнитов» (Illusions / Summons) и «Атаковать цель комбо»",
-			"Подключена H.control_combo_units() (каденс 0.30с) с защитой от конфликтов: не перебивает крипов в режимах Пуш/Макс/Стак/Фарм, занятых (S.busy) и активных стоп-крипов (S.bb_sent)",
+			"Исправлено автообновление (ошибка 403 rate-limit api.github.com и рассинхрон кэша CDN на ветке main): точный SHA коммита теперь берётся из commits/main.atom (без лимитов API), с фоллбеком на api.github.com и main",
+			"Добавлены заголовки Cache-Control: no-cache / Pragma: no-cache и принудительное обновление SHA перед установкой",
 		},
 		en = {
-			"Ported Unit Control group from puck_pro.lua under Additional (right column, below Hit and Run): Units in Combo, Controlled Unit Types (Illusions / Summons), and Attack Combo Target",
-			"Wired H.control_combo_units() (0.30s cadence) with conflict guards: skips creeps in Push/Max/Stack/Farm, busy units (S.busy), and active bodyblockers (S.bb_sent)",
+			"Fixed auto-updater failing when api.github.com returned 403 (rate limit) and main CDN cache served stale chen.lua: resolves immutable commit SHA via commits/main.atom first, falling back to api.github.com then main",
+			"Added Cache-Control: no-cache / Pragma: no-cache headers and fresh SHA lookup on install",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.63",
+			ru = {
+				"Фикс автообновления: SHA через commits/main.atom вместо 403 api.github.com + no-cache",
+			},
+			en = {
+				"Fixed auto-updater: commit SHA via commits/main.atom (no 403 rate limit) + no-cache",
+			},
+		},
 		{
 			ver = "v1.5.62",
 			ru = {
@@ -10779,7 +10789,7 @@ function H.upd_fetch(urls, idx, timeout_sec, validate_fn, on_done, is_stale_fn)
 	local u = S.upd
 	u.http_seq = (u.http_seq or 0) + 1
 	local tag = "chn_upd_" .. tostring(u.http_seq) .. "_" .. tostring(idx)
-	local sent = HTTP.Request("GET", url, { timeout = timeout_sec or 8, headers = { ["User-Agent"] = "Umbrella-ChenPro" } }, function(res)
+	local sent = HTTP.Request("GET", url, { timeout = timeout_sec or 8, headers = { ["User-Agent"] = "Umbrella-ChenPro", ["Cache-Control"] = "no-cache", ["Pragma"] = "no-cache" } }, function(res)
 		if is_stale_fn and is_stale_fn() then return end
 		local body = res and res.response or nil
 		local code = res and tonumber(res.code) or 0
@@ -10847,14 +10857,28 @@ function H.upd_parse_changelog(body, target_ver)
 	return { ru = all[1].ru, en = all[1].en }
 end
 
+function H.upd_extract_sha(body)
+	if type(body) ~= "string" then return nil end
+	local sha = body:match('Grit::Commit/([0-9a-fA-F]+)')
+	if sha and #sha == 40 then return sha end
+	sha = body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"')
+	if sha and #sha == 40 then return sha end
+	return nil
+end
+
 function H.upd_resolve_head_ref(on_done, is_stale_fn)
-	if not K.UPD_HEAD_API or K.UPD_HEAD_API == "" then on_done("main"); return end
-	H.upd_fetch({ K.UPD_HEAD_API }, 1, 5, function(body)
-		local sha = type(body) == "string" and body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"') or nil
-		return sha ~= nil and #sha == 40
+	local srcs = {}
+	if K.UPD_HEAD_ATOM and K.UPD_HEAD_ATOM ~= "" then
+		local cb = (os and type(os.time) == "function") and ("?t=" .. tostring(math.floor(os.time()))) or ""
+		srcs[#srcs + 1] = K.UPD_HEAD_ATOM .. cb
+	end
+	if K.UPD_HEAD_API and K.UPD_HEAD_API ~= "" then srcs[#srcs + 1] = K.UPD_HEAD_API end
+	if #srcs == 0 then on_done("main"); return end
+	H.upd_fetch(srcs, 1, 6, function(body)
+		return H.upd_extract_sha(body) ~= nil
 	end, function(ok, body)
 		if is_stale_fn and is_stale_fn() then return end
-		local sha = ok and type(body) == "string" and body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"') or nil
+		local sha = ok and H.upd_extract_sha(body) or nil
 		if sha and #sha == 40 then S.upd.head_sha = sha; on_done(sha) else on_done("main") end
 	end, is_stale_fn)
 end
@@ -10994,7 +11018,9 @@ function H.upd_install(target_ver, manual)
 			end
 		end, is_stale)
 	end
-	if u.head_sha and #u.head_sha == 40 then dl(u.head_sha) else H.upd_resolve_head_ref(dl, is_stale) end
+	if manual then H.upd_resolve_head_ref(dl, is_stale)
+	elseif u.head_sha and #u.head_sha == 40 then dl(u.head_sha)
+	else H.upd_resolve_head_ref(dl, is_stale) end
 end
 
 function H.upd_check(manual)
