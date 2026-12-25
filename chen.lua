@@ -1,4 +1,4 @@
--- Chen Pro v1.5.91 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.92 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.91 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.92 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -304,7 +304,7 @@ local localization = qLocalization.new({
 		chn_harass_key = "Harass key",
 		chn_harass_key_tip = "Hold: Penitence + creep harass spells without\nfull item dump.",
 		chn_z_burst_key = "Sacrifice creeps Anoint + Martyrdom",
-		chn_z_burst_key_tip = "Press: picks target like Combo and casts\nAnoint + Martyrdom sequentially with up to\nthe configured creep count.",
+		chn_z_burst_key_tip = "Press/hold: combo + killsteal check + casts\nAnoint + Martyrdom sequentially up to the\nconfigured creep count.",
 		chn_gear_z_burst = "Martyrdom key limit",
 		chn_z_burst_creeps = "Creeps to sacrifice",
 		chn_z_burst_creeps_tip = "How many creeps to sacrifice when pressing\nthe Anoint + Martyrdom key (1-5).",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.91",
+		chn_upd_status_lbl = "v1.5.92",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -663,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.91 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.92 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -678,7 +678,7 @@ local localization = qLocalization.new({
 		chn_harass_key = "Клавиша харасса",
 		chn_harass_key_tip = "Удерживать: Penitence + спеллы крипов без\nполного слива предметов.",
 		chn_z_burst_key = "Слив крипов Anoint + Martyrdom",
-		chn_z_burst_key_tip = "Нажатие: цель как в «Комбо», по очереди даёт\nAnoint + Martyrdom заданным числом крипов\n(из шестерёнки).",
+		chn_z_burst_key_tip = "Нажатие/удержание: комбо + проверка\nкиллстила + поочерёдный Anoint + Martyrdom\nзаданным числом крипов.",
 		chn_gear_z_burst = "Лимит кнопки Martyrdom",
 		chn_z_burst_creeps = "Крипов для слива",
 		chn_z_burst_creeps_tip = "Сколько крипов пожертвовать по нажатию\nклавиши Anoint + Martyrdom (1-5).",
@@ -781,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.91",
+		chn_upd_status_lbl = "v1.5.92",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1027,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.91",
+	VERSION = "v1.5.92",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1046,17 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кнопка переименована в «Слив крипов Anoint + Martyrdom»",
-			"Переработана логика кнопки (ui.z_burst_key): цель выбирается через H.combo_target() точно как в «Клавише комбо» (с сохранением S.combo_locked вне комбо), крипы в радиусе 1200u запускаются строго ПО ОЧЕРЕДИ (Anoint -> Martyrdom -> следующий) с учётом лимита из шестерёнки (1–5)",
-			"Исправлен баг из debug.log (martyr_retry -> killed_early dt=0.03): добавлены first_sent[], проверка Ability.IsInAbilityPhase() перед ретраем (порог 0.70с) и увеличен таймаут ожидания Anoint до 0.95с",
+			"В кнопку «Слив крипов Anoint + Martyrdom» добавлен параллельный каст комбо (H.run_combo + H.control_combo_units) на ту же цель во время нажатия/удержания или выполнения ручной цепочки; крипы, занятые сливом (S.z.chain.used), изолированы от перебивания атакой/спеллами комбо",
+			"Добавлен учёт киллстиллера (H.run_killsteal): если цель можно добить Penitence/Dagon до старта или между крипами в очереди, киллстилл срабатывает сразу и экономит оставшихся крипов",
 		},
 		en = {
-			"Renamed hotkey to 'Sacrifice creeps Anoint + Martyrdom'",
-			"Reworked hotkey logic (ui.z_burst_key): acquires target via H.combo_target() exactly like Combo key (preserving S.combo_locked outside combo) and casts Anoint + Martyrdom strictly sequentially across creeps within 1200u up to the gear limit (1-5)",
-			"Fixed debug.log bug (martyr_retry -> killed_early dt=0.03): added first_sent[], Ability.IsInAbilityPhase() guard before retry (0.70s), and raised Anoint conversion timeout to 0.95s",
+			"Added combo execution (H.run_combo + H.control_combo_units) to the 'Sacrifice creeps Anoint + Martyrdom' hotkey on the same target while pressed/held or during the manual chain; creeps queued for sacrifice (S.z.chain.used) are protected from combo attack/spell overrides",
+			"Added killsteal integration (H.run_killsteal): if Penitence/Dagon can finish the target before start or between sequential creeps, killsteal fires immediately and saves the remaining creeps",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.92",
+			ru = {
+				"«Слив крипов Anoint + Martyrdom»: добавлены комбо и учёт киллстиллера",
+			},
+			en = {
+				"Sacrifice creeps Anoint + Martyrdom: added combo and killsteal integration",
+			},
+		},
 		{
 			ver = "v1.5.91",
 			ru = {
@@ -8640,6 +8647,12 @@ function Z.advance(now)
 			end
 		end
 		if (not busy_now) and (not invuln) then
+			local me_ks = H.local_chen()
+			if me_ks and ui.ks_on and ui.ks_on:Get() and H.run_killsteal(me_ks, now, c.target) then
+				H.log(string.format("[Z] seq_stop tgt=%d (ks_fired)", H.idx(c.target)))
+				z.chain, z.armed, z.automatic, z.scan_at = nil, nil, nil, now + 0.12
+				return
+			end
 			for i = 1, #c.steps do
 				if states[i] == "ready" then
 					local u = c.steps[i]
@@ -8819,6 +8832,10 @@ function Z.tick(me, now)
 				local btgt = H.combo_target(me)
 				if not S.combo_held then S.combo_locked = prev_lock end
 				if btgt and H.attackable(btgt) then
+					if ui.ks_on and ui.ks_on:Get() and H.run_killsteal(me, now, btgt) then
+						H.log(string.format("[Z] manual_ks tgt=%d (saved creeps)", H.idx(btgt)))
+						return
+					end
 					local pid = Z.player_id(me)
 					local cap = (ui.z_burst_creeps and ui.z_burst_creeps:Get()) or 4
 					Z.scan(me, S.team, pid, btgt)
@@ -9293,11 +9310,11 @@ function H.run_interrupt(me, now)
 	return false
 end
 
-function H.run_killsteal(me, now)
+function H.run_killsteal(me, now, only_tgt)
 	if not ui.ks_on:Get() or (now - S.last_ks_t) < 0.25 then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	for _, etr in pairs(S.enemies) do
-		if etr.alive and etr.vis and etr.pos and not etr.invuln and not etr.out then
+		if etr.alive and etr.vis and etr.pos and not etr.invuln and not etr.out and ((not only_tgt) or H.same(etr.u, only_tgt)) then
 			if ui.ks_tools:Get(K.SPELLS.penitence.menu) then
 				local ok, pen = H.can_cast(me, "penitence", false)
 				if ok and pen and H.dist2d(mp, etr.pos) <= H.cast_range(me, pen, K.SPELLS.penitence) then
@@ -9907,9 +9924,11 @@ function H.run_combo(me, t, now, harass)
 		end
 	end
 	local combo_units = {}
+	local z_locked = (S.z and S.z.chain and S.z.chain.manual and S.z.chain.used) or nil
 	for _, u in ipairs(S.units or {}) do
-		local um = S.unit_mode[H.idx(u)]
-		if um == "follow" or (um == nil and S.mode == nil) then
+		local uid = H.idx(u)
+		local um = S.unit_mode[uid]
+		if (um == "follow" or (um == nil and S.mode == nil)) and not (z_locked and z_locked[uid]) then
 			combo_units[#combo_units + 1] = u
 		end
 	end
@@ -12868,10 +12887,12 @@ function script.OnUpdate()
 		end
 	end
 
-	-- Combo / Harass
+	-- Combo / Harass / Manual Anoint+Martyrdom combo assist
 	if not Input.IsInputCaptured() then
 		local combo_dn = ui.combo_key:IsDown()
 		local harass_dn = ui.harass_key:IsDown()
+		local z_burst_dn = (ui.z_burst_key and ui.z_burst_key.IsDown and ui.z_burst_key:IsDown()) or false
+		local z_manual_t = (S.z and S.z.chain and S.z.chain.manual and H.attackable(S.z.chain.target)) and S.z.chain.target or nil
 		S.combo_held = (combo_dn == true)
 		if combo_dn or harass_dn then
 			local t = H.combo_target(me)
@@ -12880,6 +12901,17 @@ function script.OnUpdate()
 				if combo_dn then H.control_combo_units(me, t, now) end
 			elseif combo_dn and not H.synergy_yield(now) and now >= (S.manual_pause_until or 0) then
 				H.move_chen_to_cursor(me, now)
+			end
+		elseif z_burst_dn or z_manual_t then
+			local t = z_manual_t
+			if not t then
+				local prev_lock = S.combo_locked
+				t = H.combo_target(me)
+				S.combo_locked = prev_lock
+			end
+			if t then
+				H.run_combo(me, t, now, false)
+				H.control_combo_units(me, t, now)
 			end
 		else
 			S.combo_locked = nil
