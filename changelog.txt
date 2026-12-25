@@ -1,3 +1,13 @@
+[v1.5.40]
+ru:
+- Исправлена дуга кемпа #25 (по debug.log:190991–191510): смещение увеличено со 140u (+49u от юнита) до 320/260/200u на 0.34 пути (настоящий поворот в обход пачки)
+- Убран преждевременный сброс дуги через 0.8–1.0с на :56.4 (теперь держит дугу до подхода <=135u к точке дуги или :58.0, затем идёт в (252.0, -3457.59))
+- В mirrorUnit() визуальная оранжевая дуга гаснет сразу после j.arc_done = true, чтобы линия всегда совпадала с реальным движением
+en:
+- Fixed camp #25 arc pull (debug.log:190991–191510): widened curve offset from 140u (+49u actual bend) to 320/260/200u at 0.34 of the pull vector
+- Removed the premature :56.4 cutoff (0.8–1.0s into the pull): unit now completes the arc (<=135u or :58.0) before running straight to (252.0, -3457.59)
+- Cleared via_pos in mirrorUnit() once j.arc_done is true so the visual arc always matches actual movement
+
 [v1.5.39]
 ru:
 - Кемп #25: включён отвод дугой (arcPoint) после 3 стаков (при попытках x4/x5/x6, j.next_st >= 4) с конечной точкой (252.0, -3457.59)
