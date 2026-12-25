@@ -1,3 +1,11 @@
+[v1.5.62]
+ru:
+- Добавлена группа «Контроль юнитов» из puck_pro.lua в «Дополнительно» (справа, под «Атака и движение»): «Юниты в комбо», «Типы юнитов» (Illusions / Summons) и «Атаковать цель комбо»
+- Подключена H.control_combo_units() (каденс 0.30с) с защитой от конфликтов: не перебивает крипов в режимах Пуш/Макс/Стак/Фарм, занятых (S.busy) и активных стоп-крипов (S.bb_sent)
+en:
+- Ported Unit Control group from puck_pro.lua under Additional (right column, below Hit and Run): Units in Combo, Controlled Unit Types (Illusions / Summons), and Attack Combo Target
+- Wired H.control_combo_units() (0.30s cadence) with conflict guards: skips creeps in Push/Max/Stack/Farm, busy units (S.busy), and active bodyblockers (S.bb_sent)
+
 [v1.5.61]
 ru:
 - Обновлён блок «Выбор цели» (7 пунктов как на скрине): «Альтернативный режим» (вкл), «Стиль» (Фиксированный / Свободный), «Радиус поиска» (800, новый ключ chn_target_rad2), «Индикатор цели» (вкл, «Линия до цели» внутри шестерёнки), «Перемещение к курсору» (вкл), «Работает на» (все 3 вкл, ключ chn_target_works_on2 + поиск Spirit Bear через NPCs.InRadius), «Небезопасный выбор» (выкл)

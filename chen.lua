@@ -1,4 +1,4 @@
--- Chen Pro v1.5.61 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.62 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -285,13 +285,14 @@ local localization = qLocalization.new({
 		chn_group_uc = "Creep Controller",
 		chn_group_target = "Target Selection",
 		chn_group_hitrun = "Hit and Run",
+		chn_group_units_combo = "Unit Control",
 		chn_group_hud = "HUD & Unit Panel",
 		chn_group_stk = "Auto-Stacker",
 		chn_group_ind = "Indicators & Visuals",
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.61 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.62 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -343,6 +344,10 @@ local localization = qLocalization.new({
 		chn_keep_dist = "Keep distance %",
 		chn_kiting = "Kite while attack on CD",
 		chn_kiting_tip = "Step away from melee threats between attacks.",
+		chn_unit_control = "Units in Combo",
+		chn_unit_control_tip = "Command illusions (Manta / Illusion / Prism)\nand summons (Book of the Dead / neutrals) in\ncombo.",
+		chn_unit_types = "Controlled Unit Types",
+		chn_unit_attack = "Attack Combo Target",
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Show chain damage label",
@@ -397,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.61",
+		chn_upd_status_lbl = "v1.5.62",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -636,13 +641,14 @@ local localization = qLocalization.new({
 		chn_group_uc = "Контроллер крипов",
 		chn_group_target = "Выбор цели",
 		chn_group_hitrun = "Атака и движение",
+		chn_group_units_combo = "Контроль юнитов",
 		chn_group_hud = "HUD и Панель юнитов",
 		chn_group_stk = "Автостакер",
 		chn_group_ind = "Индикаторы и Визуалы",
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.61 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.62 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -694,6 +700,10 @@ local localization = qLocalization.new({
 		chn_keep_dist = "Дистанция %",
 		chn_kiting = "Кайтить в откате атаки",
 		chn_kiting_tip = "Отходить от врага между тычками.",
+		chn_unit_control = "Юниты в комбо",
+		chn_unit_control_tip = "Управлять иллюзиями (Manta / Illusion / Prism)\nи призывом (Book of the Dead / крипы) во\nвремя комбо.",
+		chn_unit_types = "Типы юнитов",
+		chn_unit_attack = "Атаковать цель комбо",
 
 		-- Zealot / Martyrdom 7.42a
 		chn_z_show = "Показывать урон цепочки",
@@ -748,7 +758,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.61",
+		chn_upd_status_lbl = "v1.5.62",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -984,7 +994,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.61",
+	VERSION = "v1.5.62",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -1002,13 +1012,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Обновлён блок «Выбор цели» (7 пунктов как на скрине): «Альтернативный режим» (вкл), «Стиль» (Фиксированный / Свободный), «Радиус поиска» (800, новый ключ chn_target_rad2), «Индикатор цели» (вкл, «Линия до цели» внутри шестерёнки), «Перемещение к курсору» (вкл), «Работает на» (все 3 вкл, ключ chn_target_works_on2 + поиск Spirit Bear через NPCs.InRadius), «Небезопасный выбор» (выкл)",
+			"Добавлена группа «Контроль юнитов» из puck_pro.lua в «Дополнительно» (справа, под «Атака и движение»): «Юниты в комбо», «Типы юнитов» (Illusions / Summons) и «Атаковать цель комбо»",
+			"Подключена H.control_combo_units() (каденс 0.30с) с защитой от конфликтов: не перебивает крипов в режимах Пуш/Макс/Стак/Фарм, занятых (S.busy) и активных стоп-крипов (S.bb_sent)",
 		},
 		en = {
-			"Upgraded Target Selection card (7 rows): Alternative mode (on), Style (Locked / Free), Search radius (800, key chn_target_rad2), Target indicator (on, Line to target moved inside its gear), Move to cursor (on), Works on (all 3 on, key chn_target_works_on2 + Spirit Bear lookup via NPCs.InRadius), Unsafe target select (off)",
+			"Ported Unit Control group from puck_pro.lua under Additional (right column, below Hit and Run): Units in Combo, Controlled Unit Types (Illusions / Summons), and Attack Combo Target",
+			"Wired H.control_combo_units() (0.30s cadence) with conflict guards: skips creeps in Push/Max/Stack/Farm, busy units (S.busy), and active bodyblockers (S.bb_sent)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.62",
+			ru = {
+				"«Контроль юнитов» из puck_pro.lua под «Атака и движение» (иллюзии/призыв в комбо)",
+			},
+			en = {
+				"Ported puck_pro Unit Control below Hit and Run (illusions/summons in combo)",
+			},
+		},
 		{
 			ver = "v1.5.61",
 			ru = {
@@ -2778,6 +2799,7 @@ do
 	local g_tgt = p_extra:Create("chn_group_target", Enum.GroupSide.Left)
 	local g_uc = p_extra:Create("chn_group_uc", Enum.GroupSide.Left)
 	local g_hr = p_extra:Create("chn_group_hitrun", Enum.GroupSide.Right)
+	local g_unt = p_extra:Create("chn_group_units_combo", Enum.GroupSide.Right)
 
 	ui.pers_auto = g_pers:Switch("chn_pers_auto", false, "panorama/images/spellicons/chen_holy_persuasion_png.vtex_c")
 	ui.pers_mode = g_pers:Combo("chn_pers_mode", { "chn_pm_off", "chn_pm_prio", "chn_pm_fill" }, 2)
@@ -2867,6 +2889,15 @@ do
 	ui.keep_dist:Icon("\u{f337}")
 	ui.kiting = g_hr:Switch("chn_kiting", false, "\u{f70c}")
 	ui.kiting:ToolTip("chn_kiting_tip")
+
+	ui.unit_control = g_unt:Switch("chn_unit_control", true, "\u{f0c0}")
+	ui.unit_control:ToolTip("chn_unit_control_tip")
+	ui.unit_types = g_unt:MultiSelect("chn_unit_types", {
+		{ "Illusions", "panorama/images/items/manta_png.vtex_c", true },
+		{ "Summons", "panorama/images/items/demonicon_png.vtex_c", true },
+	}, true)
+	ui.unit_types:Icon("\u{f0c0}")
+	ui.unit_attack = g_unt:Switch("chn_unit_attack", true, "\u{f0e7}")
 end
 
 local function refresh_disabled()
@@ -2896,6 +2927,10 @@ local function refresh_disabled()
 	if ui.target_works_on then ui.target_works_on:Disabled(not on) end
 	if ui.target_unsafe then ui.target_unsafe:Disabled(not on) end
 	if ui.keep_dist then ui.keep_dist:Disabled(not on or not ui.hitrun:Get()) end
+	local unt_on = on and ui.unit_control and ui.unit_control:Get()
+	if ui.unit_control then ui.unit_control:Disabled(not on) end
+	if ui.unit_types then ui.unit_types:Disabled(not unt_on) end
+	if ui.unit_attack then ui.unit_attack:Disabled(not unt_on) end
 	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
 	local inv_on = on and ui.inv_badges and ui.inv_badges:Get()
 	if ui.inv_badges then ui.inv_badges:Disabled(not on) end
@@ -2933,6 +2968,7 @@ ui.pnl_on:SetCallback(refresh_disabled)
 ui.vis_camps:SetCallback(refresh_disabled)
 ui.vis_on:SetCallback(refresh_disabled)
 ui.inv_badges:SetCallback(refresh_disabled)
+ui.unit_control:SetCallback(refresh_disabled)
 
 -- ============================================================================
 -- Core Helpers, Safety, Humanizer Gate & Mitigation
@@ -8433,6 +8469,46 @@ function H.hitrun(me, t, now)
 	end
 end
 
+function H.control_combo_units(me, target, now)
+	if not (ui.unit_control and ui.unit_control:Get()) or not (ui.unit_attack and ui.unit_attack:Get()) then return end
+	if not H.attackable(target) or Entity.IsSameTeam(target, me) then return end
+	if (now - (S.last_unit_order_at or 0)) < 0.30 then return end
+	local pl = Players.GetLocal()
+	local tp = Entity.GetAbsOrigin(target)
+	if not pl or not tp then return end
+	local allow_illus = (not ui.unit_types) or ui.unit_types:Get("Illusions")
+	local allow_summons = (not ui.unit_types) or ui.unit_types:Get("Summons")
+	if not allow_illus and not allow_summons then return end
+	local my_team = Entity.GetTeamNum(me)
+	local ordered = false
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if u and not H.same(u, me) and H.alive_npc(u) and not Entity.IsDormant(u)
+			and Entity.GetTeamNum(u) == my_team
+			and not (NPC.IsStructure and NPC.IsStructure(u))
+			and not (NPC.IsCourier and NPC.IsCourier(u)) then
+			local owner = Entity.GetOwner and Entity.GetOwner(u) or nil
+			if (not owner) and Entity.RecursiveGetOwner then owner = Entity.RecursiveGetOwner(u) end
+			if owner and (H.same(owner, me) or H.same(owner, pl)) then
+				local uid = H.idx(u)
+				local um = (uid >= 0 and (S.unit_mode[uid] or S.mode)) or nil
+				local skip_role = (um == "push" or um == "push_max" or um == "stack" or um == "farm")
+					or (S.busy and S.busy[uid])
+					or (S.bb_sent and S.bb_sent[uid] and (now - (S.bb_sent[uid].t or 0)) < 0.5)
+				if not skip_role then
+					local is_illu = (NPC.IsIllusion and NPC.IsIllusion(u)) == true
+					local is_summon = (not is_illu) and not (Entity.IsHero and Entity.IsHero(u))
+					if (is_illu and allow_illus) or (is_summon and allow_summons) then
+						Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil,
+							ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
+						ordered = true
+					end
+				end
+			end
+		end
+	end
+	if ordered then S.last_unit_order_at = now end
+end
+
 function H.run_combo(me, t, now, harass)
 	if not H.attackable(t) then return end
 	local mp, tp = Entity.GetAbsOrigin(me), Entity.GetAbsOrigin(t)
@@ -11407,6 +11483,7 @@ function script.OnUpdate()
 			local t = H.combo_target(me)
 			if t then
 				H.run_combo(me, t, now, harass_dn and not combo_dn)
+				if combo_dn then H.control_combo_units(me, t, now) end
 			elseif combo_dn and not H.synergy_yield(now) and now >= (S.manual_pause_until or 0) then
 				H.move_chen_to_cursor(me, now)
 			end
@@ -11483,6 +11560,7 @@ function script.OnGameEnd()
 	S.stk_all_key_was = false
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
+	S.last_unit_order_at = 0
 	S.force_mode_tick = false
 	S.pending_vec, S.hog_alert, S.projs = nil, nil, {}
 	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0 }
