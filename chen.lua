@@ -1,4 +1,4 @@
--- Chen Pro v1.5.81 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.82 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.81 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.82 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -402,7 +402,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.81",
+		chn_upd_status_lbl = "v1.5.82",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.81 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.82 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -771,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.81",
+		chn_upd_status_lbl = "v1.5.82",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1017,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.81",
+	VERSION = "v1.5.82",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,15 +1036,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Переделана логика «Бить вместе с Ченом» (ui.uc_fight): подконтрольные крипы больше не срываются атаковать врагов сами, пока Чен никого не бьёт",
-			"Когда Чен атакует цель (ПКМ, автоатака или комбо) — крипы атакуют вместе с ним; как только Чен перестаёт бить (движение, S/H, отпуск комбо или смерть цели) — крипы сразу получают разовый ORDER_STOP и возвращаются в строй",
+			"«Бить вместе с Ченом» теперь стабильно срабатывает и без ПКМ (автоатака / A-click): OnProjectile запоминает цель выстрела (S.last_atk_target) на полный интервал атаки Чена (GetSecondsPerAttack + 0.55с), чтобы крипы не дёргались между тычками",
+			"В H.hero_is_attacking() добавлен прямой опрос NPC.GetAttackTarget(me) и OnProjectile-удержание; при движении, S/H, смерти цели или прекращении выстрелов крипы по-прежнему мгновенно останавливаются",
 		},
 		en = {
-			"Reworked 'Fight with Chen' (ui.uc_fight): controlled creeps no longer run off to attack enemies on their own while Chen is not attacking",
-			"Creeps now attack only while Chen is actively attacking (right-click, auto-attack, or combo), and immediately stop (single ORDER_STOP) and return to formation when Chen stops attacking",
+			"Fight with Chen now works reliably without right-clicking (auto-attack / A-click): OnProjectile records S.last_atk_target for Chen's full attack interval (GetSecondsPerAttack + 0.55s) so creeps stay engaged smoothly between swings",
+			"H.hero_is_attacking() now also reads NPC.GetAttackTarget(me) and projectile persistence; moving, S/H, target death, or stopping attacks still stops creeps immediately",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.82",
+			ru = {
+				"«Бить вместе с Ченом» работает и без ПКМ (по автоатаке / выстрелам OnProjectile)",
+			},
+			en = {
+				"Fight with Chen now triggers on auto-attacks / OnProjectile without right-click",
+			},
+		},
 		{
 			ver = "v1.5.81",
 			ru = {
@@ -8706,10 +8715,21 @@ function H.hero_is_attacking(me)
 		S.hero_target = nil
 	end
 	local now = H.now()
-	if now >= (S.hero_stop_until or 0) and NPC.IsAttacking and NPC.IsAttacking(me) and NPC.GetAttackTarget then
-		local at = NPC.GetAttackTarget(me)
-		if H.attackable(at) and not Entity.IsSameTeam(at, me) then
-			return at
+	if now >= (S.hero_stop_until or 0) then
+		if NPC.GetAttackTarget then
+			local at = NPC.GetAttackTarget(me)
+			if H.attackable(at) and not Entity.IsSameTeam(at, me)
+				and ((NPC.IsAttacking and NPC.IsAttacking(me)) or not (NPC.IsMoving and NPC.IsMoving(me))) then
+				return at
+			end
+		end
+		if S.last_atk_target and H.attackable(S.last_atk_target) and not Entity.IsSameTeam(S.last_atk_target, me) then
+			local spa = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me)) or 1.4
+			if spa <= 0 then spa = 1.4 end
+			if (now - (S.last_atk_launch_at or 0)) <= math.max(1.2, spa + 0.55) then
+				return S.last_atk_target
+			end
+			S.last_atk_target = nil
 		end
 	end
 	return nil
@@ -11968,6 +11988,11 @@ function script.OnProjectile(proj)
 	if me and proj.source and is_atk then
 		if H.same(proj.source, me) then
 			S.last_atk_launch_at = now
+			if proj.target and H.attackable(proj.target) and not Entity.IsSameTeam(proj.target, me) then
+				S.last_atk_target = proj.target
+				S.hero_stop_until = 0
+				S.tick_t = 0
+			end
 		else
 			local sid = H.idx(proj.source)
 			if S.units_map[sid] then
@@ -12017,9 +12042,10 @@ function script.OnPrepareUnitOrders(data)
 				S.hero_stop_until = 0
 				S.tick_t = 0
 			elseif data.order == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or data.order == ORDER.DOTA_UNIT_ORDER_STOP or data.order == ORDER.DOTA_UNIT_ORDER_HOLD_POSITION or data.order == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE then
-				local had_tgt = (S.hero_target ~= nil) or next(S.fight_active_units) ~= nil
+				local had_tgt = (S.hero_target ~= nil) or (S.last_atk_target ~= nil) or (next(S.fight_active_units) ~= nil)
 				S.hero_target = nil
 				S.last_atk_target = nil
+				S.last_atk_launch_at = 0
 				if data.order ~= ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE then
 					S.hero_stop_until = now + 0.35
 				end

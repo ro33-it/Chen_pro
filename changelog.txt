@@ -1,3 +1,11 @@
+[v1.5.82]
+ru:
+- «Бить вместе с Ченом» теперь стабильно срабатывает и без ПКМ (автоатака / A-click): OnProjectile запоминает цель выстрела (S.last_atk_target) на полный интервал атаки Чена (GetSecondsPerAttack + 0.55с), чтобы крипы не дёргались между тычками
+- В H.hero_is_attacking() добавлен прямой опрос NPC.GetAttackTarget(me) и OnProjectile-удержание; при движении, S/H, смерти цели или прекращении выстрелов крипы по-прежнему мгновенно останавливаются
+en:
+- Fight with Chen now works reliably without right-clicking (auto-attack / A-click): OnProjectile records S.last_atk_target for Chen's full attack interval (GetSecondsPerAttack + 0.55s) so creeps stay engaged smoothly between swings
+- H.hero_is_attacking() now also reads NPC.GetAttackTarget(me) and projectile persistence; moving, S/H, target death, or stopping attacks still stops creeps immediately
+
 [v1.5.81]
 ru:
 - Переделана логика «Бить вместе с Ченом» (ui.uc_fight): подконтрольные крипы больше не срываются атаковать врагов сами, пока Чен никого не бьёт
