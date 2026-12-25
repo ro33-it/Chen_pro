@@ -1,4 +1,4 @@
--- Chen Pro v1.5.37 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.38 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.37 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.38 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.37",
+		chn_upd_status_lbl = "v1.5.38",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -622,7 +622,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.37 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.38 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +721,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.37",
+		chn_upd_status_lbl = "v1.5.38",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -946,8 +946,8 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.37",
-	DUP_GUARD_MIN_VER = { 1, 5, 37 },
+	VERSION = "v1.5.38",
+	DUP_GUARD_MIN_VER = { 1, 5, 38 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/Chen_pro/", bust = true },
@@ -964,13 +964,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Кемп #25 (pin_out=true): запрещено удлинение конечной точки через j.ext_out (+300/+360u) в exitCamp() и подмена через двойной стак pairsOfCamps ({25, 17} -> -574, -4795) в upgradePairs() — теперь конечная точка всегда ровно (162.63, -4046.80)",
+			"Кемп #25: конечная точка выставлена ровно на фактический выход из v1.5.34 (из debug.log:183559 — 252.0, -3457.59, на 589u выше прежней -4046.80), исходные точки ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и блокировка pin_out=true сохранены",
 		},
 		en = {
-			"Camp #25 (pin_out=true): disabled j.ext_out (+300/+360u) extension in exitCamp() and blocked double-stack override pairsOfCamps ({25, 17} -> -574, -4795) in upgradePairs() so the endpoint always stays exactly at (162.63, -4046.80)",
+			"Camp #25: set endpoint to the exact actual exit used in v1.5.34 (debug.log:183559 — 252.0, -3457.59, 589u higher than -4046.80); original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and pin_out=true lock preserved",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.38",
+			ru = {
+				"Кемп #25: конечная точка из v1.5.34 (252.0, -3457.59) + старые точки ожидания",
+			},
+			en = {
+				"Camp #25: exact v1.5.34 endpoint (252.0, -3457.59) + original staging points",
+			},
+		},
 		{
 			ver = "v1.5.37",
 			ru = {
@@ -4643,7 +4652,7 @@ do
 		{ -852.0, 4940.0, -838.75, 4506.84, -865.79, 3278.52, -279.21, 4089.07 },
 		{ -8023.0, -1838.0, -7615.07, -1541.57, -6527.31, -669.67, -8264.24, -1187.86 },
 		{ 186.0, -5197.16, 297.39, -4658.47, 288.11, -3413.49, -303.8, -5045.9 },
-		{ -1453.75, -3356.22, -1164.52, -3740.0, 162.63, -4046.8, -1443.97, -4236.46 },
+		{ -1453.75, -3356.22, -1164.52, -3740.0, 252.0, -3457.59, -1443.97, -4236.46 },
 		{ 4416.0, -8432.0, 4155.08, -7883.85, 3657.93, -7127.89, 4931.08, -8035.1 },
 		{ 4649.25, -3698.84, 4380.87, -4261.12, 2486.53, -5408.68, 4499.13, -4531.69 },
 		{ -2595.53, 3850.06, -2539.14, 4206.5, -2631.73, 5303.1, -2348.41, 4546.47 },
@@ -5733,7 +5742,7 @@ do
 						len = len + tail
 					end
 					if not edge and j.pin_out then
-						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 exit (162.63, -4046.80)
+						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 exit (252.0, -3457.59)
 						local dst = j.via or j.out
 						local dx, dy = dst.x - v.p.x, dst.y - v.p.y
 						local pad = 2 * hull
@@ -5859,7 +5868,7 @@ do
 		if not r then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
 		if r.index == 25 then
-			-- Pinned user route for #25: keep original staging points (-1164.52,-3740 / -1443.97,-4236.46) and exit (162.63,-4046.8)
+			-- Pinned user route for #25: keep original staging points (-1164.52,-3740 / -1443.97,-4236.46) and v1.5.34 exit (252.0,-3457.59)
 			if inside(c, out, 150) then
 				report("#25 preset rejected: exit inside box")
 				return nil
