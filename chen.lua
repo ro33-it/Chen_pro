@@ -1,4 +1,4 @@
--- Chen Pro v1.5.55 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.56 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.55 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.56 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.55",
+		chn_upd_status_lbl = "v1.5.56",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -512,7 +512,13 @@ local localization = qLocalization.new({
 		chn_vis_camps = "Stack / farm camp lines",
 		chn_vis_ranges = "Penitence range ring",
 		chn_vis_hog = "Hand of God alert pill",
-		chn_inv_badges = "Inventory ON/OFF badges",
+		chn_group_hud_ind = "Item Indicators",
+		chn_inv_badges = "HUD Inventory Item Toggle (On/Off)",
+		chn_inv_badges_tip = "Click On/Off directly on inventory item slots to enable/disable in combo.",
+		chn_inv_hotkey_toggle = "Quick Alt + Click Anywhere on Slot",
+		chn_inv_hotkey_toggle_tip = "Allow Alt+LMB anywhere on an inventory slot to toggle combo usage.",
+		chn_inv_ctrl_toggle = "Misclick Guard (Require Ctrl + Click)",
+		chn_inv_ctrl_toggle_tip = "Prevents accidental toggling when dragging items between inventory slots. Hold Ctrl and click an item to toggle it.",
 		chn_badge_on = "ON",
 		chn_badge_off = "OFF",
 
@@ -622,7 +628,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.55 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.56 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -721,7 +727,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.55",
+		chn_upd_status_lbl = "v1.5.56",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -844,7 +850,13 @@ local localization = qLocalization.new({
 		chn_vis_camps = "Линии стака / фарма",
 		chn_vis_ranges = "Радиус Penitence",
 		chn_vis_hog = "Плашка Hand of God",
-		chn_inv_badges = "Бейджи ВКЛ/ВЫКЛ в инвентаре",
+		chn_group_hud_ind = "Индикаторы предметов",
+		chn_inv_badges = "Индикатор предметов (Вкл/Выкл в инвентаре)",
+		chn_inv_badges_tip = "Кликабельные кнопки Вкл/Выкл прямо на слотах предметов справа снизу.",
+		chn_inv_hotkey_toggle = "Быстрый Alt + ЛКМ по всему слоту",
+		chn_inv_hotkey_toggle_tip = "Разрешить переключать Вкл/Выкл по Alt+ЛКМ на любом месте слота.",
+		chn_inv_ctrl_toggle = "Защита от мисклика (Ctrl + ЛКМ)",
+		chn_inv_ctrl_toggle_tip = "Предотвращает случайное переключение при перетаскивании предметов. Удерживайте Ctrl и кликните по слоту.",
 		chn_badge_on = "ВКЛ",
 		chn_badge_off = "ВЫКЛ",
 
@@ -946,7 +958,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.55",
+	VERSION = "v1.5.56",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -964,13 +976,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Разнесены подписи и кнопки на кемпах: метки стаков/фарма подняты над иконкой золота (pc.y - 44), кнопки Стакать / Не стакать / Блок опущены под неё (pc.y + 18) — чистый коридор 42px",
+			"Перенесена секция «Индикаторы предметов» из puck_pro.lua: «Индикатор предметов (Вкл/Выкл)», «Быстрый Alt + ЛКМ по всему слоту» (выкл по умолч.) и «Защита от мисклика (Ctrl + ЛКМ)» (вкл по умолч.)",
+			"Исправлен побочный баг v1.5.50 в H.camp_btns_on_key: убрана лишняя проверка активного героя, чтобы кнопки на кемпах работали и при выбранном крипе",
 		},
 		en = {
-			"Separated camp labels and buttons around the gold value badge: stack/farm labels moved above (pc.y - 44) and Stack / Skip / Block buttons moved below (pc.y + 18), leaving a 42px clear gap",
+			"Ported Item Indicators block from puck_pro.lua: HUD Inventory Item Toggle (On/Off), Quick Alt + Click Anywhere on Slot (default off), and Misclick Guard Ctrl + Click (default on)",
+			"Fixed unintended v1.5.50 guard in H.camp_btns_on_key so camp buttons still respond while a creep is selected",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.56",
+			ru = {
+				"Секция «Индикаторы предметов» из puck_pro.lua (Alt+ЛКМ, защита от мисклика Ctrl+ЛКМ) + фикс кликов на кемпах при выборе крипа",
+			},
+			en = {
+				"Ported puck_pro.lua Item Indicators (Alt+LMB, Ctrl+LMB misclick guard) + fixed camp button clicks with creep selected",
+			},
+		},
 		{
 			ver = "v1.5.55",
 			ru = {
@@ -2616,6 +2639,7 @@ do
 	-- Tab 3: Panels (HUD & Unit Panel + Auto-Stacker + Indicators & Visuals)
 	local g_hud = p_panels:Create("chn_group_hud", Enum.GroupSide.Left)
 	local g_stk = p_panels:Create("chn_group_stk", Enum.GroupSide.Left)
+	local g_hud_ind = p_panels:Create("chn_group_hud_ind", Enum.GroupSide.Right)
 	local g_ind = p_panels:Create("chn_group_ind", Enum.GroupSide.Right)
 
 	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
@@ -2663,7 +2687,12 @@ do
 	ui.stk_reset_learn:Icon("\u{f0e2}")
 	ui.stk_reset_learn:ToolTip("chn_stk_reset_tip")
 
-	ui.inv_badges = g_ind:Switch("chn_inv_badges", true, "\u{f205}")
+	ui.inv_badges = g_hud_ind:Switch("chn_inv_badges", true, "\u{f06e}")
+	ui.inv_badges:ToolTip("chn_inv_badges_tip")
+	ui.inv_hotkey_toggle = g_hud_ind:Switch("chn_inv_hotkey_toggle", false, "\u{f11c}")
+	ui.inv_hotkey_toggle:ToolTip("chn_inv_hotkey_toggle_tip")
+	ui.inv_ctrl_toggle = g_hud_ind:Switch("chn_inv_ctrl_toggle", true, "\u{f023}")
+	ui.inv_ctrl_toggle:ToolTip("chn_inv_ctrl_toggle_tip")
 	ui.vis_on = g_ind:Switch("chn_vis_on", true, "\u{f06e}")
 	ui.vis_camps = g_ind:Switch("chn_vis_camps", true, "\u{f5fd}")
 	ui.vis_ranges = g_ind:Switch("chn_vis_ranges", false, "\u{f1ce}")
@@ -2777,6 +2806,10 @@ local function refresh_disabled()
 	if ui.z_scale then ui.z_scale:Disabled(not on or not ui.z_show:Get()) end
 	if ui.keep_dist then ui.keep_dist:Disabled(not on or not ui.hitrun:Get()) end
 	if ui.hud_hints then ui.hud_hints:Disabled(not (on and ui.pnl_on and ui.pnl_on:Get())) end
+	local inv_on = on and ui.inv_badges and ui.inv_badges:Get()
+	if ui.inv_badges then ui.inv_badges:Disabled(not on) end
+	if ui.inv_hotkey_toggle then ui.inv_hotkey_toggle:Disabled(not inv_on) end
+	if ui.inv_ctrl_toggle then ui.inv_ctrl_toggle:Disabled(not inv_on) end
 	if ui.vis_ring_fx then ui.vis_ring_fx:Disabled(not (on and ui.vis_on and ui.vis_on:Get())) end
 	if ui.stk_mode then ui.stk_mode:Disabled(not on) end
 	if ui.stk_max_stacks then ui.stk_max_stacks:Disabled(not on) end
@@ -2807,6 +2840,7 @@ ui.hide_menu:SetCallback(refresh_disabled)
 ui.pnl_on:SetCallback(refresh_disabled)
 ui.vis_camps:SetCallback(refresh_disabled)
 ui.vis_on:SetCallback(refresh_disabled)
+ui.inv_badges:SetCallback(refresh_disabled)
 
 -- ============================================================================
 -- Core Helpers, Safety, Humanizer Gate & Mitigation
@@ -9810,6 +9844,16 @@ function H.draw_world(me, scr, now)
 	H.prune_ring_cache(fid)
 end
 
+function H.is_ctrl_down()
+	return Input.IsKeyDown(Enum.ButtonCode.KEY_LCONTROL, true)
+		or Input.IsKeyDown(Enum.ButtonCode.KEY_RCONTROL, true)
+end
+
+function H.is_alt_down()
+	return Input.IsKeyDown(Enum.ButtonCode.KEY_LALT, true)
+		or Input.IsKeyDown(Enum.ButtonCode.KEY_RALT, true)
+end
+
 function H.is_my_hero_hud_active(me)
 	if not me then return false end
 	local pl = Players and Players.GetLocal and Players.GetLocal() or nil
@@ -9924,6 +9968,9 @@ function H.draw_inv_badges(me)
 	local on_lbl = L("chn_badge_on")
 	local off_lbl = L("chn_badge_off")
 	local bw_fixed = math.max(30, math.floor(math.max(H.text_size(R.font_b, fsz, on_lbl).x, H.text_size(R.font_b, fsz, off_lbl).x) + 10))
+	local ctrl_req = ui.inv_ctrl_toggle and ui.inv_ctrl_toggle:Get()
+	local ctrl_down = ctrl_req and H.is_ctrl_down()
+	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle and ui.inv_hotkey_toggle:Get() and H.is_alt_down()
 	local mx, my = Input.GetCursorPos()
 	for _, slot in ipairs({ 0, 1, 2, 3, 4, 5, 16 }) do
 		local c = R.inv_badge_cache[slot]
@@ -9938,14 +9985,24 @@ function H.draw_inv_badges(me)
 			local bx = math.floor(b.x + b.w - bw - 1)
 			local by = math.floor(b.y + 1)
 			local hx, hy, hw, hh = bx - 3, by - 2, bw + 6, bh + 4
-			local hov = (mx >= hx and mx <= hx + hw and my >= hy and my <= hy + hh)
+			local hov = ctrl_req and (ctrl_down and mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h)
+				or ((not ctrl_req) and alt_down and mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h)
+				or ((not ctrl_req) and (not alt_down) and mx >= hx and mx <= hx + hw and my >= hy and my <= hy + hh)
 			H.panel_fill(bx, by, bw, bh, H.panel_alpha(th.main_background, 0.92), 3)
 			if c.on then
 				H.panel_fill(bx, by, bw, bh, H.panel_alpha(ac, 0.18), 3)
 			end
 			Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), hov and ac or (c.on and H.panel_alpha(ac, 0.65) or th.outline), 3, Enum.DrawFlags.RoundCornersAll, 1.0)
 			Render.Text(R.font_b, fsz, lbl, Vec2(bx + math.floor((bw - tsz.x) * 0.5), by + math.floor((bh - tsz.y) * 0.5)), c.on and ac or th.primary_widgets_text)
-			R.inv_hits[#R.inv_hits + 1] = { x = hx, y = hy, w = hw, h = hh, slot = slot, info = c.info }
+			if ctrl_req then
+				if ctrl_down then
+					R.inv_hits[#R.inv_hits + 1] = { x = b.x, y = b.y, w = b.w, h = b.h, slot = slot, info = c.info }
+				end
+			elseif alt_down then
+				R.inv_hits[#R.inv_hits + 1] = { x = b.x, y = b.y, w = b.w, h = b.h, slot = slot, info = c.info }
+			else
+				R.inv_hits[#R.inv_hits + 1] = { x = hx, y = hy, w = hw, h = hh, slot = slot, info = c.info }
+			end
 		end
 	end
 end
@@ -9960,7 +10017,6 @@ function H.camp_btns_on_key(data)
 		return true
 	end
 	if data.event ~= Enum.EKeyEvent.EKeyEvent_KEY_DOWN or Input.IsInputCaptured() then return true end
-	if not H.is_my_hero_hud_active(H.local_chen()) then return true end
 	local mx, my = Input.GetCursorPos()
 	for _, b in ipairs(R.camp_btns or {}) do
 		if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then

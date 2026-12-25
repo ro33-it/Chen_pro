@@ -1,3 +1,11 @@
+[v1.5.56]
+ru:
+- Перенесена секция «Индикаторы предметов» из puck_pro.lua: «Индикатор предметов (Вкл/Выкл)», «Быстрый Alt + ЛКМ по всему слоту» (выкл по умолч.) и «Защита от мисклика (Ctrl + ЛКМ)» (вкл по умолч.)
+- Исправлен побочный баг v1.5.50 в H.camp_btns_on_key: убрана лишняя проверка активного героя, чтобы кнопки на кемпах работали и при выбранном крипе
+en:
+- Ported Item Indicators block from puck_pro.lua: HUD Inventory Item Toggle (On/Off), Quick Alt + Click Anywhere on Slot (default off), and Misclick Guard Ctrl + Click (default on)
+- Fixed unintended v1.5.50 guard in H.camp_btns_on_key so camp buttons still respond while a creep is selected
+
 [v1.5.55]
 ru:
 - Разнесены подписи и кнопки на кемпах: метки стаков/фарма подняты над иконкой золота (pc.y - 44), кнопки Стакать / Не стакать / Блок опущены под неё (pc.y + 18) — чистый коридор 42px
