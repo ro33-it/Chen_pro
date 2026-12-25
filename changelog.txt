@@ -1,3 +1,11 @@
+[v1.5.59]
+ru:
+- Добавлена функция «Блок врагов в комбо» в разделе «Дополнительно → Контроллер крипов» (вкл. по умолчанию) с шестерёнкой «Окружать врага» (выкл. по умолчанию)
+- Логика собрана по паттерну из debug.log (~0.18–0.20с каденс): сглаженный вектор движения цели, обход сбоку при догоне, удержание впереди по курсу; в режиме окружения до 4 крипов закрывают фронт, фланги и тыл
+en:
+- Added Combo enemy bodyblock under Additional -> Creep Controller (default on) with Surround enemy gear option (default off)
+- Built around the ~0.18-0.20s intercept cadence observed in debug.log: smoothed heading vector, side-flank approach from behind, tight lead ahead; surround mode assigns up to 4 creeps across front, flanks, and rear
+
 [v1.5.58]
 ru:
 - Вкладка «Панели» переименована в «Настройки Панели»

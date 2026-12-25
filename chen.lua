@@ -1,4 +1,4 @@
--- Chen Pro v1.5.58 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.59 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -291,7 +291,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.58 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.59 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -390,7 +390,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.58",
+		chn_upd_status_lbl = "v1.5.59",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -469,6 +469,11 @@ local localization = qLocalization.new({
 		chn_uc_mytarget_tip = "Creeps assist whatever Chen right-clicks (including creeps & neutrals).",
 		chn_uc_follow = "Escort Chen (formation)",
 		chn_gear_follow = "Formation settings",
+		chn_uc_bodyblock = "Combo enemy bodyblock",
+		chn_uc_bodyblock_tip = "While holding the combo key, uses the best Follow-mode creep to bodyblock fleeing enemy heroes along their escape vector (~0.18s cadence).",
+		chn_gear_bb = "Combo enemy bodyblock",
+		chn_uc_bodyblock_surround = "Surround enemy",
+		chn_uc_bodyblock_surround_tip = "Assigns up to 4 Follow-mode creeps to block the target front, flanks, and rear.",
 		chn_uc_spread = "Formation spread",
 		chn_uc_spells = "Use creep spells",
 		chn_gear_spells = "Spell settings",
@@ -630,7 +635,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.58 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.59 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -729,7 +734,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.58",
+		chn_upd_status_lbl = "v1.5.59",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -808,6 +813,11 @@ local localization = qLocalization.new({
 		chn_uc_mytarget_tip = "Крипы подхватывают всё, что атакует Чен (включая крипов и нейтралов).",
 		chn_uc_follow = "Строй вокруг Чена",
 		chn_gear_follow = "Настройки строя",
+		chn_uc_bodyblock = "Блок врагов в комбо",
+		chn_uc_bodyblock_tip = "Во время удержания клавиши комбо берёт лучшего крипа из «Строя» и стопит убегающего врага по его вектору движения (~0.18с).",
+		chn_gear_bb = "Блок врагов в комбо",
+		chn_uc_bodyblock_surround = "Окружать врага",
+		chn_uc_bodyblock_surround_tip = "Берёт до 4 крипов из «Строя», чтобы перекрыть врагу пути отхода спереди, по бокам и сзади.",
 		chn_uc_spread = "Разброс строя",
 		chn_uc_spells = "Жать способности крипов",
 		chn_gear_spells = "Настройки спеллов",
@@ -960,7 +970,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.58",
+	VERSION = "v1.5.59",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -978,15 +988,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Вкладка «Панели» переименована в «Настройки Панели»",
-			"Добавлена отдельная вкладка «Автостакер» между «Основные» и «Настройки Панели», все настройки автостакера (g_stk) перенесены туда",
+			"Добавлена функция «Блок врагов в комбо» в разделе «Дополнительно → Контроллер крипов» (вкл. по умолчанию) с шестерёнкой «Окружать врага» (выкл. по умолчанию)",
+			"Логика собрана по паттерну из debug.log (~0.18–0.20с каденс): сглаженный вектор движения цели, обход сбоку при догоне, удержание впереди по курсу; в режиме окружения до 4 крипов закрывают фронт, фланги и тыл",
 		},
 		en = {
-			"Renamed Panels tab to Panel Settings",
-			"Added dedicated Auto-Stacker tab between Main and Panel Settings and moved all auto-stacker settings (g_stk) into it",
+			"Added Combo enemy bodyblock under Additional -> Creep Controller (default on) with Surround enemy gear option (default off)",
+			"Built around the ~0.18-0.20s intercept cadence observed in debug.log: smoothed heading vector, side-flank approach from behind, tight lead ahead; surround mode assigns up to 4 creeps across front, flanks, and rear",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.59",
+			ru = {
+				"«Блок врагов в комбо» + «Окружать врага» в «Дополнительно → Контроллер крипов»",
+			},
+			en = {
+				"Combo enemy bodyblock + Surround enemy in Additional -> Creep Controller",
+			},
+		},
 		{
 			ver = "v1.5.58",
 			ru = {
@@ -2302,6 +2321,9 @@ local S = {
 	threat_state = "SAFE",
 	vis_alive = 0,
 	tot_alive = 0,
+	combo_held = false,
+	bb_track = nil,
+	bb_sent = {},
 	-- Zealot / Martyrdom Chain (7.42a)
 	z = {
 		creeps = {},
@@ -2778,6 +2800,11 @@ do
 	ui.uc_follow = g_uc:Switch("chn_uc_follow", true, "\u{f4d7}")
 	local g_follow = ui.uc_follow:Gear(L("chn_gear_follow"))
 	ui.uc_spread = g_follow:Slider("chn_uc_spread", 120, 700, 260, "%d")
+	ui.uc_bodyblock = g_uc:Switch("chn_uc_bodyblock", true, "\u{f554}")
+	ui.uc_bodyblock:ToolTip("chn_uc_bodyblock_tip")
+	local g_bb = ui.uc_bodyblock:Gear(L("chn_gear_bb"))
+	ui.uc_bodyblock_surround = g_bb:Switch("chn_uc_bodyblock_surround", false, "\u{f0c0}")
+	ui.uc_bodyblock_surround:ToolTip("chn_uc_bodyblock_surround_tip")
 	ui.uc_spells = g_uc:Switch("chn_uc_spells", true, "\u{f0e7}")
 	local g_sp = ui.uc_spells:Gear(L("chn_gear_spells"))
 	ui.uc_spells_enemy = g_sp:Switch("chn_uc_spells_enemy", true, "\u{f05b}")
@@ -2819,6 +2846,8 @@ local function refresh_disabled()
 	if ui.uc_focus then ui.uc_focus:Disabled(not on or not ui.uc_fight:Get()) end
 	if ui.uc_fight_rad then ui.uc_fight_rad:Disabled(not on or not ui.uc_fight:Get()) end
 	if ui.uc_spread then ui.uc_spread:Disabled(not on or not ui.uc_follow:Get()) end
+	if ui.uc_bodyblock then ui.uc_bodyblock:Disabled(not on) end
+	if ui.uc_bodyblock_surround then ui.uc_bodyblock_surround:Disabled(not on or not (ui.uc_bodyblock and ui.uc_bodyblock:Get())) end
 	if ui.df_hp then ui.df_hp:Disabled(not on or not ui.df_auto:Get()) end
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
@@ -2852,6 +2881,7 @@ ui.uc_spells:SetCallback(refresh_disabled)
 ui.uc_spells_ally:SetCallback(refresh_disabled)
 ui.uc_fight:SetCallback(refresh_disabled)
 ui.uc_follow:SetCallback(refresh_disabled)
+ui.uc_bodyblock:SetCallback(refresh_disabled)
 ui.df_auto:SetCallback(refresh_disabled)
 ui.z_show:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
@@ -8659,6 +8689,159 @@ function H.run_block_camps(me, list, now, cur_min)
 	return blocked_units, follow_blockers
 end
 
+function H.bodyblock_tick(me, follow_list, target, now)
+	if not (ui.uc_bodyblock and ui.uc_bodyblock:Get()) then return nil, follow_list end
+	if not S.combo_held or #follow_list == 0 then
+		S.bb_track = nil
+		if next(S.bb_sent) then S.bb_sent = {} end
+		return nil, follow_list
+	end
+	if not H.attackable(target) or Entity.IsSameTeam(target, me) or not (Entity.IsHero and Entity.IsHero(target)) then
+		return nil, follow_list
+	end
+	local mp = Entity.GetAbsOrigin(me)
+	local tp = Entity.GetAbsOrigin(target)
+	if not mp or not tp or H.dist2d(mp, tp) > 1250 then
+		return nil, follow_list
+	end
+	local tid = H.idx(target)
+	local tr = S.bb_track
+	if (not tr) or tr.id ~= tid or (now - tr.t) > 0.6 or now < tr.t then
+		local fx, fy = H.forward_of(target)
+		tr = { id = tid, pos = Vector(tp.x, tp.y, tp.z), t = now, vx = 0, vy = 0, hx = fx, hy = fy, spd = 0 }
+		S.bb_track = tr
+	else
+		local dt = now - tr.t
+		if dt >= 0.04 then
+			local rvx = (tp.x - tr.pos.x) / dt
+			local rvy = (tp.y - tr.pos.y) / dt
+			local rspd = math.sqrt(rvx * rvx + rvy * rvy)
+			if rspd < 1100 then
+				tr.vx = tr.vx * 0.35 + rvx * 0.65
+				tr.vy = tr.vy * 0.35 + rvy * 0.65
+				tr.spd = math.sqrt(tr.vx * tr.vx + tr.vy * tr.vy)
+				if tr.spd >= 45 then
+					tr.hx, tr.hy = tr.vx / tr.spd, tr.vy / tr.spd
+				else
+					local fx, fy = H.forward_of(target)
+					tr.hx, tr.hy = fx, fy
+				end
+			end
+			tr.pos = Vector(tp.x, tp.y, tp.z)
+			tr.t = now
+		end
+	end
+	local surround = (ui.uc_bodyblock_surround and ui.uc_bodyblock_surround:Get() == true)
+	local is_running = (tr.spd >= 55) or (NPC.IsRunning and NPC.IsRunning(target) == true)
+	local ax, ay = H.norm2d(tp.x - mp.x, tp.y - mp.y)
+	local away_dot = tr.hx * ax + tr.hy * ay
+	-- Normal mode blocks fleeing or strafing enemies; Surround mode also encloses stationary targets
+	if (not surround) and ((not is_running) or away_dot < -0.25) then
+		return nil, follow_list
+	end
+	local hx, hy = tr.hx, tr.hy
+	local spd = math.max(tr.spd, (is_running and (NPC.GetMoveSpeed and NPC.GetMoveSpeed(target) or 300) * 0.85) or 0)
+	local t_rad = H.clamp((NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(target)) or 24, 20, 48)
+	local elig = {}
+	for _, u in ipairs(follow_list) do
+		local id = H.idx(u)
+		if id >= 0 and H.alive_npc(u) and not H.unit_casting(u, id, now)
+			and not (NPC.IsStunned and NPC.IsStunned(u))
+			and not (NPC.IsRooted and NPC.IsRooted(u)) then
+			local up = Entity.GetAbsOrigin(u)
+			if up then
+				local d = H.dist2d(up, tp)
+				if d <= 750 then
+					local ar = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
+					local uspd = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300
+					local u_rad = H.clamp((NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(u)) or 24, 16, 42)
+					local melee_bonus = (ar <= 220) and -65 or 40
+					local spd_bonus = math.max(-60, math.min(60, (320 - uspd) * 0.45))
+					elig[#elig + 1] = { u = u, id = id, p = up, d = d, r = u_rad, score = d + melee_bonus + spd_bonus }
+				end
+			end
+		end
+	end
+	if #elig == 0 then return nil, follow_list end
+
+	local function send_block_move(c, dst)
+		if not dst then return end
+		dst = H.clamp_traversable(c.p, dst)
+		local last = S.bb_sent[c.id]
+		if last then
+			local dt_s = now - last.t
+			if dt_s < 0.18 then return end
+			if last.pos and H.dist2d(dst, last.pos) < 22 and dt_s < 0.38 then return end
+		end
+		if not H.can_order() then return end
+		S.busy[c.id] = true
+		S.bb_sent[c.id] = { t = now, pos = Vector(dst.x, dst.y, dst.z) }
+		S.sent[c.id] = { key = "bb" .. tid, t = now }
+		H.issue_unit(ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, dst, c.u, nil, false)
+	end
+
+	local function lead_front_pos(c)
+		local block_r = H.clamp(t_rad + c.r + 14, 58, 92)
+		local rx, ry = c.p.x - tp.x, c.p.y - tp.y
+		local fwd = rx * hx + ry * hy
+		local lat = -rx * hy + ry * hx
+		if fwd > 12 and math.abs(lat) <= 68 and c.d <= (block_r + 85) then
+			local lead = H.clamp(block_r + spd * 0.14, 68, 112)
+			return Vector(tp.x + hx * lead, tp.y + hy * lead, tp.z)
+		end
+		local side = (lat >= 0) and 1 or -1
+		local lead = H.clamp(block_r + spd * 0.24 + 55, 125, 205)
+		local flank = (fwd < -10) and (block_r + 20) or (block_r * 0.55)
+		return Vector(tp.x + hx * lead - hy * side * flank, tp.y + hy * lead + hx * side * flank, tp.z)
+	end
+
+	local blocked = {}
+	if not surround then
+		table.sort(elig, function(a, b) return a.score < b.score end)
+		local c = elig[1]
+		blocked[c.id] = true
+		S.busy[c.id] = true
+		send_block_move(c, lead_front_pos(c))
+	else
+		local slots = { 0, 1.18, -1.18, math.pi }
+		local taken = {}
+		local max_n = math.min(4, #elig)
+		for si = 1, max_n do
+			local ang = slots[si]
+			local best_i, best_sc = nil, 1e9
+			for ei, c in ipairs(elig) do
+				if not taken[ei] then
+					local block_r = H.clamp(t_rad + c.r + 10, 56, 86)
+					local sp = H.turned(tp, hx, hy, ang, block_r)
+					local sc = H.dist2d(c.p, sp) + ((si == 1) and (c.score - c.d) or 0)
+					if sc < best_sc then best_sc = sc; best_i = ei end
+				end
+			end
+			if best_i then
+				taken[best_i] = true
+				local c = elig[best_i]
+				blocked[c.id] = true
+				S.busy[c.id] = true
+				if si == 1 and is_running then
+					send_block_move(c, lead_front_pos(c))
+				else
+					local block_r = H.clamp(t_rad + c.r + 10, 56, 86)
+					local dst = H.turned(tp, hx, hy, ang, block_r)
+					if is_running then
+						dst = Vector(dst.x + hx * math.min(60, spd * 0.14), dst.y + hy * math.min(60, spd * 0.14), tp.z)
+					end
+					send_block_move(c, dst)
+				end
+			end
+		end
+	end
+	local attackers = {}
+	for _, u in ipairs(follow_list) do
+		if not blocked[H.idx(u)] then attackers[#attackers + 1] = u end
+	end
+	return blocked, attackers
+end
+
 function H.tick_creeps(me, now)
 	if (not S.force_mode_tick) and now < S.tick_t then return end
 	S.force_mode_tick = false
@@ -8753,15 +8936,21 @@ function H.tick_creeps(me, now)
 		or (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()) then
 		STK.refresh_visuals(me)
 	end
-	-- Run Follow / Combat / Formation for explicit-Follow units + global-Follow units
+	-- Run Follow / Combat / Bodyblock / Formation for explicit-Follow units + global-Follow units
 	if #follow_list == 0 then return end
 	local mp = Entity.GetAbsOrigin(me)
-	if ui.uc_mytarget:Get() and H.attackable(S.hero_target) and not Entity.IsSameTeam(S.hero_target, me)
-		and H.dist2d(mp, Entity.GetAbsOrigin(S.hero_target)) <= K.MY_TARGET_RANGE then
-		S.active_target = S.hero_target
-		H.attack_all(follow_list, S.hero_target)
-		return H.cast_creep_spells(me, follow_list, S.hero_target, now, false)
+	local bb_target = (S.combo_held and H.attackable(S.combo_locked) and S.combo_locked)
+		or (ui.uc_mytarget:Get() and H.attackable(S.hero_target) and not Entity.IsSameTeam(S.hero_target, me)
+			and H.dist2d(mp, Entity.GetAbsOrigin(S.hero_target)) <= K.MY_TARGET_RANGE and S.hero_target)
+		or nil
+	if bb_target then
+		S.active_target = bb_target
+		local bb_used, attackers = H.bodyblock_tick(me, follow_list, bb_target, now)
+		if bb_used then S.tick_t = math.min(S.tick_t, now + 0.08) end
+		if #attackers > 0 then H.attack_all(attackers, bb_target) end
+		return H.cast_creep_spells(me, follow_list, bb_target, now, false)
 	end
+	if S.bb_track or next(S.bb_sent) then S.bb_track = nil; S.bb_sent = {} end
 	local t = ui.uc_fight:Get() and H.pick_fight_target(me) or nil
 	S.active_target = t
 	if t then
@@ -11086,6 +11275,7 @@ function script.OnUpdate()
 	if not Input.IsInputCaptured() then
 		local combo_dn = ui.combo_key:IsDown()
 		local harass_dn = ui.harass_key:IsDown()
+		S.combo_held = (combo_dn == true)
 		if combo_dn or harass_dn then
 			local t = H.combo_target(me)
 			if t then H.run_combo(me, t, now, harass_dn and not combo_dn) end
@@ -11093,6 +11283,8 @@ function script.OnUpdate()
 			S.combo_locked = nil
 			S.last_atk_target = nil
 		end
+	else
+		S.combo_held = false
 	end
 
 	-- Creep controller & selection guard
@@ -11156,6 +11348,7 @@ function script.OnGameEnd()
 	S.cast_lock, S.vel = {}, {}
 	STK.on_game_end()
 	S.mode, S.active_target, S.hero_target, S.combo_locked = nil, nil, nil, nil
+	S.combo_held, S.bb_track, S.bb_sent = false, nil, {}
 	S.stk_all_key_was = false
 	S.last_atk_at, S.last_atk_launch_at, S.last_atk_target = 0, 0, nil
 	S.last_move_at, S.last_move_pos = 0, nil
