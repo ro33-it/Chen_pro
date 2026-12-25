@@ -1,3 +1,9 @@
+[v1.5.47]
+ru:
+- Кемп #25: убрано спец-отключение дуги в arcPoint() и exitCamp() — теперь #25 использует обычную стандартную дугу (115u на 0.36 пути, управляется общим переключателем stk_arc) как и остальные кемпы
+en:
+- Camp #25: removed the special arc disable in arcPoint() and exitCamp() so #25 uses the standard arc (115u at 0.36 of the pull vector, controlled by ui.stk_arc) just like every other camp
+
 [v1.5.46]
 ru:
 - Кемп #25 переключён на проверенный ЮВ-выход Fade_Stacker.lua (-194.73, -4530.46) без дуги, с включённым дотягиванием ext_out (как в победах S9 и S38 на :54.96) и потолком x4 :54.96
