@@ -1,4 +1,4 @@
--- Chen Pro v1.5.88 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.89 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.88 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.89 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -303,6 +303,11 @@ local localization = qLocalization.new({
 		chn_combo_key_tip = "Hold: Penitence, Divine Favor, items, hit &\nrun, creeps focus & spells.",
 		chn_harass_key = "Harass key",
 		chn_harass_key_tip = "Hold: Penitence + creep harass spells without\nfull item dump.",
+		chn_z_burst_key = "Anoint + Martyrdom key",
+		chn_z_burst_key_tip = "Press: launch Anoint + Martyrdom chain on\nthe enemy hero near cursor (ignores lethal\ncheck).",
+		chn_gear_z_burst = "Martyrdom key limit",
+		chn_z_burst_creeps = "Creeps to sacrifice",
+		chn_z_burst_creeps_tip = "How many creeps to sacrifice when pressing\nthe Anoint + Martyrdom key (1-5).",
 		chn_pen_first = "Penitence first",
 		chn_pen_first_tip = "Cast Penitence (60/120/180/240 pure) before\nitem burst & creep swings.",
 		chn_df_combo = "Divine Favor in combo",
@@ -402,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.88",
+		chn_upd_status_lbl = "v1.5.89",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -658,7 +663,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.88 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.89 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -672,6 +677,11 @@ local localization = qLocalization.new({
 		chn_combo_key_tip = "Удерживать: Penitence, Divine Favor, предметы,\nхит-энд-ран, фокус и спеллы крипов.",
 		chn_harass_key = "Клавиша харасса",
 		chn_harass_key_tip = "Удерживать: Penitence + спеллы крипов без\nполного слива предметов.",
+		chn_z_burst_key = "Клавиша Anoint + Martyrdom",
+		chn_z_burst_key_tip = "Нажатие: запускает цепочку Anoint +\nMartyrdom по врагу у курсора (без проверки\nна летальный урон).",
+		chn_gear_z_burst = "Лимит кнопки Martyrdom",
+		chn_z_burst_creeps = "Крипов для слива",
+		chn_z_burst_creeps_tip = "Сколько крипов пожертвовать по нажатию\nклавиши Anoint + Martyrdom (1-5).",
 		chn_pen_first = "Сначала Penitence",
 		chn_pen_first_tip = "Сначала накладывать Penitence (60/120/180/240\nчистый) перед уроном и крипами.",
 		chn_df_combo = "Divine Favor в комбо",
@@ -771,7 +781,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.88",
+		chn_upd_status_lbl = "v1.5.89",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1017,7 +1027,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.88",
+	VERSION = "v1.5.89",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1036,15 +1046,24 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Устранено метание крипов туда-сюда в режиме «Фарм» (в debug.log было 148x циклов frmmv7 <-> frmwait7 каждые 0.5с): отбракованные кемпы (стак/древние/HP) теперь запоминаются в изолированной таблице S.farm_skip до конца минуты (с логом [FRM] skip), порог HP поднят до 2200 для поздней игры",
-			"Добавлено деление 3 + 2 для 5 крипов в режиме «Фарм» (а если доступен только 1 свой маленький кемп — все идут туда без зависания в frmwait); в Pass 2/3 убрано лишнее перетягивание пар между кемпами",
+			"В «Ядро и комбо» сразу после «Клавиши харасса» добавлена кнопка запуска цепочки Anoint + Martyrdom (ui.z_burst_key) по врагу у курсора — работает независимо от авто-киллстила и без проверки на летальный урон",
+			"К кнопке добавлена шестерёнка с ползунком «Крипов для слива» (ui.z_burst_creeps, 1–5, по умолчанию 4), изолированная от лимита авто-киллстила и метки урона",
 		},
 		en = {
-			"Fixed farm mode back-and-forth jitter (debug.log showed 148x frmmv7 <-> frmwait7 loops every 0.5s): rejected camps (stacked/ancient/HP) are now cached per minute in isolated S.farm_skip (with [FRM] skip logging), and the HP cap was raised to 2200 for late-game scaling",
-			"Added 3 + 2 splitting for 5 farm creeps (and uses all creeps on the single camp when only 1 own-side small camp is available instead of stranding extras in frmwait); tightened Pass 2/3 to prevent pair thrashing",
+			"Added an Anoint + Martyrdom hotkey (ui.z_burst_key) in Core & Combo right after the Harass key; pressing it launches the chain on the enemy hero near cursor regardless of auto-killsteal or lethal check",
+			"Added a gear slider for Creeps to sacrifice (ui.z_burst_creeps, 1-5, default 4) isolated from the auto-killsteal and damage label cap",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.89",
+			ru = {
+				"Кнопка запуска цепочки Anoint + Martyrdom в «Ядро и комбо» с шестерёнкой лимита крипов (1–5)",
+			},
+			en = {
+				"Added Anoint + Martyrdom hotkey in Core & Combo with gear creep-count limit (1-5)",
+			},
+		},
 		{
 			ver = "v1.5.88",
 			ru = {
@@ -2659,6 +2678,7 @@ local S = {
 		armed = nil,
 		automatic = nil,
 		held = false,
+		burst_was = false,
 		scan_at = 0,
 		markers = {},
 		marker_t = 0,
@@ -2860,6 +2880,12 @@ do
 	ui.combo_key:ToolTip("chn_combo_key_tip")
 	ui.harass_key = g_core:Bind("chn_harass_key", Enum.ButtonCode.KEY_NONE, "\u{f0e7}")
 	ui.harass_key:ToolTip("chn_harass_key_tip")
+	ui.z_burst_key = g_core:Bind("chn_z_burst_key", Enum.ButtonCode.KEY_NONE, "panorama/images/spellicons/chen_martyrdom_png.vtex_c")
+	ui.z_burst_key:ToolTip("chn_z_burst_key_tip")
+	local g_z_burst = ui.z_burst_key:Gear(L("chn_gear_z_burst"))
+	ui.z_burst_creeps = g_z_burst:Slider("chn_z_burst_creeps", 1, 5, 4, "%d")
+	ui.z_burst_creeps:Icon("\u{f0c0}")
+	ui.z_burst_creeps:ToolTip("chn_z_burst_creeps_tip")
 	ui.pen_first = g_core:Switch("chn_pen_first", true, "panorama/images/spellicons/chen_penitence_png.vtex_c")
 	ui.pen_first:ToolTip("chn_pen_first_tip")
 	ui.df_combo = g_core:Switch("chn_df_combo", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
@@ -3192,9 +3218,10 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key", "stk_all_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "z_burst_key", "stk_all_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
+	if ui.z_burst_creeps then ui.z_burst_creeps:Disabled(not binds_on) end
 	if ui.uc_spells_ally_hp then ui.uc_spells_ally_hp:Disabled(not on or not ui.uc_spells:Get() or not ui.uc_spells_ally:Get()) end
 	if ui.uc_focus then ui.uc_focus:Disabled(not on or not ui.uc_fight:Get()) end
 	if ui.uc_fight_rad then ui.uc_fight_rad:Disabled(not on or not ui.uc_fight:Get()) end
@@ -8367,7 +8394,7 @@ function Z.push_in_flight(target, dmg, flight_sec, now)
 	}
 end
 
-function Z.plan(hero, target, ignore_dist)
+function Z.plan(hero, target, ignore_dist, cap_override)
 	local innate = NPC.GetAbility(hero, "chen_zealot")
 	local talent = NPC.GetAbility(hero, "special_bonus_unique_chen_zealot")
 	local hp_bonus = (talent and Ability.GetLevel(talent) > 0) and H.special(innate, "bonus_hp", 25) or 0
@@ -8405,7 +8432,7 @@ function Z.plan(hero, target, ignore_dist)
 		if a.is_martyr ~= b.is_martyr then return a.is_martyr end
 		return a.hp > b.hp
 	end)
-	local max_creeps = math.min(5, (ui.z_max_creeps and ui.z_max_creeps:Get()) or 4)
+	local max_creeps = math.min(5, math.max(1, cap_override or (ui.z_max_creeps and ui.z_max_creeps:Get()) or 4))
 	local count = math.min(#candidates, max_creeps)
 	local steps, step_raw, step_is_martyr = {}, {}, {}
 	local raw = 0
@@ -8571,7 +8598,7 @@ function Z.advance(now)
 			local step_dmg = (c.step_raw[i] or 0) * mult
 			if not H.alive_npc(u) then
 				states[i] = "skip"
-			elseif is_an or eff_hp > queued_dmg then
+			elseif c.manual or is_an or eff_hp > queued_dmg then
 				local dist = H.dist2d(Entity.GetAbsOrigin(u), tpos)
 				local m = Z.spell(u, "chen_martyrdom")
 				if m then
@@ -8671,6 +8698,47 @@ function Z.tick(me, now)
 			end
 			if not has_z then H.cast_hero(me, "zealot") end
 		end
+	end
+
+	-- Manual Anoint + Martyrdom hotkey (edge-triggered, uses its own gear creep limit)
+	if not Input.IsInputCaptured() then
+		local b_dn = (ui.z_burst_key and ui.z_burst_key.IsDown and ui.z_burst_key:IsDown()) or false
+		if b_dn and not z.burst_was then
+			z.burst_was = true
+			if not z.chain then
+				local btgt = Z.target_near_cursor(me)
+				if btgt and H.attackable(btgt) then
+					local pid = Z.player_id(me)
+					local cap = (ui.z_burst_creeps and ui.z_burst_creeps:Get()) or 4
+					Z.scan(me, S.team, pid, btgt)
+					local ch = Z.plan(me, btgt, false, cap)
+					if #ch.steps > 0 then
+						ch.states, ch.sent, ch.retries, ch.flight, ch.used, ch.anointed = {}, {}, {}, {}, {}, {}
+						for i = 1, #ch.steps do
+							ch.states[i] = "ready"
+							ch.retries[i] = 0
+							ch.used[H.idx(ch.steps[i])] = true
+						end
+						ch.started_at = now
+						ch.deadline = now + 2.5
+						ch.manual = true
+						z.chain, z.preview, z.armed, z.automatic = ch, nil, nil, nil
+						H.log(string.format("[Z] manual_start tgt=%d hp=%d dmg=%d steps=%d cap=%d",
+							H.idx(btgt), Entity.GetHealth(btgt), ch.amount, #ch.steps, cap))
+						Z.advance(now)
+						return
+					else
+						H.log(string.format("[Z] manual_skip tgt=%d (no ready creeps in range, cap=%d)", H.idx(btgt), cap))
+					end
+				else
+					H.log("[Z] manual_skip (no enemy hero near cursor)")
+				end
+			end
+		elseif not b_dn then
+			z.burst_was = false
+		end
+	else
+		z.burst_was = false
 	end
 
 	if z.automatic and not (ui.z_autokill and ui.z_autokill:Get()) then
@@ -12753,7 +12821,7 @@ function script.OnGameEnd()
 	S.last_unit_order_at = 0
 	S.force_mode_tick = false
 	S.pending_vec, S.hog_alert, S.projs = nil, nil, {}
-	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, scan_at = 0, markers = {}, marker_t = 0, in_flight = {} }
+	S.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, burst_was = false, scan_at = 0, markers = {}, marker_t = 0, in_flight = {} }
 	S.last_game_time = nil
 	S.hud.menu_lmb, S.hud.menu_press, S.hud.drag_target, S.hud.pending_btn = nil, nil, nil, nil
 	R.pnl_motion, R.hint_motion, R.ring_world = nil, nil, {}

@@ -1,3 +1,11 @@
+[v1.5.89]
+ru:
+- В «Ядро и комбо» сразу после «Клавиши харасса» добавлена кнопка запуска цепочки Anoint + Martyrdom (ui.z_burst_key) по врагу у курсора — работает независимо от авто-киллстила и без проверки на летальный урон
+- К кнопке добавлена шестерёнка с ползунком «Крипов для слива» (ui.z_burst_creeps, 1–5, по умолчанию 4), изолированная от лимита авто-киллстила и метки урона
+en:
+- Added an Anoint + Martyrdom hotkey (ui.z_burst_key) in Core & Combo right after the Harass key; pressing it launches the chain on the enemy hero near cursor regardless of auto-killsteal or lethal check
+- Added a gear slider for Creeps to sacrifice (ui.z_burst_creeps, 1-5, default 4) isolated from the auto-killsteal and damage label cap
+
 [v1.5.88]
 ru:
 - Устранено метание крипов туда-сюда в режиме «Фарм» (в debug.log было 148x циклов frmmv7 <-> frmwait7 каждые 0.5с): отбракованные кемпы (стак/древние/HP) теперь запоминаются в изолированной таблице S.farm_skip до конца минуты (с логом [FRM] skip), порог HP поднят до 2200 для поздней игры
