@@ -1,3 +1,9 @@
+[v1.5.51]
+ru:
+- Значение по умолчанию слайдера «Поправка тайминга» изменено с 0.00 s на -0.02 s
+en:
+- Changed default value of Timing offset slider from 0.00 s to -0.02 s
+
 [v1.5.50]
 ru:
 - Исправлен баг бейджей инвентаря при выборе крипа/другого юнита (как в tinker_pro.lua): добавлена проверка H.is_my_hero_hud_active(me) по Player.GetSelectedUnits и видимости lower_hud, бейджи показываются и кликаются только когда активен HUD самого Чена
