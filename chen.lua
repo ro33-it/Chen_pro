@@ -1,4 +1,4 @@
--- Chen Pro v1.5.72 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.73 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -292,7 +292,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.72 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.73 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -405,7 +405,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.72",
+		chn_upd_status_lbl = "v1.5.73",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -521,7 +521,6 @@ local localization = qLocalization.new({
 		-- HUD & Indicators (Additional Settings)
 		chn_ui_style = "UI Style",
 		chn_st_min = "Minimal",
-		chn_st_cls = "Classic",
 		chn_st_glow = "Glow",
 		chn_st_cyb = "Cyber",
 		chn_hide_menu = "Hide HUD when menu open",
@@ -659,7 +658,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.72 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.73 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -772,7 +771,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.72",
+		chn_upd_status_lbl = "v1.5.73",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -888,7 +887,6 @@ local localization = qLocalization.new({
 		-- HUD и Индикаторы (Дополнительные настройки)
 		chn_ui_style = "Стиль интерфейса",
 		chn_st_min = "Минимал",
-		chn_st_cls = "Классик",
 		chn_st_glow = "Неон",
 		chn_st_cyb = "Кибер",
 		chn_hide_menu = "Скрывать HUD в меню",
@@ -1016,7 +1014,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.72",
+	VERSION = "v1.5.73",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1035,13 +1033,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Бинд «Отправить всех стакать» (ui.stk_all_key) перенесён из «Основные» во вкладку «Автостакер» прямо над «Расчёт тайминга»",
+			"Из «Стиля интерфейса» удалён стиль «Классик» — остались Минимал, Неон и Кибер (H.panel_style() перемаплен на 0/2/3)",
 		},
 		en = {
-			"Moved 'Send all to stack' bind (ui.stk_all_key) from Main to the Auto-Stacker tab right above Timing mode",
+			"Removed Classic from UI Style — remaining options are Minimal, Glow, and Cyber (H.panel_style() remaps 0/1/2 -> 0/2/3)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.73",
+			ru = {
+				"Удалён стиль интерфейса «Классик» (остались Минимал / Неон / Кибер)",
+			},
+			en = {
+				"Removed Classic UI style (Minimal / Glow / Cyber remain)",
+			},
+		},
 		{
 			ver = "v1.5.72",
 			ru = {
@@ -2847,7 +2854,7 @@ do
 	local g_hud_ind = p_panels:Create("chn_group_hud_ind", Enum.GroupSide.Right)
 	local g_ind = p_panels:Create("chn_group_ind", Enum.GroupSide.Right)
 
-	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_cls", "chn_st_glow", "chn_st_cyb" }, 1)
+	ui.ui_style = g_hud:Combo("chn_ui_style", { "chn_st_min", "chn_st_glow", "chn_st_cyb" }, 0)
 	ui.hide_menu = g_hud:Switch("chn_hide_menu", false, "\u{f070}")
 	ui.ctrl_drag = g_hud:Switch("chn_ctrl_drag", false, "\u{f047}")
 	ui.hud_hints = g_hud:Switch("chn_hud_hints", true, "\u{f059}")
@@ -3705,7 +3712,9 @@ function H.utf8_trunc(s, max_chars)
 end
 
 function H.panel_style()
-	return (ui.ui_style and ui.ui_style:Get()) or 1
+	local v = (ui.ui_style and ui.ui_style:Get()) or 0
+	if v == 1 then return 2 elseif v == 2 then return 3 end
+	return 0
 end
 
 function H.panel_alpha(color, alpha)

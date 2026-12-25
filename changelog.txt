@@ -1,3 +1,9 @@
+[v1.5.73]
+ru:
+- Из «Стиля интерфейса» удалён стиль «Классик» — остались Минимал, Неон и Кибер (H.panel_style() перемаплен на 0/2/3)
+en:
+- Removed Classic from UI Style — remaining options are Minimal, Glow, and Cyber (H.panel_style() remaps 0/1/2 -> 0/2/3)
+
 [v1.5.72]
 ru:
 - Бинд «Отправить всех стакать» (ui.stk_all_key) перенесён из «Основные» во вкладку «Автостакер» прямо над «Расчёт тайминга»
