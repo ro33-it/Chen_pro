@@ -1,4 +1,4 @@
--- Chen Pro v1.5.56 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.5.57 (Patch 7.42a / Umbrella API v2.0)
 -- Base architecture: tinker_pro.lua (qLocalization, panel_frame/theme, HUD edge dock, toasts, inv badges)
 -- Additional Settings layout: invoker_pro.lua (Target Selection, Hit & Run, Unit Controller, Indicators)
 -- Auto-updater: puck_pro.lua (HEAD ref SHA resolution, multi-mirror fallback, changelog history card, cross-script stacking, atomic writes)
@@ -290,7 +290,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.5.56 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.5.57 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -389,7 +389,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.5.56",
+		chn_upd_status_lbl = "v1.5.57",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -628,7 +628,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.5.56 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.5.57 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -727,7 +727,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.5.56",
+		chn_upd_status_lbl = "v1.5.57",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -958,7 +958,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.5.56",
+	VERSION = "v1.5.57",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
 	UPD_MIRRORS = {
@@ -976,15 +976,22 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Перенесена секция «Индикаторы предметов» из puck_pro.lua: «Индикатор предметов (Вкл/Выкл)», «Быстрый Alt + ЛКМ по всему слоту» (выкл по умолч.) и «Защита от мисклика (Ctrl + ЛКМ)» (вкл по умолч.)",
-			"Исправлен побочный баг v1.5.50 в H.camp_btns_on_key: убрана лишняя проверка активного героя, чтобы кнопки на кемпах работали и при выбранном крипе",
+			"Группа «Hand of God и Сейвы» перенесена на вкладку «Основные» между «Сбив и Киллстил» и «Автообновление»; пустая вкладка «Сейвы» убрана",
 		},
 		en = {
-			"Ported Item Indicators block from puck_pro.lua: HUD Inventory Item Toggle (On/Off), Quick Alt + Click Anywhere on Slot (default off), and Misclick Guard Ctrl + Click (default on)",
-			"Fixed unintended v1.5.50 guard in H.camp_btns_on_key so camp buttons still respond while a creep is selected",
+			"Moved Hand of God & Saves group to the Main tab between Interrupt & Killsteal and Auto-Update; removed empty Saves tab",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.5.57",
+			ru = {
+				"«Hand of God и Сейвы» перенесена в «Основные» (между «Сбив и Киллстил» и «Автообновление»)",
+			},
+			en = {
+				"Moved Hand of God & Saves into Main tab (between Interrupt & KS and Auto-Update)",
+			},
+		},
 		{
 			ver = "v1.5.56",
 			ru = {
@@ -2461,16 +2468,16 @@ do
 	end
 
 	local p_main = tab:Create(L("chn_tab_main"))
-	local p_saves = tab:Create(L("chn_tab_saves"))
 	local p_panels = tab:Create(L("chn_tab_panels"))
 	local p_extra = tab:Create(L("chn_tab_extra"))
 
-	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Holy Persuasion, Item Settings, Interrupt & KS, Auto-Update)
+	-- Tab 1: Main (Core Hero Combat, Zealot/Martyrdom, Holy Persuasion, Item Settings, Interrupt & KS, Hand of God & Saves, Auto-Update)
 	local g_core = p_main:Create(K.FINGERPRINT_KEY, Enum.GroupSide.Left)
 	local g_zealot = p_main:Create("chn_group_zealot", Enum.GroupSide.Left)
 	local g_pers = p_main:Create("chn_group_pers", Enum.GroupSide.Left)
 	local g_items = p_main:Create("chn_group_items", Enum.GroupSide.Right)
 	local g_auto = p_main:Create("chn_group_auto", Enum.GroupSide.Right)
+	local g_hog = p_main:Create("chn_group_hog", Enum.GroupSide.Right)
 	local g_upd = p_main:Create("chn_group_upd", Enum.GroupSide.Right)
 
 	ui.enable = g_core:Switch("chn_enable", true, "\u{f00c}")
@@ -2614,9 +2621,7 @@ do
 	ui.upd_reload:ToolTip("chn_upd_reload_tip")
 	ui.upd_reload:Visible(false)
 
-	-- Tab 2: Saves (Hand of God, Divine Favor, Support Items)
-	local g_hog = p_saves:Create("chn_group_hog", Enum.GroupSide.Left)
-
+	-- Hand of God, Divine Favor, Support Items (Main tab, between Interrupt & KS and Auto-Update)
 	ui.hog_on = g_hog:Switch("chn_hog_on", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
 	local g_hog_cfg = ui.hog_on:Gear(L("chn_gear_hog"))
 	ui.hog_ally_hp = g_hog_cfg:Slider("chn_hog_ally_hp", 10, 60, 28, "%d%%")
