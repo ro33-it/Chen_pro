@@ -1,4 +1,4 @@
--- Chen Pro v1.6.4 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.6.5 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -289,7 +289,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.6.4 (Patch\n7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.6.5 (Patch\n7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to\nUmbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.6.4",
+		chn_upd_status_lbl = "v1.6.5",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer\nversion and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -689,7 +689,7 @@ local localization = qLocalization.new({
 
 		-- Core
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.6.4 (патч\n7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.6.5 (патч\n7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в\ndebug.log.",
@@ -807,7 +807,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.6.4",
+		chn_upd_status_lbl = "v1.6.5",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub\n(ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1077,7 +1077,7 @@ local K = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.6.4",
+	VERSION = "v1.6.5",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1096,26 +1096,33 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Тактические режимы крипов (Защитный / Агрессивный / Самостоятельный / Обычный) в меню и кнопкой ЗАЩ / АГР / САМ / ОБЫЧ в шапке HUD «Юниты Чена»: защита от дайва, блок до 2 крипами без CC, умное распределение станов S.cc_claim и прикрытие отступления",
-			"В HUD «Юниты Чена» добавлены мини-иконки готовности/КД спеллов (до 3 на крипа) и живая цель атаки справа; полные описания (RU/EN) и hover-подсказка для кнопки тактики",
-			"Пуш и Макс: приоритетный снос всех зданий по пути к Трону (fort > T1-T3 > казармы > T4 > остальные, кроме фонтана), движение строго по дорогам лайнов (K.LANE_PTS + проекция сегментов H.lane_next_wp без пинг-понга), фиксация линии S.unit_lane, убран стоп в HOLD_POSITION",
-			"Оптимизация FPS и стабильности: culling в окне «Что нового», кэши text_size/fit_text, строк HUD (10 Гц), кнопок/подписей кемпов и tower_tanked, троттлинг update_trackers (0.05с), полные сбросы в OnGameEnd, nil-защиты и чистка мёртвого кода; при выборе «Обычный» smart_cc полностью отключён",
+			"Убраны лишние обёртки pcall/H.try и избыточные проверки API для более чистого кода",
+			"Почищены комментарии, история изменений и README",
 		},
 		en = {
-			"Tactical creep stances (Defensive / Aggressive / Autonomous / Standard) in menu and via a clickable DEF / AGG / AUTO / STD pill in the Chen Units HUD header: dive protection, up to 2 non-CC bodyblockers, smart CC distribution (S.cc_claim), and retreat cover",
-			"Added up to 3 spell readiness/CD chips and live attack target display per row in the Chen Units HUD; full RU/EN tooltips and stance pill hover hint",
-			"Push & Max: prioritize all vulnerable structures toward the Ancient (fort > T1-T3 > rax > T4 > other, skipping fountain), strict lane-road pathing via segment projection (K.LANE_PTS + H.lane_next_wp, zero ping-pong), per-unit lane lock (S.unit_lane), removed HOLD_POSITION stall",
-			"FPS & stability: vertical culling in What's New, text_size/fit_text, 10 Hz HUD row, camp button/label, and tower_tanked caches, 0.05s update_trackers throttle, full OnGameEnd resets, nil-safety guards, dead-code cleanup; Standard stance now fully disables smart_cc",
+			"Removed pcall/H.try wrappers and redundant API checks for cleaner code",
+			"Cleaned up comments, changelog history, and README",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
-			ver = "v1.6.4",
+			ver = "v1.6.5",
 			ru = {
-				"Релиз v1.6.4: тактики крипов, спеллы/цель в HUD, пуш всех зданий строго по лайнам, culling «Что нового», аудит/оптимизация FPS и чистка мёртвого кода",
+				"Убраны лишние обёртки pcall/H.try и избыточные проверки API",
+				"Почищены комментарии, история изменений и README",
 			},
 			en = {
-				"Release v1.6.4: creep stances, HUD spell CD/target, full-structure lane-road push, What's New culling, FPS/audit fixes, and dead-code cleanup",
+				"Removed pcall/H.try wrappers and redundant API checks",
+				"Cleaned up comments, changelog history, and README",
+			},
+		},
+		{
+			ver = "v1.6.4",
+			ru = {
+				"Тактики крипов, иконки спеллов и цели в панели, пуш всех зданий по лайну, оптимизация FPS",
+			},
+			en = {
+				"Creep stances, HUD spell CD/target, full-structure lane push, and FPS improvements",
 			},
 		},
 		{
