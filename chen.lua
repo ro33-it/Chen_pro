@@ -1,4 +1,4 @@
--- Chen Pro v1.6.6 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.6.7 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -286,7 +286,7 @@ local localization = qLocalization.new({
 		chn_group_ind = "Indicators & Visuals",
 
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.6.6 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.6.7 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -400,7 +400,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.6.6",
+		chn_upd_status_lbl = "v1.6.7",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -467,12 +467,12 @@ local localization = qLocalization.new({
 		chn_uc_rate = "Order rate (orders/s)",
 		chn_uc_rate_tip = "Global order budget respecting Humanizer ticks.",
 		chn_uc_mm_hum = "Minimap humanizer",
-		chn_uc_mm_hum_tip = "Routes off-screen creep orders through the minimap with human-like spacing and small position spread so the replay camera stays still. Stack, block, and interrupt orders remain exact.",
+		chn_uc_mm_hum_tip = "Humanizes all creep modes (Follow, Push, Max, Stack, Farm): routes off-screen orders via minimap so the replay camera stays still, adds adaptive click pacing and subtle position spread. Stack, block, and interrupt points remain exact.",
 		chn_gear_mm = "Minimap settings",
 		chn_uc_mm_delay = "Click interval",
-		chn_uc_mm_delay_tip = "Base pause between off-screen minimap clicks. Faster within one area and slower when switching across the map.",
+		chn_uc_mm_delay_tip = "Base pause between off-screen minimap clicks. Faster within one area and slower when switching across the map; on-screen orders use a lighter pause.",
 		chn_uc_mm_jitter = "Click spread",
-		chn_uc_mm_jitter_tip = "Random offset in world units for off-screen push, farm, and follow moves. Set 0 for exact points.",
+		chn_uc_mm_jitter_tip = "Random offset in world units for push, max, farm, and follow moves (smaller when on-screen). Set 0 for exact points.",
 		chn_uc_mm_queue = "Max order queue",
 		chn_uc_mm_queue_tip = "Pauses new off-screen orders when Humanizer queue reaches this limit.",
 		chn_uc_fight = "Fight with Chen",
@@ -715,7 +715,7 @@ local localization = qLocalization.new({
 		chn_group_ind = "Индикаторы и Визуалы",
 
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.6.6 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.6.7 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -829,7 +829,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.6.6",
+		chn_upd_status_lbl = "v1.6.7",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -896,12 +896,12 @@ local localization = qLocalization.new({
 		chn_uc_rate = "Темп приказов (в сек)",
 		chn_uc_rate_tip = "Общий бюджет приказов с учётом тиков Humanizer.",
 		chn_uc_mm_hum = "Хуманайзер миникарты",
-		chn_uc_mm_hum_tip = "Отдаёт приказы крипам вне экрана через миникарту с живыми паузами и небольшим разбросом клика, чтобы камера на реплее не летала по карте. Стак, блок и автосбив остаются точными.",
+		chn_uc_mm_hum_tip = "Работает во всех режимах (Строй, Пуш, Макс, Стак, Фарм): приказы вне экрана идут через миникарту без рывков камеры на реплее, с живыми паузами и небольшим разбросом клика. Стак, блок и автосбив остаются точными.",
 		chn_gear_mm = "Настройки миникарты",
 		chn_uc_mm_delay = "Пауза между кликами",
-		chn_uc_mm_delay_tip = "Базовый интервал между кликами по миникарте. Быстрее внутри одной зоны и медленнее при переходе в другой край карты.",
+		chn_uc_mm_delay_tip = "Базовый интервал между кликами по миникарте. Быстрее внутри одной зоны и медленнее при переходе в другой край карты; на экране пауза короче.",
 		chn_uc_mm_jitter = "Разброс клика",
-		chn_uc_mm_jitter_tip = "Случайное смещение точки клика вне экрана для пуша, фарма и строя. 0 — без смещения.",
+		chn_uc_mm_jitter_tip = "Случайное смещение точки клика для пуша, макса, фарма и строя (на экране меньше). 0 — без смещения.",
 		chn_uc_mm_queue = "Лимит очереди приказов",
 		chn_uc_mm_queue_tip = "Придерживает новые приказы вне экрана, пока очередь Humanizer не станет ниже лимита.",
 		chn_uc_fight = "Бить вместе с Ченом",
@@ -1133,7 +1133,7 @@ local cfg = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.6.6",
+	VERSION = "v1.6.7",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1152,13 +1152,22 @@ local cfg = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Полная переработка скрипта",
+			"Хуманайзер миникарты для всех режимов (Строй, Пуш, Макс, Стак, Фарм) и резерв кемпов для стакера",
 		},
 		en = {
-			"Complete script rework",
+			"Minimap humanizer across all modes (Follow, Push, Max, Stack, Farm) and fallback camps for stacker",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.6.7",
+			ru = {
+				"Хуманайзер миникарты для всех режимов (Строй, Пуш, Макс, Стак, Фарм) и резерв кемпов для стакера",
+			},
+			en = {
+				"Minimap humanizer across all modes (Follow, Push, Max, Stack, Farm) and fallback camps for stacker",
+			},
+		},
 		{
 			ver = "v1.6.6",
 			ru = {
@@ -2640,7 +2649,7 @@ function core.mm_is_precision(tag, u_mode)
 	return false
 end
 
-function core.mm_jitter_pos(kind, pos, tag, u_mode)
+function core.mm_jitter_pos(kind, pos, tag, u_mode, is_mm)
 	if not pos or not core.mm_enabled() then return pos end
 	if kind ~= ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION and kind ~= ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE then
 		return pos
@@ -2648,6 +2657,8 @@ function core.mm_jitter_pos(kind, pos, tag, u_mode)
 	if pos.x == 0 and pos.y == 0 then return pos end
 	if core.mm_is_precision(tag, u_mode) then return pos end
 	local r = ui.uc_mm_jitter and ui.uc_mm_jitter:Get() or 45
+	if r <= 0 then return pos end
+	if not is_mm then r = math.min(24, math.floor(r * 0.5)) end
 	if r <= 0 then return pos end
 	local ang = math.random() * math.pi * 2
 	local dist = (0.35 + math.random() * 0.65) * r
@@ -2657,27 +2668,32 @@ function core.mm_jitter_pos(kind, pos, tag, u_mode)
 end
 
 function core.mm_gap_ok(now, urgent, is_mm)
-	if urgent or not is_mm or not core.mm_enabled() then return true end
+	if urgent or not core.mm_enabled() then return true end
 	local q_max = ui.uc_mm_queue and ui.uc_mm_queue:Get() or 3
 	if core.order_queue_len() >= q_max then return false end
 	return now >= (state.mm_next_t or 0)
 end
 
--- Адаптивная пауза: по одной зоне кликаем быстрее, при перескоке по карте медленнее
+-- Адаптивная пауза: по одной зоне и на экране кликаем быстрее, при перескоке по карте медленнее
 function core.mm_record(now, pos, idx, is_mm, kind)
-	if not is_mm then return end
+	if not core.mm_enabled() then return end
 	local base = ui.uc_mm_delay and ui.uc_mm_delay:Get() or 0.14
-	local mult = 0.72 + math.random() * 0.62
-	if state.mm_last_pos and pos then
-		local d = core.dist2d(state.mm_last_pos, pos)
-		if d < 650 then
-			mult = mult * 0.58
-		elseif d > 1400 then
-			mult = mult * 1.25
+	local mult
+	if is_mm then
+		mult = 0.72 + math.random() * 0.62
+		if state.mm_last_pos and pos then
+			local d = core.dist2d(state.mm_last_pos, pos)
+			if d < 650 then
+				mult = mult * 0.58
+			elseif d > 1400 then
+				mult = mult * 1.25
+			end
 		end
+	else
+		mult = 0.45 * (0.75 + math.random() * 0.50)
 	end
 	state.mm_next_t = now + math.max(0.04, base * mult)
-	if pos and not (pos.x == 0 and pos.y == 0) then
+	if is_mm and pos and not (pos.x == 0 and pos.y == 0) then
 		state.mm_last_pos = Vector(pos.x, pos.y, pos.z)
 		if idx and idx >= 0 and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
 			state.mm_unit_dst[idx] = { t = now, pos = Vector(pos.x, pos.y, pos.z) }
@@ -2694,8 +2710,8 @@ function core.issue_unit(kind, target, pos, u, ab, exec_fast, use_mm)
 	state.budget = math.max(0, state.budget - 1)
 	Player.PrepareUnitOrders(pl, kind, target, pos, ab,
 		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), nil, mm == true)
-	if mm and not exec_fast then
-		core.mm_record(core.now(), pos, core.idx(u), true, kind)
+	if not exec_fast then
+		core.mm_record(core.now(), pos, core.idx(u), mm == true, kind)
 	end
 end
 
@@ -2713,14 +2729,16 @@ function core.order_one(u, kind, pos, tag, hold, target, force)
 	local is_panel_force = (state.force_one[idx] == true)
 	local f_now = (force == true) or is_panel_force
 	local s = state.sent[idx]
-	if s and s.key == tag and (not is_panel_force) and (now - s.t) < (hold or 0.8) then
+	local hold_lim = (s and s.hold_until) or ((s and s.t or 0) + (hold or 0.8))
+	if s and s.key == tag and (not is_panel_force) and now < hold_lim then
 		return false
 	end
 	if not f_now then
 		if s and s.key == tag and NPC.IsAttacking(u) then return false end
-		if s and (now - s.t) < 0.42 then return false end
+		local min_lim = (s and s.min_until) or ((s and s.t or 0) + 0.42)
+		if s and now < min_lim then return false end
 	end
-	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit")
+	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit" or tag:sub(1, 7) == "stkstop")
 	local use_mm = core.mm_should_use(kind, pos, target)
 	if use_mm and (not f_now) and (not core.mm_is_precision(tag, u_mode))
 		and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE)
@@ -2733,9 +2751,12 @@ function core.order_one(u, kind, pos, tag, hold, target, force)
 	end
 	if not core.mm_gap_ok(now, urgent, use_mm) then return false end
 	if not core.can_order() then return false end
-	local send_pos = use_mm and core.mm_jitter_pos(kind, pos, tag, u_mode) or pos
+	local send_pos = core.mm_jitter_pos(kind, pos, tag, u_mode, use_mm)
+	local hum_on = core.mm_enabled() and not f_now and u_mode ~= "stack"
+	local hold_eff = (hold or 0.8) * (hum_on and (0.88 + math.random() * 0.28) or 1.0)
+	local min_eff = hum_on and (0.40 + math.random() * 0.16) or 0.42
 	state.force_one[idx] = nil
-	state.sent[idx] = { key = tag, t = now }
+	state.sent[idx] = { key = tag, t = now, hold_until = now + hold_eff, min_until = now + min_eff }
 	core.issue_unit(kind, target, send_pos, u, nil, urgent, use_mm)
 	if use_mm and pos and not (pos.x == 0 and pos.y == 0)
 		and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
@@ -6994,6 +7015,7 @@ do
 		stacker.foes, stacker.towers, stacker.neutrals = {}, {}, {}
 		stacker.tasks = {}
 		stacker.brain_tick = 0
+		stacker.diag_at = 0
 		stacker.last_tick = -100
 		if not keep_tuning or not stacker.camps or #stacker.camps == 0 then
 			stacker.refresh = -100
