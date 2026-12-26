@@ -1096,24 +1096,20 @@ local K = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Убраны лишние обёртки pcall/H.try и избыточные проверки API для более чистого кода",
-			"Почищены комментарии, история изменений и README",
+			"Фикс FPS",
 		},
 		en = {
-			"Removed pcall/H.try wrappers and redundant API checks for cleaner code",
-			"Cleaned up comments, changelog history, and README",
+			"Fix FPS",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
 			ver = "v1.6.5",
 			ru = {
-				"Убраны лишние обёртки pcall/H.try и избыточные проверки API",
-				"Почищены комментарии, история изменений и README",
+				"Фикс FPS",
 			},
 			en = {
-				"Removed pcall/H.try wrappers and redundant API checks",
-				"Cleaned up comments, changelog history, and README",
+				"Fix FPS",
 			},
 		},
 		{
@@ -1128,10 +1124,10 @@ local K = {
 		{
 			ver = "v1.6.3",
 			ru = {
-				"Оптимизация FPS и GC в OnDraw / HUD / draw_world (кэш text_size/fit_text, спеллов строк 10 Гц, кнопок кемпов)",
+				"Оптимизация FPS в интерфейсе и отрисовке (кэширование текста, строк панели и кемпов)",
 			},
 			en = {
-				"FPS & GC optimization in OnDraw / HUD / draw_world (text_size/fit_text cache, 10 Hz row cache, camp button cache)",
+				"FPS optimizations in HUD and drawing (cached text, panel rows, and camp buttons)",
 			},
 		},
 		{
@@ -1146,19 +1142,19 @@ local K = {
 		{
 			ver = "v1.6.1",
 			ru = {
-				"Улучшено ожидание Zealot (2.00с, поиск вокруг Чена, лог dt/cd/tgt_d) и сглажена остановка ucstop (лимит 2/тик)",
+				"Улучшено ожидание призыва Zealot и сглажена остановка крипов",
 			},
 			en = {
-				"Improved Zealot summon wait (2.00s, Chen fallback scan, dt/cd/tgt_d log) and smoothed ucstop (2/tick cap)",
+				"Improved Zealot summon wait and smoothed creep stopping",
 			},
 		},
 		{
 			ver = "v1.6.0",
 			ru = {
-				"Убран лаг очереди ордеров в H.control_combo_units() (лимит 3/тик, H.can_order/S.budget, пропуск уже атакующих)",
+				"Убран спам приказов и лаг при управлении юнитами в комбо",
 			},
 			en = {
-				"Fixed ProcessOrders lag spike in H.control_combo_units() (3/tick cap, H.can_order/S.budget, skip already attacking)",
+				"Fixed order spam and lag spikes during combo unit control",
 			},
 		},
 		{
@@ -1173,10 +1169,10 @@ local K = {
 		{
 			ver = "v1.5.98",
 			ru = {
-				"Фанатики и Martyrdom: z_autokill учитывает и сам призывает готового Zealot + диагностика [Z] ak_diag",
+				"Авто-киллстил Martyrdom теперь сам призывает готового Zealot",
 			},
 			en = {
-				"Zealot & Martyrdom: z_autokill now counts & summons ready Zealot + [Z] ak_diag logging",
+				"Martyrdom auto-killsteal now accounts for and summons a ready Zealot",
 			},
 		},
 		{
@@ -1209,7 +1205,7 @@ local K = {
 		{
 			ver = "v1.5.94",
 			ru = {
-				"Пуш и Макс: непрерывный пуш к вражескому фонтану на T3/T4/Троне без HOLD_POSITION на месте",
+				"Пуш и Макс: непрерывный пуш на T3/T4/Троне без стопов на месте",
 			},
 			en = {
 				"Push & Max: continuous push toward enemy fountain at T3/T4/Ancient without stalling",
@@ -1218,10 +1214,10 @@ local K = {
 		{
 			ver = "v1.5.93",
 			ru = {
-				"Фикс цикличного бега между углами кемпа в автостакере (avoidCampDetour) и микро-дёрганья до :50",
+				"Фикс бега по кругу вокруг углов кемпа в автостакере и дёрганья до :50",
 			},
 			en = {
-				"Fixed Auto-Stacker camp-box corner ping-pong (avoidCampDetour) and pre-pull staging jitter",
+				"Fixed auto-stacker looping around camp corners and pre-pull jitter",
 			},
 		},
 		{
@@ -1317,10 +1313,10 @@ local K = {
 		{
 			ver = "v1.5.82",
 			ru = {
-				"«Бить вместе с Ченом» работает и без ПКМ (по автоатаке / выстрелам OnProjectile)",
+				"«Бить вместе с Ченом» работает и без ПКМ (по автоатаке)",
 			},
 			en = {
-				"Fight with Chen now triggers on auto-attacks / OnProjectile without right-click",
+				"Fight with Chen now triggers on auto-attacks without right-click",
 			},
 		},
 		{
@@ -1569,10 +1565,10 @@ local K = {
 		{
 			ver = "v1.5.54",
 			ru = {
-				"Ключ слайдера «Лимит стаков на кемпе» обновлён на chn_stk_max4 (сразу ставит дефолт 4)",
+				"Лимит стаков на кемпе сброшен на 4 по умолчанию",
 			},
 			en = {
-				"Updated Max stacks per camp slider key to chn_stk_max4 (applies default 4 immediately)",
+				"Reset default max stacks per camp to 4",
 			},
 		},
 		{
@@ -1623,10 +1619,10 @@ local K = {
 		{
 			ver = "v1.5.48",
 			ru = {
-				"Кемп #25: восточный выход S40 (252.0, -3457.59) + стандартная дуга",
+				"Кемп #25: восточный выход и стандартная дуга",
 			},
 			en = {
-				"Camp #25: S40 East exit (252.0, -3457.59) + standard arc",
+				"Camp #25: east exit and standard arc",
 			},
 		},
 		{
@@ -1650,10 +1646,10 @@ local K = {
 		{
 			ver = "v1.5.45",
 			ru = {
-				"Кемп #25: вывод №3 из S40 ((-708.48, -3430.84) -> (252.0, -3457.59), x4 :54.75)",
+				"Кемп #25: скорректирован маршрут вывода на x4",
 			},
 			en = {
-				"Camp #25: #3 exit from S40 ((-708.48, -3430.84) -> (252.0, -3457.59), x4 :54.75)",
+				"Camp #25: adjusted pull exit route for x4",
 			},
 		},
 		{
@@ -1704,55 +1700,55 @@ local K = {
 		{
 			ver = "v1.5.39",
 			ru = {
-				"Кемп #25: дуга (arcPoint) после 3 стаков (x4+) до (252.0, -3457.59)",
+				"Кемп #25: дуга отвода после 3 стаков (x4+)",
 			},
 			en = {
-				"Camp #25: arc pull (arcPoint) after 3 stacks (x4+) to (252.0, -3457.59)",
+				"Camp #25: arc pull after 3 stacks (x4+)",
 			},
 		},
 		{
 			ver = "v1.5.38",
 			ru = {
-				"Кемп #25: конечная точка из v1.5.34 (252.0, -3457.59) + старые точки ожидания",
+				"Кемп #25: восстановлена точка вывода и старые точки ожидания",
 			},
 			en = {
-				"Camp #25: exact v1.5.34 endpoint (252.0, -3457.59) + original staging points",
+				"Camp #25: restored exit point and original staging points",
 			},
 		},
 		{
 			ver = "v1.5.37",
 			ru = {
-				"Кемп #25: точная конечная точка (162.63, -4046.80) без ext_out и без pairsOfCamps",
+				"Кемп #25: фиксированная точка вывода без лишнего удлинения",
 			},
 			en = {
-				"Camp #25: exact endpoint (162.63, -4046.80) with no ext_out or pairsOfCamps override",
+				"Camp #25: fixed exit point without extra extension",
 			},
 		},
 		{
 			ver = "v1.5.36",
 			ru = {
-				"Жёсткая фиксация маршрута #25 (pin_out=true) в reference()/window()/exitCamp() на (162.63, -4046.80)",
+				"Зафиксирован маршрут вывода для кемпа #25",
 			},
 			en = {
-				"Locked camp #25 route (pin_out=true) across reference()/window()/exitCamp() to (162.63, -4046.80)",
+				"Locked pull route for camp #25",
 			},
 		},
 		{
 			ver = "v1.5.35",
 			ru = {
-				"Кемп #25: старые точки ожидания + новое направление вывода (162.63, -4046.80)",
+				"Кемп #25: старые точки ожидания и новое направление вывода",
 			},
 			en = {
-				"Camp #25: original staging points + new exit direction (162.63, -4046.80)",
+				"Camp #25: original staging points and new exit direction",
 			},
 		},
 		{
 			ver = "v1.5.34",
 			ru = {
-				"Кемп #25: вывод в сторону (162.63, -4046.80) по координатам со скриншота",
+				"Кемп #25: поправлено направление вывода",
 			},
 			en = {
-				"Camp #25: pull exit set to (162.63, -4046.80) from user coordinates",
+				"Camp #25: adjusted pull exit direction",
 			},
 		},
 		{
@@ -1785,10 +1781,10 @@ local K = {
 		{
 			ver = "v1.5.30",
 			ru = {
-				"Динамический кратчайший выход GridNav для кемпа #25 (вместо диагонального ЮВ-пресета)",
+				"Кратчайший выход для кемпа #25 вместо диагонали",
 			},
 			en = {
-				"Dynamic shortest GridNav exit for camp #25 (bypassing the SE diagonal preset)",
+				"Shortest exit path for camp #25 instead of diagonal",
 			},
 		},
 		{
@@ -1839,19 +1835,19 @@ local K = {
 		{
 			ver = "v1.5.24",
 			ru = {
-				"Прямой южный выход для кемпа #25 (525u вместо 701u по диагонали) и фикс условия reset в learn()",
+				"Прямой южный выход для кемпа #25 и фикс сброса обучения",
 			},
 			en = {
-				"Straight-South exit for camp #25 (525u vs 701u diagonal) and smarter learn() reset guard",
+				"Straight-south exit for camp #25 and improved learning reset",
 			},
 		},
 		{
 			ver = "v1.5.23",
 			ru = {
-				"Удлинённый выход j.ext_out для широких кемпов (#25) и защита /low от позднего дрейфа в learn()",
+				"Удлинённый выход для широких кемпов и защита обучения от дрейфа",
 			},
 			en = {
-				"Extended j.ext_out on wide camps (#25) and capped/reset /low late drift in learn()",
+				"Extended exit for wide camps and capped late timing drift",
 			},
 		},
 		{
@@ -1866,10 +1862,10 @@ local K = {
 		{
 			ver = "v1.5.21",
 			ru = {
-				"Обход спавн-боксов при движении к стаку и выходе (avoidCampDetour)",
+				"Обход спавн-боксов при подходе к стаку и выходе",
 			},
 			en = {
-				"Spawn-box detour routing on stack transit and exit moves (avoidCampDetour)",
+				"Spawn-box detour routing when approaching and pulling camps",
 			},
 		},
 		{
@@ -1976,19 +1972,19 @@ local K = {
 		{
 			ver = "v1.5.9",
 			ru = {
-				"Реальный c.count в window() вместо завышенного pack_n/3 + безопасный зазор над earliest (x4 :54.54, x5 :54.10 на #01)",
+				"Точный подсчёт стаков в окне пулла и безопасный запас по времени",
 			},
 			en = {
-				"Real c.count in window() instead of inflated pack_n/3 + safe floor above earliest (x4 :54.54, x5 :54.10 on #01)",
+				"Accurate stack count in pull window and safe timing margin",
 			},
 		},
 		{
 			ver = "v1.5.8",
 			ru = {
-				"Исправлен вывод крипов из бокса на x3+/x4/x5+: без отмены удара, мягкая дуга 115u, удлинение выхода +220/+320u и калибровка таймингов/learn()",
+				"Исправлен вывод крипов на x3+/x4/x5+: без отмены удара, мягкая дуга, длинный выход и калибровка",
 			},
 			en = {
-				"Fixed x3+/x4/x5+ spawn-box pull-outs: no early swing cancel, tighter 115u arc, +220/+320u exit extension, and recalibrated timing/learn()",
+				"Fixed x3+/x4/x5+ pull-outs: no swing cancel, smoother arc, longer exit, and tuned timings",
 			},
 		},
 		{
@@ -2021,10 +2017,10 @@ local K = {
 		{
 			ver = "v1.5.4",
 			ru = {
-				"Разделение timingKey по тирам стаков (x2–x3/x4/x5+), демпфирование learn() (±0.25с / ±0.85с) и потолок x5+ :53.85 для всех кемпов",
+				"Отдельные тайминги по тирам стаков (x2-x3/x4/x5+), плавное обучение и потолок для x5+",
 			},
 			en = {
-				"Tier-scoped timingKey (x2-x3/x4/x5+), damped learn() (±0.25s / ±0.85s), and x5+ :53.85 ceiling across all camps",
+				"Per-tier pull timings (x2-x3/x4/x5+), smoother learning, and x5+ ceiling across all camps",
 			},
 		},
 		{
@@ -2048,19 +2044,19 @@ local K = {
 		{
 			ver = "v1.5.1",
 			ru = {
-				"Фикс NPC.GetTrueAttackRange в XGridNav-солвере, исправление раннего тайминга стака (:52.05 -> ~:54.8 для x2) и добавление группы «Автостакер» во вкладку «Панели»",
+				"Исправлены дальность атаки в расчёте стака и ранний тайминг x2, добавлена группа «Автостакер»",
 			},
 			en = {
-				"Fixed NPC.GetTrueAttackRange in XGridNav solver, fixed early stack pull timing (:52.05 -> ~:54.8 for x2), and added Auto-Stacker group under Panels tab",
+				"Fixed attack range in stack math and early x2 pull timing, added Auto-Stacker under Panels",
 			},
 		},
 		{
 			ver = "v1.5.0",
 			ru = {
-				"Новый маршрутный движок автостакера STK: 28 маршрутов, 10 пар двойных стаков, XGridNav/GridNav-солвер, augmenting-path распределение, самообучение и события OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess",
+				"Обновлённый автостакер: 28 маршрутов, 10 пар двойных стаков, расчёт окна пулла и самообучение",
 			},
 			en = {
-				"New route-based auto-stacker engine STK: 28 preset routes, 10 double-stack pairs, XGridNav/GridNav solver, augmenting-path scheduling, self-learning, and OnEntityHurt/OnUnitAnimation/OnJungleCampStackSuccess hooks",
+				"Reworked auto-stacker: 28 routes, 10 double-stack pairs, pull-window math, and self-learning",
 			},
 		},
 		{
@@ -2129,10 +2125,10 @@ local K = {
 		{
 			ver = "v1.3.3",
 			ru = {
-				"Исправлен конфликт общих и личных приказов крипам, убран спам в лимит Humanizer",
+				"Исправлен конфликт общих и личных приказов крипам, убран спам",
 			},
 			en = {
-				"Fixed global vs per-unit order conflicts and Humanizer budget starvation",
+				"Fixed global vs per-unit order conflicts and order spam",
 			},
 		},
 		{
@@ -2156,19 +2152,19 @@ local K = {
 		{
 			ver = "v1.3.0",
 			ru = {
-				"Крупный апгрейд HUD: контрастная палитра, анимации, панель клавиш, хоткеи Dota 2, работа при открытом меню, 13 стилей колец, анти-перекрытие меток, профили CHP1 и дамп логов",
+				"Большое обновление HUD: палитра, анимации, хоткеи, работа в открытом меню, 13 стилей колец, профили и логи",
 			},
 			en = {
-				"Major HUD upgrade: contrast palette, smooth animations, hotkey panel, Dota 2 spell keys, open-menu drag, 13 ring styles, anti-overlap labels, CHP1 profiles, and log buffer dump",
+				"Major HUD update: palette, animations, hotkeys, open-menu drag, 13 ring styles, profiles, and logs",
 			},
 		},
 		{
 			ver = "v1.2.3",
 			ru = {
-				"Плавное перетягивание в OnDraw + защита от случайных кликов по кнопкам",
+				"Плавное перетягивание панели и защита от случайных кликов",
 			},
 			en = {
-				"Smooth OnDraw dragging + drag-threshold click protection on buttons",
+				"Smooth panel dragging and accidental-click protection",
 			},
 		},
 		{
@@ -2300,12 +2296,12 @@ local K = {
 		{
 			ver = "v1.0.8",
 			ru = {
-				"Плавный Hit & Run и кайт с синхронизацией OnProjectile, без спама приказов и отмены тычек",
-				"Исправлен режим «К цели» + добавлены проверки проходимости GridNav",
+				"Плавный Hit & Run и кайт без спама приказов и отмены атак",
+				"Исправлен режим «К цели» и добавлены проверки проходимости",
 			},
 			en = {
-				"Smooth OnProjectile-synced Hit & Run and kiting with zero order spam or cancelled swings",
-				"Fixed To Target mode and added GridNav traversability checks",
+				"Smooth Hit & Run and kiting without order spam or cancelled swings",
+				"Fixed To Target mode and added path traversability checks",
 			},
 		},
 		{
