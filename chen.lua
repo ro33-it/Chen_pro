@@ -2599,9 +2599,7 @@ end
 local MM_POS_ORDERS = {
 	[ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION] = true,
 	[ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE] = true,
-	[ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET] = true,
 	[ORDER.DOTA_UNIT_ORDER_CAST_POSITION] = true,
-	[ORDER.DOTA_UNIT_ORDER_CAST_TARGET] = true,
 	[ORDER.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION] = true,
 }
 
@@ -2738,7 +2736,7 @@ function core.order_one(u, kind, pos, tag, hold, target, force)
 		local min_lim = (s and s.min_until) or ((s and s.t or 0) + 0.42)
 		if s and now < min_lim then return false end
 	end
-	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit" or tag:sub(1, 7) == "stkstop")
+	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit" or tag:sub(1, 7) == "stkstop" or tag:sub(1, 7) == "stkdrag")
 	local use_mm = core.mm_should_use(kind, pos, target)
 	if use_mm and (not f_now) and (not core.mm_is_precision(tag, u_mode))
 		and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE)
@@ -5632,6 +5630,12 @@ do
 			camp.number = camp.slot or cache.ids[camp.key]
 			camp.tag = string.format("#%02d", camp.number)
 			local locked = t < ((stacker.camp_lock_until and stacker.camp_lock_until[camp.number]) or 0)
+			local has_live = false
+			for _, mob in ipairs(stacker.neutrals or {}) do
+				if inside(camp, mob.p, 85) then has_live = true; break end
+			end
+			-- Не сбрасываем счётчик и clear, если в лагере реально видны нейтралы
+			if camp.clear and has_live then camp.clear = false end
 			local c_packs = camp_packs(camp)
 			if camp.clear then
 				stacker.camp_stacks[camp.number] = 0
@@ -5642,6 +5646,10 @@ do
 					stacker.camp_stacks[camp.number] = max(stacker.camp_stacks[camp.number] or 0, c_packs)
 				else
 					stacker.camp_stacks[camp.number] = c_packs
+				end
+			elseif has_live then
+				if (stacker.camp_stacks[camp.number] or 0) < 1 then
+					stacker.camp_stacks[camp.number] = 1
 				end
 			elseif stacker.camp_stacks[camp.number] == nil then
 				stacker.camp_stacks[camp.number] = 0
@@ -6070,17 +6078,16 @@ do
 			job.known = false
 			return job.impact
 		end
-		local vis_stacks = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
 		local locked_c = t < ((stacker.camp_lock_until and stacker.camp_lock_until[camp.number]) or 0)
 		local c_packs = camp_packs(camp)
 		if c_packs > 0 then
 			stacker.camp_stacks[camp.number] = locked_c and max(stacker.camp_stacks[camp.number] or 0, c_packs) or c_packs
-		elseif vis_stacks > 0 and not locked_c then
-			stacker.camp_stacks[camp.number] = vis_stacks
+		elseif pack_n > 0 and (stacker.camp_stacks[camp.number] or 0) < 1 then
+			stacker.camp_stacks[camp.number] = 1
 		end
-		-- Считаем по числу стаков (+1), чтобы пачки из 4 мобов не ломали тайминг
+		-- Считаем по подтверждённым стакам, чтобы одна пачка из 4 мобов не завышала x2 и не мигала
 		local est_cur = (c_packs > 0) and (locked_c and max(c_packs, camp_stacks(camp)) or c_packs)
-			or max(1, camp_stacks(camp), vis_stacks)
+			or max(1, camp_stacks(camp))
 		local next_st = min(6, est_cur + 1)
 		job.next_st = next_st
 		local wide_box = (max(camp.hi.x - camp.lo.x, camp.hi.y - camp.lo.y) >= 900)
@@ -6974,8 +6981,7 @@ do
 						if su.last_failed_camp == key then su.last_failed_camp = nil end
 					end
 					if camp then
-						local vis_st = (live_now > 0) and max(1, math.ceil(live_now / 3)) or 0
-						local next_val = max(camp_packs(camp), vis_st, (route.before_st or stacker.camp_stacks[camp.number] or 0) + 1)
+						local next_val = max(camp_packs(camp), (route.before_st or stacker.camp_stacks[camp.number] or 0) + 1)
 						stacker.camp_stacks[camp.number] = next_val
 						stacker.camp_lock_until = stacker.camp_lock_until or {}
 						stacker.camp_lock_until[camp.number] = t + 5.0
