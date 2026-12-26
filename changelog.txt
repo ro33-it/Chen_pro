@@ -1,296 +1,242 @@
 [v1.6.4]
 ru:
-- Тактические режимы крипов (Защитный / Агрессивный / Самостоятельный / Обычный) в меню и кнопкой ЗАЩ / АГР / САМ / ОБЫЧ в шапке HUD «Юниты Чена»: защита от дайва, блок до 2 крипами без CC, умное распределение станов S.cc_claim и прикрытие отступления
-- В HUD «Юниты Чена» добавлены мини-иконки готовности/КД спеллов (до 3 на крипа) и живая цель атаки справа; полные описания (RU/EN) и hover-подсказка для кнопки тактики
-- Пуш и Макс: приоритетный снос всех зданий по пути к Трону (fort > T1-T3 > казармы > T4 > остальные, кроме фонтана), движение строго по дорогам лайнов (K.LANE_PTS + проекция сегментов H.lane_next_wp без пинг-понга), фиксация линии S.unit_lane, убран стоп в HOLD_POSITION
-- Оптимизация FPS и стабильности: culling в окне «Что нового», кэши text_size/fit_text, строк HUD (10 Гц), кнопок/подписей кемпов и tower_tanked, троттлинг update_trackers (0.05с), полные сбросы в OnGameEnd, nil-защиты и чистка мёртвого кода; при выборе «Обычный» smart_cc полностью отключён
+- Тактические режимы крипов (Защитный / Агрессивный / Самостоятельный / Обычный) в меню и кнопкой ЗАЩ / АГР / САМ / ОБЫЧ в шапке панели «Юниты Чена»: защита от дайва, блок инициаторов, распределение станов и прикрытие отхода
+- В панели «Юниты Чена» появились иконки готовности/КД спеллов (до 3 на крипа) и текущая цель атаки справа; добавлены описания и подсказки
+- Пуш и Макс: крипы бьют все здания по пути к Трону (Трон > вышки T1-T3 > казармы > T4 > остальные, без фонтана), держатся линии без метания назад и не стопорятся на месте
+- Улучшены FPS и стабильность: оптимизирована отрисовка окна «Что нового», кэшированы шрифты и строки панели, в режиме «Обычный» умное распределение контроля отключено
 en:
-- Tactical creep stances (Defensive / Aggressive / Autonomous / Standard) in menu and via a clickable DEF / AGG / AUTO / STD pill in the Chen Units HUD header: dive protection, up to 2 non-CC bodyblockers, smart CC distribution (S.cc_claim), and retreat cover
-- Added up to 3 spell readiness/CD chips and live attack target display per row in the Chen Units HUD; full RU/EN tooltips and stance pill hover hint
-- Push & Max: prioritize all vulnerable structures toward the Ancient (fort > T1-T3 > rax > T4 > other, skipping fountain), strict lane-road pathing via segment projection (K.LANE_PTS + H.lane_next_wp, zero ping-pong), per-unit lane lock (S.unit_lane), removed HOLD_POSITION stall
-- FPS & stability: vertical culling in What's New, text_size/fit_text, 10 Hz HUD row, camp button/label, and tower_tanked caches, 0.05s update_trackers throttle, full OnGameEnd resets, nil-safety guards, dead-code cleanup; Standard stance now fully disables smart_cc
+- Tactical creep stances (Defensive / Aggressive / Autonomous / Standard) in menu and via a clickable pill in the Chen Units header: dive protection, initiator bodyblock, stun distribution, and retreat cover
+- Added up to 3 spell readiness/CD chips and live attack target per row in the Chen Units panel, plus tooltips and hover hints
+- Push & Max: creeps hit every structure toward the Ancient (Ancient > T1-T3 > rax > T4 > other, skipping fountain), follow lane roads without backtracking, and no longer stall in place
+- FPS and stability improvements: faster What's New rendering, cached text/HUD rows, and Standard stance now fully disables smart CC
 
 [v1.6.3]
 ru:
-- Оптимизация FPS в OnDraw/HUD: многоуровневый кэш H.text_size() без склейки строк, полноценный кэш H.fit_text() (256 записей вместо 1), кэш спеллов/КД/цели строк HUD (10 Гц), переиспользование таблиц pnl_btns/camp_btns и кэш ширин кнопок всех кемпов (убрано ~84 text_size/кадр), ленивый unit_by_id, кэш смещений HP-баров и пропуск лишнего Z.plan() в z_show
+- Оптимизация FPS в HUD и отрисовке: кэширование размеров текста, строк панели и кнопок кемпов, убраны лишние пересчёты урона каждый кадр
 en:
-- FPS optimization in OnDraw/HUD: nested H.text_size() cache (zero string concat on hit), 256-entry H.fit_text() cache (was 1 slot), 10 Hz per-row HUD spell/CD/target cache, in-place reuse of pnl_btns/camp_btns, cached camp button widths (~84 fewer text_size/frame), lazy unit_by_id, cached HP-bar offsets, and skipped redundant Z.plan() calls in z_show
+- FPS optimizations in HUD and drawing: cached text sizes, panel rows, and camp buttons, and skipped redundant damage calculations
 
 [v1.6.2]
 ru:
-- Добавлены тактические режимы крипов («Защитный», «Агрессивный», «Самостоятельный», «Обычный») с переключением в меню и кликабельной меткой в шапке HUD «Юниты Чена»
-- Добавлены защита Чена от дайва (автостан/контроль + блок пути между врагом и героем), умное распределение контроля S.cc_claim без наложения станов, прикрытие при отступлении и массовый файт
-- В HUD «Юниты Чена» добавлены мини-иконки готовности/КД способностей каждого крипа (подсветка станов/рутов) и текущая цель атаки
+- Добавлены тактические режимы крипов (Защитный / Агрессивный / Самостоятельный / Обычный) с кнопкой в шапке панели «Юниты Чена»
+- Добавлены защита от дайва, блок пути инициатору, распределение станов без наложения, прикрытие отхода и режим массового файта
+- В панели «Юниты Чена» добавлены готовность/КД спеллов и текущая цель атаки
 en:
-- Added tactical creep stances (Defensive, Aggressive, Autonomous, Standard) selectable in menu and via a clickable pill in the Chen Units HUD header
-- Added Chen dive protection (auto-CC + bodyblock between diver and hero), smart CC distribution (S.cc_claim prevents overlapping stuns), retreat cover, and autonomous teamfight mode
-- Added per-creep ability readiness/CD badges (highlighted stun/root) and live attack target display in the Chen Units HUD
+- Added tactical creep stances (Defensive, Aggressive, Autonomous, Standard) with a header toggle in the Chen Units panel
+- Added dive protection, initiator bodyblock, stun distribution without overlap, retreat cover, and teamfight mode
+- Added spell readiness/CD badges and current attack target to the Chen Units panel
 
 [v1.6.1]
 ru:
-- Улучшено ожидание призыва Zealot в Z.advance() / Z.find_replacement_zealot() (фикс zealot_timeout из debug.log:345794, 346028): окно увеличено с 1.20с до 2.00с без сброса во время анимации каста, добавлен резервный поиск нового Zealot вокруг Чена (700u, не далее 900u от цели) и подробный лог dt/cd/tgt_d
-- Сглажена остановка крипов ucstop в «Бить вместе с Ченом» (в debug.log:386981–386993 было 5 STOP за один кадр): пропуск уже стоящих крипов, проверка H.can_order(), лимит 2 STOP за тик с доотправкой через 0.05с и паузой formation до завершения остановки
+- Улучшено ожидание призыва Zealot: окно увеличено с 1.2с до 2.0с, добавлен резервный поиск рядом с Ченом
+- Сглажена остановка крипов в «Бить вместе с Ченом»: крипы не спамят повторные стопы и аккуратно возвращаются в строй
 en:
-- Improved Zealot summon wait in Z.advance() / Z.find_replacement_zealot() (addresses zealot_timeout in debug.log:345794, 346028): raised window from 1.20s to 2.00s without expiring during ability phase, added fallback scan around Chen (700u, within 900u of target), and enriched timeout logging with dt/cd/tgt_d
-- Smoothed ucstop in Fight with Chen (debug.log:386981-386993 showed 5 STOP orders in one frame): skip already-idle creeps, check H.can_order(), cap at 2 STOP orders per tick with 0.05s follow-up and brief formation hold until pending stops finish
+- Improved Zealot summon wait: raised window from 1.2s to 2.0s with fallback scan near Chen
+- Smoothed creep stopping in Fight with Chen: skips idle creeps and returns smoothly to formation
 
 [v1.6.0]
 ru:
-- Устранён флуд ордеров в H.control_combo_units() (в debug.log вызывал очередь [ProcessOrders: 92–93] и задержку 4.03с, до 52 орд./с и 11 ордеров за один кадр): добавлены проверка H.can_order() с бюджетом S.budget и Humanizer, пропуск юнитов уже атакующих цель (NPC.GetAttackTarget), кэш S.combo_unit_sent (кулдаун 1.2с на ту же цель, мгновенное переключение при смене), глобальный интервал 0.45с (0.20с при смене цели) и лимит 3 ордера за тик
+- Убран спам приказов при управлении юнитами в комбо: пропали лаги и задержка отклика, юниты не перебивают уже начатую атаку по цели
 en:
-- Fixed order flooding in H.control_combo_units() (caused [ProcessOrders: 92-93] queue depth, 4.03s max delay, 52 orders/s peak, and 11 orders in a single frame in debug.log): added H.can_order() with S.budget and Humanizer gate, NPC.GetAttackTarget skip for units already attacking target, per-unit S.combo_unit_sent cooldown (1.2s same target, instant switch on new target), 0.45s/0.20s global gate, and a 3-orders-per-tick cap
+- Fixed order flooding during combo unit control: eliminated lag spikes and stopped re-issuing attacks on the same target
 
 [v1.5.99]
 ru:
-- Исправлен отказ атаковать Трон и T4 в «Пуш» и «Макс» (в debug.log:261205–261661 крипы на базе Dire (5710,4210) спамили MOVE_TO_POSITION и ATTACK_MOVE к мид-вышке (832,848)): внутри H.push_units() добавлен поиск ближайшего уязвимого вражеского fort (до 1800u) или tower4 (до 1400u), который переопределяет цель и сразу бьёт Трон/T4 (приоритет выше обычных крипов)
+- Исправлен режим «Пуш» и «Макс» на вражеской базе: крипы больше не убегают к миду, а сразу бьют Трон и T4
 en:
-- Fixed creeps refusing to hit the Ancient and T4s in Push and Max (debug.log:261205-261661 showed creeps inside Dire base at (5710,4210) spamming MOVE_TO_POSITION and ATTACK_MOVE toward mid tower (832,848)): H.push_units() now detects any vulnerable enemy fort (<=1800u) or tower4 (<=1400u) nearby, overrides the lane goal, and attacks the Ancient/T4 immediately
+- Fixed Push and Max inside enemy base: creeps now hit the Ancient and T4 immediately instead of turning toward mid
 
 [v1.5.98]
 ru:
-- Синхронизирован «Авто-киллстил Martyrdom» (z_autokill) с меткой урона (ui.z_show): Z.tick() теперь тоже передаёт include_zealot = true в Z.plan(), а при needs_zealot сначала кастует chen_zealot, подхватывает заспавненного фанатика в Z.advance() и жертвует его по цели
-- Добавлен редкий диагностический лог [Z] ak_diag (раз в 3с рядом с врагом) и [Z] zealot_cast / zealot_summon / zealot_ready, чтобы точно видеть в debug.log причину любого несрабатывания
+- «Авто-киллстил Martyrdom» синхронизирован с меткой урона: теперь тоже учитывает готовый призыв Zealot и сначала призывает фанатика
 en:
-- Synced Martyrdom auto-killsteal (z_autokill) with the damage preview label (ui.z_show): Z.tick() now also passes include_zealot = true to Z.plan(), and when needs_zealot is set Z.advance() casts chen_zealot first, binds the spawned Zealot, and sacrifices it on the target
-- Added throttled [Z] ak_diag (every 3s near an enemy hero) plus zealot_cast / zealot_summon / zealot_ready logging so any future mismatch is immediately visible in debug.log
+- Synced Martyrdom auto-killsteal with the damage label: now accounts for a ready Zealot summon and casts it first
 
 [v1.5.97]
 ru:
-- Исправлено сопровождение пачки в «Пуш» и «Макс»: ветка is_base_push в v1.5.94 перехватывала выполнение до wave.escort и гнала крипов одних прямо в (7150,6600) (debug.log:247558). Теперь при наличии пачки вне радиуса T3/T4/Трона крипы снова идут вместе с волной (стабильный тег pwv .. lk без HOLD_POSITION), а у T3/T4/Трона или без волны плавно пушат в сторону вражеского фонтана
+- Исправлено сопровождение союзной пачки в «Пуш» и «Макс»: крипы снова идут вместе с волной вне радиуса T3/T4/Трона
 en:
-- Fixed wave escort in Push and Max: in v1.5.94 the is_base_push branch bypassed wave.escort and sent creeps solo toward (7150,6600) (debug.log:247558). Creeps now walk with the allied wave whenever it exists outside T3/T4/Ancient range (stable pwv .. lk tag without HOLD_POSITION), and push continuously toward the enemy fountain at T3/T4/Ancient or when no wave is present
+- Fixed wave escort in Push and Max: creeps stay with the allied wave outside T3/T4/Ancient range
 
 [v1.5.96]
 ru:
-- Метка «Показывать урон цепочки» (ui.z_show) теперь учитывает юнита, которого можно призвать готовым спеллом Zealot (chen_zealot: health_min из VPK 400 + 50/ур + талант 1300, bonus_hp и damage_bonus; при проверке УБЬЁТ учитывается дистанция 500u от Чена)
-- Опциональный 5-й параметр include_zealot в Z.plan() включён только для расчёта метки урона — авто-киллстил и кнопка слива крипов не изменены
+- Метка «Показывать урон цепочки» теперь учитывает крипа от готового спелла Zealot (с учётом таланта на HP и радиуса 500 от Чена)
 en:
-- Chain damage label (ui.z_show) now includes the unit that can be summoned by a ready Zealot spell (chen_zealot: VPK health_min 400 + 50/lvl + 1300 talent, bonus_hp, and damage_bonus; KILL check verifies 500u range from Chen)
-- Optional 5th parameter include_zealot in Z.plan() is enabled strictly for the damage preview label without changing auto-killsteal or the manual sacrifice hotkey
+- Chain damage label now includes the unit from a ready Zealot spell (with HP talent and 500u range from Chen)
 
 [v1.5.95]
 ru:
-- Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) возвращены в шестерёнку «Настройки сбива» у переключателя «Авто-сбив (Чен + крипы)» (ключи конфига сохранены)
+- Переключатели «Сбивать телепорты» и «Сбивать каналы» возвращены в шестерёнку «Настройки сбива»
 en:
-- Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) back into the 'Interrupt settings' gear on 'Auto interrupt (Chen + creeps)' (config keys preserved)
+- Moved 'Interrupt teleports' and 'Interrupt channeled spells' back into the 'Interrupt settings' gear
 
 [v1.5.94]
 ru:
-- Исправлен режим «Пуш» и «Макс пуш» на T3/T4/Троне (в debug.log крипы спамили HOLD_POSITION на (4225,5731) и отбегали назад): на башнях tower3/tower4/fort и при отсутствии живой вышки (is_base_push) крипы больше не жмут pback/pwait/phold/pwhold, а стабильно пушат с ATTACK_MOVE в сторону вражеского фонтана (en_f) и бьют ближайшую цель/вышку
-- Убрано спам-переключение тега H.cell() в pwv (заменено на стабильный тег pwv .. lk), чтобы крипы ровно шли за волной без дёрганья каждые 0.5с; логика безопасности на T1/T2 сохранена
+- Исправлено зависание крипов в «Пуш» и «Макс» у T3/T4/Трона: больше не стопорятся и не отбегают назад, стабильно идут с волной
 en:
-- Fixed Push and Max Push stalling at T3/T4/Ancient (debug.log showed HOLD_POSITION spam at (4225,5731) and backward retreats): on tower3/tower4/fort or when no tower remains (is_base_push), creeps no longer issue pback/pwait/phold/pwhold and continuously ATTACK_MOVE toward the enemy fountain (en_f)
-- Removed H.cell() tag churn on pwv (now uses stable tag pwv .. lk) to stop 0.5s wave-escort stutter while keeping T1/T2 tower-tank safety intact
+- Fixed Push and Max stalling at T3/T4/Ancient: creeps no longer stop or run back and follow waves smoothly
 
 [v1.5.93]
 ru:
-- Устранён вечный бег туда-сюда между углами спавн-бокса в автостакере (в debug.log было 13 циклов подряд (3595.7,-4602.8) <-> (3595.7,-5582.9) каждые 2.5с вокруг кемпа #3): в avoidCampDetour() добавлен счётчик обходов s.detour_skip[blk.key] (после 2 обходов одного бокса крип идёт напрямую к цели), сброс достигнутого угла и отсев углов, уводящих дальше от цели
-- Убрано микро-дёрганье на подходе к стаку (в debug.log (-4218,952) -> (-4201,899) -> (-4122,918) каждые 0.47с): в move() для фазы pre-pull (до :50) увеличен порог сдвига до 120u и пауза до 0.90с без влияния на тайминг пулла и stkdrag
+- Убрано зацикливание автостакера вокруг углов спавн-бокса и мелкое дёрганье при подходе к точке ожидания
 en:
-- Fixed infinite camp-box corner ping-pong in Auto-Stacker (debug.log showed 13 consecutive cycles (3595.7,-4602.8) <-> (3595.7,-5582.9) every 2.5s around camp #3): added s.detour_skip[blk.key] anti-loop counter in avoidCampDetour() (bypasses the box directly after 2 detours), cleared reached corners immediately, and rejected corners farther from the target
-- Reduced pre-pull staging micro-jitter (debug.log showed (-4218,952) -> (-4201,899) -> (-4122,918) every 0.47s): widened move() deadzone to 120u / 0.90s strictly before :50 without affecting pull timing or stkdrag
+- Fixed auto-stacker looping around spawn-box corners and reduced pre-pull staging jitter
 
 [v1.5.92]
 ru:
-- В кнопку «Слив крипов Anoint + Martyrdom» добавлен параллельный каст комбо (H.run_combo + H.control_combo_units) на ту же цель во время нажатия/удержания или выполнения ручной цепочки; крипы, занятые сливом (S.z.chain.used), изолированы от перебивания атакой/спеллами комбо
-- Добавлен учёт киллстиллера (H.run_killsteal): если цель можно добить Penitence/Dagon до старта или между крипами в очереди, киллстилл срабатывает сразу и экономит оставшихся крипов
+- В «Слив крипов Anoint + Martyrdom» добавлен параллельный каст комбо и учёт киллстиллера, чтобы экономить крипов
 en:
-- Added combo execution (H.run_combo + H.control_combo_units) to the 'Sacrifice creeps Anoint + Martyrdom' hotkey on the same target while pressed/held or during the manual chain; creeps queued for sacrifice (S.z.chain.used) are protected from combo attack/spell overrides
-- Added killsteal integration (H.run_killsteal): if Penitence/Dagon can finish the target before start or between sequential creeps, killsteal fires immediately and saves the remaining creeps
+- Added combo casting and killsteal check to the Anoint + Martyrdom sacrifice hotkey
 
 [v1.5.91]
 ru:
-- Кнопка переименована в «Слив крипов Anoint + Martyrdom»
-- Переработана логика кнопки (ui.z_burst_key): цель выбирается через H.combo_target() точно как в «Клавише комбо» (с сохранением S.combo_locked вне комбо), крипы в радиусе 1200u запускаются строго ПО ОЧЕРЕДИ (Anoint -> Martyrdom -> следующий) с учётом лимита из шестерёнки (1–5)
-- Исправлен баг из debug.log (martyr_retry -> killed_early dt=0.03): добавлены first_sent[], проверка Ability.IsInAbilityPhase() перед ретраем (порог 0.70с) и увеличен таймаут ожидания Anoint до 0.95с
+- Кнопка переименована в «Слив крипов Anoint + Martyrdom»: цель берётся как в комбо, крипы идут строго по очереди с учётом лимита (1-5)
+- Исправлен преждевременный повтор каста Martyrdom во время замаха
 en:
-- Renamed hotkey to 'Sacrifice creeps Anoint + Martyrdom'
-- Reworked hotkey logic (ui.z_burst_key): acquires target via H.combo_target() exactly like Combo key (preserving S.combo_locked outside combo) and casts Anoint + Martyrdom strictly sequentially across creeps within 1200u up to the gear limit (1-5)
-- Fixed debug.log bug (martyr_retry -> killed_early dt=0.03): added first_sent[], Ability.IsInAbilityPhase() guard before retry (0.70s), and raised Anoint conversion timeout to 0.95s
+- Renamed hotkey to 'Sacrifice creeps Anoint + Martyrdom': acquires target like Combo and casts sequentially up to the cap (1-5)
+- Fixed premature Martyrdom retry during cast windup
 
 [v1.5.90]
 ru:
-- Переключатели «Сбивать телепорты» (ui.int_tp) и «Сбивать каналы» (ui.int_chan) вынесены из шестерёнки «Настройки сбива» напрямую в группу «Сбив и киллстил» под «Авто-сбив» (ключи конфига сохранены)
+- «Сбивать телепорты» и «Сбивать каналы» вынесены прямо под «Авто-сбив»
 en:
-- Moved 'Interrupt teleports' (ui.int_tp) and 'Interrupt channeled spells' (ui.int_chan) out of the Interrupt settings gear directly into the Interrupt & Killsteal group below Auto interrupt (config keys preserved)
+- Moved 'Interrupt teleports' and 'Interrupt channeled spells' directly below Auto interrupt
 
 [v1.5.89]
 ru:
-- В «Ядро и комбо» сразу после «Клавиши харасса» добавлена кнопка запуска цепочки Anoint + Martyrdom (ui.z_burst_key) по врагу у курсора — работает независимо от авто-киллстила и без проверки на летальный урон
-- К кнопке добавлена шестерёнка с ползунком «Крипов для слива» (ui.z_burst_creeps, 1–5, по умолчанию 4), изолированная от лимита авто-киллстила и метки урона
+- В «Ядро и комбо» после «Клавиши харасса» добавлена кнопка запуска Anoint + Martyrdom с настройкой количества крипов (1-5)
 en:
-- Added an Anoint + Martyrdom hotkey (ui.z_burst_key) in Core & Combo right after the Harass key; pressing it launches the chain on the enemy hero near cursor regardless of auto-killsteal or lethal check
-- Added a gear slider for Creeps to sacrifice (ui.z_burst_creeps, 1-5, default 4) isolated from the auto-killsteal and damage label cap
+- Added Anoint + Martyrdom hotkey after the Harass key in Core & Combo with a creep-limit slider (1-5)
 
 [v1.5.88]
 ru:
-- Устранено метание крипов туда-сюда в режиме «Фарм» (в debug.log было 148x циклов frmmv7 <-> frmwait7 каждые 0.5с): отбракованные кемпы (стак/древние/HP) теперь запоминаются в изолированной таблице S.farm_skip до конца минуты (с логом [FRM] skip), порог HP поднят до 2200 для поздней игры
-- Добавлено деление 3 + 2 для 5 крипов в режиме «Фарм» (а если доступен только 1 свой маленький кемп — все идут туда без зависания в frmwait); в Pass 2/3 убрано лишнее перетягивание пар между кемпами
+- Убрано метание крипов в режиме «Фарм», добавлено деление 3 + 2 для 5 крипов и сбор всех на одном кемпе, если доступен только он
 en:
-- Fixed farm mode back-and-forth jitter (debug.log showed 148x frmmv7 <-> frmwait7 loops every 0.5s): rejected camps (stacked/ancient/HP) are now cached per minute in isolated S.farm_skip (with [FRM] skip logging), and the HP cap was raised to 2200 for late-game scaling
-- Added 3 + 2 splitting for 5 farm creeps (and uses all creeps on the single camp when only 1 own-side small camp is available instead of stranding extras in frmwait); tightened Pass 2/3 to prevent pair thrashing
+- Fixed camp jitter in Farm mode, added 3 + 2 splitting for 5 creeps, and grouped all on one camp when only one is available
 
 [v1.5.87]
 ru:
-- Исправлен режим «Фарм» (по данным debug.log крипы убегали на вражеский кемп 8429,1262 и распадались из пар): добавлен фильтр своей стороны H.camp_own_side() в H.is_small_farm_camp() — фармятся только маленькие кемпы на своей половине карты
-- В farm_camp_ok() порог крипов увеличен с #n >= 4 до #n >= 7, чтобы не отбрасывать обычный нестакнутый маленький кемп кобольдов (5 крипов)
-- В Pass 3 снят лимит 1450u для спаривания — свободный или вернувшийся с фонтана крип всегда присоединяется к одинокому напарнику на своём маленьком кемпе; если все свои маленькие кемпы зачищены до :00, крипы ждут снаружи спавн-бокса (stand_pos, frmwait)
-- Добавлено событийное логирование [FRM] (assign / cleared) для диагностики фарма в debug.log
+- Режим «Фарм» теперь ходит только на маленькие кемпы на своей стороне, не отбрасывает пачки из 5 кобольдов и держит пары вместе
 en:
-- Fixed Farm mode (debug.log showed creeps running across the map to enemy camp 8429,1262 and splitting out of pairs): added H.camp_own_side() filter to H.is_small_farm_camp() so farm strictly uses own-side small camps only
-- Raised farm_camp_ok() creep limit from #n >= 4 to #n >= 7 so unstacked small Kobold camps (5 creeps) are no longer rejected
-- Removed the 1450u pairing cap in Pass 3 so free/returning creeps always pair up with an active solo farm creep on an own-side small camp; when all own-side small camps are cleared until :00, creeps wait outside the spawn box (stand_pos, frmwait)
-- Added event-driven [FRM] logging (assign / cleared) for farm diagnostics in debug.log
+- Farm mode now targets own-side small camps only, keeps 5-unit Kobold camps, and pairs creeps together
 
 [v1.5.86]
 ru:
-- Убраны самовольные касты крипов по вражеским героям, когда Чен не атакует цель (в debug.log ловились CAST_POSITION / CAST_NO_TARGET из chen.lua:3440 при движении Чена)
-- В H.cast_creep_spells() наступательные спеллы, скан nearby_heroes, авто-скелеты Тролля и вражеский диспел Сатира (H.try_satyr_purge) теперь работают только при наличии цели атаки/комбо (t ~= nil); хилы/бафы и диспел дебаффов с союзников сохранены
+- Крипы больше не кастуют атакующие спеллы по врагам, пока Чен сам не атакует цель (хилы и диспел союзников работают как раньше)
 en:
-- Stopped controlled creeps from auto-casting offensive spells on visible enemy heroes when Chen is not attacking (debug.log showed CAST_POSITION / CAST_NO_TARGET from chen.lua:3440 while Chen was moving)
-- H.cast_creep_spells() now gates offensive spells, the nearby_heroes fallback scan, Troll raise dead, and enemy Satyr Purge (H.try_satyr_purge) behind an active attack/combo target (t ~= nil); allied heals, buffs, and debuff dispels remain active
+- Creeps no longer cast offensive spells on heroes while Chen is not attacking (ally heals and dispels stay active)
 
 [v1.5.85]
 ru:
-- Исправлена цепочка «Фанатики и Martyrdom»: Z.plan() теперь собирает всех готовых фанатиков (а не только одного), Z.advance() кастует Anoint + Martyrdom всеми выбранными крипами одновременно и не обрывает цепочку до прилёта снарядов (учёт урона в полёте S.z.in_flight и замена хендла после Anoint)
-- Скорректирован тайминг пулла кемпа #19 (-0.35с) по данным debug.log для стабильного вывода новых 7.42a крипов (ogre_seal_pup / древние)
-- Добавлено событийное логирование [Z] (start / anoint / martyr / done / abort) для диагностики цепочки в debug.log
+- Исправлена цепочка «Фанатики и Martyrdom»: берёт всех готовых фанатиков и ждёт долёта снарядов; подкручен тайминг кемпа #19
 en:
-- Fixed Zealot & Martyrdom chain: Z.plan() now collects all ready Zealots (not just the first), Z.advance() dispatches Anoint + Martyrdom across all selected creeps simultaneously without aborting mid-flight (tracks S.z.in_flight projectiles and handles entity replacement after Anoint)
-- Adjusted camp #19 pull timing offset (-0.35s) based on debug.log data for reliable pulls on 7.42a ancient creeps (ogre_seal_pup)
-- Added event-driven [Z] logging (start / anoint / martyr / done / abort) for chain diagnostics in debug.log
+- Fixed Zealot & Martyrdom chain to use all ready Zealots and wait for projectiles; tweaked camp #19 pull timing
 
 [v1.5.84]
 ru:
-- Убраны промахи спеллами у подконтрольных крипов: добавлена строгая проверка попадания H.creep_spell_will_hit() (убраны допуски перелёта +35%/+45% радиуса на line/point спеллах, ужесточены углы прыжка ogre_seal_flop и запас по скорости для длинных замахов 0.7–1.0с)
-- Добавлена отмена промахивающегося каста прямо во время замаха (H.tick_active_casts() в OnUpdate() + S.active_casts): если цель ушла из AoE/линии, умерла или нажала BKB — крип срочно жмёт ORDER_STOP (EF:1) и ждёт верного момента (короткий КД 0.25с)
+- Убраны промахи спеллами у крипов: добавлена проверка попадания и отмена каста во время замаха, если цель ушла или нажала BKB
 en:
-- Eliminated missed creep spells: added strict hit-confidence check H.creep_spell_will_hit() (removed +35%/+45% out-of-range overshoot on line/point spells, tightened ogre_seal_flop leap cone, and added speed-scaled safety margins for 0.7-1.0s cast points)
-- Added live cast-windup cancellation (H.tick_active_casts() in OnUpdate() + S.active_casts): if the target moves out of AoE/line, dies, or pops BKB mid-cast, the creep immediately cancels with ORDER_STOP (EF:1) and retries in 0.25s when guaranteed to land
+- Reduced missed creep spells with hit checks and mid-windup cancel when the target leaves range or pops BKB
 
 [v1.5.83]
 ru:
-- Исправлен баг v1.5.82 в «Бить вместе с Ченом»: ветка else (когда комбо не зажато) каждый кадр сбрасывала S.last_atk_target = nil и стирала цель выстрела из OnProjectile
-- Цель автоатаки вынесена в отдельные поля S.hero_proj_target / S.hero_proj_at, изолированные от Hit & Run — автоатака без ПКМ и без комбо теперь держит крипов на цели стабильно
+- Исправлен сброс цели автоатаки в «Бить вместе с Ченом», когда не зажата клавиша комбо
 en:
-- Fixed v1.5.82 bug in Fight with Chen: the non-combo else branch cleared S.last_atk_target every frame, wiping the OnProjectile target immediately
-- Isolated auto-attack projectile tracking into S.hero_proj_target / S.hero_proj_at separate from Hit & Run so auto-attacks work cleanly without right-click or combo
+- Fixed auto-attack target reset in Fight with Chen when Combo key is not held
 
 [v1.5.82]
 ru:
-- «Бить вместе с Ченом» теперь стабильно срабатывает и без ПКМ (автоатака / A-click): OnProjectile запоминает цель выстрела (S.last_atk_target) на полный интервал атаки Чена (GetSecondsPerAttack + 0.55с), чтобы крипы не дёргались между тычками
-- В H.hero_is_attacking() добавлен прямой опрос NPC.GetAttackTarget(me) и OnProjectile-удержание; при движении, S/H, смерти цели или прекращении выстрелов крипы по-прежнему мгновенно останавливаются
+- «Бить вместе с Ченом» теперь стабильно работает и без ПКМ (автоатака / A-click)
 en:
-- Fight with Chen now works reliably without right-clicking (auto-attack / A-click): OnProjectile records S.last_atk_target for Chen's full attack interval (GetSecondsPerAttack + 0.55s) so creeps stay engaged smoothly between swings
-- H.hero_is_attacking() now also reads NPC.GetAttackTarget(me) and projectile persistence; moving, S/H, target death, or stopping attacks still stops creeps immediately
+- Fight with Chen now works reliably without right-clicking (auto-attack / A-click)
 
 [v1.5.81]
 ru:
-- Переделана логика «Бить вместе с Ченом» (ui.uc_fight): подконтрольные крипы больше не срываются атаковать врагов сами, пока Чен никого не бьёт
-- Когда Чен атакует цель (ПКМ, автоатака или комбо) — крипы атакуют вместе с ним; как только Чен перестаёт бить (движение, S/H, отпуск комбо или смерть цели) — крипы сразу получают разовый ORDER_STOP и возвращаются в строй
+- Переделано «Бить вместе с Ченом»: крипы атакуют только пока бьёт Чен и сразу останавливаются вместе с ним
 en:
-- Reworked 'Fight with Chen' (ui.uc_fight): controlled creeps no longer run off to attack enemies on their own while Chen is not attacking
-- Creeps now attack only while Chen is actively attacking (right-click, auto-attack, or combo), and immediately stop (single ORDER_STOP) and return to formation when Chen stops attacking
+- Reworked Fight with Chen: creeps attack only while Chen attacks and stop right away when he stops
 
 [v1.5.80]
 ru:
-- Устранён спам EF:1 приказов в H.order_one() (в debug.log было 2769x к фонтану и 156x STOP за матч), забивавший очередь ProcessOrders и мешавший управлению героем
-- Флаг force больше не обходит кулдаун hold для одного и того же тега (кроме разового клика через панель S.force_one), а exec_fast (EF:1) оставлен только для срочных сбивов (intmv) и тычки пулла (stkhit)
-- Добавлена проверка дистанции до фонтана (>350u) в pflee / frmflee / blkflee / stkflee, чтобы крипы на базе не спамили приказами
+- Убран спам быстрых приказов при отходе к фонтану и стопах, герой больше не подлагивает
 en:
-- Fixed EF:1 order flood in H.order_one() (debug.log showed 2769x fountain moves and 156x STOP per match) that clogged ProcessOrders and disrupted hero control
-- force now still respects hold cooldown for the same tag (except one-shot panel clicks via S.force_one), and exec_fast (EF:1) is reserved strictly for urgent interrupts (intmv) and single stack pull strikes (stkhit)
-- Added fountain distance check (>350u) in pflee / frmflee / blkflee / stkflee so low-HP creeps already in base stop re-issuing moves
+- Fixed fountain/stop order flooding that lagged hero control
 
 [v1.5.79]
 ru:
-- Панель «Юниты Чена» больше не пропадает при смерти Чена: добавлен флаг S.is_chen_in_game (без Entity.IsAlive), список юнитов S.units, HP%, перетаскивание и клики по панели продолжают работать во время смерти героя
+- Панель «Юниты Чена» больше не исчезает после смерти героя
 en:
-- Unit Control Panel no longer disappears when Chen dies: added S.is_chen_in_game (without Entity.IsAlive) so S.units, HP%, dragging, and panel clicks keep working while Chen is dead
+- Unit Control Panel stays visible while Chen is dead
 
 [v1.5.78]
 ru:
-- Устранён конфликт с функцией «Автоконтроль иллюзий»: при включённых Enable + Auto Control в Illusion Controller скрипт Chen Pro автоматически уступает ему иллюзии в комбо (не трогая саммонов и прирученных крипов)
-- Добавлен фильтр NPC.IsIllusion(u) в Z.scan(), чтобы иллюзии никогда не попадали в расчёт цепочки Martyrdom / Anoint
+- Автоматически уступает иллюзии встроенному «Автоконтролю иллюзий» и не учитывает иллюзии в Martyrdom
 en:
-- Fixed conflict with Illusion Controller Auto Control: when Enable + Auto Control are active, Chen Pro automatically yields illusions during combo (summons and persuaded creeps stay managed)
-- Added NPC.IsIllusion(u) guard in Z.scan() so illusions are never included in Martyrdom / Anoint chain math
+- Automatically yields illusions to built-in Illusion Controller and excludes illusions from Martyrdom
 
 [v1.5.77]
 ru:
-- Оптимизация и чистка кода, улучшена читаемость и оформление скрипта
+- Чистка и упрощение кода
 en:
-- Code cleanup and formatting improvements
+- Code cleanup
 
 [v1.5.76]
 ru:
-- Убрано растягивание панели «Юниты Чена» за угол (скрыт уголок ресайза, отключены обработчики ресайза в игре и в меню, а также подсказка ресайза)
+- Убрано растягивание панели «Юниты Чена» за угол
 en:
-- Removed corner resizing from the Unit Control Panel (removed resize grip, in-game/menu resize drag handlers, and resize tooltip)
+- Removed corner resizing from the Unit Control Panel
 
 [v1.5.75]
 ru:
-- В «HUD и Панель юнитов» добавлен переключатель уменьшения худа «Юниты Чена» без наведения мыши (ui.pnl_auto_compact, по умолчанию вкл)
-- В «Юниты Чена» добавлены русские названия всех нейтральных крипов (включая 7 новых крипов 7.42a) при русской локализации
-- Клик ЛКМ по имени или иконке крипа в «Юниты Чена» выбирает этого юнита в таргет/выделение (с подсветкой при наведении и подсказкой)
+- Добавлена настройка автоуменьшения панели «Юниты Чена», русские названия крипов и выбор юнита кликом ЛКМ по имени/иконке
 en:
-- Added Auto-shrink Unit Panel toggle (ui.pnl_auto_compact, default ON) under HUD & Unit Panel
-- Added Russian NPC display names for all neutral creeps (including all 7 patch 7.42a creeps) when Russian localization is active
-- Clicking a creep's name or icon in the Unit Control Panel selects that unit (with hover highlight and tooltip)
+- Added auto-shrink toggle for the Unit Control Panel, Russian NPC names, and left-click unit selection
 
 [v1.5.74]
 ru:
-- Добавлены все 7 новых нейтральных крипов патча 7.42a (точные имена из pak01_724.vpk) в K.PERS_LIST и H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup
-- Исправлены 3 расхождения в CREEP_SPELL_SPEC по pak01_724.vpk: radigull_eggstremism (self_aoe → point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); ogre_seal_flop добавлен в INT_CREEP_LIST
+- Добавлены все 7 новых нейтральных крипов патча 7.42a и исправлены 3 спелла (radigull_eggstremism, eimermole_miners_slam, ogre_seal_flop)
 en:
-- Added all 7 Dota 2 7.42a neutral creeps (verified from pak01_724.vpk) to K.PERS_LIST and H.pretty_unit_name(): radigull, odobenus_frostmage (Ability1=warpine_raider_seed_shot), odobenus_footman, eimermole_foreman, eimermole, ogre_seal, ogre_seal_pup
-- Fixed 3 CREEP_SPELL_SPEC mismatches against pak01_724.vpk: radigull_eggstremism (self_aoe -> point_aoe, r=250, cp=0.40), eimermole_miners_slam (r=300, cp=1.0), ogre_seal_flop (dist_keys=leap_distance, cp=0.30); added ogre_seal_flop to INT_CREEP_LIST
+- Added all 7 patch 7.42a neutral creeps and fixed 3 spell specs (radigull_eggstremism, eimermole_miners_slam, ogre_seal_flop)
 
 [v1.5.73]
 ru:
-- Из «Стиля интерфейса» удалён стиль «Классик» — остались Минимал, Неон и Кибер (H.panel_style() перемаплен на 0/2/3)
+- Удалён стиль «Классик» - остались Минимал, Неон и Кибер
 en:
-- Removed Classic from UI Style — remaining options are Minimal, Glow, and Cyber (H.panel_style() remaps 0/1/2 -> 0/2/3)
+- Removed Classic UI style - remaining options are Minimal, Glow, and Cyber
 
 [v1.5.72]
 ru:
-- Бинд «Отправить всех стакать» (ui.stk_all_key) перенесён из «Основные» во вкладку «Автостакер» прямо над «Расчёт тайминга»
+- Бинд «Отправить всех стакать» перенесён во вкладку «Автостакер» над «Расчёт тайминга»
 en:
-- Moved 'Send all to stack' bind (ui.stk_all_key) from Main to the Auto-Stacker tab right above Timing mode
+- Moved 'Send all to stack' bind to the Auto-Stacker tab above Timing mode
 
 [v1.5.71]
 ru:
-- Панель «Юниты Чена» плавно сворачивается в компактную плашку (заголовок + число юнитов), когда на неё не наведена мышь (задержка 0.25с против дёрганья); при наведении, перетаскивании или открытом меню плавно раскрывается
-- Подсказки кнопок режимов в панели заменены с общих «Задать режим юниту» на точное описание каждой кнопки (Строй, Пуш, Макс, Стак, Фарм; с префиксом «ВСЕ •» для верхнего ряда)
+- Панель «Юниты Чена» сворачивается, когда мышь не наведена, и показывает точные описания кнопок режимов
 en:
-- Unit Control Panel smoothly compacts to a slim header pill (title + count) when not hovered (0.25s leave delay); expands back on hover, drag/resize, or open menu
-- Replaced generic 'Set mode for this unit' tooltips with per-button descriptions (Follow, Push, Max, Stack, Farm; prefixed with 'ALL •' on the top row)
+- Unit Control Panel collapses when not hovered and shows specific tooltips for each mode button
 
 [v1.5.70]
 ru:
-- Режим «Фарм» теперь ходит ТОЛЬКО на маленькие кемпы (tier == 0) — средние (1), большие (2) и древние (3) полностью пропускаются
-- Дополнительная защита: если видимый маленький кемп сильно застакан (>=4 нейтралов, суммарное HP >=1800 или есть ancient-крип), он тоже пропускается
+- Режим «Фарм» ходит только на маленькие кемпы и пропускает сильно застаканные/древние
 en:
-- Farm mode now strictly targets Small camps only (tier == 0) — Medium (1), Large (2), and Ancient (3) camps are skipped completely
-- Extra safety guard: skips visible Small camps that are heavily stacked (>=4 neutrals, >=1800 total HP, or containing an ancient creep)
+- Farm mode targets Small camps only and skips heavily stacked or ancient spawns
 
 [v1.5.69]
 ru:
-- Режим «Фарм» переделан на групповой H.run_farm_group(): подконтрольные крипы теперь автоматически объединяются в пары (2 на кемп в пределах 1450u)
-- Добавлена помощь по пути: если крип пробегает рядом (<=950u) с другим фармящим крипом, он подключается помочь зачистить кемп (до 2 на обычный и до 3 на тяжёлый/стакнутый кемп); общий сброс кемпа при зачистке, чтобы пара уходила вместе
+- Групповой фарм: крипы объединяются в пары и помогают соседним фармящим крипам по пути
 en:
-- Upgraded Farm mode to batch H.run_farm_group(): controlled creeps now automatically pair up (2 per camp within 1450u)
-- Added passing-by assist: if a farming creep passes within 950u of another friendly creep actively clearing a camp, it joins to help (up to 2 on normal camps, up to 3 on stacked/tier-3 camps); paired creeps clear and move on together
+- Group farming: creeps pair up and help nearby friendly farm creeps along the way
 
 [v1.5.68]
 ru:
-- Поправка карты сторон автостакера (CAMP_SIDE): кемп #27 перенесён в Radiant, кемп #21 — в Dire (14/14 сохранено)
+- Поправка карты сторон автостакера (CAMP_SIDE): кемп #27 перенесён в Radiant, кемп #21 - в Dire (14/14 сохранено)
 en:
 - Corrected CAMP_SIDE mapping: moved camp #27 to Radiant and camp #21 to Dire (still 14/14)
 
 [v1.5.67]
 ru:
-- Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов ставятся в «Стакать», 14 вражеских — в «Не стакать» (ручные клики Блок/Стакать сохраняются)
+- Автоопределение стороны в автостакере («Только своя сторона», вкл. по умолчанию): 14 своих кемпов ставятся в «Стакать», 14 вражеских - в «Не стакать» (ручные клики Блок/Стакать сохраняются)
 - Radiant: 1,3,5,9,12,14,16,17,19,21,23,24,25,26 | Dire: 2,4,6,7,8,10,11,13,15,18,20,22,27,28
 en:
 - Added team side auto-detection for Auto-Stacker (Own side camps only, default on): defaults your 14 own-side camps to Stack and the 14 enemy camps to Skip (manual Block/Stack clicks are preserved)
@@ -298,23 +244,23 @@ en:
 
 [v1.5.66]
 ru:
-- Слайдер «Макс. крипов для жертвы» (Martyrdom) исправлен с 1–8 на 1–5 (по умолчанию 4, защита math.min(5, ...) в Z.plan())
+- Слайдер «Макс. крипов для жертвы» (Martyrdom) исправлен с 1-8 на 1-5 (по умолчанию 4, защита math.min(5, ...) в Z.plan())
 en:
 - Fixed Martyrdom Max creeps to sacrifice slider range from 1-8 to 1-5 (default 4, math.min(5, ...) clamp in Z.plan())
 
 [v1.5.65]
 ru:
-- В шестерёнку «Авто-киллстил Martyrdom» добавлена настройка «Макс. крипов для жертвы» (1–8, по умолчанию 4)
-- Лимит применяется внутри Z.plan() после сортировки по урону — его автоматически учитывают и авто-киллстил, и метка «Показывать урон цепочки» (вместе с пометкой УБЬЁТ)
+- В шестерёнку «Авто-киллстил Martyrdom» добавлена настройка «Макс. крипов для жертвы» (1-8, по умолчанию 4)
+- Лимит применяется внутри Z.plan() после сортировки по урону - его автоматически учитывают и авто-киллстил, и метка «Показывать урон цепочки» (вместе с пометкой УБЬЁТ)
 en:
 - Added Max creeps to sacrifice slider (1-8, default 4) inside the Martyrdom auto-killsteal gear
 - Applied inside Z.plan() after sorting by sacrifice damage so both auto-killsteal and Show chain damage label (including KILL tag) respect the exact cap
 
 [v1.5.64]
 ru:
-- Разделены «Контроль юнитов» и «Контроллер крипов»: H.control_combo_units() теперь полностью пропускает прирученных крипов (S.units_map) и кастующих юнитов — без двойных ATTACK_TARGET и конфликта на 1-м тике бодиблока
+- Разделены «Контроль юнитов» и «Контроллер крипов»: H.control_combo_units() теперь полностью пропускает прирученных крипов (S.units_map) и кастующих юнитов - без двойных ATTACK_TARGET и конфликта на 1-м тике бодиблока
 en:
-- Cleanly separated Unit Control from Creep Controller: H.control_combo_units() now skips all persuaded creeps (S.units_map) and casting units — eliminating duplicate ATTACK_TARGET orders and first-tick bodyblock interference
+- Cleanly separated Unit Control from Creep Controller: H.control_combo_units() now skips all persuaded creeps (S.units_map) and casting units - eliminating duplicate ATTACK_TARGET orders and first-tick bodyblock interference
 
 [v1.5.63]
 ru:
@@ -340,17 +286,17 @@ en:
 
 [v1.5.60]
 ru:
-- Перенесены по словам все длинные подсказки (*_tip) меню (96 шт., EN и RU) с шириной до 46 символов на строку — описания больше не улетают за край экрана
+- Перенесены по словам все длинные подсказки (*_tip) меню (96 шт., EN и RU) с шириной до 46 символов на строку - описания больше не улетают за край экрана
 en:
 - Word-wrapped all long menu tooltips (*_tip, 96 entries EN & RU) to <=46 chars per line using \n so tooltips stay readable on screen
 
 [v1.5.59]
 ru:
 - Добавлена функция «Блок врагов в комбо» в разделе «Дополнительно → Контроллер крипов» (вкл. по умолчанию) с шестерёнкой «Окружать врага» (выкл. по умолчанию)
-- Логика собрана по паттерну из debug.log (~0.18–0.20с каденс): сглаженный вектор движения цели, обход сбоку при догоне, удержание впереди по курсу; в режиме окружения до 4 крипов закрывают фронт, фланги и тыл
+- Логика собрана по паттерну из (~0.18-0.20с каденс): сглаженный вектор движения цели, обход сбоку при догоне, удержание впереди по курсу; в режиме окружения до 4 крипов закрывают фронт, фланги и тыл
 en:
 - Added Combo enemy bodyblock under Additional -> Creep Controller (default on) with Surround enemy gear option (default off)
-- Built around the ~0.18-0.20s intercept cadence observed in debug.log: smoothed heading vector, side-flank approach from behind, tight lead ahead; surround mode assigns up to 4 creeps across front, flanks, and rear
+- Built around the ~0.18-0.20s intercept cadence observed in: smoothed heading vector, side-flank approach from behind, tight lead ahead; surround mode assigns up to 4 creeps across front, flanks, and rear
 
 [v1.5.58]
 ru:
@@ -376,19 +322,19 @@ en:
 
 [v1.5.55]
 ru:
-- Разнесены подписи и кнопки на кемпах: метки стаков/фарма подняты над иконкой золота (pc.y - 44), кнопки Стакать / Не стакать / Блок опущены под неё (pc.y + 18) — чистый коридор 42px
+- Разнесены подписи и кнопки на кемпах: метки стаков/фарма подняты над иконкой золота (pc.y - 44), кнопки Стакать / Не стакать / Блок опущены под неё (pc.y + 18) - чистый коридор 42px
 en:
 - Separated camp labels and buttons around the gold value badge: stack/farm labels moved above (pc.y - 44) and Stack / Skip / Block buttons moved below (pc.y + 18), leaving a 42px clear gap
 
 [v1.5.54]
 ru:
-- Обновлён ключ конфига слайдера «Лимит стаков на кемпе» (chn_stk_max4), чтобы сбросить старое сохранённое значение 5 из gui.json — теперь сразу встаёт 4 по умолчанию (максимум 5)
+- Обновлён ключ конфига слайдера «Лимит стаков на кемпе» (chn_stk_max4), чтобы сбросить старое сохранённое значение 5 из gui.json - теперь сразу встаёт 4 по умолчанию (максимум 5)
 en:
 - Migrated Max stacks per camp slider key to chn_stk_max4 to bypass stale saved value 5 in gui.json so default 4 (max 5) applies immediately
 
 [v1.5.53]
 ru:
-- Слайдер «Лимит стаков на кемпе»: максимум снижен до 5, значение по умолчанию — 4 (плюс защита math.min(5, ...))
+- Слайдер «Лимит стаков на кемпе»: максимум снижен до 5, значение по умолчанию - 4 (плюс защита math.min(5, ...))
 en:
 - Max stacks per camp slider: capped at 5 maximum, default set to 4 (with math.min(5, ...) clamp)
 
@@ -430,7 +376,7 @@ en:
 
 [v1.5.47]
 ru:
-- Кемп #25: убрано спец-отключение дуги в arcPoint() и exitCamp() — теперь #25 использует обычную стандартную дугу (115u на 0.36 пути, управляется общим переключателем stk_arc) как и остальные кемпы
+- Кемп #25: убрано спец-отключение дуги в arcPoint() и exitCamp() - теперь #25 использует обычную стандартную дугу (115u на 0.36 пути, управляется общим переключателем stk_arc) как и остальные кемпы
 en:
 - Camp #25: removed the special arc disable in arcPoint() and exitCamp() so #25 uses the standard arc (115u at 0.36 of the pull vector, controlled by ui.stk_arc) just like every other camp
 
@@ -452,69 +398,69 @@ en:
 
 [v1.5.44]
 ru:
-- Разведены режимы расчёта тайминга: «Классика (x2–x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)
-- В лог [STK] добавлена метка активного режима ([auto] / [cls]) для проверки переключения в debug.log
+- Разведены режимы расчёта тайминга: «Классика (x2-x6)» теперь использует чистую таблицу :55/:54/:53/:52/:51.5 (без общего пола min_aim и без капов #25), а «Авто» сохраняет окно [lo..hi], min_aim и капы #25 (x3 :54.75 / x4 :54.45 / x5 :54.05)
+- В лог добавлена метка активного режима ([auto] / [cls]) для проверки переключения в
 en:
-- Separated timing modes: Classic (x2–x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)
-- Added active mode tag ([auto] / [cls]) to [STK] hit log lines for instant verification in debug.log
+- Separated timing modes: Classic (x2-x6) now uses the pure :55/:54/:53/:52/:51.5 table (no min_aim floor, no #25 caps), while Auto keeps the [lo..hi] solver window, min_aim, and #25 caps (x3 :54.75 / x4 :54.45 / x5 :54.05)
+- Added active mode tag ([auto] / [cls]) to hit log lines for instant verification in
 
 [v1.5.43]
 ru:
-- Кемп #25 (по debug.log:28861–29046): x2 прошёл (1/1 на :55.44), а x3 упал 2 раза подряд на :55.36 (exit=:55.53 — не успевают выйти 6 крипов за 4.47с); добавлен потолок #25: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (остальные 27 кемпов без изменений)
+- Кемп #25: x2 прошёл (1/1 на :55.44), а x3 упал 2 раза подряд на :55.36 (exit=:55.53 - не успевают выйти 6 крипов за 4.47с); добавлен потолок #25: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (остальные 27 кемпов без изменений)
 en:
-- Camp #25 (debug.log:28861–29046): x2 passed (1/1 at :55.44), while x3 missed twice at :55.36 (exit=:55.53 — not enough time for 6 creeps to clear the box in 4.47s); added #25-only caps: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (all other 27 camps unchanged)
+- Camp #25: x2 passed (1/1 at :55.44), while x3 missed twice at :55.36 (exit=:55.53 - not enough time for 6 creeps to clear the box in 4.47s); added #25-only caps: x3 <= :54.75, x4 <= :54.45, x5 <= :54.05 (all other 27 camps unchanged)
 
 [v1.5.42]
 ru:
-- Кемп #25: исправлен баг приоритета and/or в exitCamp() (строка 6308), из-за которого дуга обрывалась через 0.60с при выходе из бокса — заменено на явный if c.slot == 25 then ... else ... end
+- Кемп #25: исправлен баг приоритета and/or в exitCamp(), из-за которого дуга обрывалась через 0.60с при выходе из бокса - заменено на явный if c.slot == 25 then ... else ... end
 - Точечно для #25 (остальные 27 кемпов не тронуты): верхняя граница удара на x4 = :54.85 (было :55.05) и на x5 = :54.35 (было :54.65) для пачки 7+ крипов
 en:
-- Camp #25: fixed Lua and/or precedence bug in exitCamp() (line 6308) that aborted the arc after 0.60s on box exit — replaced with explicit if c.slot == 25 then ... else ... end
+- Camp #25: fixed Lua and/or precedence bug in exitCamp() that aborted the arc after 0.60s on box exit - replaced with explicit if c.slot == 25 then ... else ... end
 - Camp #25 only (all other 27 camps untouched): capped x4 pull at :54.85 (was :55.05) and x5 at :54.35 (was :54.65) for 7+ creep packs
 
 [v1.5.41]
 ru:
-- Точечно устранены 2 ошибки из debug.log (невалидный NPC после смерти крипа): добавлена проверка H.alive_npc(u) в H.run_persuade() (200x OnUpdate HasModifier) и H.draw_unit_panel() (353x OnDraw GetUnitName)
+- Точечно устранены 2 ошибки из (невалидный NPC после смерти крипа): добавлена проверка H.alive_npc(u) в H.run_persuade() (200x OnUpdate HasModifier) и H.draw_unit_panel() (353x OnDraw GetUnitName)
 en:
-- Fixed 2 stale-NPC errors from debug.log: added H.alive_npc(u) guard in H.run_persuade() (200x OnUpdate HasModifier) and H.draw_unit_panel() (353x OnDraw GetUnitName)
+- Fixed 2 stale-NPC errors from: added H.alive_npc(u) guard in H.run_persuade() (200x OnUpdate HasModifier) and H.draw_unit_panel() (353x OnDraw GetUnitName)
 
 [v1.5.40]
 ru:
-- Исправлена дуга кемпа #25 (по debug.log:190991–191510): смещение увеличено со 140u (+49u от юнита) до 320/260/200u на 0.34 пути (настоящий поворот в обход пачки)
-- Убран преждевременный сброс дуги через 0.8–1.0с на :56.4 (теперь держит дугу до подхода <=135u к точке дуги или :58.0, затем идёт в (252.0, -3457.59))
+- Исправлена дуга кемпа #25: смещение увеличено со 140u (+49u от юнита) до 320/260/200u на 0.34 пути (настоящий поворот в обход пачки)
+- Убран преждевременный сброс дуги через 0.8-1.0с на :56.4 (теперь держит дугу до подхода <=135u к точке дуги или :58.0, затем идёт в (252.0, -3457.59))
 - В mirrorUnit() визуальная оранжевая дуга гаснет сразу после j.arc_done = true, чтобы линия всегда совпадала с реальным движением
 en:
-- Fixed camp #25 arc pull (debug.log:190991–191510): widened curve offset from 140u (+49u actual bend) to 320/260/200u at 0.34 of the pull vector
-- Removed the premature :56.4 cutoff (0.8–1.0s into the pull): unit now completes the arc (<=135u or :58.0) before running straight to (252.0, -3457.59)
+- Fixed camp #25 arc pull: widened curve offset from 140u (+49u actual bend) to 320/260/200u at 0.34 of the pull vector
+- Removed the premature :56.4 cutoff (0.8-1.0s into the pull): unit now completes the arc (<=135u or :58.0) before running straight to (252.0, -3457.59)
 - Cleared via_pos in mirrorUnit() once j.arc_done is true so the visual arc always matches actual movement
 
 [v1.5.39]
 ru:
 - Кемп #25: включён отвод дугой (arcPoint) после 3 стаков (при попытках x4/x5/x6, j.next_st >= 4) с конечной точкой (252.0, -3457.59)
-- Для #25 в arcPoint() увеличен боковой сдвиг дуги (140u), смягчён запас времени (rem_t - 0.35), убран досрочный сброс дуги при выходе из бокса и добавлен лог [STK] #25 arc=...
+- Для #25 в arcPoint() увеличен боковой сдвиг дуги (140u), смягчён запас времени (rem_t - 0.35), убран досрочный сброс дуги при выходе из бокса и добавлен лог #25 arc=...
 en:
 - Camp #25: enabled arc pull (arcPoint) after 3 stacks (x4/x5/x6 attempts, j.next_st >= 4) while keeping the pinned endpoint (252.0, -3457.59)
-- For #25, arcPoint() uses a slightly wider 140u curve, relaxed time margin (rem_t - 0.35), completes the arc before sprinting to (252.0, -3457.59), and logs [STK] #25 arc=...
+- For #25, arcPoint() uses a slightly wider 140u curve, relaxed time margin (rem_t - 0.35), completes the arc before sprinting to (252.0, -3457.59), and logs #25 arc=...
 
 [v1.5.38]
 ru:
-- Кемп #25: конечная точка выставлена ровно на фактический выход из v1.5.34 (из debug.log:183559 — 252.0, -3457.59, на 589u выше прежней -4046.80), исходные точки ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и блокировка pin_out=true сохранены
+- Кемп #25: конечная точка выставлена ровно на фактический выход из v1.5.34 (из - 252.0, -3457.59, на 589u выше прежней -4046.80), исходные точки ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и блокировка pin_out=true сохранены
 en:
-- Camp #25: set endpoint to the exact actual exit used in v1.5.34 (debug.log:183559 — 252.0, -3457.59, 589u higher than -4046.80); original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and pin_out=true lock preserved
+- Camp #25: set endpoint to the exact actual exit used in v1.5.34; original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and pin_out=true lock preserved
 
 [v1.5.37]
 ru:
-- Кемп #25 (pin_out=true): запрещено удлинение конечной точки через j.ext_out (+300/+360u) в exitCamp() и подмена через двойной стак pairsOfCamps ({25, 17} -> -574, -4795) в upgradePairs() — теперь конечная точка всегда ровно (162.63, -4046.80)
+- Кемп #25 (pin_out=true): запрещено удлинение конечной точки через j.ext_out (+300/+360u) в exitCamp() и подмена через двойной стак pairsOfCamps ({25, 17} -> -574, -4795) в upgradePairs() - теперь конечная точка всегда ровно (162.63, -4046.80)
 en:
 - Camp #25 (pin_out=true): disabled j.ext_out (+300/+360u) extension in exitCamp() and blocked double-stack override pairsOfCamps ({25, 17} -> -574, -4795) in upgradePairs() so the endpoint always stays exactly at (162.63, -4046.80)
 
 [v1.5.36]
 ru:
-- Исправлен реальный баг из debug.log (26946s): reference() тихо отбрасывал routes[25] из-за строгой проверки walk()/clearCamps(), и candidate() уводил #25 на Восток (-848, -3457) / ЮВ (-1197, -4002) вместо (162.63, -4046.80)
-- Для кемпа #25 добавлен pin_out=true: жёсткая фиксация исходных точек ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и вывода (162.63, -4046.80) в reference(), window() и exitCamp() (без дуги arcPoint и без подмены направления), плюс лог [STK] #25 preset=...
+- Исправлен реальный баг из (26946s): reference() тихо отбрасывал routes[25] из-за строгой проверки walk()/clearCamps(), и candidate() уводил #25 на Восток (-848, -3457) / ЮВ (-1197, -4002) вместо (162.63, -4046.80)
+- Для кемпа #25 добавлен pin_out=true: жёсткая фиксация исходных точек ожидания (-1164.52, -3740.0 / -1443.97, -4236.46) и вывода (162.63, -4046.80) в reference(), window() и exitCamp() (без дуги arcPoint и без подмены направления), плюс лог #25 preset=...
 en:
-- Fixed the real bug proved in debug.log (26946s): reference() silently rejected routes[25] on strict walk()/clearCamps(), causing candidate() to send #25 East (-848, -3457) / SE (-1197, -4002) instead of (162.63, -4046.80)
-- Added pin_out=true for camp #25: locks original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and exit (162.63, -4046.80) across reference(), window(), and exitCamp() (skips arcPoint curve and blocks exit redirection), plus [STK] #25 preset=... log
+- Fixed the real bug proved in (26946s): reference() silently rejected routes[25] on strict walk()/clearCamps(), causing candidate() to send #25 East (-848, -3457) / SE (-1197, -4002) instead of (162.63, -4046.80)
+- Added pin_out=true for camp #25: locks original staging points (-1164.52, -3740.0 / -1443.97, -4236.46) and exit (162.63, -4046.80) across reference(), window(), and exitCamp() (skips arcPoint curve and blocks exit redirection), plus #25 preset=... log
 
 [v1.5.35]
 ru:
@@ -530,20 +476,20 @@ en:
 
 [v1.5.33]
 ru:
-- Калибровка автостакера по всему debug.log (S9/S12/S22/S31–S35, 208+ попыток): исправлены тайминги и в Классическом, и в Адаптивном режимах (убрана мёртвая зона :52.05–:53.2 с провалом live=N->0), добавлен общий защитный пол min_aim и для классики
-- Кемп #25 (исходный маршрут сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)
+- Калибровка автостакера по всему (S9/S12/S22/S31-S35, 208+ попыток): исправлены тайминги и в Классическом, и в Адаптивном режимах (убрана мёртвая зона :52.05-:53.2 с провалом live=N->0), добавлен общий защитный пол min_aim и для классики
+- Кемп #25 (исходный маршрут сохранён без изменений): подтянуты целевые секунды под реальные победы из S9 (x2 ~:55.0, x3 ~:55.15-55.36, x4 ~:54.75-54.96, x5 ~:54.15) и усилен довод ext_out на широких боксах (300/360u)
 - Улучшен learn(): окно наблюдения 0.35с, мягкий откат вместо жёсткого сброса на -0.25с при смешанных миссах и повышенный верхний потолок (+0.55с /low, +0.40с /mid,/high)
 en:
-- Data-calibrated Auto-Stacker across full debug.log (S9/S12/S22/S31–S35, 208+ attempts): fixed both Classic and Adaptive pull timings (eliminating the :52.05–:53.2 death zone and live=N->0 misses) and applied the min_aim floor to Classic mode too
-- Camp #25 (original route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15–55.36, x4 ~:54.75–54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)
+- Data-calibrated Auto-Stacker across full (S9/S12/S22/S31-S35, 208+ attempts): fixed both Classic and Adaptive pull timings (eliminating the :52.05-:53.2 death zone and live=N->0 misses) and applied the min_aim floor to Classic mode too
+- Camp #25 (original route untouched): calibrated timings to match S9's real clears (x2 ~:55.0, x3 ~:55.15-55.36, x4 ~:54.75-54.96, x5 ~:54.15) and extended wide-box ext_out pull depth (300/360u)
 - Smoothed learn(): 0.35s end-tick window, gentle step-back instead of harsh -0.25s reset on mixed fails, and raised max_pos (+0.55s /low, +0.40s /mid,/high)
 
 [v1.5.32]
 ru:
-- Найдена и исправлена настоящая причина мигания панели «Юниты Чена» (по debug.log — 368 ошибок OnDraw): в H.draw_inv_badges() выражение info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) при выключенном предмете проваливалось в ветку or и вызывало MultiSelect:Get() без аргумента каждые 0.35с, обрывая OnDraw до отрисовки панели
+- Найдена и исправлена настоящая причина мигания панели «Юниты Чена»: в H.draw_inv_badges() выражение info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) при выключенном предмете проваливалось в ветку or и вызывало MultiSelect:Get() без аргумента каждые 0.35с, обрывая OnDraw до отрисовки панели
 - Заменено на явный if info.item then ... else ... end (как в H.inv_badges_on_key)
 en:
-- Fixed the actual root cause of Unit Control Panel flickering (368 OnDraw errors in debug.log): in H.draw_inv_badges(), info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) fell through to MultiSelect:Get() with no argument whenever an item was toggled off, aborting OnDraw every 0.35s before H.draw_unit_panel() ran
+- Fixed the actual root cause of Unit Control Panel flickering (368 OnDraw errors in): in H.draw_inv_badges(), info.item and (ui[info.w]:Get(info.item) == true) or (ui[info.w]:Get() == true) fell through to MultiSelect:Get() with no argument whenever an item was toggled off, aborting OnDraw every 0.35s before H.draw_unit_panel() ran
 - Replaced with an explicit if info.item then ... else ... end branch matching H.inv_badges_on_key()
 
 [v1.5.31]
@@ -554,11 +500,11 @@ en:
 
 [v1.5.30]
 ru:
-- Кемп #25: отключён старый диагональный ЮВ-пресет (701u до угла внутри бокса, на x3 крипы не успевали выйти за край — pk=606..713 / o=no); теперь #25 автоматически выбирает кратчайший проходимый перпендикулярный выход через GridNav candidate() (приоритет Север 322u / Восток 465u / Запад 583u, штраф +2200 на проблемные ЮВ и Юг)
-- Таблица routes и пары pairsOfCamps не сдвигались (остальные 27 кемпов полностью без изменений); добавлен лог [STK] #25 ray=... out=... для проверки выбранного направления
+- Кемп #25: отключён старый диагональный ЮВ-пресет (701u до угла внутри бокса, на x3 крипы не успевали выйти за край - pk=606..713 / o=no); теперь #25 автоматически выбирает кратчайший проходимый перпендикулярный выход через GridNav candidate() (приоритет Север 322u / Восток 465u / Запад 583u, штраф +2200 на проблемные ЮВ и Юг)
+- Таблица routes и пары pairsOfCamps не сдвигались (остальные 27 кемпов полностью без изменений); добавлен лог #25 ray=... out=... для проверки выбранного направления
 en:
 - Camp #25: bypassed the failing SE diagonal preset (701u inside the box to the corner, where x3 creeps stalled at pk=606..713 / o=no); #25 now dynamically picks the shortest walkable perpendicular exit via GridNav candidate() (favors North 322u / East 465u / West 583u, +2200 penalty on the failing SE/South rays)
-- routes indices and pairsOfCamps remain untouched (all other 27 camps unchanged); added [STK] #25 ray=... out=... log line to confirm the chosen direction
+- routes indices and pairsOfCamps remain untouched (all other 27 camps unchanged); added #25 ray=... out=... log line to confirm the chosen direction
 
 [v1.5.29]
 ru:
@@ -576,20 +522,20 @@ en:
 
 [v1.5.27]
 ru:
-- Фикс отсутствия агра в prox-режиме (по debug.log: radigull pk=0, d=0 — разворот на 230u без паузы не доходил до радиуса агра): точка сближения возвращена на d-140 (pull_r=180), проверка любого нейтрала кемпа на GetAttackTarget==unit и подтверждение касания <=185u в течение 0.14с (100% без атак)
+- Фикс отсутствия агра в prox-режиме: точка сближения возвращена на d-140 (pull_r=180), проверка любого нейтрала кемпа на GetAttackTarget==unit и подтверждение касания <=185u в течение 0.14с (100% без атак)
 en:
-- Fixed missed aggro in prox mode (debug.log: radigull pk=0, d=0 — instant turnaround at 230u never entered neutral aggro radius): restored approach to d-140 (pull_r=180), checks all camp neutrals for GetAttackTarget==unit, and holds <=185u for 0.14s fallback (still zero attacks)
+- Fixed missed aggro in prox mode: restored approach to d-140 (pull_r=180), checks all camp neutrals for GetAttackTarget==unit, and holds <=185u for 0.14s fallback (still zero attacks)
 
 [v1.5.26]
 ru:
-- Калибровка широких кемпов (по v1.5.25 debug.log на #25: prox прибыл точно в 54.83, но крипы вернулись в 59.8-60.0): подняты веса w_table[2]/[3] для wide_box (>=900u) до 0.60 (на #25 :54.81 -> :55.08, ровно в окно :55.00-:55.15)
+- Калибровка широких кемпов (по v1.5.25 на #25: prox прибыл точно в 54.83, но крипы вернулись в 59.8-60.0): подняты веса w_table[2]/[3] для wide_box (>=900u) до 0.60 (на #25 :54.81 -> :55.08, ровно в окно :55.00-:55.15)
 en:
-- Wide-box timing calibration (from v1.5.25 debug.log on #25: prox hit right on time at 54.83, creeps returned at 59.8-60.0): raised wide_box (>=900u) w_table[2]/[3] to 0.60 (shifting #25 from :54.81 to :55.08, center of :55.00-:55.15)
+- Wide-box timing calibration (from v1.5.25 on #25: prox hit right on time at 54.83, creeps returned at 59.8-60.0): raised wide_box (>=900u) w_table[2]/[3] to 0.60 (shifting #25 from :54.81 to :55.08, center of :55.00-:55.15)
 
 [v1.5.25]
 ru:
 - Откачен маршрут кемпа #25 к рабочему ЮВ-выходу (-1164,-3740 -> -194,-4530): южный выход из v1.5.24 ломал даже x2 (wildkin упирался в препятствие на pk=643..687)
-- Ускорен разворот безатакового prox-агра (100% без атак): триггер сдвинут с 215u/d-150 на 230u/d-205, убрана пауза 0.08с внутри пачки — крип не окружают нейтралы и он сразу стартует exitCamp
+- Ускорен разворот безатакового prox-агра (100% без атак): триггер сдвинут с 215u/d-150 на 230u/d-205, убрана пауза 0.08с внутри пачки - крип не окружают нейтралы и он сразу стартует exitCamp
 en:
 - Reverted camp #25 route back to the proven SE exit (-1164,-3740 -> -194,-4530): the v1.5.24 South exit broke even x2 (wildkin stalled at pk=643..687)
 - Faster zero-attack prox-aggro turnaround: widened trigger from 215u/d-150 to 230u/d-205 and removed the 0.08s stall inside the pack so creeps immediately start exitCamp without getting body-blocked
@@ -604,10 +550,10 @@ en:
 
 [v1.5.23]
 ru:
-- Фикс широких кемпов (по debug.log на #25: 1048x847u, крипы выходили к 57.3-58.8 и возвращались в 59.5-59.9): удлинение выхода j.ext_out теперь работает и на x2/x3 широких боксов с подбором дистанции {280/340, 200, 140}
+- Фикс широких кемпов: удлинение выхода j.ext_out теперь работает и на x2/x3 широких боксов с подбором дистанции {280/340, 200, 140}
 - Фикс дрейфа /low в learn(): лимит положительного сдвига снижен с +0.85с до +0.35с и включён сброс после 2 промахов (раньше #25 разгонялся до +0.49с / :55.38 и крипы не успевали выйти из бокса)
 en:
-- Fixed wide-box camps (debug.log on #25: 1048x847u, creeps exited at 57.3-58.8 and re-entered at 59.5-59.9): enabled j.ext_out exit extension on wide x2/x3 pulls with fallback steps {280/340, 200, 140}
+- Fixed wide-box camps: enabled j.ext_out exit extension on wide x2/x3 pulls with fallback steps {280/340, 200, 140}
 - Fixed /low late drift in learn(): capped positive bias at +0.35s (was +0.85s) and enabled 2-fail reset on /low as well (previously #25 drifted to +0.49s / :55.38 causing o=no)
 
 [v1.5.22]
@@ -620,10 +566,10 @@ en:
 
 [v1.5.21]
 ru:
-- Обход спавн-боксов в режиме «Стак»: добавлен avoidCampDetour() — проверяет реальную полилинию GridNav.BuildPath на пересечение спавн-боксов (pad 135u) и ведёт крипа в обход по безопасному углу (pad 190u) с запоминанием стороны от дёрганья
+- Обход спавн-боксов в режиме «Стак»: добавлен avoidCampDetour() - проверяет реальную полилинию GridNav.BuildPath на пересечение спавн-боксов (pad 135u) и ведёт крипа в обход по безопасному углу (pad 190u) с запоминанием стороны от дёрганья
 - Включено на всех транзитных переходах (К ЛАГЕРЮ, ДРУГОЙ ВЫХОД, ВТОРОЙ, РАЗВЕДКА, ВЫХОД/ДУГА); сам заход на агр не обходится, а при попадании внутрь бокса юнит сразу выходит к ближайшему краю наружу
 en:
-- Spawn-box detouring in Stack mode: added avoidCampDetour() — checks GridNav.BuildPath segments against camp spawn boxes (135u pad) and routes creeps around safe corner waypoints (190u pad) with cached side choice to prevent jitter
+- Spawn-box detouring in Stack mode: added avoidCampDetour() - checks GridNav.BuildPath segments against camp spawn boxes (135u pad) and routes creeps around safe corner waypoints (190u pad) with cached side choice to prevent jitter
 - Enabled on all transit moves (to camp wait, alternate exit, double-stack second camp, scouting, exit/arc); skips only the intentional proximity-aggro run, and exits via nearest outside edge if already inside a box
 
 [v1.5.20]
@@ -636,10 +582,10 @@ en:
 
 [v1.5.19]
 ru:
-- Режим «Стак» без атак: крипы больше не бьют нейтралов вообще — жёсткий запрет ATTACK_TARGET/ATTACK_MOVE в H.order_one для режима stack
+- Режим «Стак» без атак: крипы больше не бьют нейтралов вообще - жёсткий запрет ATTACK_TARGET/ATTACK_MOVE в H.order_one для режима stack
 - Агр кемпа переведён на сближение (proximity/body-aggro ~190u через MOVE_TO_POSITION вместо hit()), а ожидание hold() переведено на ORDER_STOP с авто-отменой любой автоатаки Dota (IsAttacking/GetAttackTarget)
 en:
-- No-attack Stack mode: stack-mode creeps never attack neutrals at all — hard guard blocks ATTACK_TARGET/ATTACK_MOVE in H.order_one for stack mode
+- No-attack Stack mode: stack-mode creeps never attack neutrals at all - hard guard blocks ATTACK_TARGET/ATTACK_MOVE in H.order_one for stack mode
 - Camp pull switched to proximity/body-aggro (~190u via MOVE_TO_POSITION instead of hit()), and hold() switched to ORDER_STOP with automatic cancellation of Dota auto-attacks (IsAttacking/GetAttackTarget)
 
 [v1.5.18]
@@ -652,13 +598,13 @@ en:
 
 [v1.5.17]
 ru:
-- Исправлен подсчёт стаков кемпа: Camp.GetKnownStackCount возвращает 0-базовое число доп. стаков (0=1 пачка, 1=2 пачки, 3=4 пачки) — добавлен единый конвертер campPacks(c) во всех местах (campStacks, scanCamps, window, verify, reconcileCampCounts, draw_world), убрано откатывание и мерцание x3/5 <-> x4/5
+- Исправлен подсчёт стаков кемпа: Camp.GetKnownStackCount возвращает 0-базовое число доп. стаков (0=1 пачка, 1=2 пачки, 3=4 пачки) - добавлен единый конвертер campPacks(c) во всех местах (campStacks, scanCamps, window, verify, reconcileCampCounts, draw_world), убрано откатывание и мерцание x3/5 <-> x4/5
 - Улучшено отображение на метке кемпа: показывает и общее число пачек, и количество сделанных стаков в формате xN/M (+K), например x4/5 (+3)
-- Расширено сопоставление события STK.on_stack_success (окно 5.0с, радиус 260u от spawn/mid или внутри бокса +120u) и добавлен лог [STK] event для подтверждения в debug.log
+- Расширено сопоставление события STK.on_stack_success (окно 5.0с, радиус 260u от spawn/mid или внутри бокса +120u) и добавлен лог event для подтверждения в
 en:
-- Fixed camp stack counting: Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs) — added unified campPacks(c) conversion across campStacks, scanCamps, window, verify, reconcileCampCounts, and draw_world to stop off-by-1 rollbacks and x3/5 <-> x4/5 flicker
+- Fixed camp stack counting: Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs) - added unified campPacks(c) conversion across campStacks, scanCamps, window, verify, reconcileCampCounts, and draw_world to stop off-by-1 rollbacks and x3/5 <-> x4/5 flicker
 - Clearer world camp badge: shows both total packs and extra stacks made as xN/M (+K), e.g. x4/5 (+3)
-- Widened STK.on_stack_success event matching (5.0s window, 260u around spawn/mid or inside box +120u) and added [STK] event logging for debug.log confirmation
+- Widened STK.on_stack_success event matching (5.0s window, 260u around spawn/mid or inside box +120u) and added event logging for confirmation
 
 [v1.5.16]
 ru:
@@ -686,7 +632,7 @@ en:
 
 [v1.5.13]
 ru:
-- Логика каста спеллов крипами: точные AoE-радиусы из KV/таблицы вместо общего 420u (Centaur War Stomp 250u, Clap/Stomp 300u, Slam 250u) — крипы больше не станят пустой воздух на краю
+- Логика каста спеллов крипами: точные AoE-радиусы из KV/таблицы вместо общего 420u (Centaur War Stomp 250u, Clap/Stomp 300u, Slam 250u) - крипы больше не станят пустой воздух на краю
 - Предсказание движения цели (вектор скорости врага из S.vel, cast_point, время поворота и скорость снаряда) для point/line/aoe спеллов, Ogre Seal Flop и векторного Wildwing Hurricane
 - Защита фазы каста (S.cast_lock + проверка IsInAbilityPhase в H.order_one и H.cast_creep_spells): приказы атаки/движения больше не сбивают анимацию спелла крипа; добавлен фильтр BKB/Debuff Immune и фоллбэк на ближайших вражеских героев
 en:
@@ -702,42 +648,42 @@ en:
 
 [v1.5.11]
 ru:
-- Автостакер: добавлен бинд/кнопка «Отправить всех стакать» — переводит всех подконтрольных НПЦ в режим стака и обновляет команду в панели управления
+- Автостакер: добавлен бинд/кнопка «Отправить всех стакать» - переводит всех подконтрольных НПЦ в режим стака и обновляет команду в панели управления
 - Автостакер: после 2 неудачных попыток стака на одном кемпе юнит сбрасывает sticky и автоматически переходит стакать следующий доступный кемп (кулдаун проблемного кемпа для юнита 180с)
 en:
-- Auto-stacker: added "Send all to stack" bind — switches all controlled NPCs into Stack mode and updates the Unit Control Panel command
+- Auto-stacker: added "Send all to stack" bind - switches all controlled NPCs into Stack mode and updates the Unit Control Panel command
 - Auto-stacker: after 2 failed stack attempts on the same camp, the unit clears sticky and switches to the next reachable camp (180s per-unit cooldown)
 
 [v1.5.10]
 ru:
-- Автостакер: исправлен ранний выход из бокса на 0.45–0.55с раньше j.impact (on_entity_hurt / on_unit_animation / runUnit сбрасывали s.lock через 66мс после ATTACK_TARGET -> на #01 крип убегал в :53.03 / :53.80 вместо :53.42 / :54.24) — добавлен strikeLock(s, j)
-- Добавлен компактный диагностический лог [STK] miss ... в verify(): при промахе пишет точное время выхода (exit=), число стаков/крипов (cnt/live) и каждого крипа-блокера в боксе (out/re/peak/d)
+- Автостакер: исправлен ранний выход из бокса на 0.45-0.55с раньше j.impact (on_entity_hurt / on_unit_animation / runUnit сбрасывали s.lock через 66мс после ATTACK_TARGET -> на #01 крип убегал в :53.03 / :53.80 вместо :53.42 / :54.24) - добавлен strikeLock(s, j)
+- Добавлен компактный диагностический лог miss ... в verify(): при промахе пишет точное время выхода (exit=), число стаков/крипов (cnt/live) и каждого крипа-блокера в боксе (out/re/peak/d)
 en:
-- Auto-stacker: fixed 0.45-0.55s premature box exit (on_entity_hurt / on_unit_animation / runUnit cleared s.lock 66ms after ATTACK_TARGET -> on #01 the unit bolted at :53.03 / :53.80 instead of :53.42 / :54.24) — added strikeLock(s, j)
-- Added compact [STK] miss diagnostic log in verify(): on miss, prints exact exit time (exit=), stack/creep counts (cnt/live), and every neutral still blocking the box (out/re/peak/d)
+- Auto-stacker: fixed 0.45-0.55s premature box exit (on_entity_hurt / on_unit_animation / runUnit cleared s.lock 66ms after ATTACK_TARGET -> on #01 the unit bolted at :53.03 / :53.80 instead of :53.42 / :54.24) - added strikeLock(s, j)
+- Added compact miss diagnostic log in verify(): on miss, prints exact exit time (exit=), stack/creep counts (cnt/live), and every neutral still blocking the box (out/re/peak/d)
 
 [v1.5.9]
 ru:
-- Автостакер (#01 и x3/5): исправлено завышение числа стаков от math.ceil(pack_n / 3) (на x3 с Ограми и Дикокрылами 10–12 крипов давали next_st=5 и слишком ранний отвод :53.40 вместо :54.54, крипы успевали вернуться в бокс до :00) — теперь window() доверяет реальному c.count
-- Откалиброваны веса x3–x6 (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), добавлен безопасный зазор над earliest (lo + 1.05с на x4, lo + 0.90с на x5, lo + 0.75с на x6) и подняты потолки (x4 :54.65, x5+ :54.25), чтобы mob_shift не уводил отвод в зону раннего возврата
+- Автостакер (#01 и x3/5): исправлено завышение числа стаков от math.ceil(pack_n / 3) (на x3 с Ограми и Дикокрылами 10-12 крипов давали next_st=5 и слишком ранний отвод :53.40 вместо :54.54, крипы успевали вернуться в бокс до :00) - теперь window() доверяет реальному c.count
+- Откалиброваны веса x3-x6 (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), добавлен безопасный зазор над earliest (lo + 1.05с на x4, lo + 0.90с на x5, lo + 0.75с на x6) и подняты потолки (x4 :54.65, x5+ :54.25), чтобы mob_shift не уводил отвод в зону раннего возврата
 en:
-- Auto-stacker (#01 & x3/5): fixed math.ceil(pack_n / 3) inflating x3 Ogre+Wildwing packs into next_st=5 (:53.40 pull, only +0.52s above earliest :52.88 -> creeps returned before :00) — window() now trusts real c.count when > 0
+- Auto-stacker (#01 & x3/5): fixed math.ceil(pack_n / 3) inflating x3 Ogre+Wildwing packs into next_st=5 (:53.40 pull, only +0.52s above earliest :52.88 -> creeps returned before :00) - window() now trusts real c.count when > 0
 - Recalibrated x3-x6 weights (w_table: x3=0.54, x4=0.44, x5=0.34, x6=0.28), added safe floor above earliest (lo + 1.05s on x4, lo + 0.90s on x5, lo + 0.75s on x6), and raised ceilings (x4 :54.65, x5+ :54.25) so mob_shift cannot push pulls into early return
 
 [v1.5.8]
 ru:
-- Автостакер (x3+/x4/x5+): убрана ранняя отмена атаки через 66–200мс ([Reset FrontOrder: 1] на #25 x4 и #01 x4/x5) — runUnit и stackStep ждут shot.point перед выходом
+- Автостакер (x3+/x4/x5+): убрана ранняя отмена атаки через 66-200мс ([Reset FrontOrder: 1] на #25 x4 и #01 x4/x5) - runUnit и stackStep ждут shot.point перед выходом
 - Оптимизирован вывод по дуге и дальность отвода: проверка corridor(arc->out), мягкий сдвиг 115u (вместо 185u), ранний выход на прямую после края бокса и автоудлинение точки выхода (+220u на x4, +320u на x5+)
 - Откалиброван тайминг x3/x4/x5+ (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; потолок x4 :54.25, x5+ :53.65) и убран ложный p.reentry → +дрейф в самообучении learn() на /mid и /high
 en:
-- Auto-stacker (x3+/x4/x5+): fixed premature 66-200ms attack cancellation ([Reset FrontOrder: 1] on #25 x4 and #01 x4/x5) — runUnit and stackStep now wait for shot.point before exiting
+- Auto-stacker (x3+/x4/x5+): fixed premature 66-200ms attack cancellation ([Reset FrontOrder: 1] on #25 x4 and #01 x4/x5) - runUnit and stackStep now wait for shot.point before exiting
 - Tightened arc exit and extended pull-out distance: verifies corridor(arc->out), reduces lateral offset 185u -> 115u, exits straight once past the box edge, and extends exit point (+220u on x4, +320u on x5+)
 - Recalibrated x3/x4/x5+ timing (w_table: x3=0.50, x4=0.36, x5=0.22, x6=0.15; caps x4 :54.25, x5+ :53.65) and fixed false p.reentry positive drift in learn() for /mid and /high tiers
 
 [v1.5.7]
 ru:
 - Автостакер: исправлено обновление числа стаков сразу после успешного стака (проверка прироста живых крипов live_now >= before_live + 2, блокировка отката camp_lock_until на 5с и окно возврата sec <= 5.0 в reconcileCampCounts; при убийстве крипа блокировка снимается мгновенно)
-- Добавлена настройка «Задержка возврата к кемпу» (0.0–12.0с, по умолчанию 4.5с) во вкладке «Панели → Автостакер» — крип ждёт снаружи до X:04.5, чтобы возвращающиеся нейтралы не агрились на него и не убивали
+- Добавлена настройка «Задержка возврата к кемпу» (0.0-12.0с, по умолчанию 4.5с) во вкладке «Панели → Автостакер» - крип ждёт снаружи до X:04.5, чтобы возвращающиеся нейтралы не агрились на него и не убивали
 en:
 - Auto-stacker: fixed stack count update right after a successful stack (checks live_now >= before_live + 2 growth, adds 5s camp_lock_until anti-rollback guard, and widens settle window to sec <= 5.0; killing a neutral clears the lock immediately)
 - Added Return delay after pull slider (0.0-12.0s, default 4.5s) under Panels -> Auto-Stacker so the unit waits outside until X:04.5 instead of walking into returning neutrals and dying
@@ -761,7 +707,7 @@ en:
 [v1.5.4]
 ru:
 - Автостакер: устранено отравление тайминга x5 самообучением learn() на всех кемпах (на #25 поправка +0.48с с x3 утащила x5 на 53.90 -> 55.57 и дала 14 промахов подряд, при этом #24 x5 :53.35, #24 x6 :52.98 и #01 x5 :53.55 прошли с первой попытки)
-- timingKey разделён по тирам стаков (low: x2–x3, mid: x4, high: x5+) — поправки с x2/x3 больше никогда не влияют на x4/x5
+- timingKey разделён по тирам стаков (low: x2-x3, mid: x4, high: x5+) - поправки с x2/x3 больше никогда не влияют на x4/x5
 - Ограничено самообучение: шаг ±0.25с (вместо ±1.5с), предел ±0.85с (вместо ±2.2с), потолок для x5+ не позже :53.85 (до ручной поправки) и авто-откат положительного смещения после 2 промахов на x5+
 en:
 - Auto-stacker: fixed learn() cross-tier poisoning on x5 across all camps (on #25 a +0.48s bias learned on x3 dragged x5 to 53.90 -> 55.57 causing 14 straight misses, while #24 x5 :53.35, #24 x6 :52.98, and #01 x5 :53.55 all passed first try)
@@ -770,32 +716,32 @@ en:
 
 [v1.5.3]
 ru:
-- Автостакер: по данным debug.log (x2 :55.08, x3 :54.65, x4 :54.34 с arc_pt — ОК; x5 :53.92 — поздно) сдвинут вес x5 (0.48 -> 0.24, цель ~:52.7–:53.2) и x6+ (0.16), пол на x5+ :51.8
+- Автостакер: по данным (x2 :55.08, x3 :54.65, x4 :54.34 с arc_pt - ОК; x5 :53.92 - поздно) сдвинут вес x5 (0.48 -> 0.24, цель ~:52.7-:53.2) и x6+ (0.16), пол на x5+ :51.8
 - Удержание снаружи кемпа продлено с X:00.00 до X:00.55 после удара, чтобы крип не возвращался в бокс на тике спавна
-- Добавлен переключатель «Отвод по дуге на x4+» (по умолчанию вкл — подтверждён на x4) во вкладку «Панели»
+- Добавлен переключатель «Отвод по дуге на x4+» (по умолчанию вкл - подтверждён на x4) во вкладку «Панели»
 en:
-- Auto-stacker: tuned x5 pull timing from debug.log evidence (x2 :55.08, x3 :54.65, x4 :54.34 w/ arc_pt passed; x5 :53.92 was too late -> weight 0.48 -> 0.24, ~:52.7-:53.2) and x6+ (0.16), x5+ floor :51.8
+- Auto-stacker: tuned x5 pull timing from evidence (x2 :55.08, x3 :54.65, x4 :54.34 w/ arc_pt passed; x5 :53.92 was too late -> weight 0.48 -> 0.24, ~:52.7-:53.2) and x6+ (0.16), x5+ floor :51.8
 - Extended post-strike outside-box hold from X:00.00 to X:00.55 so creeps never step back toward the box on the spawn tick
-- Added Arc exit on x4+ toggle (default ON — verified on x4) under the Panels tab
+- Added Arc exit on x4+ toggle (default ON - verified on x4) under the Panels tab
 
 [v1.5.2]
 ru:
-- Автостакер: исправлен краш XHelpers.XNeutralCamps:GetCampPullType (чистый откат на GridNav без спама ошибок в debug.log)
-- Улучшен вывод крупных стаков (x3–x5): убрано двойное вычитание stack_shift (было :52.93 на x4), сбалансированы веса под x2–x6 и добавлен отвод по дуге (arc_pt) на x4+, чтобы задние крипы обходили передних
+- Автостакер: исправлен краш XHelpers.XNeutralCamps:GetCampPullType (чистый откат на GridNav без спама ошибок в)
+- Улучшен вывод крупных стаков (x3-x5): убрано двойное вычитание stack_shift (было :52.93 на x4), сбалансированы веса под x2-x6 и добавлен отвод по дуге (arc_pt) на x4+, чтобы задние крипы обходили передних
 - Добавлен лимит стаков на каждом кемпе (по умолчанию 5) и режим «Добивать кемп до лимита» во вкладке «Панели» (отображение [xN/5] на метке кемпа и автоматический переход к следующему кемпу после 5/5)
 en:
-- Auto-stacker: fixed XHelpers.XNeutralCamps:GetCampPullType crash (clean GridNav fallback with zero debug.log error spam)
+- Auto-stacker: fixed XHelpers.XNeutralCamps:GetCampPullType crash (clean GridNav fallback with zero error spam)
 - Improved 3-5 stack pull-outs: removed double stack_shift subtraction (fixed :52.93 pull on x4), balanced x2-x6 weights, and added curved arc exit waypoint (arc_pt) on x4+ packs so rear creeps bypass front creeps
 - Added per-camp stack cap (default 5) and Stay on camp until full toggle under Panels (shows [xN/5] on camp labels and automatically rotates to the next camp at 5/5)
 
 [v1.5.1]
 ru:
 - Автостакер: исправлен краш XHelpers.XGridNav из-за отсутствия NPC.GetTrueAttackRange в Umbrella (безопасный atk_reach и обёртки read() в runCalculation)
-- Исправлен слишком ранний тайминг пулла (в debug.log было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлен поздний безопасный расчёт «Авто» (вес 0.52/0.58) и режим «Классика» (x2–x6) с поправками на дальников/замедление
+- Исправлен слишком ранний тайминг пулла (в было :52.05 из окна :51.41..:57.83 -> крипы возвращались в бокс до :00); добавлен поздний безопасный расчёт «Авто» (вес 0.52/0.58) и режим «Классика» (x2-x6) с поправками на дальников/замедление
 - Добавлена группа настроек «Автостакер» во вкладку «Панели»: расчёт тайминга, поправка (±2.0с), двойные стаки, самообучение, обход врагов (850u), границы боксов, маршрут и выход, кнопка сброса обучения
 en:
 - Auto-stacker: fixed XHelpers.XGridNav crash caused by missing NPC.GetTrueAttackRange in Umbrella (safe atk_reach helper and read() guards in runCalculation)
-- Fixed overly early pull timing (debug.log showed :52.05 inside :51.41..:57.83 -> neutrals returned before :00); added late-safe Auto weighting (0.52/0.58) and Classic (x2-x6) mode with ranged/slow offsets
+- Fixed overly early pull timing; added late-safe Auto weighting (0.52/0.58) and Classic (x2-x6) mode with ranged/slow offsets
 - Added Auto-Stacker settings group under the Panels tab: timing mode, offset (±2.0s), double stacks, auto-learn, enemy avoidance (850u), spawn boxes, route & exit, and reset learned timings button
 
 [v1.5.0]
@@ -842,12 +788,12 @@ en:
 
 [v1.4.1]
 ru:
-- Исправлен спам stkflee (183 приказа force=true каждые 0.12с в debug.log): фонтан форсится 1 раз при входе в побег, дальше действует кулдаун 1.2с; не бросает стак в aggro/drag при HP > 8%
+- Исправлен спам stkflee (183 приказа force=true каждые 0.12с в): фонтан форсится 1 раз при входе в побег, дальше действует кулдаун 1.2с; не бросает стак в aggro/drag при HP > 8%
 - Исправлена блокировка спавна кемпа: при пустом/невидимом кемпе юнит ждёт снаружи бокса вместо шага на 120u внутрь
 - Убрано дёргание stage при колебании числа нейтралов на границе бокса (пересчёт только 0 -> >0), расширен поиск нейтралов (margin=80..120 + NPCs.GetAll) и минимальный выход (widest >= 160)
 - Переход stage -> aggro только при реальной отправке атаки (H.order_one возвращает true/false); пустой кемп больше не запускает ложный drag на 214u
 en:
-- Fixed stkflee spam (183 forced fountain orders every 0.12s in debug.log): forces once on entering flee then respects 1.2s cooldown; skips flee during aggro/drag unless HP <= 8%
+- Fixed stkflee spam (183 forced fountain orders every 0.12s in): forces once on entering flee then respects 1.2s cooldown; skips flee during aggro/drag unless HP <= 8%
 - Fixed camp spawn blocking: empty/fogged camps stage outside the spawn box instead of walking 120u inside
 - Removed stage thrashing on border count flicker (recomputes only on 0 -> >0), broadened neutral lookup (margin=80..120 + NPCs.GetAll fallback), and enforced minimum exit clearance (widest >= 160)
 - stage -> aggro triggers only when H.order_one actually sent the attack (returns true/false); empty camps no longer trigger a fake 214u drag
@@ -863,15 +809,15 @@ en:
 [v1.3.6]
 ru:
 - Полностью исправлена функция «Стак»: убрана блокировка до 0:56 (крип сразу идёт на точку ожидания), убран ложный стоп из-за H.camp_box_clear и убрано бегство от врага в 750 ед.
-- Исправлен тайминг вытягивания (52.0–55.2с вместо слишком раннего 48.0с) и добавлена гарантированная отправка 1 удара агра и 1 отвода без срыва задержкой 0.42с (st.atk_sent / st.pull_sent)
+- Исправлен тайминг вытягивания (52.0-55.2с вместо слишком раннего 48.0с) и добавлена гарантированная отправка 1 удара агра и 1 отвода без срыва задержкой 0.42с (st.atk_sent / st.pull_sent)
 en:
 - Fully fixed Stack function: removed dt < 56 idle lock (creep walks to wait spot immediately), removed false freeze from camp_box_clear, and removed 750u enemy-hero flee trap
-- Fixed pull timing window (52.0–55.2s instead of overly early 48.0s) and guaranteed single aggro attack and single pull move without being swallowed by 0.42s cooldown (st.atk_sent / st.pull_sent)
+- Fixed pull timing window (52.0-55.2s instead of overly early 48.0s) and guaranteed single aggro attack and single pull move without being swallowed by 0.42s cooldown (st.atk_sent / st.pull_sent)
 
 [v1.3.5]
 ru:
 - Жёсткая защита от суицида под вышку в «Пуш» и «Макс»: H.tower_tanked теперь требует >= 2 союзных крипов линии именно внутри радиуса атаки вышки (<= 710 ед.)
-- Крипы больше не заходят под вышку без танка даже за вражескими крипами/вардами, а если уже оказались под вышкой без волны — сразу отходят на 940 ед. к своей пачке
+- Крипы больше не заходят под вышку без танка даже за вражескими крипами/вардами, а если уже оказались под вышкой без волны - сразу отходят на 940 ед. к своей пачке
 en:
 - Strict tower-suicide protection in Push and Max: H.tower_tanked now requires >= 2 allied lane creeps actually inside tower attack range (<= 710u)
 - Controlled creeps never step under an untanked enemy tower for any target, and immediately back out to 940u if caught under an untanked tower
@@ -897,7 +843,7 @@ en:
 [v1.3.2]
 ru:
 - Умные стаки: расчёт выхода за расширенный бокс с учётом дальности нейтралов, динамический тайминг по скорости/дальности/замаху, выбор цели которая переживёт удар, проверка проходимости/высот и подтверждение выстрела через OnProjectile
-- Умный пуш и фарм: исправлен режим «ВСЕ → Пуш» (теперь идёт на ближайшую линию, а «Макс» — на самую слабую вышку), ожидание союзных крипов перед атакой вышки, гистерезис отхода, память врагов в тумане, анти-оверкилл, защита ластхита Чена и приоритет вардов/томбы/яйца Феникса
+- Умный пуш и фарм: исправлен режим «ВСЕ → Пуш» (теперь идёт на ближайшую линию, а «Макс» - на самую слабую вышку), ожидание союзных крипов перед атакой вышки, гистерезис отхода, память врагов в тумане, анти-оверкилл, защита ластхита Чена и приоритет вардов/томбы/яйца Феникса
 en:
 - Smart stacking: enlarged-box exit accounting for ranged neutral attack range, dynamic pull timing from speed/range/windup, aggro target that survives one max hit, terrain/height checks, and OnProjectile swing confirmation
 - Smart push & farm: fixed ALL → Push (now picks nearest lane; Max picks weakest tower), tower-safe pushing (waits for allied wave), retreat hysteresis, fog enemy memory, anti-overkill claims, Chen last-hit protection, and priority on wards/tombstone/Supernova
@@ -915,20 +861,20 @@ ru:
 - Адаптивная контрастная палитра (WCAG 4.5:1 под светлую и тёмную тему Umbrella), кэш TextSize (до 512), точная UTF-8 обрезка fit_text, пропорциональные иконки hud_image и плавные анимации HUD (smoothstep, сглаженные HP-бары, fade появления)
 - Панель «ЮНИТЫ ЧЕНА» и новая опциональная «Панель клавиш» (бинды Chen Pro, клавиши способностей Dota 2, бинды Umbrella) работают вне окна открытого меню + режим «Расставить панели» (X/Y в % с отложенной записью), дебаунс кликов 0.08с и отложенные подсказки (0.45с)
 - 13 стилей колец на карте (кэш геометрии + обрезка за экраном) и спиральное анти-перекрытие плашек/меток (Martyrdom, Стак, Фарм)
-- Профили и экспорт/импорт CHP1 (с CRC16 и списками MultiSelect) + кольцевой буфер логов на 500 строк с сохранением в scripts/chen_pro_debug.log
+- Профили и экспорт/импорт CHP1 (с CRC16 и списками MultiSelect) + кольцевой буфер логов на 500 строк с сохранением в scripts/chen_pro_
 en:
 - Adaptive WCAG 4.5:1 contrast palette (light/dark Umbrella themes), cached TextSize (up to 512), accurate UTF-8 fit_text, aspect-preserving hud_image icons, and smooth HUD animations (smoothstep, damped HP bars, fade-in/out)
 - Chen Units panel and new optional Hotkey Panel (Chen Pro binds, Dota 2 ability keys, Umbrella shortcuts) now work outside the open menu window + Arrange panels (X/Y % with deferred DB writes), 0.08s click debounce, and 0.45s hover hints
 - 13 world ring styles (cached geometry + screen clipping) and spiral anti-overlap placement for world labels (Martyrdom, Stack, Farm)
-- Profiles & CHP1 export/import (CRC16 + MultiSelect lists) + 500-entry ring log buffer dumping to scripts/chen_pro_debug.log
+- Profiles & CHP1 export/import (CRC16 + MultiSelect lists) + 500-entry ring log buffer dumping to scripts/chen_pro_
 
 [v1.2.3]
 ru:
-- Плавное перетягивание и ресайз панели «ЮНИТЫ ЧЕНА» прямо в OnDraw (60–240 FPS, работает даже на паузе)
+- Плавное перетягивание и ресайз панели «ЮНИТЫ ЧЕНА» прямо в OnDraw (60-240 FPS, работает даже на паузе)
 - Кнопки режимов и закрытия больше не нажимаются случайно при перетягивании: действие срабатывает только при отпускании ЛКМ (если мышь сдвинута < 5 пкс), а зажатый Ctrl или сдвиг ≥ 5 пкс плавно тянут панель из любой точки
 - Убрано мигание подсветки кнопок во время перетаскивания и исправлено смещение панели при ресайзе у края экрана
 en:
-- Moved Chen Units panel dragging/resizing to OnDraw for silky 60–240 FPS response (works even when paused)
+- Moved Chen Units panel dragging/resizing to OnDraw for silky 60-240 FPS response (works even when paused)
 - Buttons no longer trigger accidentally while dragging: actions fire on mouse-up only if moved < 5px; holding Ctrl or dragging >= 5px smoothly drags from anywhere on the panel
 - Suppressed button hover flicker during drag/resize and fixed edge clamping when resizing near screen border
 
@@ -943,7 +889,7 @@ en:
 [v1.2.1]
 ru:
 - Панель «ЮНИТЫ ЧЕНА» теперь можно свободно растягивать за правый нижний угол (ширина и высота строк/кнопок/шрифта масштабируются и сохраняются)
-- Убраны сокращения СТР/ПУШ/МКС/СТК/ФРМ — теперь полные читаемые названия: Строй / Пуш / Макс / Стак / Фарм (EN: Follow / Push / Max / Stack / Farm) и красивые имена крипов
+- Убраны сокращения СТР/ПУШ/МКС/СТК/ФРМ - теперь полные читаемые названия: Строй / Пуш / Макс / Стак / Фарм (EN: Follow / Push / Max / Stack / Farm) и красивые имена крипов
 en:
 - Chen Units panel is now smoothly resizable via the bottom-right corner grip (width, row height, buttons, and font scale and persist automatically)
 - Replaced short abbreviations with full readable mode labels: Follow / Push / Max / Stack / Farm (RU: Строй / Пуш / Макс / Стак / Фарм) and pretty creep names
@@ -1023,11 +969,11 @@ en:
 [v1.1.0]
 ru:
 - Holy Persuasion перенесён во вкладку «Основные»
-- Убраны настройки и вкладка «Юниты» (Автопуш, Стак и Фарм) — управление режимами юнитов теперь только через панель «ЮНИТЫ ЧЕНА» с готовыми параметрами по умолчанию
+- Убраны настройки и вкладка «Юниты» (Автопуш, Стак и Фарм) - управление режимами юнитов теперь только через панель «ЮНИТЫ ЧЕНА» с готовыми параметрами по умолчанию
 - «Индикаторы и Визуалы» перенесены во вкладку «Панели» (рядом с HUD и Панелью юнитов)
 en:
 - Moved Holy Persuasion into the Main tab
-- Removed Auto-Push / Stack / Farm settings and the Units tab — unit mode control is now exclusively via the Chen Units panel using clean defaults
+- Removed Auto-Push / Stack / Farm settings and the Units tab - unit mode control is now exclusively via the Chen Units panel using clean defaults
 - Moved Indicators & Visuals into the Panels tab (alongside HUD & Unit Panel)
 
 [v1.0.9]
@@ -1041,11 +987,11 @@ en:
 [v1.0.8]
 ru:
 - Полностью переписаны «Атака и движение» / Hit & Run / Кайт с синхронизацией по вылету тычки (OnProjectile)
-- Устранён спам 30 приказов/сек (в debug.log было 840 MOVE + 1290 ATTACK), отмена собственной анимации атаки и дёрганье при кайте
+- Устранён спам 30 приказов/сек (в было 840 MOVE + 1290 ATTACK), отмена собственной анимации атаки и дёрганье при кайте
 - Исправлен инвертированный режим «К цели» (раньше отбегал от цели вместо сближения); добавлена проверка проходимости GridNav и гистерезис 45 ед.
 en:
 - Rebuilt Hit & Run, Attack in Combo, and Kiting with an OnProjectile-synced orbwalker
-- Fixed 30 orders/sec spam (debug.log showed 840 MOVE + 1290 ATTACK), cancelled windups, and kiting stutter
+- Fixed 30 orders/sec spam, cancelled windups, and kiting stutter
 - Fixed inverted To Target movement mode and added GridNav traversability checks plus 45u hysteresis deadzone
 
 [v1.0.7]
@@ -1071,12 +1017,12 @@ ru:
 - Переработана панель «Настройки предметов» в 4 компактные строки с выпадающими окнами: Использование предметов, Командные предметы, Условия предметов, Сбитие Линки
 - В «Использование предметов» добавлены 5 развёрнутых категорий (73 проверенных предмета: Важные, Полу-важные, Другие, Дополнительные и Нейтральные 7.42a)
 - В «Сбитие Линки» добавлены Penitence + 18 предметов с перетаскиванием приоритета
-- В «Приоритет крипов» возвращён развёрнутый список и 3 крипа из v3.0.0 (Ghost, Ancient Frog, Warpine Raider — всего 21)
+- В «Приоритет крипов» возвращён развёрнутый список и 3 крипа из v3.0.0 (Ghost, Ancient Frog, Warpine Raider - всего 21)
 en:
 - Rebuilt Item Settings into 4 compact popup rows: Item Usage, Team Items, Item Conditions, Linken Breaker
 - Added 5 expanded item categories inside Item Usage (73 verified items: Important, Semi-important, Other, Additional, and 7.42a Neutrals)
 - Expanded Linken Breaker to Penitence + 18 targetable items with drag priority
-- Restored expanded Creep Priority list and 3 creeps from v3.0.0 (Ghost, Ancient Frog, Warpine Raider — 21 total)
+- Restored expanded Creep Priority list and 3 creeps from v3.0.0 (Ghost, Ancient Frog, Warpine Raider - 21 total)
 
 [v1.0.4]
 ru:
@@ -1094,7 +1040,7 @@ en:
 
 [v1.0.3]
 ru:
-- Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull — крипы не бьют кемп заранее и гарантированно уводят его наружу
+- Переработано стакание кемпов: точные точки ожидания/отвода вне бокса спавна (Camp.GetCampBox + FALLBACK_CAMPS + GridNav), 3-фазный автомат wait/aggro/pull - крипы не бьют кемп заранее и гарантированно уводят его наружу
 - Исправлено переключение всех юнитов на Пуш (и через панель, и через хоткеи): сброс per-unit режимов, S.sent, S.stack_st и моментальная форс-отправка приказов
 - Расширена вкладка «Дополнительно»: режим фиксации цели, настройки индикатора/линии, типы целей, Hit & Run + Attack in combo + Kiting
 - Удалён ручной призыв под курсором и убрана подпись 7.42a у функции безопасного отзыва крипов

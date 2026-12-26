@@ -4,7 +4,7 @@ local qLocalization = (function()
 	local lib = {}
 
 	local state = {
-		lang = (Menu and type(Menu.Find) == "function")
+		lang = (Menu and Menu.Find)
 			and Menu.Find("SettingsHidden", "", "", "", "Main", "Language") or nil,
 		instances = {},
 	}
@@ -79,7 +79,7 @@ local qLocalization = (function()
 			if language_index ~= nil and localization.languages[language_index] then
 				return localization.languages[language_index]
 			end
-			if Steam and type(Steam.GetGameLanguage) == "function" then
+			if Steam and Steam.GetGameLanguage then
 				local gl = Steam.GetGameLanguage()
 				if type(gl) == "string" and gl:lower():find("rus", 1, true) and translations.ru then
 					return "ru"
@@ -154,7 +154,7 @@ local qLocalization = (function()
 		function methods.update(language_index)
 			for object, record in pairs(localization.objects) do
 				for kind, path in pairs(record) do
-					pcall(methods.apply, object, kind, path, language_index)
+					methods.apply(object, kind, path, language_index)
 				end
 			end
 		end
@@ -472,7 +472,7 @@ local localization = qLocalization.new({
 		chn_uc_guard_tip = "Removes script-driven creeps from selection\nwhen Chen is selected.",
 		chn_gear_uc = "Order budget",
 		chn_uc_block_clicks = "Ignore my clicks on driven creeps",
-		chn_uc_block_clicks_tip = "Drops manual orders issued strictly to\nscript-driven creeps.",
+		chn_uc_block_clicks_tip = "Drops manual orders issued only to\nscript-driven creeps.",
 		chn_uc_rate = "Order rate (orders/s)",
 		chn_uc_rate_tip = "Global order budget respecting Humanizer\nticks.",
 		chn_uc_fight = "Fight with Chen",
@@ -717,7 +717,7 @@ local localization = qLocalization.new({
 		chn_target_alt = "Альтернативный режим",
 		chn_target_alt_tip = "Вкл: искать цель сначала возле курсора.\nВыкл: брать ближайшего врага к Чену.",
 		chn_target_style = "Стиль",
-		chn_target_style_tip = "Фиксированный держит цель до смерти или\nвыхода из радиуса; Свободный — за курсором.",
+		chn_target_style_tip = "Фиксированный держит цель до смерти или\nвыхода из радиуса; Свободный - за курсором.",
 		chn_ts_locked = "Фиксированный",
 		chn_ts_free = "Свободный",
 		chn_target_rad2 = "Радиус поиска",
@@ -920,7 +920,7 @@ local localization = qLocalization.new({
 		chn_uc_spells_save = "Беречь контроль на героев",
 		chn_uc_harpy = "Умный взлёт Гарпии",
 		chn_uc_hurricane = "Векторный Hurricane (Wildwing)",
-		chn_uc_hurricane_tip = "2-шаговый векторный каст (EF:0, задержка\n0.075с) — задувает врагов к союзникам или\nвышке.",
+		chn_uc_hurricane_tip = "2-шаговый векторный каст (EF:0, задержка\n0.075с) - задувает врагов к союзникам или\nвышке.",
 		chn_uc_purge = "Умный диспел Сатира",
 		chn_uc_purge_tip = "Снимает Ghost/Windrun/Surge/Ion Shell с врагов\nили замедления/сало с союзников.",
 		chn_uc_skeletons = "Авто-скелеты Тролля",
@@ -978,7 +978,7 @@ local localization = qLocalization.new({
 		chn_stk_avoid = "Обходить врагов (850u)",
 		chn_stk_avoid_tip = "Избегать кемпов и маршрутов отвода рядом с\nвидимыми вражескими героями.",
 		chn_stk_own_side = "Только своя сторона",
-		chn_stk_own_side_tip = "Определяет вашу сторону: 14 своих кемпов\nпо умолчанию «Стакать», 14 вражеских —\n«Не стакать» (ручные клики сохраняются).",
+		chn_stk_own_side_tip = "Определяет вашу сторону: 14 своих кемпов\nпо умолчанию «Стакать», 14 вражеских -\n«Не стакать» (ручные клики сохраняются).",
 		chn_stk_box = "Границы спавн-боксов",
 		chn_stk_route = "Маршрут и выход",
 		chn_stk_reset = "Сбросить обучение",
@@ -1070,9 +1070,7 @@ local localization = qLocalization.new({
 local UI = localization.WrapLibrary(Menu)
 local L = localization.Get
 
--- ============================================================================
--- Constants & Complete Patch 7.42a Data Catalog
--- ============================================================================
+-- Constants & 7.42a data
 local K = {
 	HERO_NAME = "npc_dota_hero_chen",
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_chen_png.vtex_c",
@@ -1258,10 +1256,10 @@ local K = {
 		{
 			ver = "v1.5.88",
 			ru = {
-				"Фарм: убрано метание между frmmv и frmwait (S.farm_skip) и добавлено деление 3 + 2 для 5 крипов",
+				"Фарм: убрано метание у кемпов и добавлено деление 3 + 2 для 5 крипов",
 			},
 			en = {
-				"Farm: eliminated frmmv/frmwait jitter (S.farm_skip) and added 3 + 2 split for 5 creeps",
+				"Farm: fixed camp jitter and added 3 + 2 split for 5 creeps",
 			},
 		},
 		{
@@ -1303,10 +1301,10 @@ local K = {
 		{
 			ver = "v1.5.83",
 			ru = {
-				"Фикс сброса цели автоатаки в «Бить вместе с Ченом» (изоляция S.hero_proj_target от комбо)",
+				"Фикс сброса цели автоатаки в «Бить вместе с Ченом»",
 			},
 			en = {
-				"Fixed auto-attack target reset in Fight with Chen (isolated S.hero_proj_target)",
+				"Fixed auto-attack target reset in Fight with Chen",
 			},
 		},
 		{
@@ -1330,10 +1328,10 @@ local K = {
 		{
 			ver = "v1.5.80",
 			ru = {
-				"Убран спам EF:1 ордеров в H.order_one() (фикс забивания очереди приказов и лагов героя)",
+				"Убран спам быстрых приказов (фикс лагов героя)",
 			},
 			en = {
-				"Eliminated EF:1 order spam in H.order_one() (fixes ProcessOrders queue flooding)",
+				"Fixed order spam and hero lag",
 			},
 		},
 		{
@@ -1348,10 +1346,10 @@ local K = {
 		{
 			ver = "v1.5.78",
 			ru = {
-				"Авто-уступка иллюзий при включённом Автоконтроле иллюзий + фильтр иллюзий в Z.scan()",
+				"Авто-уступка иллюзий при включённом Автоконтроле иллюзий + фильтр иллюзий в Martyrdom",
 			},
 			en = {
-				"Auto-yield illusions when Illusion Controller Auto Control is enabled + Z.scan() guard",
+				"Auto-yield illusions to built-in Illusion Controller + skip illusions in Martyrdom",
 			},
 		},
 		{
@@ -1384,10 +1382,10 @@ local K = {
 		{
 			ver = "v1.5.74",
 			ru = {
-				"Все 7 крипов 7.42a в K.PERS_LIST/pretty_unit_name + фикс 3 спеллов по pak01_724.vpk",
+				"Добавлены все 7 крипов 7.42a и поправлены 3 спелла",
 			},
 			en = {
-				"All 7 patch 7.42a neutral creeps added + 3 spell specs fixed from pak01_724.vpk",
+				"Added all 7 patch 7.42a neutral creeps and fixed 3 spell specs",
 			},
 		},
 		{
@@ -1447,7 +1445,7 @@ local K = {
 		{
 			ver = "v1.5.67",
 			ru = {
-				"Автостакер: «Только своя сторона» (14 своих — Стакать, 14 вражеских — Не стакать)",
+				"Автостакер: «Только своя сторона» (14 своих - Стакать, 14 вражеских - Не стакать)",
 			},
 			en = {
 				"Auto-Stacker: Own side camps only (14 own Stack, 14 enemy Skip)",
@@ -1474,10 +1472,10 @@ local K = {
 		{
 			ver = "v1.5.64",
 			ru = {
-				"«Контроль юнитов» отделён от прирученных крипов (S.units_map) и кастов",
+				"«Контроль юнитов» отделён от прирученных крипов и кастов",
 			},
 			en = {
-				"Unit Control skips persuaded creeps (S.units_map) and casting units",
+				"Unit Control skips persuaded creeps and casting units",
 			},
 		},
 		{
@@ -1555,7 +1553,7 @@ local K = {
 		{
 			ver = "v1.5.55",
 			ru = {
-				"Метки кемпов перенесены выше иконки золота, кнопки — ниже (без перекрытия)",
+				"Метки кемпов перенесены выше иконки золота, кнопки - ниже (без перекрытия)",
 			},
 			en = {
 				"Moved camp labels above and action buttons below the gold value badge",
@@ -1600,10 +1598,10 @@ local K = {
 		{
 			ver = "v1.5.50",
 			ru = {
-				"Бейджи ВКЛ/ВЫКЛ скрываются при выборе крипа/другого юнита (H.is_my_hero_hud_active + lower_hud)",
+				"Бейджи ВКЛ/ВЫКЛ скрываются при выборе другого юнита",
 			},
 			en = {
-				"Hide inventory ON/OFF badges when another unit is selected (H.is_my_hero_hud_active + lower_hud)",
+				"Hide inventory ON/OFF badges when another unit is selected",
 			},
 		},
 		{
@@ -1663,10 +1661,10 @@ local K = {
 		{
 			ver = "v1.5.43",
 			ru = {
-				"Кемп #25: потолки удара x3 :54.75 / x4 :54.45 / x5 :54.05 (из debug.log)",
+				"Кемп #25: уточнены потолки тайминга x3 :54.75 / x4 :54.45 / x5 :54.05",
 			},
 			en = {
-				"Camp #25: pull caps x3 :54.75 / x4 :54.45 / x5 :54.05 (from debug.log)",
+				"Camp #25: tuned pull caps x3 :54.75 / x4 :54.45 / x5 :54.05",
 			},
 		},
 		{
@@ -1681,10 +1679,10 @@ local K = {
 		{
 			ver = "v1.5.41",
 			ru = {
-				"Защита H.alive_npc(u) в H.run_persuade() и H.draw_unit_panel() (2 ошибки из debug.log)",
+				"Добавлена проверка живых крипов в приручении и панели юнитов",
 			},
 			en = {
-				"H.alive_npc(u) guards in H.run_persuade() and H.draw_unit_panel() (2 debug.log errors)",
+				"Added alive-unit checks in auto-persuade and unit panel",
 			},
 		},
 		{
@@ -1753,19 +1751,19 @@ local K = {
 		{
 			ver = "v1.5.33",
 			ru = {
-				"Калибровка таймингов всех кемпов (x2–x5) и особенно #25 по debug.log, защита классики через min_aim, мягкий learn()",
+				"Калибровка таймингов кемпов (x2-x5) и особенно #25, более плавное обучение",
 			},
 			en = {
-				"Calibrated x2–x5 pull timings across all camps (especially #25) from debug.log, Classic min_aim floor, smoother learn()",
+				"Calibrated x2-x5 pull timings across all camps (especially #25) and smoother timing learning",
 			},
 		},
 		{
 			ver = "v1.5.32",
 			ru = {
-				"Фикс мигания панели «Юниты Чена»: убран краш OnDraw в H.draw_inv_badges() (строка 9581)",
+				"Фикс мигания панели «Юниты Чена» при отрисовке бейджей инвентаря",
 			},
 			en = {
-				"Fixed Unit Control Panel flicker: resolved OnDraw error in H.draw_inv_badges() (line 9581)",
+				"Fixed Unit Control Panel flicker caused by inventory badges",
 			},
 		},
 		{
@@ -1798,10 +1796,10 @@ local K = {
 		{
 			ver = "v1.5.28",
 			ru = {
-				"1 атака для агра кемпа -> сразу отвод и выключение атак (stkhit* + ORDER_STOP)",
+				"1 атака для агра кемпа -> сразу отвод без лишних ударов",
 			},
 			en = {
-				"Single aggro attack -> immediate pull & attack off (stkhit* + ORDER_STOP)",
+				"Single aggro hit -> immediate pull with attacks off",
 			},
 		},
 		{
@@ -1870,28 +1868,28 @@ local K = {
 		{
 			ver = "v1.5.20",
 			ru = {
-				"Живой STK.camp_stacks на активной метке стака, проверка видимости FogOfWar и c.has_count в reconcileCampCounts",
+				"Живой счётчик стаков на метке, учёт тумана войны и сброс зачищенных кемпов",
 			},
 			en = {
-				"Live STK.camp_stacks on active stack badge, FogOfWar visibility check, and c.has_count in reconcileCampCounts",
+				"Live stack count on badge, fog-of-war check, and cleared-camp reset",
 			},
 		},
 		{
 			ver = "v1.5.19",
 			ru = {
-				"Полный запрет атак в режиме «Стак»: body-aggro вместо удара, ORDER_STOP в ожидании и блок ATTACK_* в H.order_one",
+				"Запрет лишних атак в режиме «Стак»: агр сближением и удержание стопа",
 			},
 			en = {
-				"Zero-attack Stack mode: proximity body-aggro pull, ORDER_STOP while waiting, and ATTACK_* guard in H.order_one",
+				"Zero-attack Stack mode: proximity aggro pull and idle stop",
 			},
 		},
 		{
 			ver = "v1.5.18",
 			ru = {
-				"Общий счётчик ошибок кемпа (STK.camp_fails), кулдаун 180с/300с, защита fallback/sticky и защита STK.skip от перезаписи",
+				"Общий счётчик ошибок кемпа, кулдаун после фейлов и сохранение пропусков",
 			},
 			en = {
-				"Camp-wide fail counter (STK.camp_fails), 180s/300s cooldown, fallback/sticky guard, and STK.skip overwrite fix",
+				"Camp-wide fail counter, cooldown after misses, and preserved skip flags",
 			},
 		},
 		{
@@ -2088,10 +2086,10 @@ local K = {
 		{
 			ver = "v1.4.1",
 			ru = {
-				"Фиксы авто-стакера STK по debug.log: убран спам stkflee, блокировка спавна внутри бокса, дёргание stage и ложный drag на пустом кемпе",
+				"Фиксы автостакера: убран спам отхода, блок спавна внутри бокса и дёрганье у кемпа",
 			},
 			en = {
-				"STK auto-stacker fixes from debug.log: stopped stkflee spam, camp box blocking, stage thrashing, and fake empty-camp drag",
+				"Auto-stacker fixes: stopped flee spam, box blocking, staging jitter, and empty-camp pulls",
 			},
 		},
 		{
@@ -2124,10 +2122,10 @@ local K = {
 		{
 			ver = "v1.3.3",
 			ru = {
-				"Исправлен конфликт общих и отдельных приказов юнитам, убран спам forced-приказами (голодание бюджета Humanizer) и добавлен надёжный S.force_one",
+				"Исправлен конфликт общих и личных приказов крипам, убран спам в лимит Humanizer",
 			},
 			en = {
-				"Fixed global vs per-unit mode conflicts, eliminated forced-order budget starvation, and added guaranteed per-unit S.force_one",
+				"Fixed global vs per-unit order conflicts and Humanizer budget starvation",
 			},
 		},
 		{
@@ -2772,9 +2770,7 @@ for i, r in ipairs(K.PERS_LIST) do
 	K.PERS_BY_UNIT[r.unit] = { rec = r, idx = i }
 end
 
--- ============================================================================
--- Runtime State & Render Cache
--- ============================================================================
+-- Runtime state & cache
 local ORDER = Enum.UnitOrder
 local ISSUER = Enum.PlayerOrderIssuer
 local AB = Enum.AbilityBehavior
@@ -3053,9 +3049,7 @@ local STK = {
 }
 local ui = {}
 
--- ============================================================================
--- Menu Construction
--- ============================================================================
+-- Menu
 do
 	local tab = UI.Create("Heroes", "Hero List", K.TAB_NAME)
 	if tab and tab.Image then
@@ -3445,8 +3439,8 @@ end
 
 local function refresh_disabled()
 	local on = ui.enable and ui.enable:Get()
-	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-	local me = in_game and Heroes and Heroes.GetLocal and Heroes.GetLocal() or nil
+	local in_game = Engine.IsInGame()
+	local me = in_game and Heroes.GetLocal() or nil
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == K.HERO_NAME)
 	local binds_on = on and hero_ok
 
@@ -3529,11 +3523,9 @@ ui.stk_own_side:SetCallback(function()
 	if STK and STK.apply_side_defaults then STK.apply_side_defaults(true) end
 end)
 
--- ============================================================================
--- Core Helpers, Safety, Humanizer Gate & Mitigation
--- ============================================================================
+-- Helpers & humanizer gate
 function H.log(msg)
-	if ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function" then
+	if ui.debug and ui.debug:Get() and Log and Log.Write then
 		Log.Write("[Chen Pro] " .. tostring(msg))
 	end
 end
@@ -3551,9 +3543,9 @@ function H.dota_time()
 end
 
 function H.ping()
-	if NetChannel and type(NetChannel.GetAvgLatency) == "function" then
-		local ok, v = pcall(NetChannel.GetAvgLatency, Enum.Flow.FLOW_OUTGOING)
-		if ok and type(v) == "number" then return H.clamp(v, 0.0, 0.35) end
+	if NetChannel and NetChannel.GetAvgLatency and Enum.Flow and Enum.Flow.FLOW_OUTGOING then
+		local v = NetChannel.GetAvgLatency(Enum.Flow.FLOW_OUTGOING)
+		if type(v) == "number" then return H.clamp(v, 0.0, 0.35) end
 	end
 	return 0.05
 end
@@ -3578,12 +3570,6 @@ function H.has_bit(mask, bit)
 	return (mask and mask > 0) and (math.floor(mask / bit) % 2 == 1) or false
 end
 
-function H.try(fn, ...)
-	local ok, r = pcall(fn, ...)
-	if ok then return r end
-	return nil
-end
-
 function H.alive_npc(n)
 	return n ~= nil and NPCs.Contains(n) and Entity.IsAlive(n) and not Entity.IsDormant(n)
 end
@@ -3600,10 +3586,9 @@ function H.can_target_spell(t, ab, check_magic_immune)
 	if not H.attackable(t) then return false end
 	if check_magic_immune then
 		local pierce = false
-		if ab and Ability and type(Ability.GetAbilityImmunityType) == "function" then
-			local ok, imm = pcall(Ability.GetAbilityImmunityType, ab)
+		if ab and Entity.IsAbility(ab) and Ability.GetAbilityImmunityType then
 			local yes_val = Enum.ImmunityTypes and Enum.ImmunityTypes.SPELL_IMMUNITY_ENEMIES_YES
-			if ok and yes_val and imm == yes_val then pierce = true end
+			if yes_val and Ability.GetAbilityImmunityType(ab) == yes_val then pierce = true end
 		end
 		if not pierce then
 			local mi = Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE
@@ -3656,15 +3641,13 @@ end
 
 function H.clamp_traversable(origin, dst)
 	if not origin or not dst then return dst or origin end
-	if not (GridNav and type(GridNav.IsTraversable) == "function") then return dst end
-	local ok, trav = pcall(GridNav.IsTraversable, dst)
-	if ok and trav then return dst end
+	if not (GridNav and GridNav.IsTraversable) then return dst end
+	if GridNav.IsTraversable(dst) then return dst end
 	local dx, dy = dst.x - origin.x, dst.y - origin.y
 	for i = 4, 1, -1 do
 		local f = i / 5
 		local p = Vector(origin.x + dx * f, origin.y + dy * f, origin.z)
-		local ok2, t2 = pcall(GridNav.IsTraversable, p)
-		if ok2 and t2 then return p end
+		if GridNav.IsTraversable(p) then return p end
 	end
 	return origin
 end
@@ -3690,7 +3673,7 @@ function H.turned(center, dx, dy, ang, r)
 end
 
 function H.local_chen()
-	local me = Heroes and Heroes.GetLocal and Heroes.GetLocal() or nil
+	local me = Heroes.GetLocal() or nil
 	if me and NPCs.Contains(me) and NPC.GetUnitName(me) == K.HERO_NAME and Entity.IsAlive(me) then
 		return me
 	end
@@ -3714,11 +3697,11 @@ end
 function H.update_gate()
 	S.gate = true
 	if Humanizer and Humanizer.OrdersCanBeCastedThisTick then
-		local n = H.try(Humanizer.OrdersCanBeCastedThisTick)
+		local n = Humanizer.OrdersCanBeCastedThisTick()
 		if (type(n) == "number" and n <= 0) or n == false then S.gate = false end
 	end
-	if S.gate and Humanizer and Humanizer.IsSafeToCastOrder and H.try(Humanizer.IsSafeToCastOrder) == false then
-		S.gate = false
+	if S.gate and Humanizer and Humanizer.IsSafeToCastOrder then
+		if Humanizer.IsSafeToCastOrder() == false then S.gate = false end
 	end
 end
 
@@ -3782,8 +3765,8 @@ function H.special(ab, key, fallback)
 		for _, fn_name in ipairs({ "GetLevelSpecialValueFor", "GetSpecialValueFor" }) do
 			local getter = Ability[fn_name]
 			if getter then
-				local ok, val = pcall(getter, ab, key)
-				if ok and type(val) == "number" and val > 0 then return val end
+				local val = getter(ab, key)
+				if type(val) == "number" and val > 0 then return val end
 			end
 		end
 	end
@@ -3801,7 +3784,7 @@ function H.special_any(ab, keys, fallback)
 end
 
 function H.has_shard(me)
-	return H.alive_npc(me) and (NPC.HasShard and NPC.HasShard(me) or NPC.HasModifier(me, "modifier_item_aghanims_shard"))
+	return H.alive_npc(me) and (NPC.HasShard(me) or NPC.HasModifier(me, "modifier_item_aghanims_shard"))
 end
 
 function H.has_purge_talent(me)
@@ -3888,9 +3871,9 @@ function H.can_cast(me, id, allow_hog)
 end
 
 function H.cast_range(me, ent, def)
-	local cr = (ent and Ability.GetCastRange and Ability.GetCastRange(ent)) or (def and def.range) or 600
+	local cr = (ent and Ability.GetCastRange(ent)) or (def and def.range) or 600
 	if cr <= 0 then cr = (def and def.range) or 600 end
-	local bonus = (NPC.GetCastRangeBonus and NPC.GetCastRangeBonus(me)) or 0
+	local bonus = (NPC.GetCastRangeBonus(me)) or 0
 	return cr + bonus
 end
 
@@ -3918,9 +3901,7 @@ function H.cast_hero(me, id, tgt, pos)
 	return true
 end
 
--- ============================================================================
--- Theme, Panel Frame, Motion & Toasts Engine
--- ============================================================================
+-- UI theme & toasts
 function H.ensure_render()
 	if R.inited then return end
 	R.inited = true
@@ -3933,8 +3914,8 @@ function H.img(path)
 	if not path or path == "" then return nil end
 	local v = R.imgs[path]
 	if v ~= nil then return v or nil end
-	local ok, h = pcall(Render.LoadImage, path)
-	if ok and h then R.imgs[path] = h; return h end
+	local h = Render.LoadImage(path)
+	if h then R.imgs[path] = h; return h end
 	R.imgs[path] = false
 	return nil
 end
@@ -4124,7 +4105,7 @@ function H.hud_contains(r, x, y)
 end
 
 function H.hud_menu_area(mx, my)
-	if Input.IsInputCaptured() or (Input.IsPopupOpen and Input.IsPopupOpen()) then return false end
+	if Input.IsInputCaptured() or (Input.IsPopupOpen()) then return false end
 	if not (Menu and Menu.Pos and Menu.Size) then return false end
 	local pos, size = Menu.Pos(), Menu.Size()
 	if not pos or not size or size.x <= 0 or size.y <= 0 then return false end
@@ -4190,7 +4171,7 @@ function H.panel_theme()
 		end
 		local bval = R.panel_blur and R.panel_blur:Get() or 0
 		R.panel_blur_strength = H.clamp(tonumber(bval) or 0, 0, 1.5)
-		R.panel_theme_at = clk + ((Menu and Menu.Opened and Menu.Opened()) and 0.50 or 1.50)
+		R.panel_theme_at = clk + ((Menu.Opened()) and 0.50 or 1.50)
 		R.clone_colors = nil
 	end
 	return R.panel_theme
@@ -4348,7 +4329,7 @@ function H.load_hud_prefs()
 	local h = S.hud
 	if h.prefs_loaded then return end
 	h.prefs_loaded = true
-	if Config and type(Config.ReadString) == "function" then
+	if Config and Config.ReadString then
 		local px = tonumber(Config.ReadString(K.DB_KEY, "pnl_x", ""))
 		local py = tonumber(Config.ReadString(K.DB_KEY, "pnl_y", ""))
 		if px and py then h.pnl_pos.x, h.pnl_pos.y = px, py end
@@ -4360,7 +4341,7 @@ function H.load_hud_prefs()
 end
 
 function H.save_hud_prefs()
-	if not (Config and type(Config.WriteString) == "function") then return end
+	if not (Config and Config.WriteString) then return end
 	local h = S.hud
 	Config.WriteString(K.DB_KEY, "pnl_x", tostring(math.floor(h.pnl_pos.x)))
 	Config.WriteString(K.DB_KEY, "pnl_y", tostring(math.floor(h.pnl_pos.y)))
@@ -4368,12 +4349,10 @@ function H.save_hud_prefs()
 	Config.WriteString(K.DB_KEY, "pnl_rh", tostring(math.floor(h.pnl_row_h or 40)))
 end
 
--- ============================================================================
--- Humanizer Creep Controller, Smart Spells & 7.42a Abuses
--- ============================================================================
+-- Creep controller & spells
 function H.collect_creeps(me, now)
 	local my = H.idx(me)
-	local pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or S.pid
+	local pid = Hero.GetPlayerID(me) or S.pid
 	if now >= S.scan_t then
 		S.scan_t = now + 0.45
 		local found = {}
@@ -4468,11 +4447,11 @@ function H.unit_casting(u, idx, now)
 	if not H.alive_npc(u) then return false end
 	if NPC.IsChannellingAbility(u) then return true end
 	if (S.cast_lock[idx] or 0) > now then return true end
-	if Ability and type(Ability.IsInAbilityPhase) == "function" then
+	if Ability.IsInAbilityPhase then
 		local cache = S.spells[idx]
 		if cache and cache.list then
 			for _, sp in ipairs(cache.list) do
-				if sp.ab and Entity.IsAbility(sp.ab) and H.try(Ability.IsInAbilityPhase, sp.ab) then
+				if sp.ab and Entity.IsAbility(sp.ab) and Ability.IsInAbilityPhase(sp.ab) then
 					return true
 				end
 			end
@@ -4482,7 +4461,7 @@ function H.unit_casting(u, idx, now)
 end
 
 function H.lock_cast(u, idx, ab, extra, now)
-	local cp = (ab and Ability and type(Ability.GetCastPoint) == "function" and H.try(Ability.GetCastPoint, ab)) or 0.35
+	local cp = (ab and Entity.IsAbility(ab) and Ability.GetCastPoint(ab)) or 0.35
 	S.cast_lock[idx] = now + H.clamp(cp + H.ping() + (extra or 0.14), 0.12, 1.35)
 end
 
@@ -4494,7 +4473,7 @@ function H.update_unit_vel(u, pos, now)
 	if v then
 		local dt = now - v.at
 		if dt >= 0.03 and dt <= 0.35 then
-			local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 340
+			local ms = (NPC.GetMoveSpeed(u)) or 340
 			local max_spd = math.max(150, ms * 1.15)
 			local dx, dy = pos.x - v.x, pos.y - v.y
 			local step_d = math.sqrt(dx * dx + dy * dy)
@@ -4525,7 +4504,7 @@ function H.unit_velocity(t, now)
 		or NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_ROOTED) then
 		return 0, 0
 	end
-	if type(NPC.IsRunning) == "function" and not NPC.IsRunning(t) then
+	if NPC.IsRunning and not NPC.IsRunning(t) then
 		return 0, 0
 	end
 	local tpos = Entity.GetAbsOrigin(t)
@@ -4536,9 +4515,9 @@ function H.unit_velocity(t, now)
 		local sp = math.sqrt(v.vx * v.vx + v.vy * v.vy)
 		if sp > 18 then return v.vx, v.vy end
 	end
-	if type(NPC.IsRunning) == "function" and NPC.IsRunning(t) then
+	if NPC.IsRunning(t) then
 		local fx, fy = H.forward_of(t)
-		local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(t)) or 320
+		local ms = (NPC.GetMoveSpeed(t)) or 320
 		return fx * ms * 0.90, fy * ms * 0.90
 	end
 	return 0, 0
@@ -4576,12 +4555,12 @@ end
 
 function H.is_target_cc(tgt)
 	if not tgt or not H.alive_npc(tgt) then return false end
-	if NPC.IsChannellingAbility and NPC.IsChannellingAbility(tgt) then return true end
+	if NPC.IsChannellingAbility(tgt) then return true end
 	if NPC.HasState and (NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_STUNNED)
 		or NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_ROOTED)) then
 		return true
 	end
-	if type(NPC.IsRunning) == "function" and not NPC.IsRunning(tgt) then return true end
+	if NPC.IsRunning and not NPC.IsRunning(tgt) then return true end
 	return false
 end
 
@@ -4616,7 +4595,7 @@ function H.creep_spell_will_hit(u, sp, tgt, cast_pos, origin, rem_delay, now, fa
 	local spec = H.creep_spell_spec(sp)
 	local cr = (sp.cr and sp.cr > 0) and sp.cr or 0
 	if cr > 0 and NPC.GetCastRangeBonus then
-		cr = cr + (H.try(NPC.GetCastRangeBonus, u) or 0)
+		cr = cr + (NPC.GetCastRangeBonus(u) or 0)
 	end
 	if spec.kind == "summon" then
 		return H.dist2d(upos, tp) <= (spec.radius or 550) + (is_cancel and 120 or 0), "range"
@@ -4706,7 +4685,7 @@ function H.tick_active_casts(now)
 		if (not ac) or (not H.alive_npc(ac.u)) or (not Entity.IsAbility(ac.ab)) or now >= (ac.cast_end + 0.08) then
 			S.active_casts[idx] = nil
 		elseif (now - ac.start_at) >= 0.05 and now < (ac.cast_end - 0.03) then
-			local in_phase = (Ability.IsInAbilityPhase and H.try(Ability.IsInAbilityPhase, ac.ab)) == true
+			local in_phase = Ability.IsInAbilityPhase ~= nil and Ability.IsInAbilityPhase(ac.ab) == true
 			if in_phase or (now - ac.start_at) < 0.16 then
 				local rem = math.max(0.03, ac.cast_end - now) + H.ping()
 				local spec = H.creep_spell_spec(ac.sp)
@@ -4738,11 +4717,11 @@ function H.eval_creep_spell(u, sp, tgt, now, farm_only, ignore_wasteful)
 	local upos, tp = Entity.GetAbsOrigin(u), Entity.GetAbsOrigin(tgt)
 	if not (upos and tp) then return nil end
 	local spec = H.creep_spell_spec(sp)
-	local cp = (Ability.GetCastPoint and H.try(Ability.GetCastPoint, sp.ab)) or spec.cp or 0.35
+	local cp = (Entity.IsAbility(sp.ab) and Ability.GetCastPoint(sp.ab)) or spec.cp or 0.35
 	local ping = H.ping()
 	local cr = (sp.cr and sp.cr > 0) and sp.cr or 0
 	if cr > 0 and NPC.GetCastRangeBonus then
-		cr = cr + (H.try(NPC.GetCastRangeBonus, u) or 0)
+		cr = cr + (NPC.GetCastRangeBonus(u) or 0)
 	end
 
 	if spec.kind == "summon" then
@@ -4753,7 +4732,7 @@ function H.eval_creep_spell(u, sp, tgt, now, farm_only, ignore_wasteful)
 	end
 
 	local face_t = H.has_bit(sp.beh, AB.DOTA_ABILITY_BEHAVIOR_POINT)
-		and H.clamp((NPC.GetTimeToFacePosition and H.try(NPC.GetTimeToFacePosition, u, tp)) or 0.08, 0, 0.35)
+		and H.clamp((NPC.GetTimeToFacePosition(u, tp)) or 0.08, 0, 0.35)
 		or 0
 	local ok = H.creep_spell_will_hit(u, sp, tgt, nil, upos, face_t + cp + ping, now, farm_only, false)
 	if not ok then return nil end
@@ -4810,8 +4789,8 @@ function H.try_hurricane_vector(me, u, t, now)
 	if not H.can_target_spell(t, ab, true) or not NPC.IsHero(t) then return false end
 	local up, tp, mp = Entity.GetAbsOrigin(u), Entity.GetAbsOrigin(t), Entity.GetAbsOrigin(me)
 	local cr = Ability.GetCastRange(ab); if cr <= 0 then cr = 500 end
-	if NPC.GetCastRangeBonus then cr = cr + (H.try(NPC.GetCastRangeBonus, u) or 0) end
-	local face_t = H.clamp((NPC.GetTimeToFacePosition and H.try(NPC.GetTimeToFacePosition, u, tp)) or 0.06, 0, 0.30)
+	if NPC.GetCastRangeBonus then cr = cr + (NPC.GetCastRangeBonus(u) or 0) end
+	local face_t = H.clamp((NPC.GetTimeToFacePosition(u, tp)) or 0.06, 0, 0.30)
 	local pred = H.predict_unit_pos(u, t, 0.08 + H.ping() + face_t, 0, now)
 	if H.dist2d(up, tp) > cr or H.dist2d(up, pred) > (cr - 10) then return false end
 	if (S.cast_cd[idx .. ":hurr"] or 0) > now then return false end
@@ -4838,7 +4817,7 @@ function H.try_satyr_purge(u, t, now)
 	local up = Entity.GetAbsOrigin(u)
 	if not up then return false end
 	local cr = Ability.GetCastRange(ab); if cr <= 0 then cr = 350 end
-	-- Priority 1: dispel dangerous buff on enemy hero (only while actively engaging a target)
+	-- 1: dispel buff on enemy while fighting
 	if t then
 		for _, h in ipairs(Heroes.InRadius(up, cr + 100, S.team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
 			if H.can_target_spell(h, ab, true) and H.dist2d(up, Entity.GetAbsOrigin(h)) <= cr then
@@ -4878,7 +4857,7 @@ function H.try_harpy_vision(u, in_fight, now)
 	if not ab or not Entity.IsAbility(ab) or Ability.GetLevel(ab) <= 0 then return end
 	local idx = H.idx(u)
 	if (S.cast_cd[idx .. ":fly"] or 0) > now then return end
-	local active = Ability.GetToggleState and Ability.GetToggleState(ab) or false
+	local active = Ability.GetToggleState(ab) or false
 	local mp_pct = NPC.GetMana(u) * 100 / math.max(1, NPC.GetMaxMana(u))
 	local want = in_fight and mp_pct > 20
 	if (want and not active) or ((not want) and active and mp_pct < 25) then
@@ -4957,7 +4936,7 @@ end
 
 function H.short_target_name(t)
 	if not t or not H.alive_npc(t) then return nil end
-	local un = (NPC.GetUnitName and NPC.GetUnitName(t)) or ""
+	local un = (NPC.GetUnitName(t)) or ""
 	if un == "" then return nil end
 	if un:find("^npc_dota_hero_") then
 		local s = un:gsub("^npc_dota_hero_", ""):gsub("_", " ")
@@ -5004,15 +4983,15 @@ function H.find_diver_threat(me, now)
 	local pursuer, pursuer_d = nil, math.huge
 	local threats = {}
 	for _, h in ipairs(enemies) do
-		if H.attackable(h) and not (NPC.IsIllusion and NPC.IsIllusion(h)) then
+		if H.attackable(h) and not (NPC.IsIllusion(h)) then
 			local hp = Entity.GetAbsOrigin(h)
 			if hp then
 				local d = H.dist2d(mp, hp)
-				local atk_t = NPC.GetAttackTarget and NPC.GetAttackTarget(h) or nil
+				local atk_t = NPC.GetAttackTarget(h) or nil
 				local atk_me = (atk_t ~= nil and H.same(atk_t, me))
-				local chan = (NPC.IsChannellingAbility and NPC.IsChannellingAbility(h) == true) or false
-				local stunned = (NPC.HasState and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_STUNNED) == true) or false
-				local rooted = (NPC.HasState and NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_ROOTED) == true) or false
+				local chan = (NPC.IsChannellingAbility(h) == true) or false
+				local stunned = (NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_STUNNED) == true) or false
+				local rooted = (NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_ROOTED) == true) or false
 				local eh_pct = H.hp_pct(h)
 				local ax, ay = H.norm2d(hp.x - mp.x, hp.y - mp.y)
 				local away_dot = (cspd >= 90) and ((cvx / cspd) * ax + (cvy / cspd) * ay) or 0
@@ -5068,12 +5047,12 @@ function H.def_bodyblock_units(me, list, threat_u, max_n, now)
 	for _, u in ipairs(list) do
 		local uid = H.idx(u)
 		if uid >= 0 and H.alive_npc(u) and not H.unit_casting(u, uid, now)
-			and not (NPC.IsStunned and NPC.IsStunned(u))
-			and not (NPC.IsRooted and NPC.IsRooted(u)) then
+			and not (NPC.IsStunned(u))
+			and not (NPC.IsRooted(u)) then
 			local up = Entity.GetAbsOrigin(u)
 			if up and H.dist2d(up, tp) <= 680 then
 				local has_cc = H.unit_has_ready_cc(u, uid, now)
-				local ar = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
+				local ar = (NPC.GetAttackRange(u)) or 150
 				local sc = H.dist2d(up, tp) + (has_cc and 180 or 0) + ((ar <= 220) and -60 or 40)
 				cands[#cands + 1] = { u = u, id = uid, sc = sc }
 			end
@@ -5129,7 +5108,7 @@ function H.cast_creep_spells(me, list, t, now, farm_only, stance_ctx)
 		if not eh or not H.attackable(eh) then return nil end
 		local eid = H.idx(eh)
 		local tr_info = threat_map and threat_map[eid] or nil
-		local is_chan = (tr_info and tr_info.chan) or (NPC.IsChannellingAbility and NPC.IsChannellingAbility(eh) == true) or false
+		local is_chan = (tr_info and tr_info.chan) or (NPC.IsChannellingAbility(eh) == true) or false
 		if smart_cc and is_cc_sp and (not is_chan) and H.cc_is_claimed(eid, idx, now) then
 			return nil
 		end
@@ -5137,8 +5116,8 @@ function H.cast_creep_spells(me, list, t, now, farm_only, stance_ctx)
 		if not k2 then return nil end
 		local sc = sp.score
 		if smart_cc and Entity.IsHero(eh) then
-			local stunned = (tr_info and tr_info.stunned) or (NPC.HasState and NPC.HasState(eh, Enum.ModifierState.MODIFIER_STATE_STUNNED) == true)
-			local rooted = (tr_info and tr_info.rooted) or (NPC.HasState and NPC.HasState(eh, Enum.ModifierState.MODIFIER_STATE_ROOTED) == true)
+			local stunned = (tr_info and tr_info.stunned) or (NPC.HasState(eh, Enum.ModifierState.MODIFIER_STATE_STUNNED) == true)
+			local rooted = (tr_info and tr_info.rooted) or (NPC.HasState(eh, Enum.ModifierState.MODIFIER_STATE_ROOTED) == true)
 			if is_cc_sp then
 				if is_chan then sc = sc + 55 end
 				if tr_info and tr_info.is_diver then sc = sc + 45 end
@@ -5225,7 +5204,7 @@ function H.cast_creep_spells(me, list, t, now, farm_only, stance_ctx)
 	end
 	if best and H.can_order() then
 		local spec = H.creep_spell_spec(best.sp)
-		local cp = (Ability.GetCastPoint and H.try(Ability.GetCastPoint, best.sp.ab)) or spec.cp or 0.35
+		local cp = (Entity.IsAbility(best.sp.ab) and Ability.GetCastPoint(best.sp.ab)) or spec.cp or 0.35
 		local face_ex = (best.lock_ex and best.lock_ex > 0.14) and (best.lock_ex - 0.14) or 0
 		S.cast_cd[best.sp.key] = now + 1.0
 		S.last_cast_t = now
@@ -5257,7 +5236,7 @@ function H.enemy_team(team)
 end
 
 function H.ensure_team(me)
-	local t = (me and Entity.GetTeamNum and Entity.GetTeamNum(me)) or S.team
+	local t = (me and Entity.GetTeamNum(me)) or S.team
 	if t == Enum.TeamNum.TEAM_RADIANT or t == Enum.TeamNum.TEAM_DIRE then
 		if S.wave_team ~= t then
 			S.team = t
@@ -5300,7 +5279,7 @@ function H.lane_next_wp(team, lk, from_pos, to_pos)
 			if dt < to_d then to_d = dt; to_s = i; to_t = tt end
 		end
 	end
-	-- Off the lane road (> 850u): walk straight onto the nearest point on the lane road first
+	-- Far from lane (>850u): head to nearest road point
 	if best_d > 722500 then
 		local a, b = pts[best_s], pts[best_s + 1]
 		return Vector(a.x + (b.x - a.x) * best_t, a.y + (b.y - a.y) * best_t, a.z + (b.z - a.z) * best_t), best_s
@@ -5328,10 +5307,10 @@ function H.refresh_wave_cache(me, now)
 	local furthest = { top = nil, mid = nil, bot = nil }
 	local furthest_d = { top = -1, mid = -1, bot = -1 }
 	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if H.alive_npc(u) and Entity.IsSameTeam(u, me) and NPC.IsLaneCreep and NPC.IsLaneCreep(u)
-			and not (NPC.IsNeutral and NPC.IsNeutral(u))
-			and not (NPC.IsSummoned and NPC.IsSummoned(u))
-			and not (NPC.IsIllusion and NPC.IsIllusion(u)) then
+		if H.alive_npc(u) and Entity.IsSameTeam(u, me) and NPC.IsLaneCreep(u)
+			and not (NPC.IsNeutral(u))
+			and not (NPC.IsSummoned(u))
+			and not (NPC.IsIllusion(u)) then
 			local p = Entity.GetAbsOrigin(u)
 			if p then
 				local lk = H.lane_key_of(p)
@@ -5356,7 +5335,7 @@ function H.refresh_wave_cache(me, now)
 				end
 			end
 			local center = (cnt > 0) and Vector(sx / cnt, sy / cnt, sz / cnt) or fp
-			-- Position controlled creeps slightly behind the front allied wave toward own fountain
+			-- Hold slightly behind the front allied wave
 			local escort = H.extend2d(fp, own_f, 260)
 			if not H.is_walkable(escort) then
 				escort = H.clamp_traversable(fp, escort)
@@ -5425,7 +5404,7 @@ function H.pick_lane(me, pos, mode_idx)
 		end
 		return best_k
 	end
-	-- mode_idx == 0 (nearest lane): classify by map side/diagonal so creeps on your half stay on their own lane!
+	-- Nearest lane by map diagonal
 	local own_f = H.fountain(team)
 	if pos and H.dist2d(pos, own_f) >= 2400 then
 		return H.lane_key_of(pos)
@@ -5457,9 +5436,8 @@ end
 
 function H.is_walkable(pt)
 	if not pt then return false end
-	if not GridNav or type(GridNav.IsTraversable) ~= "function" then return true end
-	local ok, v = pcall(GridNav.IsTraversable, pt)
-	return (not ok) or (v == true)
+	if not (GridNav and GridNav.IsTraversable) then return true end
+	return GridNav.IsTraversable(pt) == true
 end
 
 function H.danger_score(pos, now)
@@ -5537,9 +5515,9 @@ function H.tower_tanked(me, tw, min_creeps, rad_opt)
 	local rad = rad_opt or 710
 	local lane_creeps = 0
 	for _, n in ipairs(NPCs.InRadius(tp, rad, team, Enum.TeamType.TEAM_FRIEND, true, true) or {}) do
-		if H.alive_npc(n) and NPC.IsLaneCreep and NPC.IsLaneCreep(n)
-			and not (NPC.IsSummoned and NPC.IsSummoned(n))
-			and not (NPC.IsIllusion and NPC.IsIllusion(n)) then
+		if H.alive_npc(n) and NPC.IsLaneCreep(n)
+			and not (NPC.IsSummoned(n))
+			and not (NPC.IsIllusion(n)) then
 			lane_creeps = lane_creeps + 1
 			if lane_creeps >= need then return true end
 		end
@@ -5555,8 +5533,8 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 	local en_f = H.fountain(H.enemy_team(team))
 	local waves = H.refresh_wave_cache(me, now)
 	local mp = Entity.GetAbsOrigin(me)
-	local chen_r = (NPC.GetAttackRange and NPC.GetAttackRange(me)) or 650
-	local chen_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(me)) or 55
+	local chen_r = (NPC.GetAttackRange(me)) or 650
+	local chen_dmg = (NPC.GetTrueMaximumDamage(me)) or 55
 	local forced_lk = (lane_override and lane_override ~= "max") and lane_override or nil
 	local claims = S.unit_claims
 	local tank_cache = {}
@@ -5583,8 +5561,7 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 				end
 			end
 			local g_unit, g_pos = H.lane_goal_for(me, lk)
-			-- Inside enemy base, always prioritize any vulnerable nearby Ancient (fort) or T4 as lane goal,
-			-- and pick the highest-priority vulnerable building along the path (fort > T1-T3 > rax > T4 > other, skip fountain)
+			-- Base push: fort > T1-T3 > rax > T4 > other (skip fountain)
 			local near_fort, near_fort_d = nil, 2201
 			local near_t4, near_t4_d = nil, 1601
 			local best_st, best_st_pos, best_st_sc, best_st_tag = nil, nil, -1e9, nil
@@ -5647,22 +5624,22 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 			local wave = waves and waves[lk]
 			local near_wave = wave and (H.dist2d(up, wave.front) <= 920)
 			local low_hp_solo = (not is_max) and (not is_base_push) and tw_alive and (not tw_safe) and (not near_wave) and (H.hp_pct(u) < 60)
-			-- In Push (not Max), only step back from an untanked T1/T2 if actually low HP and without an allied wave
+			-- Push mode: pull back low-HP solo creep under untanked T1/T2
 			if low_hp_solo and d_tw <= 780 then
 				local wait_pt = H.extend2d(g_pos, own_f, 940)
 				H.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wait_pt, "pback" .. H.cell(wait_pt), 0.9, nil, true)
 			else
-				local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(u)) or 40
+				local u_dmg = (NPC.GetTrueMaximumDamage(u)) or 40
 				local best, best_sc = nil, -1e9
 				for _, n in ipairs(NPCs.InRadius(up, r, team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
-					if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsCourier(n) and not (NPC.IsNeutral and NPC.IsNeutral(n)) then
+					if H.attackable(n) and not NPC.IsStructure(n) and not NPC.IsCourier(n) and not (NPC.IsNeutral(n)) then
 						local sp = H.special_target_prio(n)
-						local is_ward = NPC.IsWard and NPC.IsWard(n)
+						local is_ward = NPC.IsWard(n)
 						if sp > 0 or not is_ward then
 							local np = Entity.GetAbsOrigin(n)
 							local d = H.dist2d(up, np)
 							local in_danger_tw = low_hp_solo and (H.dist2d(np, g_pos) <= 780)
-							-- Push toward enemy tower/T3/T4/Ancient continuously; only protect low-HP solo creeps under T1/T2
+							-- Keep pushing; only retreat solo low-HP creeps under T1/T2
 							if (not in_danger_tw) and (is_base_push or is_max or near_wave or sp > 0 or d <= 720) then
 								local nid = H.idx(n)
 								local hp = Entity.GetHealth(n)
@@ -5687,7 +5664,7 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 						end
 					end
 				end
-				-- Only escort a wave if it is ahead of us AND has not already passed an alive target tower
+				-- Wait/escort only when wave is ahead and behind the target tower
 				local wave_between = wave and wave.escort and (H.dist2d(wave.escort, own_f) < H.dist2d(g_pos, own_f) - 80)
 				local wave_ahead = wave_between and (H.dist2d(wave.escort, g_pos) + 180 < d_tw)
 				if best_st and (not low_hp_solo) and (not best or (not NPC.IsHero(best) and H.special_target_prio(best) == 0)) then
@@ -5700,7 +5677,7 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 					claims[bid] = (claims[bid] or 0) + u_dmg
 					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, Entity.GetAbsOrigin(best), "p" .. bid, 1.0, best, force_cmd)
 				elseif is_base_push and ((not wave_ahead) or (tw_alive and d_tw <= (is_fort_or_t4 and 1800 or (r + 140))) or ((not tw_alive) and H.dist2d(up, en_f) <= 2600)) then
-					-- At T3/T4/Ancient (or wave is behind us): follow the lane straight forward, never turn back to fountain!
+					-- Past T3 or ahead of the wave: stay on the lane forward
 					if tw_alive and (not g_invuln) and d_tw <= (is_fort_or_t4 and 1650 or r) then
 						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, g_pos, g_name:find("fort", 1, true) and "pfort" or "ptw", 1.5, g_unit, force_cmd)
 					else
@@ -5738,7 +5715,7 @@ function H.push_units(me, list, now, lane_override, force_cmd)
 						H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, wp, "ppush" .. lk .. wpi, 1.4, nil, false)
 					end
 				else
-					-- No wave behind this tower (or Max mode): follow lane waypoints toward the wave/tower/Ancient!
+					-- No wave behind tower (or Max): follow lane waypoints
 					local wp, wpi = H.lane_next_wp(team, lk, up, g_pos or en_f)
 					H.order_one(u, ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE, wp, "ppush" .. lk .. wpi, 1.4, nil, force_cmd)
 				end
@@ -5781,9 +5758,7 @@ function H.formation(me, list, r)
 	S.rr = (S.rr + 1) % n
 end
 
--- ============================================================================
--- Jungle Camps, Auto-Stack & Auto-Farm (Camps.GetAll + FALLBACK_CAMPS)
--- ============================================================================
+-- Jungle camps
 function H.in_camp_box(p, box, pad)
 	if not p or not box then return false end
 	local pd = pad or 0
@@ -5795,9 +5770,8 @@ function H.compute_camp_points(pos, box, fpos)
 	local b = box or { min_x = pos.x - 360, min_y = pos.y - 360, max_x = pos.x + 360, max_y = pos.y + 360 }
 	local fdx, fdy = H.norm2d((fpos and fpos.x or 0) - pos.x, (fpos and fpos.y or 0) - pos.y)
 	local function walkable(pt)
-		if not GridNav or type(GridNav.IsTraversable) ~= "function" then return true end
-		local ok, v = pcall(GridNav.IsTraversable, pt)
-		return (not ok) or (v == true)
+		if not (GridNav and GridNav.IsTraversable) then return true end
+		return GridNav.IsTraversable(pt) == true
 	end
 	local stand_pos, pull_pos, best_dir_x, best_dir_y = nil, nil, fdx, fdy
 	local best_sc = -1e9
@@ -5832,9 +5806,9 @@ function H.load_camps()
 	if S.camps_loaded and #S.camps > 0 then return end
 	local fpos = H.fountain(S.team)
 	local out = {}
-	if Camps and type(Camps.GetAll) == "function" then
-		local ok, raw = pcall(Camps.GetAll)
-		if ok and type(raw) == "table" and #raw > 0 then
+	if Camps and Camps.GetAll then
+		local raw = Camps.GetAll()
+		if type(raw) == "table" and #raw > 0 then
 			for i = 1, #raw do
 				local ec = raw[i]
 				if ec then
@@ -5843,19 +5817,16 @@ function H.load_camps()
 						pos = ec.pos
 						if type(ec.tier) == "number" then tier = H.clamp(ec.tier, 0, 3) end
 					else
-						if Entity and type(Entity.GetAbsOrigin) == "function" then
-							local ok_p, p = pcall(Entity.GetAbsOrigin, ec)
-							if ok_p and p then pos = p end
+						if Entity.IsEntity(ec) then pos = Entity.GetAbsOrigin(ec) end
+						if Camp and Camp.GetType then
+							local ct = Camp.GetType(ec)
+							if type(ct) == "number" then tier = H.clamp(ct, 0, 3) end
 						end
-						if Camp and type(Camp.GetType) == "function" then
-							local ok_t, ct = pcall(Camp.GetType, ec)
-							if ok_t and type(ct) == "number" then tier = H.clamp(ct, 0, 3) end
-						end
-						if Camp and type(Camp.GetCampBox) == "function" then
-							local ok_b, bx = pcall(Camp.GetCampBox, ec)
-							if ok_b and bx then
-								local ok_m, bmin, bmax = pcall(function() return bx.min, bx.max end)
-								if ok_m and bmin and bmax then
+						if Camp and Camp.GetCampBox then
+							local bx = Camp.GetCampBox(ec)
+							if bx then
+								local bmin, bmax = bx.min, bx.max
+								if bmin and bmax then
 									box = { min_x = bmin.x, min_y = bmin.y, max_x = bmax.x, max_y = bmax.y }
 								end
 							end
@@ -5885,7 +5856,7 @@ function H.camp_neutrals(camp)
 	local res = {}
 	if not camp or not camp.pos then return res end
 	for _, n in ipairs(NPCs.InRadius(camp.pos, 600, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
-		if H.alive_npc(n) and (NPC.IsNeutral and NPC.IsNeutral(n)) and not (NPC.IsRoshan and NPC.IsRoshan(n)) then
+		if H.alive_npc(n) and (NPC.IsNeutral(n)) and not (NPC.IsRoshan(n)) then
 			local np = Entity.GetAbsOrigin(n)
 			if (not camp.box) or H.in_camp_box(np, camp.box, 140) or H.dist2d(np, camp.pos) <= 440 then
 				res[#res + 1] = n
@@ -5929,9 +5900,7 @@ function H.pick_camp(pos, used, for_farm, cur_min, now)
 	return best
 end
 
--- ============================================================================
--- Auto-Stacker Route Engine
--- ============================================================================
+-- Auto-stacker
 do
 	local E, N = Entity, NPC
 	local pos_fn, id_fn = E.GetAbsOrigin, E.GetIndex
@@ -5987,7 +5956,7 @@ do
 		return nil
 	end
 
-	-- Ordered camp slots, shared waiting point, pull point, optional hide point (10 double-stack pairs)
+	-- Double-stack pairs: camps, wait, pull, hide
 	local pairsOfCamps = {
 		{ 19, 5, -4403.469, 237.132, -2756.203, -301.943, -4097.347, -98.537 },
 		{ 2, 8, 3914.106, -376.987, 4841.638, -1882.631, 4200.971, -764.32 },
@@ -6003,9 +5972,7 @@ do
 
 	local function read(fn, ...)
 		if not fn then return nil end
-		local ok, v = pcall(fn, ...)
-		if ok then return v end
-		return nil
+		return fn(...)
 	end
 
 	local function finite(n)
@@ -6018,9 +5985,9 @@ do
 
 	local function ground(x, y, z)
 		local gz = z or 0
-		if World and type(World.GetGroundZ) == "function" then
-			local ok, v = pcall(World.GetGroundZ, x, y)
-			if ok and type(v) == "number" then gz = v end
+		if World and World.GetGroundZ then
+			local v = World.GetGroundZ(x, y)
+			if type(v) == "number" then gz = v end
 		end
 		return Vector(x, y, gz)
 	end
@@ -6046,9 +6013,9 @@ do
 	local function same(a, b)
 		if not a or not b then return false end
 		if a == b then return true end
-		local ok1, i = pcall(id_fn, a)
-		local ok2, k = pcall(id_fn, b)
-		return ok1 and ok2 and i ~= nil and i == k
+		if not (E.IsEntity(a) and E.IsEntity(b)) then return false end
+		local i, k = id_fn(a), id_fn(b)
+		return i ~= nil and i == k
 	end
 
 	local function inside(c, p, pad)
@@ -6057,7 +6024,7 @@ do
 		return p.x >= c.lo.x - m and p.x <= c.hi.x + m and p.y >= c.lo.y - m and p.y <= c.hi.y + m
 	end
 
-	-- Clip the segment against an expanded spawn rectangle (including corners).
+	-- Segment vs padded spawn box
 	local function crosses(a, b, c, pad)
 		local low, high = 0, 1
 		local m = pad or 0
@@ -6139,9 +6106,8 @@ do
 	end
 
 	local function isTrav(a, b)
-		if not (GridNav and type(GridNav.IsTraversableFromTo) == "function") then return true end
-		local ok, v = pcall(GridNav.IsTraversableFromTo, a, b, false)
-		return (ok and v == true)
+		if not (GridNav and GridNav.IsTraversableFromTo) then return true end
+		return GridNav.IsTraversableFromTo(a, b, false) == true
 	end
 
 	local function corridor(a, b, own, pad)
@@ -6149,9 +6115,9 @@ do
 	end
 
 	local function pathPoints(a, b)
-		if not (GridNav and type(GridNav.BuildPath) == "function") then return nil end
-		local ok, pts = pcall(GridNav.BuildPath, a, b, false)
-		if not ok or type(pts) ~= "table" then return nil end
+		if not (GridNav and GridNav.BuildPath) then return nil end
+		local pts = GridNav.BuildPath(a, b, false)
+		if type(pts) ~= "table" then return nil end
 		if type(pts[1]) == "table" and not pts[1].x then return pts[1] end
 		return pts
 	end
@@ -6159,7 +6125,7 @@ do
 	local function pathLen(a, b)
 		if not safe(a, b, true) then return nil end
 		if isTrav(a, b) then return dist(a, b) end
-		if not (GridNav and type(GridNav.BuildPath) == "function") then return nil end
+		if not (GridNav and GridNav.BuildPath) then return nil end
 		local points = pathPoints(a, b)
 		if not points or #points == 0 then return nil end
 		local len, prev = 0, a
@@ -6173,7 +6139,7 @@ do
 
 	local function walk(a, b, key, pad)
 		if corridor(a, b, key, pad) then return dist(a, b) end
-		if not (GridNav and type(GridNav.BuildPath) == "function") then return nil end
+		if not (GridNav and GridNav.BuildPath) then return nil end
 		local points = pathPoints(a, b)
 		if not points or #points == 0 then return nil end
 		local prev, len = a, 0
@@ -6187,11 +6153,11 @@ do
 		return nil
 	end
 
-	-- Estimate travel to the spawn-box boundary along the neutral's walkable polyline.
+	-- Distance to leave spawn box along path
 	local function travel(c, a, b, pad)
 		local pts
 		if not isTrav(a, b) then
-			if not (GridNav and type(GridNav.BuildPath) == "function") then return nil, nil end
+			if not (GridNav and GridNav.BuildPath) then return nil, nil end
 			pts = pathPoints(a, b)
 			if not pts or #pts == 0 or dist(pts[#pts], b) > 160 then return nil, nil end
 		end
@@ -6218,7 +6184,7 @@ do
 		return math.min(5, (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 4)
 	end
 
-	-- Camp.GetKnownStackCount is 0-based (extra stacks made: 0=1 pack, 1=2 packs, 3=4 packs)
+	-- GetKnownStackCount is 0-based (0 = 1 pack)
 	local function campPacks(c)
 		if not c or c.clear then return 0 end
 		return (c.count and c.count > 0) and (c.count + 1) or 0
@@ -6404,13 +6370,13 @@ do
 		end
 	end
 
-	-- Route smoothly around neutral camp spawn boxes (zero jitter / no false edge stops)
+	-- Detour around neutral spawn boxes
 	local function avoidCampDetour(s, target, own_key, avoid_enemies)
 		if not s or not s.p or not target or not STK.camps or #STK.camps == 0 then
 			return target
 		end
 		local t = STK.t or clock()
-		-- Reset detour loop memory when moving to a significantly different target
+		-- Reset detour state on new target
 		if (not s.detour_target) or dist(s.detour_target, target) > 220 then
 			s.detour_target = target
 			s.detour_skip = nil
@@ -6480,7 +6446,7 @@ do
 			return target
 		end
 
-		-- Strictly inside the box: exit straight past the nearest edge
+		-- Inside spawn box: exit past nearest edge
 		if inside(blk, s.p, 0) then
 			local m = 145
 			local exits = {
@@ -6659,8 +6625,7 @@ do
 
 		local function collect(list, managed)
 			for _, u in pairs(list or {}) do
-				local ok, e = pcall(addCamp, u, managed)
-				if not ok then report(e) end
+				addCamp(u, managed)
 			end
 		end
 
@@ -6670,7 +6635,7 @@ do
 			collect(jcm.camps, true)
 		end
 
-		-- Geometry is static for this match. A partial enumeration is not a despawn.
+		-- Keep known camps on partial enumeration
 		for key, c in pairs(previous) do
 			if not new_map[key] then
 				if c.epoch ~= math.floor(t / 60) then c.clear, c.count = false, 0 end
@@ -6742,12 +6707,12 @@ do
 		if not cache.blockers then
 			cache.blockers = {}
 			for _, key in ipairs({ "ROOTED", "STUNNED", "DISARMED", "COMMAND_RESTRICTED", "IGNORING_MOVE_AND_ATTACK_ORDERS", "IGNORING_MOVE_ORDERS", "OUT_OF_GAME" }) do
-				local ok, st = pcall(function() return Enum.ModifierState and Enum.ModifierState["MODIFIER_STATE_" .. key] end)
-				if ok and st then cache.blockers[#cache.blockers + 1] = st end
+				local st = Enum.ModifierState and Enum.ModifierState["MODIFIER_STATE_" .. key]
+				if st then cache.blockers[#cache.blockers + 1] = st end
 			end
 		end
 
-		-- Build controlled-unit state list strictly from Chen Pro's stack_list
+		-- Sync state list from stack_list
 		local units = {}
 		for _, u in ipairs(stack_list or {}) do
 			if H.alive_npc(u) then
@@ -6778,14 +6743,14 @@ do
 			end
 		end
 
-		-- Clean up booked camps for units no longer in stack mode
+		-- Release camps for units leaving stack mode
 		for k, old in pairs(STK.states) do
 			if not live[k] then discard(old) end
 		end
 		STK.states = live
 		table.sort(units, function(a, b) return a.k < b.k end)
 
-		-- Refresh enemies / towers / neutrals (faster near spawn minute)
+		-- Refresh entities (faster near spawn)
 		local sec = t % 60
 		local fresh = not cache.entities or t >= (cache.scanAt or -100) or not E.Get
 		if fresh then
@@ -6801,7 +6766,7 @@ do
 				cache.entities[k] = u
 			end
 			for _, u in pairs(read(NPCs.GetAll) or {}) do
-				pcall(add, u)
+				add(u)
 			end
 			if E.Get then
 				for k in pairs(STK.history) do
@@ -6851,7 +6816,7 @@ do
 		end
 
 		for k, u in pairs(cache.entities or {}) do
-			pcall(inspect, k, u)
+			inspect(k, u)
 		end
 
 		-- Local radius recovery around assigned units for fog-edge neutrals
@@ -6863,7 +6828,7 @@ do
 						local k = read(id_fn, v)
 						if k and not cache.entities[k] and read(E.GetTeamNum, v) ~= team then
 							cache.entities[k] = v
-							pcall(inspect, k, v)
+							inspect(k, v)
 						end
 					end
 				end
@@ -6874,7 +6839,7 @@ do
 		return units
 	end
 
-	-- Per-pack envelope: latest exit and earliest return (XHelpers solver + standalone GridNav fallback)
+	-- Exit/return window (XHelpers or GridNav fallback)
 	local function timingKey(s, c, next_st)
 		local tier = (next_st and next_st >= 5) and "high" or (next_st == 4 and "mid" or "low")
 		return c.key .. (s.melee and "/melee/" or "/ranged/") .. tier
@@ -7044,12 +7009,10 @@ do
 		if #pack == 0 then return nil end
 		local map = read(GridNav.CreateNpcMap, ignore, true)
 		if not map then return nil end
-		local ok, res = pcall(runCalculation, s, j, pack, map)
-		local freed, why = pcall(GridNav.ReleaseNpcMap, map)
-		if not freed then report(why) end
-		if not ok then
+		local res = runCalculation(s, j, pack, map)
+		GridNav.ReleaseNpcMap(map)
+		if not res then
 			STK.cache.retrySolver = t + 15
-			report("fallback to GridNav: " .. tostring(res))
 			return nil
 		end
 		if res and res.can_stack == false then return false end
@@ -7098,7 +7061,7 @@ do
 						len = len + tail
 					end
 					if not edge and j.pin_out then
-						-- Geometric fallback so strict travel()/clearCamps() never drops pinned #25 East exit (252.0, -3457.59)
+						-- Fallback for camp #25 east exit
 						local dst = j.via or j.out
 						local dx, dy = dst.x - v.p.x, dst.y - v.p.y
 						local pad = 2 * hull
@@ -7138,7 +7101,7 @@ do
 			end
 		end
 		if n == 0 then
-			-- Unknown in fog: reserve and approach, never blindly attack this estimate
+			-- Fogged camp: approach without blind attack
 			j.impact, j.latest, j.calcAt = j.minute - 5.2, j.minute - 3.3, t + 0.21
 			j.earliest = j.minute - 7.0
 			j.known = false
@@ -7152,7 +7115,7 @@ do
 		elseif vis_stacks > 0 and not locked_c then
 			STK.camp_stacks[c.number] = vis_stacks
 		end
-		-- Trust real camp stack count (+1 pack offset) so 3-stack packs with 4-mob spawns (Ogres/Wildwings) don't inflate into x5 timing
+		-- Use camp stack count (+1) so 4-mob packs don't inflate timing
 		local est_cur = (c_packs > 0) and (locked_c and max(c_packs, campStacks(c)) or c_packs)
 			or max(1, campStacks(c), vis_stacks)
 		local next_st = min(6, est_cur + 1)
@@ -7168,7 +7131,7 @@ do
 		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or 0
 		local aim
 		if use_classic then
-			-- Pure classic multi-stack table (:55/:54/:53/:52/:51.5) matching menu tooltip
+			-- Classic stack timing table
 			local sec = (next_st == 2) and 55.00
 				or (next_st == 3 and 54.00)
 				or (next_st == 4 and 53.00)
@@ -7191,7 +7154,7 @@ do
 			if not s.melee then weight = min(0.70, weight + 0.05) end
 			local mob_shift = (has_ranged_mob and 0.15 or 0) + (has_slow_mob and 0.12 or 0)
 			aim = lo + (hi - lo) * weight - mob_shift
-			-- Safety floor for Auto mode only so Classic stays a fixed table
+			-- Floor for Auto mode only
 			local min_lead = (next_st == 4 and 1.25) or (next_st == 5 and 1.05) or (next_st >= 6 and 0.90) or 1.45
 			local floor_sec = (next_st >= 6 and 52.80)
 				or (next_st == 5 and (wide_box and 53.60 or 53.10))
@@ -7227,7 +7190,7 @@ do
 		if not r then return nil end
 		local out = ground(r[5], r[6], c.mid.z)
 		if r.index == 25 then
-			-- Pinned East exit route for camp #25 (252.0, -3457.59)
+			-- East exit override for camp #25
 			if inside(c, out, 150) then
 				report("#25 preset rejected: exit inside box")
 				return nil
@@ -7512,7 +7475,7 @@ do
 			return a.s.k < b.s.k
 		end)
 
-		-- Augmenting paths let a flexible unit yield a camp to one with no other route
+		-- Reassign so blocked units get a camp
 		local owner = {}
 		local budget = 4
 		local function match(row, seen)
@@ -7585,7 +7548,7 @@ do
 			j.exit_t = t
 			if STK.results[c.key] then STK.results[c.key].exit_t = t end
 		end
-		-- Extend exit waypoint further past the box on x4+ stacks and wide boxes (>=900u, e.g. #25) so packs don't re-enter at :59.5-:59.9
+		-- Push exit waypoint further out on x4+ stacks and wide boxes
 		local goal_out = j.ext_out or j.out
 		local is_wide = (max(c.hi.x - c.lo.x, c.hi.y - c.lo.y) >= 900)
 		if j.strike and ((j.next_st or 0) >= 4 or (is_wide and (j.next_st or 0) >= 2)) and not j.ext_tried and not j.via then
@@ -7610,7 +7573,7 @@ do
 				return hold(s, string.format("ЖДУ ВОЗВРАТ %s · %d С", j.tag, math.ceil(rem)), false)
 			end
 		end
-		-- On x4+ stacks, gently curve sideways only when clear and fast enough, then sprint straight past the border
+		-- Optional curve on x4+ stacks when clear
 		if ((not ui.stk_arc) or ui.stk_arc:Get()) and (j.next_st or 0) >= 4 and (not j.arc_done) and (not j.via) and j.strike then
 			if not j.arc_pt and not j.arc_tried then
 				j.arc_tried = true
@@ -7806,7 +7769,7 @@ do
 		end
 		j.noSight = nil
 		j.approach = true
-		-- Single aggro attack -> immediately turn attacking OFF (ORDER_STOP + H.order_one guard) and pull out
+		-- One aggro hit, stop attack, pull out
 		if j.atk_done then
 			j.flee, j.force_exit = true, true
 			return exitCamp(s, j)
@@ -7853,7 +7816,7 @@ do
 	local function runUnit(s)
 		local t = STK.t
 		if not s then return end
-		-- Single-force safe flee if critically low HP (no order spam!)
+		-- Low-HP flee
 		if s.reason == "МАЛО HP" then
 			if s.job then release(s) end
 			local own_f = H.fountain(STK.team)
@@ -7927,7 +7890,7 @@ do
 		mirrorUnit(s)
 	end
 
-	-- Self-learning strictly from the original visible pack
+	-- Learn timing only from visible original pack
 	local function observe()
 		local t = STK.t
 		for _, r in pairs(STK.results) do
@@ -7979,7 +7942,7 @@ do
 				end
 			end
 		end
-		-- Gentle step-back only when creeps are predominantly stuck inside (avoid wiping out positive bias on mixed early/late fails)
+		-- Nudge earlier only when creeps stay stuck inside
 		if fails >= 2 and cur_bias > 0 and late > early then
 			local reset_bias = max(-0.65, cur_bias - 0.18)
 			STK.cache.tuning[r.profile] = reset_bias
@@ -8233,7 +8196,7 @@ do
 		local tag = (c and c.tag) or key
 		local mlbl = (mode == "block") and L("chn_cm_block") or ((mode == "skip") and L("chn_cm_skip") or L("chn_cm_stack"))
 		report(string.format("camp %s -> %s", tag, mode))
-		if Render and type(Render.CenteredNotification) == "function" then
+		if Render.CenteredNotification then
 			Render.CenteredNotification(string.format("%s: %s", tag, mlbl), 1.8)
 		end
 	end
@@ -8316,7 +8279,7 @@ do
 		end
 	end
 
-	-- Reconcile live camp stack counts downward & reset to 0 when creeps are killed/cleared
+	-- Sync camp counts down when cleared
 	local function reconcileCampCounts(me)
 		local t = STK.t or clock()
 		local sec = t % 60
@@ -8384,7 +8347,7 @@ do
 			STK.states[k] = nil
 			STK.brainTick = 0
 		end
-		-- Trigger instant camp stack recount whenever a neutral creep dies near a camp
+		-- Recount camp when a neutral dies nearby
 		local nm = (read(N.GetUnitName, target) or ""):lower()
 		local is_neut = (read(N.IsNeutral, target) == true) or nm:find("npc_dota_neutral_", 1, true)
 		if is_neut or STK.history[k] then
@@ -8427,7 +8390,7 @@ do
 		STK.hero = me
 		STK.team = S.team or read(E.GetTeamNum, me)
 		STK.t = t
-		pcall(scanCamps)
+		scanCamps()
 		local list = {}
 		local hist = {}
 		local team = STK.team
@@ -8448,7 +8411,7 @@ do
 		end
 		STK.neutrals = list
 		STK.history = hist
-		pcall(reconcileCampCounts, me)
+		reconcileCampCounts(me)
 	end
 
 	function STK.on_entity_destroy(u)
@@ -8466,7 +8429,7 @@ do
 			STK.reset(false)
 		end
 		STK.hero = me
-		STK.player = Players and Players.GetLocal and Players.GetLocal() or nil
+		STK.player = Players.GetLocal() or nil
 		STK.team = S.team or read(E.GetTeamNum, me)
 		STK.pid = S.pid or (Hero.GetPlayerID and read(Hero.GetPlayerID, me)) or 0
 		STK.home = H.fountain(STK.team)
@@ -8487,8 +8450,7 @@ do
 			if next(STK.results) and sec < 3 then STK.cache.verifyAt = t + 0.65 end
 		end
 
-		local ok_c, err_c = pcall(scanCamps)
-		if not ok_c then report(err_c) end
+		scanCamps()
 		verify()
 
 		if (not stack_list) or #stack_list == 0 then
@@ -8497,15 +8459,11 @@ do
 		end
 
 		local units = scanEnv(stack_list, force_ids)
-		pcall(reconcileCampCounts, me)
+		reconcileCampCounts(me)
 		observe()
 		schedule(units)
 		for _, s in ipairs(units) do
-			local ok_u, err_u = pcall(runUnit, s)
-			if not ok_u then
-				report(err_u)
-				release(s, 1)
-			end
+			runUnit(s)
 		end
 		STK.last_tick = t
 	end
@@ -8532,7 +8490,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			for _, m in ipairs(n) do
 				if H.alive_npc(m) then
 					hp = hp + (Entity.GetHealth(m) or 0)
-					if NPC.IsAncient and NPC.IsAncient(m) then has_anc = true end
+					if NPC.IsAncient(m) then has_anc = true end
 				end
 			end
 			camp_hp_cache[c.id] = hp
@@ -8585,7 +8543,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 		end
 	end
 	if #active == 0 then return end
-	-- Determine available own-side small camps & split policy (e.g. 5 creeps -> 3 + 2)
+	-- Own small camps & split (5 creeps -> 3+2)
 	local n_ok = 0
 	for _, cc in ipairs(S.camps or {}) do
 		if farm_camp_ok(cc) then n_ok = n_ok + 1 end
@@ -8602,7 +8560,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 		max_groups = math.min(n_ok, 3)
 		max_cap = math.ceil(n_u / max_groups)
 	end
-	-- Trim any camp beyond max_cap (and allow at most one camp of 3 when n_u == 5)
+	-- Enforce camp cap (one 3-creep group if 5 total)
 	local big_group_used = false
 	local function cap_for_camp(cid)
 		if n_u == 5 and n_ok >= 2 then
@@ -8645,7 +8603,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 		H.log(string.format("[FRM] assign u=%d -> camp#%d (%.0f,%.0f) pair=%d",
 			entry.idx, c.id, c.pos.x, c.pos.y, count_list(camp_units[c.id])))
 	end
-	-- Pass 2: if a traveling/free unit passes close to another active camp that needs help, join it
+	-- Pass 2: nearby free unit helps active camp
 	for _, entry in ipairs(active) do
 		local own_d = entry.camp and H.dist2d(entry.p, entry.camp.pos) or math.huge
 		local own_n = entry.camp and count_list(camp_units[entry.camp.id]) or 0
@@ -8677,7 +8635,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			end
 		end
 	end
-	-- Pass 3: pair into groups (2+2 for 4, 3+2 for 5, all on 1 camp if only 1 available)
+	-- Pass 3: group creeps (2+2, 3+2 for 5)
 	local occupied = {}
 	local n_groups = 0
 	for cid, list_c in pairs(camp_units) do
@@ -8707,7 +8665,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 				end
 				chosen = H.pick_camp(entry.p, skip_map, true, cur_min, now)
 			end
-			-- 3c: all groups filled (e.g. 5th creep for 3+2, or only 1 camp available) -> join closest group under cap
+			-- 3c: extra creep joins closest group under cap
 			if not chosen then
 				local best_d = math.huge
 				for cid, list_c in pairs(camp_units) do
@@ -8731,7 +8689,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 					big_group_used = true
 				end
 			else
-				-- All own-side small camps cleared/skipped this minute: wait safely outside the closest own-side small camp box
+				-- All small camps cleared: wait outside nearest
 				local wait_c, wait_d = nil, math.huge
 				for _, cc in ipairs(S.camps or {}) do
 					if H.is_small_farm_camp(cc) and H.danger_score(cc.pos, now) <= 0.75 then
@@ -8748,7 +8706,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			end
 		end
 	end
-	-- Pass 4: issue attack/spell/move orders (spread damage claims cleanly across groups)
+	-- Pass 4: attack/spell/move
 	local cleared_now = {}
 	for _, entry in ipairs(active) do
 		local camp = entry.camp
@@ -8757,7 +8715,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 			local d = H.dist2d(entry.p, camp.pos)
 			if #neut > 0 then
 				local claims = S.unit_claims
-				local u_dmg = (NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(entry.u)) or 40
+				local u_dmg = (NPC.GetTrueMaximumDamage(entry.u)) or 40
 				local sorted = {}
 				for i = 1, #neut do sorted[i] = neut[i] end
 				table.sort(sorted, function(a, b)
@@ -8789,9 +8747,7 @@ function H.run_farm_group(me, farm_list, now, cur_min)
 	end
 end
 
--- ============================================================================
--- Anoint + Martyrdom 7.42a Sacrifice Chain (exact barrier/talent math)
--- ============================================================================
+-- Anoint + Martyrdom chain
 function Z.spell(unit, name)
 	if not H.alive_npc(unit) then return nil end
 	local ab = NPC.GetAbility(unit, name)
@@ -8815,7 +8771,7 @@ function Z.scan(hero, team, pid, target)
 	local units = target and (NPCs.InRadius(Entity.GetAbsOrigin(target), 3500, team, Enum.TeamType.TEAM_FRIEND, true, true) or {}) or (NPCs.GetAll() or {})
 	local out = {}
 	for _, u in ipairs(units) do
-		if u ~= hero and H.alive_npc(u) and not (NPC.IsIllusion and NPC.IsIllusion(u))
+		if u ~= hero and H.alive_npc(u) and not (NPC.IsIllusion(u))
 			and Entity.GetTeamNum(u) == team and NPC.IsControllableByPlayer(u, pid) then
 			local m = Z.spell(u, "chen_martyrdom")
 			if m or Z.spell(u, "chen_anoint") then
@@ -8915,7 +8871,7 @@ function Z.plan(hero, target, ignore_dist, cap_override, include_zealot)
 		if ignore_dist or (hpos and H.dist2d(hpos, tpos) <= 500) then
 			local z_hp = H.special(innate, "health_min", 0)
 			if z_hp <= 0 then
-				local lvl = (NPC.GetCurrentLevel and NPC.GetCurrentLevel(hero)) or 1
+				local lvl = (NPC.GetCurrentLevel(hero)) or 1
 				z_hp = 400 + math.max(0, lvl - 1) * 50
 				local t4 = NPC.GetAbility(hero, "special_bonus_unique_chen_4")
 				if t4 and Ability.GetLevel(t4) > 0 then z_hp = z_hp + 1300 end
@@ -8984,7 +8940,7 @@ function Z.find_replacement_zealot(target, used, hero_opt)
 	local pid = S.pid or 0
 	local function pick_from(list, max_t_dist)
 		for _, cand in ipairs(list or {}) do
-			if cand and cand ~= hero_opt and H.alive_npc(cand) and not (NPC.IsIllusion and NPC.IsIllusion(cand))
+			if cand and cand ~= hero_opt and H.alive_npc(cand) and not (NPC.IsIllusion(cand))
 				and Entity.GetTeamNum(cand) == S.team and NPC.IsControllableByPlayer(cand, pid) then
 				local cid = H.idx(cand)
 				if not used[cid] then
@@ -9036,7 +8992,7 @@ function Z.advance(now)
 	local used = c.used
 	local anointed = c.anointed
 
-	-- If chain counted on a ready Zealot summon, cast chen_zealot and wait for the spawned unit
+	-- Summon Zealot first if chain includes it
 	if c.needs_zealot and not c.zealot_done then
 		if not c.zealot_cast then
 			local me_z = H.local_chen()
@@ -9052,8 +9008,8 @@ function Z.advance(now)
 			end
 		else
 			local me_z = H.local_chen()
-			local innate = me_z and NPC.GetAbility and NPC.GetAbility(me_z, "chen_zealot") or nil
-			local z_phase = innate and Ability.IsInAbilityPhase and (H.try(Ability.IsInAbilityPhase, innate) == true) or false
+			local innate = me_z and NPC.GetAbility(me_z, "chen_zealot") or nil
+			local z_phase = innate and Entity.IsAbility(innate) and Ability.IsInAbilityPhase and (Ability.IsInAbilityPhase(innate) == true) or false
 			local z_cd = innate and Entity.IsAbility(innate) and not Ability.IsCastable(innate, NPC.GetMana(me_z)) or false
 			if z_phase or z_cd then c.zealot_seen_cd = true end
 			local cand, cid = Z.find_replacement_zealot(c.target, used, me_z)
@@ -9095,7 +9051,7 @@ function Z.advance(now)
 				end
 			else
 				local m = Z.spell(u, "chen_martyrdom")
-				local in_phase = m and Ability.IsInAbilityPhase and (H.try(Ability.IsInAbilityPhase, m) == true) or false
+				local in_phase = m and Entity.IsAbility(m) and Ability.IsInAbilityPhase and (Ability.IsInAbilityPhase(m) == true) or false
 				if (not m or not Z.ready(u, m)) and (not in_phase) and dt >= 0.25 then
 					Z.push_in_flight(c.target, (c.step_raw[i] or 0) * mult, flight[i] or 0.45, now)
 					states[i] = "done"
@@ -9157,7 +9113,7 @@ function Z.advance(now)
 					states[i] = "ready"
 				elseif (now - (c.move_at or 0)) >= 0.35 then
 					c.move_at = now
-					local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+					local pl = Players.GetLocal() or nil
 					if pl then
 						Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, tpos, nil,
 							ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
@@ -9168,7 +9124,7 @@ function Z.advance(now)
 		end
 	end
 
-	-- Pass 2: sequential dispatch for manual hotkey, simultaneous burst for auto-killsteal
+	-- Pass 2: sequential on hotkey, burst on auto KS
 	local pending = Z.pending_dmg(c.target, now)
 	local eff_hp = Entity.GetHealth(c.target) + Z.barrier_total(c.target, c.dtype) - pending
 	local queued_dmg = 0
@@ -9179,7 +9135,7 @@ function Z.advance(now)
 	end
 
 	if c.manual then
-		-- Strictly one creep at a time: Anoint -> Martyrdom -> next creep
+		-- One creep at a time: Anoint -> Martyrdom
 		local busy_now = false
 		for i = 1, #c.steps do
 			local st = states[i]
@@ -9230,7 +9186,7 @@ function Z.advance(now)
 								states[i] = "approach"
 								sent[i] = now
 								c.move_at = now
-								local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+								local pl = Players.GetLocal() or nil
 								if pl then
 									Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, nil, tpos, nil,
 										ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
@@ -9295,7 +9251,7 @@ function Z.advance(now)
 		end
 	end
 
-	-- Only finish when no step is actively casting, waiting to convert, or queued (manual)
+	-- Wait until all active/queued steps finish
 	local active = (c.needs_zealot and not c.zealot_done) and 1 or 0
 	for i = 1, #c.steps do
 		local st = states[i]
@@ -9316,20 +9272,20 @@ function Z.advance(now)
 end
 
 function Z.player_id(hero)
-	local pl = Players and Players.GetLocal and Players.GetLocal() or nil
-	if pl and Player and Player.GetPlayerID then
-		local ok, id = pcall(Player.GetPlayerID, pl)
-		if ok and type(id) == "number" then return id end
+	local pl = Players.GetLocal() or nil
+	if pl and Player.GetPlayerID then
+		local id = Player.GetPlayerID(pl)
+		if type(id) == "number" then return id end
 	end
-	if hero and Hero and Hero.GetPlayerID then
-		local ok, id = pcall(Hero.GetPlayerID, hero)
-		if ok and type(id) == "number" then return id end
+	if hero and Hero.GetPlayerID then
+		local id = Hero.GetPlayerID(hero)
+		if type(id) == "number" then return id end
 	end
 	return S.pid or 0
 end
 
 function Z.target_near_cursor(me)
-	local cur = Input and Input.GetWorldCursorPos and Input.GetWorldCursorPos() or nil
+	local cur = Input.GetWorldCursorPos() or nil
 	if cur then
 		local best, bd = nil, 420
 		for _, h in ipairs(Heroes.GetAll() or {}) do
@@ -9367,7 +9323,7 @@ function Z.tick(me, now)
 		end
 	end
 
-	-- Manual Anoint + Martyrdom hotkey (edge-triggered, Combo target selection, sequential casts)
+	-- Manual Anoint + Martyrdom hotkey
 	if not Input.IsInputCaptured() then
 		local b_dn = (ui.z_burst_key and ui.z_burst_key.IsDown and ui.z_burst_key:IsDown()) or false
 		if b_dn and not z.burst_was then
@@ -9508,9 +9464,7 @@ function Z.tick(me, now)
 	end
 end
 
--- ============================================================================
--- Trackers, Global Hand of God Predictor, Saves, Interrupt, KS & Persuasion
--- ============================================================================
+-- Trackers, saves, interrupt & KS
 function H.update_trackers(me, now)
 	if S.trackers_t and now >= S.trackers_t and now < (S.trackers_t + 0.05) and S.allies and next(S.allies) then
 		return
@@ -9556,7 +9510,7 @@ function H.update_trackers(me, now)
 					tot_a = tot_a + 1
 					if rec.vis and pos then
 						vis_a = vis_a + 1
-						local spd = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(h)) or 320
+						local spd = (NPC.GetMoveSpeed(h)) or 320
 						S.enemy_mem[id] = { pos = pos, at = now, speed = spd, unit = h }
 						H.update_unit_vel(h, pos, now)
 					end
@@ -9650,7 +9604,7 @@ function H.run_hog_save(me, now)
 	local ok, hog = H.can_cast(me, "hand_of_god", false)
 	if not ok or not hog or (now - S.last_hog_t) < 1.0 then return false end
 	local mp = Entity.GetAbsOrigin(me)
-	local cp = ((Ability.GetCastPoint and Ability.GetCastPoint(hog)) or 0.30) + H.ping() + 0.12
+	local cp = ((Ability.GetCastPoint(hog)) or 0.30) + H.ping() + 0.12
 	local a_thr, s_thr, min_a = ui.hog_ally_hp:Get(), ui.hog_self_hp:Get(), ui.hog_min_allies:Get()
 	local purge_ok = ui.hog_purge:Get() and H.has_purge_talent(me)
 	local hurt, tgt, rsn = 0, nil, nil
@@ -9769,7 +9723,7 @@ function H.run_wand(me, now)
 		if H.item_enabled(id) then
 			local ok, ent = H.can_cast(me, id, false)
 			if ok and ent then
-				local chg = (id == "faerie") or ((Ability.GetCurrentCharges and Ability.GetCurrentCharges(ent) or 0) > 0)
+				local chg = (id == "faerie") or ((Ability.GetCurrentCharges(ent) or 0) > 0)
 				if chg and H.cast_hero(me, id) then S.last_wand_t = now; return true end
 			end
 		end
@@ -9798,19 +9752,19 @@ function H.run_interrupt(me, now)
 					end
 				end
 
-				-- 2. Compute remaining TP/channel time so creeps only chase reachable interrupts
+				-- 2. Remaining TP/channel time
 				local rem_t = 3.0
 				if is_tp and NPC.GetModifier and Modifier and Modifier.GetDieTime then
 					local mod = NPC.GetModifier(etr.u, "modifier_teleporting")
 					if mod then
-						local ok_d, dt_end = pcall(Modifier.GetDieTime, mod)
-						if ok_d and type(dt_end) == "number" and dt_end > now then
+						local dt_end = Modifier.GetDieTime(mod)
+						if type(dt_end) == "number" and dt_end > now then
 							rem_t = H.clamp(dt_end - now, 0.35, 5.0)
 						end
 					end
 				end
 
-				-- 3. In-range instant cast (exec_fast = true), track closest reachable sprint candidate
+				-- 3. Instant cast or pick closest runner
 				local best_chase, best_d = nil, 1101
 				for _, u in ipairs(S.units) do
 					if H.alive_npc(u) and not H.muted(u) and not H.unit_casting(u, H.idx(u), now) then
@@ -9846,7 +9800,7 @@ function H.run_interrupt(me, now)
 											or H.special_any(sp.ab, spec.radius_keys, spec.radius or 250)
 										local d = H.dist2d(up, etr.pos)
 										if d > cr and d <= 1100 and d < best_d then
-											local ms = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 320
+											local ms = (NPC.GetMoveSpeed(u)) or 320
 											if ((d - cr) / math.max(200, ms)) <= (rem_t + 0.35) then
 												best_chase, best_d = u, d
 											end
@@ -9858,7 +9812,7 @@ function H.run_interrupt(me, now)
 					end
 				end
 
-				-- 4. No hero item / in-range creep -> sprint closest capable creep to cancel!
+				-- 4. Send closest creep to cancel
 				if best_chase then
 					local buid = H.idx(best_chase)
 					S.int_chase[buid] = { target = etr.u, until_t = now + 0.55 }
@@ -9919,7 +9873,7 @@ function H.run_persuade(me, now, force_key)
 	for _, u in ipairs(S.units) do
 		if H.alive_npc(u) and NPC.HasModifier(u, "modifier_chen_holy_persuasion") then
 			pers_cnt = pers_cnt + 1
-			if NPC.IsAncient and NPC.IsAncient(u) then anc_cnt = anc_cnt + 1 end
+			if NPC.IsAncient(u) then anc_cnt = anc_cnt + 1 end
 			local pi = K.PERS_BY_UNIT[NPC.GetUnitName(u) or ""]
 			local rk = (pi and en_map[pi.rec.menu]) or 200
 			if rk > worst_rk then worst_rk = rk end
@@ -9928,14 +9882,14 @@ function H.run_persuade(me, now, force_key)
 	local cur = force_key and Input.GetWorldCursorPos() or nil
 	local best, bsc = nil, math.huge
 	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if H.alive_npc(u) and Entity.GetTeamNum(u) ~= S.team and (NPC.IsNeutral and NPC.IsNeutral(u))
-			and not (NPC.IsRoshan and NPC.IsRoshan(u)) and not NPC.HasModifier(u, "modifier_chen_holy_persuasion")
+		if H.alive_npc(u) and Entity.GetTeamNum(u) ~= S.team and (NPC.IsNeutral(u))
+			and not (NPC.IsRoshan(u)) and not NPC.HasModifier(u, "modifier_chen_holy_persuasion")
 			and not NPC.HasModifier(u, "modifier_dominated") and (S.pers_cd[H.idx(u)] or 0) <= now then
 			local un = NPC.GetUnitName(u) or ""
 			if not un:find("miniboss", 1, true) then
 				local pi = K.PERS_BY_UNIT[un]
-				local is_anc = (NPC.IsAncient and NPC.IsAncient(u)) or (pi and pi.rec.anc)
-				local lvl = (NPC.GetCurrentLevel and NPC.GetCurrentLevel(u)) or (pi and pi.rec.lvl) or 3
+				local is_anc = (NPC.IsAncient(u)) or (pi and pi.rec.anc)
+				local lvl = (NPC.GetCurrentLevel(u)) or (pi and pi.rec.lvl) or 3
 				local up = Entity.GetAbsOrigin(u)
 				if up and lvl <= req and ((not is_anc) or anc_cnt < max_anc) and H.dist2d(mp, up) <= sr then
 					local rk = (pi and en_map[pi.rec.menu]) or 200
@@ -9970,7 +9924,7 @@ function H.run_recall_742a(me, now)
 		if H.alive_npc(u) then
 			local un = NPC.GetUnitName(u) or ""
 			local is_pers = NPC.HasModifier(u, "modifier_chen_holy_persuasion")
-				or (NPC.IsNeutral and NPC.IsNeutral(u))
+				or (NPC.IsNeutral(u))
 				or (un:find("^npc_dota_neutral_") ~= nil)
 			if is_pers and H.hp_pct(u) <= thr then
 				local up = Entity.GetAbsOrigin(u)
@@ -9996,9 +9950,7 @@ function H.run_recall_742a(me, now)
 	return false
 end
 
--- ============================================================================
--- Combat, Combo, Hit & Run & Selection Guard
--- ============================================================================
+-- Combo, kiting & selection guard
 function H.hero_is_attacking(me)
 	if S.combo_held and H.attackable(S.combo_locked) and not Entity.IsSameTeam(S.combo_locked, me) then
 		return S.combo_locked
@@ -10014,12 +9966,12 @@ function H.hero_is_attacking(me)
 		if NPC.GetAttackTarget then
 			local at = NPC.GetAttackTarget(me)
 			if H.attackable(at) and not Entity.IsSameTeam(at, me)
-				and ((NPC.IsAttacking and NPC.IsAttacking(me)) or not (NPC.IsMoving and NPC.IsMoving(me))) then
+				and ((NPC.IsAttacking(me)) or not (NPC.IsMoving and NPC.IsMoving(me))) then
 				return at
 			end
 		end
 		if S.hero_proj_target and H.attackable(S.hero_proj_target) and not Entity.IsSameTeam(S.hero_proj_target, me) then
-			local spa = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me)) or 1.4
+			local spa = (NPC.GetSecondsPerAttack(me)) or 1.4
 			if spa <= 0 then spa = 1.4 end
 			if (now - (S.hero_proj_at or 0)) <= math.max(1.2, spa + 0.55) then
 				return S.hero_proj_target
@@ -10059,7 +10011,7 @@ function H.target_unit_allowed(h, allow_ill, allow_clone, allow_bear)
 	local is_bear = (un:find("spirit_bear", 1, true) ~= nil)
 	local is_clone = (NPC.IsTempestDouble and NPC.IsTempestDouble(h))
 		or (NPC.HasModifier and (NPC.HasModifier(h, "modifier_arc_warden_tempest_double") or NPC.HasModifier(h, "modifier_meepo_divided_we_stand")))
-	local is_ill = (not is_clone) and (NPC.IsIllusion and NPC.IsIllusion(h))
+	local is_ill = (not is_clone) and (NPC.IsIllusion(h))
 	if is_bear and not allow_bear then return false end
 	if is_clone and not allow_clone then return false end
 	if is_ill and not allow_ill then return false end
@@ -10120,7 +10072,7 @@ function H.combo_target(me)
 				end
 			end
 		end
-		-- Unsafe select: fallback to closest enemy to hero even outside cursor radius
+		-- Unsafe: closest enemy to hero
 		if (not best) and unsafe then
 			for _, h in ipairs(cands) do
 				local hp = Entity.GetAbsOrigin(h)
@@ -10171,7 +10123,7 @@ function H.hitrun(me, t, now)
 	local pl = Players.GetLocal()
 	if not pl then return end
 
-	local atk_r = (NPC.GetAttackRange and NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus and NPC.GetAttackRangeBonus(me) or 0)
+	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local hr_on = (ui.hitrun and ui.hitrun:Get() == true)
 	local kite_on = hr_on and (ui.kiting and ui.kiting:Get() == true)
 	local keep_pct = (ui.keep_dist and ui.keep_dist:Get()) or 82
@@ -10198,7 +10150,7 @@ function H.hitrun(me, t, now)
 			local target_ring = math.max(100, eff_keep)
 			local back_max = target_ring - 25
 			local chase_min = math.max(target_ring + 45, atk_r)
-			-- 1a. Too close to enemy -> step back ONLY to target_ring (never overshoot past atk_r!)
+			-- 1a. Step back to target_ring
 			if d < back_max then
 				local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 				if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
@@ -10263,19 +10215,19 @@ function H.hitrun(me, t, now)
 
 	-- OnProjectile-synced Attack / Move FSM
 	local can_atk = (not ui.attack_in_combo or ui.attack_in_combo:Get())
-		and not (NPC.HasState and NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE))
-		and not (NPC.HasState and NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED))
+		and not (NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE))
+		and not (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED))
 	local chase_atk_r = (mv == 0) and (atk_r + 200) or (atk_r + 45)
 	if (not can_atk) or d > chase_atk_r then
 		move_step()
 		return
 	end
 
-	local atk_cd = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false)) or 0.90
+	local atk_cd = (NPC.GetSecondsPerAttack(me, false)) or 0.90
 	local since_launch = now - (S.last_atk_launch_at or 0)
 	local since_cmd = now - (S.last_atk_at or 0)
 	local target_changed = (S.last_atk_target ~= t)
-	local attacking_now = (NPC.IsAttacking and NPC.IsAttacking(me) == true)
+	local attacking_now = (NPC.IsAttacking(me) == true)
 
 	if hr_on then
 		local atk_pt = H.clamp(atk_cd * 0.28, 0.14, 0.34)
@@ -10283,14 +10235,14 @@ function H.hitrun(me, t, now)
 		local atk_pending = (S.last_atk_at or 0) > (S.last_atk_launch_at or 0)
 		local swing_wait = H.clamp(atk_cd * 0.60 + 0.35, 0.55, 1.35)
 
-		-- RULE #1: NEVER move/kite while attack swing is pending or hero is mid-animation!
+		-- Don't cancel attack swing
 		if atk_pending and (not target_changed) then
 			if attacking_now or since_cmd < swing_wait then
 				return
 			end
 		end
 
-		-- RULE #2: Attack cooldown ready -> issue AttackTarget ONCE and wait for OnProjectile launch!
+		-- Issue attack once and wait for projectile
 		if ready and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= 0.14 then
 			Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, t, tp, nil,
 				ISSUER.DOTA_ORDER_ISSUER_HERO_ONLY, me, false, false, false, false, nil, false)
@@ -10300,7 +10252,7 @@ function H.hitrun(me, t, now)
 			return
 		end
 
-		-- RULE #3: Projectile launched and attack on cooldown -> cancel backswing & kite smoothly!
+		-- Projectile left: cancel backswing and move
 		if (not ready) and (not atk_pending) and since_launch >= 0.02 then
 			move_step()
 		end
@@ -10327,13 +10279,9 @@ function H.illu_ctrl_active()
 		if not S.illu_auto_w then
 			S.illu_auto_w = Menu.Find("Creeps", "Main", "Illusion Controller", "Main", "General", "Auto Control")
 		end
-		local ok1, v1 = false, false
-		local ok2, v2 = false, false
-		if S.illu_en_w and S.illu_en_w.Get then ok1, v1 = pcall(S.illu_en_w.Get, S.illu_en_w) end
-		if S.illu_auto_w and S.illu_auto_w.Get then ok2, v2 = pcall(S.illu_auto_w.Get, S.illu_auto_w) end
-		if ok1 and v1 == true and ok2 and v2 == true then
-			on = true
-		end
+		local v1 = S.illu_en_w and S.illu_en_w.Get and S.illu_en_w:Get() == true
+		local v2 = S.illu_auto_w and S.illu_auto_w.Get and S.illu_auto_w:Get() == true
+		if v1 and v2 then on = true end
 	end
 	if S.illu_ctrl_on ~= on then
 		S.illu_ctrl_on = on
@@ -10375,22 +10323,22 @@ function H.control_combo_units(me, target, now)
 		if sent_n >= max_per_tick or not H.can_order() then break end
 		if u and not H.same(u, me) and H.alive_npc(u) and not Entity.IsDormant(u)
 			and Entity.GetTeamNum(u) == my_team
-			and not (NPC.IsStructure and NPC.IsStructure(u))
-			and not (NPC.IsCourier and NPC.IsCourier(u)) then
-			local owner = Entity.GetOwner and Entity.GetOwner(u) or nil
+			and not (NPC.IsStructure(u))
+			and not (NPC.IsCourier(u)) then
+			local owner = Entity.GetOwner(u) or nil
 			if (not owner) and Entity.RecursiveGetOwner then owner = Entity.RecursiveGetOwner(u) end
 			if owner and (H.same(owner, me) or H.same(owner, pl)) then
 				local uid = H.idx(u)
-				-- Persuaded Chen creeps belong strictly to Creep Controller (g_uc); Unit Control owns illusions & other summons only
+				-- Skip persuaded creeps (handled by creep controller)
 				local skip_role = (uid >= 0 and S.units_map and S.units_map[uid])
 					or (S.busy and S.busy[uid])
 					or (uid >= 0 and H.unit_casting(u, uid, now))
 					or (S.bb_sent and S.bb_sent[uid] and (now - (S.bb_sent[uid].t or 0)) < 0.5)
 				if not skip_role then
-					local is_illu = (NPC.IsIllusion and NPC.IsIllusion(u)) == true
-					local is_summon = (not is_illu) and not (Entity.IsHero and Entity.IsHero(u))
+					local is_illu = (NPC.IsIllusion(u)) == true
+					local is_summon = (not is_illu) and not (Entity.IsHero(u))
 					if (is_illu and allow_illus) or (is_summon and allow_summons) then
-						local cur_atk = NPC.GetAttackTarget and NPC.GetAttackTarget(u) or nil
+						local cur_atk = NPC.GetAttackTarget(u) or nil
 						if cur_atk and H.same(cur_atk, target) then
 							if uid >= 0 then S.combo_unit_sent[uid] = { tid = target_id, t = now } end
 						else
@@ -10414,7 +10362,7 @@ end
 function H.run_combo(me, t, now, harass)
 	if not H.attackable(t) then return end
 	local mp, tp = Entity.GetAbsOrigin(me), Entity.GetAbsOrigin(t)
-	-- Linken breaker (respects drag priority, includes Penitence + 18 items)
+	-- Linken breaker
 	if (not harass) and ui.items_on:Get() and NPC.IsLinkensProtected and NPC.IsLinkensProtected(t) then
 		local link_by_menu = { [K.SPELLS.penitence.menu] = "penitence" }
 		for _, id in ipairs(K.LINKEN_ITEMS) do
@@ -10447,7 +10395,7 @@ function H.run_combo(me, t, now, harass)
 		local n_en = H.count_enemies(mp, 950)
 		local n_al = H.team_count_allies(mp, 1200)
 		local t_stun = NPC.HasState and (NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_STUNNED) or NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_HEXED))
-		local t_hex = NPC.HasState and NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_HEXED)
+		local t_hex = NPC.HasState(t, Enum.ModifierState.MODIFIER_STATE_HEXED)
 		local no_ov = ui.hex_no_overlap and ui.hex_no_overlap:Get()
 		for _, id in ipairs(K.OFF_ITEMS) do
 			local def = K.ITEMS[id]
@@ -10465,7 +10413,7 @@ function H.run_combo(me, t, now, harass)
 				elseif id == "bloodstone" or id == "ghost" or id == "blade_mail" or id == "manta" then
 					skip = (my_hp > ui.bloodstone_hp:Get()) or (n_en == 0)
 				elseif id == "phase_boots" then
-					skip = not (NPC.IsRunning and NPC.IsRunning(me))
+					skip = not (NPC.IsRunning(me))
 				elseif id == "refresher" then
 					local ok_h, hog = H.get_action(me, "hand_of_god")
 					local hcd = (ok_h and Ability.GetCooldownTimeRemaining) and Ability.GetCooldownTimeRemaining(ok_h) or 0
@@ -10583,14 +10531,14 @@ function H.send_all_to_stack()
 		S.force_mode_tick = true
 		S.budget = math.max(S.budget or 0, #(S.units or {}) + 6)
 	end
-	if changed and Render and type(Render.CenteredNotification) == "function" then
+	if changed and Render.CenteredNotification then
 		Render.CenteredNotification(L("chn_stk_all_toast"), 2.2)
 	end
 	return changed
 end
 
 function H.set_one_mode(u_idx, mode)
-	-- Store "follow" explicitly so per-unit Follow overrides global Push/Max/Stack/Farm!
+	-- Explicit follow overrides global mode
 	if STK and STK.release_blocker_unit then STK.release_blocker_unit(u_idx) end
 	S.unit_mode[u_idx] = mode
 	S.unit_camp[u_idx] = nil
@@ -10651,7 +10599,7 @@ function H.camp_has_creeps(c, cur_min)
 	end
 	if (not saw_live) and NPCs and NPCs.InRadius then
 		for _, n in ipairs(NPCs.InRadius(c.mid, 560, S.team, Enum.TeamType.TEAM_ENEMY, false, false) or {}) do
-			if H.alive_npc(n) and (NPC.IsNeutral and NPC.IsNeutral(n)) and not (NPC.IsRoshan and NPC.IsRoshan(n)) then
+			if H.alive_npc(n) and (NPC.IsNeutral(n)) and not (NPC.IsRoshan(n)) then
 				local np = Entity.GetAbsOrigin(n)
 				if np and ((not c.lo or not c.hi) or (np.x >= c.lo.x - 90 and np.x <= c.hi.x + 90 and np.y >= c.lo.y - 90 and np.y <= c.hi.y + 90)) then
 					saw_live = true
@@ -10661,7 +10609,7 @@ function H.camp_has_creeps(c, cur_min)
 		end
 	end
 	if saw_live then
-		-- Remember occupied camp for this minute so unit doesn't ping-pong when losing vision walking back
+		-- Skip occupied camp for this minute
 		STK.block_seen_creeps[c.key] = cm
 		return true
 	end
@@ -10703,7 +10651,7 @@ function H.run_block_camps(me, list, now, cur_min)
 		return blocked_units, follow_blockers
 	end
 	table.sort(block_keys)
-	-- 2. Prune dead, invalid, or non-Follow blocker assignments (strictly Follow mode only!)
+	-- 2. Drop dead or non-Follow blockers
 	local map = {}
 	for _, u in ipairs(list) do map[H.idx(u)] = u end
 	local function is_follow_unit(uid)
@@ -10724,7 +10672,7 @@ function H.run_block_camps(me, list, now, cur_min)
 			STK.block_assign[key] = nil
 		end
 	end
-	-- 3. Assign strictly 1 closest Follow-mode unit per unassigned block camp
+	-- 3. Pick closest Follow creep per block camp
 	for _, key in ipairs(block_keys) do
 		local c = cache_camps[key]
 		if c and not STK.block_assign[key] then
@@ -10748,7 +10696,7 @@ function H.run_block_camps(me, list, now, cur_min)
 			end
 		end
 	end
-	-- 4. Before :45 (or after :02) behave like Follow; during :45..:02 only run in if camp has NO creeps!
+	-- 4. Block only during :45..:02 when camp is empty
 	local sec = H.dota_time() % 60
 	local in_win = (sec >= 45.0 or sec < 2.0)
 	local own_f = H.fountain(S.team)
@@ -10809,7 +10757,7 @@ function H.bodyblock_tick(me, follow_list, target, now)
 		if next(S.bb_sent) then S.bb_sent = {} end
 		return nil, follow_list
 	end
-	if not H.attackable(target) or Entity.IsSameTeam(target, me) or not (Entity.IsHero and Entity.IsHero(target)) then
+	if not H.attackable(target) or Entity.IsSameTeam(target, me) or not (Entity.IsHero(target)) then
 		return nil, follow_list
 	end
 	local mp = Entity.GetAbsOrigin(me)
@@ -10845,29 +10793,29 @@ function H.bodyblock_tick(me, follow_list, target, now)
 		end
 	end
 	local surround = (ui.uc_bodyblock_surround and ui.uc_bodyblock_surround:Get() == true)
-	local is_running = (tr.spd >= 55) or (NPC.IsRunning and NPC.IsRunning(target) == true)
+	local is_running = (tr.spd >= 55) or (NPC.IsRunning(target) == true)
 	local ax, ay = H.norm2d(tp.x - mp.x, tp.y - mp.y)
 	local away_dot = tr.hx * ax + tr.hy * ay
-	-- Normal mode blocks fleeing or strafing enemies; Surround mode also encloses stationary targets
+	-- Normal blocks moving targets; surround also static
 	if (not surround) and ((not is_running) or away_dot < -0.25) then
 		return nil, follow_list
 	end
 	local hx, hy = tr.hx, tr.hy
-	local spd = math.max(tr.spd, (is_running and (NPC.GetMoveSpeed and NPC.GetMoveSpeed(target) or 300) * 0.85) or 0)
-	local t_rad = H.clamp((NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(target)) or 24, 20, 48)
+	local spd = math.max(tr.spd, (is_running and (NPC.GetMoveSpeed(target) or 300) * 0.85) or 0)
+	local t_rad = H.clamp((NPC.GetPaddedCollisionRadius(target)) or 24, 20, 48)
 	local elig = {}
 	for _, u in ipairs(follow_list) do
 		local id = H.idx(u)
 		if id >= 0 and H.alive_npc(u) and not H.unit_casting(u, id, now)
-			and not (NPC.IsStunned and NPC.IsStunned(u))
-			and not (NPC.IsRooted and NPC.IsRooted(u)) then
+			and not (NPC.IsStunned(u))
+			and not (NPC.IsRooted(u)) then
 			local up = Entity.GetAbsOrigin(u)
 			if up then
 				local d = H.dist2d(up, tp)
 				if d <= 750 then
-					local ar = (NPC.GetAttackRange and NPC.GetAttackRange(u)) or 150
-					local uspd = (NPC.GetMoveSpeed and NPC.GetMoveSpeed(u)) or 300
-					local u_rad = H.clamp((NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(u)) or 24, 16, 42)
+					local ar = (NPC.GetAttackRange(u)) or 150
+					local uspd = (NPC.GetMoveSpeed(u)) or 300
+					local u_rad = H.clamp((NPC.GetPaddedCollisionRadius(u)) or 24, 16, 42)
 					local melee_bonus = (ar <= 220) and -65 or 40
 					local spd_bonus = math.max(-60, math.min(60, (320 - uspd) * 0.45))
 					elig[#elig + 1] = { u = u, id = id, p = up, d = d, r = u_rad, score = d + melee_bonus + spd_bonus }
@@ -10993,7 +10941,7 @@ function H.tick_creeps(me, now)
 		if blocked_units[id] then
 			-- Actively running into / holding inside spawn box
 		elseif follow_blockers[id] then
-			-- Assigned to Block camp, waiting for :45 or waiting until camp creeps clear -> act like Follow
+			-- Block assigned, waiting for :45 or empty camp
 			follow_list[#follow_list + 1] = u
 		else
 			local ic = S.int_chase[id]
@@ -11021,7 +10969,7 @@ function H.tick_creeps(me, now)
 			end
 		end
 	end
-	-- Apply global mode ONLY to units without an explicit per-unit override
+	-- Global mode applies only without per-unit override
 	if #auto_list > 0 then
 		if S.mode == "push" then
 			S.active_target = H.push_units(me, auto_list, now, nil, false)
@@ -11039,11 +10987,11 @@ function H.tick_creeps(me, now)
 			for _, u in ipairs(auto_list) do follow_list[#follow_list + 1] = u end
 		end
 	end
-	-- Run group pair-farming & nearby assist once per tick across ALL farm-mode units
+	-- Group farm tick
 	if #farm_list > 0 then
 		H.run_farm_group(me, farm_list, now, cur_min)
 	end
-	-- Run auto-stacker engine once per tick across all stack-mode units
+	-- Auto-stacker tick
 	if #stack_list > 0 then
 		STK.tick(me, stack_list, now, cur_min, stack_force)
 		if (dt % 60) >= 49 then S.tick_t = now + 0.04 end
@@ -11054,7 +11002,7 @@ function H.tick_creeps(me, now)
 		or (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()) then
 		STK.refresh_visuals(me)
 	end
-	-- Run Follow / Combat / Protection / Teamfight / Retreat Cover / Formation
+	-- Follow / combat / cover / formation
 	if #follow_list == 0 then return end
 	local mp = Entity.GetAbsOrigin(me)
 	local stance = H.stance_mode()
@@ -11177,9 +11125,9 @@ function H.tick_creeps(me, now)
 			in_follow[fid] = true
 			if S.fight_active_units[fid] then
 				S.unit_target[fid] = nil
-				local active_now = (NPC.IsAttacking and NPC.IsAttacking(fu) == true)
-					or (NPC.GetAttackTarget and NPC.GetAttackTarget(fu) ~= nil)
-					or (NPC.IsRunning and NPC.IsRunning(fu) == true)
+				local active_now = (NPC.IsAttacking(fu) == true)
+					or (NPC.GetAttackTarget(fu) ~= nil)
+					or (NPC.IsRunning(fu) == true)
 				if not active_now then
 					S.fight_active_units[fid] = nil
 				elseif stopped_n < 2 and H.can_order() then
@@ -11208,9 +11156,7 @@ function H.tick_creeps(me, now)
 	end
 end
 
--- ============================================================================
--- Visuals: Unit Control Panel, Badges & Conflict Banner
--- ============================================================================
+-- Unit control panel & badges
 function H.draw_unit_panel(scr, now_t)
 	local h = S.hud
 	local enabled = (ui.pnl_on and ui.pnl_on:Get() == true)
@@ -11235,7 +11181,7 @@ function H.draw_unit_panel(scr, now_t)
 	H.load_hud_prefs()
 	H.hud_update_drag(scr)
 	H.ensure_render()
-	local allow_hov = (presence >= 1 and h.drag_target == nil and not (Menu and Menu.Opened and Menu.Opened()))
+	local allow_hov = (presence >= 1 and h.drag_target == nil and not (Menu.Opened()))
 	local th = H.panel_theme()
 	local pal = H.clone_palette(th)
 	local ac = pal.accent
@@ -11289,7 +11235,7 @@ function H.draw_unit_panel(scr, now_t)
 	local full_hh = top_h + list_h + bot_pad
 	local full_w = w
 
-	-- Auto-compact when cursor is not hovering (0.25s leave grace to prevent flicker)
+	-- Collapse when cursor leaves (0.25s delay)
 	local title_txt = L("chn_pnl_title")
 	local t_sz = H.text_size(R.font_b, 12, title_txt)
 	local cnt_txt = tostring(#S.units)
@@ -11298,7 +11244,7 @@ function H.draw_unit_panel(scr, now_t)
 	local h_ic = H.img(K.HERO_ICON)
 	local col_w = math.min(full_w, math.ceil(pad_x * 2 + (h_ic and 25 or 0) + t_sz.x + 8 + pill_w + 30))
 	local col_h = hdr_h
-	local menu_open_now = (Menu and Menu.Opened and Menu.Opened()) or false
+	local menu_open_now = (Menu.Opened()) or false
 	local auto_cmp = (not ui.pnl_auto_compact) or (ui.pnl_auto_compact:Get() == true)
 	local force_exp = (not auto_cmp) or (h.drag_target ~= nil) or menu_open_now
 	local px = math.floor(H.clamp(h.pnl_pos.x, 6, math.max(6, scr.x - full_w - 6)))
@@ -11352,7 +11298,7 @@ function H.draw_unit_panel(scr, now_t)
 	Render.Rect(Vec2(pill_x, pill_y), Vec2(pill_x + pill_w, pill_y + 17), H.panel_alpha(ac, 0.62 * presence), 9, Enum.DrawFlags.RoundCornersAll, 1)
 	Render.Text(R.font_b, 10, cnt_txt, Vec2(math.floor(pill_x + (pill_w - c_sz.x) * 0.5), math.floor(pill_y + (17 - c_sz.y) * 0.5)), H.panel_alpha(ac, presence))
 
-	-- Vector close button with smooth hover tween (only while expanded)
+	-- Close button
 	local cb_sz = 20
 	local cx_x, cx_y = px + cur_w - pad_x - cb_sz, py + math.floor((hdr_h - cb_sz) * 0.5)
 	if exp > 0.35 then
@@ -11412,7 +11358,7 @@ function H.draw_unit_panel(scr, now_t)
 	-- Divider below header
 	Render.FilledRect(Vec2(px + pad_x, py + hdr_h), Vec2(px + cur_w - pad_x, py + hdr_h + 1), H.panel_alpha(pal.divider, presence * exp))
 
-	-- Helper to draw a crisp animated mode button
+	-- Mode button
 	local function draw_mode_btn(key_id, bx, by, bw, bh, lbl, mc, act, hov)
 		local ht = H.hud_tween(motion, "hv_" .. key_id, hov and 1 or 0, clk, 0.10, 0)
 		local at = H.hud_tween(motion, "ac_" .. key_id, act and 1 or 0, clk, 0.14, act and 1 or 0)
@@ -11449,7 +11395,7 @@ function H.draw_unit_panel(scr, now_t)
 		end
 	end
 
-	-- Absolute screen Y start for unit rows (prevents overlapping ALL bar)
+	-- Row start Y below ALL bar
 	local list_y = py + top_h
 
 	-- Empty state
@@ -11462,7 +11408,7 @@ function H.draw_unit_panel(scr, now_t)
 		return
 	end
 
-	-- Damped HP bars smoothing factor (exponential decay, 1 - exp(-22 * dt))
+	-- HP bar smoothing
 	local dt = H.clamp(R.hud_dt or 0.016, 0.001, 0.1)
 	local hp_damp = 1 - math.exp(-22 * dt)
 	local bh = H.clamp(row_h - 12, 22, 34)
@@ -11492,7 +11438,7 @@ function H.draw_unit_panel(scr, now_t)
 		H.panel_fill(px + pad_x - 2, ry, w - pad_x * 2 + 4, row_h, H.panel_alpha(r_bg, presence), 7)
 		Render.Rect(Vec2(px + pad_x - 2, ry), Vec2(px + w - pad_x + 2, ry + row_h), H.panel_alpha(pal.card_bdr, presence), 7, Enum.DrawFlags.RoundCornersAll, 1)
 
-		-- Left icon (aspect-preserving UV crop via H.hud_image)
+		-- Unit icon
 		local ix = px + pad_x + 5
 		local iy = ry + math.floor((row_h - ic_sz) * 0.5)
 		local tx = ix + ic_sz + 8
@@ -11568,7 +11514,7 @@ function H.draw_unit_panel(scr, now_t)
 					if sp and sp.ab and Entity.IsAbility(sp.ab) then
 						local dk = K.DISABLE_KIND[sp.name]
 						local is_cc = (dk == "stun" or dk == "root")
-						local cd = (Ability.GetCooldownTimeRemaining and H.try(Ability.GetCooldownTimeRemaining, sp.ab)) or 0
+						local cd = (Ability.GetCooldownTimeRemaining(sp.ab)) or 0
 						local ready = (cd <= 0.05) and Ability.IsCastable(sp.ab, u_mana)
 						local oom = (cd <= 0.05) and (not ready)
 						local ip = ipaths[sp.name]
@@ -11585,7 +11531,7 @@ function H.draw_unit_panel(scr, now_t)
 						sx_sim = sx_sim + chip_sz + 4
 					end
 				end
-				local atk_t = (NPC.GetAttackTarget and NPC.GetAttackTarget(u)) or nil
+				local atk_t = (NPC.GetAttackTarget(u)) or nil
 				if not (atk_t and H.alive_npc(atk_t)) then
 					local ut = S.unit_target and S.unit_target[uid] or nil
 					if ut and H.alive_npc(ut) then atk_t = ut end
@@ -11593,7 +11539,7 @@ function H.draw_unit_panel(scr, now_t)
 				local t_txt, t_is_hero, t_sz = nil, false, nil
 				local tgt_nm = atk_t and H.short_target_name(atk_t) or nil
 				if tgt_nm and (avail_end - sx_sim) >= 34 then
-					t_is_hero = (Entity.IsHero and Entity.IsHero(atk_t)) == true
+					t_is_hero = (Entity.IsHero(atk_t)) == true
 					t_txt = H.fit_text(R.font_n, 10, "→ " .. tgt_nm, avail_end - sx_sim - 2)
 					t_sz = H.text_size(R.font_n, 10, t_txt)
 				end
@@ -11623,7 +11569,7 @@ function H.draw_unit_panel(scr, now_t)
 			end
 		end
 
-		-- Mode buttons aligned strictly under ALL bar
+		-- Mode buttons
 		local cur_m = S.unit_mode[uid] or S.mode or "follow"
 		for j, m in ipairs(modes) do
 			local bx = px + btn_x0 + (j - 1) * (btn_w + btn_gap)
@@ -11657,7 +11603,7 @@ function H.hud_on_key(data, in_menu)
 	if is_down then
 		if h.drag_target or h.pending_btn then return false end
 		local clk = os.clock()
-		-- Holding Ctrl always prioritizes smooth dragging over buttons
+		-- Ctrl drag takes priority over buttons
 		if H.ctrl_held() and in_rect(h.pnl_rect) then
 			h.pending_btn = nil
 			h.drag_target = "pnl"
@@ -11665,7 +11611,7 @@ function H.hud_on_key(data, in_menu)
 			h.drag_oy = my - h.pnl_pos.y
 			return false
 		end
-		-- Defer button click until MOUSE1 UP so dragging from anywhere never misclicks
+		-- Click fires on mouse up so drags don't misclick
 		if not in_menu then
 			for _, b in ipairs(h.pnl_btns or {}) do
 				if in_rect(b) then
@@ -11765,7 +11711,7 @@ end
 function H.hud_menu_drag(data)
 	local h = S.hud
 	if not data or data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
-	if not (Menu and Menu.Opened and Menu.Opened()) then
+	if not (Menu.Opened()) then
 		h.menu_press = nil
 		return true
 	end
@@ -11822,14 +11768,12 @@ function H.poll_panel_input(menu_open)
 	end
 end
 
--- ============================================================================
--- Delayed Hover Hints (0.45s delay, smooth fade, edge-aware)
--- ============================================================================
+-- Hover hints
 function H.draw_hud_hint(scr, clk)
 	local h = S.hud
 	if not (ui.hud_hints and ui.hud_hints:Get()) or h.drag_target
-		or (Menu and Menu.Opened and Menu.Opened())
-		or Input.IsInputCaptured() or (Input.IsPopupOpen and Input.IsPopupOpen()) then
+		or (Menu.Opened())
+		or Input.IsInputCaptured() or (Input.IsPopupOpen()) then
 		R.hover_id, R.hint_motion = nil, nil
 		return
 	end
@@ -11891,9 +11835,7 @@ function H.draw_hud_hint(scr, clk)
 	Render.Text(R.font_b, 11, line, Vec2(x + 10, y + 5), H.panel_alpha(pal.text, fade))
 end
 
--- ============================================================================
--- 13-Style World Rings & Spiral Anti-Overlap Label Placement
--- ============================================================================
+-- World rings & labels
 function H.resolve_ring_fx(ov_w)
 	local ov = ov_w and ov_w:Get() or 0
 	if ov > 0 and ov <= 13 then return ov - 1 end
@@ -12197,7 +12139,7 @@ function H.draw_world(me, scr, now)
 	local th = H.panel_theme()
 	local pal = H.clone_palette(th)
 
-	-- Martyrdom 7.42a floating damage labels (anti-overlap spiral placement)
+	-- Martyrdom damage labels
 	if ui.z_show and ui.z_show:Get() then
 		local z = S.z
 		if now >= (z.marker_t or 0) + 0.16 then
@@ -12331,7 +12273,7 @@ function H.draw_world(me, scr, now)
 				end
 			end
 		end
-		-- Stack-count badges + clickable Stack / Skip / Block buttons on ALL visible camps
+		-- Camp stack badges & mode buttons
 		local show_btns = (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()
 		local show_box_all = (not ui.stk_show_box) or ui.stk_show_box:Get()
 		local mx, my = Input.GetCursorPos()
@@ -12530,7 +12472,7 @@ end
 
 function H.is_my_hero_hud_active(me)
 	if not me then return false end
-	local pl = Players and Players.GetLocal and Players.GetLocal() or nil
+	local pl = Players.GetLocal() or nil
 	if not pl or not Player or type(Player.GetSelectedUnits) ~= "function" then return false end
 	local sel = Player.GetSelectedUnits(pl)
 	if type(sel) ~= "table" or #sel == 0 or not H.same(sel[1], me) then
@@ -12581,8 +12523,8 @@ function H.draw_inv_badges(me)
 	end
 	if not (ui.inv_badges and ui.inv_badges:Get()) or not H.alive_npc(me) then return end
 	if not NPC.GetItemByIndex then return end
-	if not (Engine and Engine.IsInGame and Engine.IsInGame()) then return end
-	if Menu and type(Menu.Opened) == "function" and Menu.Opened() then return end
+	if not (Engine.IsInGame()) then return end
+	if Menu.Opened() then return end
 	if not H.is_my_hero_hud_active(me) then
 		R.inv_was_hero_hud = false
 		return
@@ -12768,15 +12710,12 @@ function H.check_conflict()
 	end
 	local act = false
 	if S.builtin_widget and S.builtin_widget.Get then
-		local ok, v = pcall(S.builtin_widget.Get, S.builtin_widget)
-		if ok and v == true then act = true end
+		act = S.builtin_widget:Get() == true
 	end
 	S.builtin_conflict = act
 end
 
--- ============================================================================
--- GitHub Auto-Updater
--- ============================================================================
+-- Auto-updater
 function H.upd_parse_ver(s)
 	local t = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")
 	local a, b, c = t:match("^v?(%d+)%.(%d+)%.(%d+)$")
@@ -12841,7 +12780,7 @@ function H.upd_write_file(path, content)
 end
 
 function H.upd_log(msg)
-	if Log and type(Log.Write) == "function" then Log.Write("[Chen Pro] " .. tostring(msg)) end
+	if Log and Log.Write then Log.Write("[Chen Pro] " .. tostring(msg)) end
 end
 
 function H.upd_validate_script(body, target_ver)
@@ -12859,8 +12798,8 @@ function H.upd_validate_script(body, target_ver)
 		H.upd_log("Update validate failed: missing 'return script' at EOF"); return false
 	end
 	if type(load) == "function" then
-		local ok_p, chunk, lerr = pcall(load, body, "chen_pro_upd", "t")
-		if not ok_p or not chunk then H.upd_log("Update validate failed: Lua syntax: " .. tostring(lerr or chunk)); return false end
+		local chunk, lerr = load(body, "chen_pro_upd", "t")
+		if not chunk then H.upd_log("Update validate failed: Lua syntax: " .. tostring(lerr)); return false end
 	end
 	return true
 end
@@ -12870,7 +12809,7 @@ function H.upd_kv_get(key, def)
 		local v = db[K.DB_KEY .. "_" .. key]
 		if v ~= nil and v ~= "" then return v end
 	end
-	if Config and type(Config.ReadString) == "function" then
+	if Config and Config.ReadString then
 		local cv = Config.ReadString(K.DB_KEY, key, "")
 		if cv ~= nil and cv ~= "" then return cv end
 	end
@@ -12881,7 +12820,7 @@ function H.upd_kv_set(key, val)
 	if type(db) == "userdata" or type(db) == "table" then
 		db[K.DB_KEY .. "_" .. key] = (val == nil or val == "") and nil or val
 	end
-	if Config and type(Config.WriteString) == "function" then
+	if Config and Config.WriteString then
 		Config.WriteString(K.DB_KEY, key, val == nil and "" or tostring(val))
 	end
 end
@@ -12895,7 +12834,7 @@ end
 
 function H.upd_scripts_dir()
 	local dir = ""
-	if Engine and type(Engine.GetCheatDirectory) == "function" then
+	if Engine and Engine.GetCheatDirectory then
 		dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
 	end
 	if dir ~= "" and (H.upd_can_open(dir .. "/scripts/" .. K.UPD_FILE) or H.upd_can_open(dir .. "/debug.log") or H.upd_can_open(dir .. "/gui.json")) then
@@ -13267,11 +13206,11 @@ function H.upd_install(target_ver, manual)
 			if not wrote then u.st, u.err = "nowrite", "write"; H.upd_refresh_ui(); return end
 			H.upd_kv_set("upd_post_ver", target_ver)
 			u.st, u.pending_reload = "ready", true
-			u.force_reload = (manual and not (Engine and Engine.IsInGame and Engine.IsInGame())) and true or false
+			u.force_reload = (manual and not (Engine.IsInGame())) and true or false
 			u.reload_at = os.clock() + 1.2
 			if u.card_open then u.card_mode = "ready" end
 			H.upd_refresh_ui()
-			if Render and type(Render.CenteredNotification) == "function" then
+			if Render.CenteredNotification then
 				Render.CenteredNotification(string.format(L("chn_upd_toast_ready"), target_ver), 5.0)
 			end
 		end, is_stale)
@@ -13323,7 +13262,7 @@ function H.upd_check(manual)
 				if is_stale() then return end
 				u.remote_notes, u.layout_cache = notes, nil
 				local skip_ver = tostring(H.upd_kv_get("upd_skip_ver", "") or "")
-				local in_game = Engine and Engine.IsInGame and Engine.IsInGame()
+				local in_game = Engine.IsInGame()
 				if manual then if not u.card_open then H.upd_open_card("avail") end
 				elseif (not in_game) and rv ~= skip_ver and u.auto_shown ~= rv then u.auto_shown = rv; H.upd_open_card("avail")
 				elseif u.notified ~= rv then
@@ -13393,7 +13332,7 @@ function H.upd_tick()
 	local lang = localization.GetLanguage()
 	local mode = ui.upd_mode and ui.upd_mode:Get() or 0
 	if u.last_lang ~= lang or u.last_mode ~= mode then H.upd_refresh_ui() end
-	local in_game = Engine and Engine.IsInGame and Engine.IsInGame()
+	local in_game = Engine.IsInGame()
 	if (not u.post_checked) and not in_game then
 		u.post_checked = true
 		if tostring(H.upd_kv_get("upd_post_ver", "") or "") == K.VERSION then
@@ -13442,7 +13381,7 @@ end
 function H.upd_draw_card()
 	local u = S.upd
 	if not u.card_open then H.upd_stack_clear(); u.card_rect = nil; u.btns = {}; return end
-	if Engine and Engine.IsInGame and Engine.IsInGame() and u.card_mode == "done" then
+	if Engine.IsInGame() and u.card_mode == "done" then
 		u.card_open = false; H.upd_stack_clear(); u.card_rect = nil; return
 	end
 	H.ensure_render()
@@ -13599,9 +13538,7 @@ ui.upd_changelog:SetCallback(function()
 end)
 ui.upd_reload:SetCallback(function() if Engine and Engine.ReloadScriptSystem then Engine.ReloadScriptSystem() end end)
 
--- ============================================================================
--- Umbrella API v2.0 Callbacks
--- ============================================================================
+-- Callbacks
 local script = {}
 
 function script.OnScriptsLoaded()
@@ -13635,9 +13572,9 @@ end
 
 function script.OnProjectile(proj)
 	if not proj then return end
-	pcall(STK.on_projectile, proj)
+	STK.on_projectile(proj)
 	local now = H.now()
-	-- Track Chen's own and controlled creeps' attack projectile launch (for Hit & Run + stack aggro confirmation)
+	-- Track attack launches for kiting and stack aggro
 	local me = H.local_chen()
 	local is_atk = (proj.isAttack == true or (proj.isAttack == nil and proj.ability == nil))
 	if me and proj.source and is_atk then
@@ -13660,7 +13597,7 @@ function script.OnProjectile(proj)
 	local tid = H.idx(proj.target)
 	if tid >= 0 and S.allies[tid] then
 		local src = proj.source
-		local dmg = (src and H.alive_npc(src) and NPC.GetTrueMaximumDamage and NPC.GetTrueMaximumDamage(src)) or 60
+		local dmg = (src and H.alive_npc(src) and NPC.GetTrueMaximumDamage(src)) or 60
 		local sp = proj.moveSpeed or 900
 		local d = (proj.origin and S.allies[tid].pos) and H.dist2d(proj.origin, S.allies[tid].pos) or 400
 		S.projs[tostring(tid) .. ":" .. tostring(math.floor(now * 100))] = {
@@ -13725,7 +13662,7 @@ end
 function script.OnKeyEvent(data)
 	if not H.upd_on_key(data) then return false end
 	if not S.is_chen_in_game and not S.is_hero_active then return true end
-	if Menu and Menu.Opened and Menu.Opened() then
+	if Menu.Opened() then
 		if not (ui.hide_menu and ui.hide_menu:Get()) then
 			if not H.hud_menu_drag(data) then return false end
 		end
@@ -13748,8 +13685,8 @@ function script.OnKeyEvent(data)
 end
 
 function script.OnUpdate()
-	local in_game = Engine and Engine.IsInGame and Engine.IsInGame()
-	local me_raw = in_game and Heroes and Heroes.GetLocal and Heroes.GetLocal() or nil
+	local in_game = Engine.IsInGame()
+	local me_raw = in_game and Heroes.GetLocal() or nil
 	local hero_ok = (not in_game) or (not me_raw) or (NPC.GetUnitName(me_raw) == K.HERO_NAME)
 	if S.last_binds_hero_ok ~= hero_ok then
 		S.last_binds_hero_ok = hero_ok
@@ -13760,14 +13697,14 @@ function script.OnUpdate()
 	S.is_hero_active = (is_chen_game and Entity.IsAlive(me_raw))
 	H.check_conflict()
 	if not is_chen_game then return end
-	if GameRules and GameRules.IsPaused and GameRules.IsPaused() then return end
+	if GameRules.IsPaused() then return end
 
 	local me = me_raw
 	local now = H.now()
 	if S.last_game_time and (now + 5.0) < S.last_game_time then script.OnGameEnd() end
 	S.last_game_time = now
 	S.team = Entity.GetTeamNum(me)
-	S.pid = Hero.GetPlayerID and Hero.GetPlayerID(me) or 0
+	S.pid = Hero.GetPlayerID(me) or 0
 
 	H.hud_update_drag(Render.ScreenSize())
 	if not S.is_hero_active then
@@ -13778,7 +13715,7 @@ function script.OnUpdate()
 	H.tick_active_casts(now)
 	H.update_trackers(me, now)
 
-	-- Hotkey: Send all controlled NPCs to stack (updates Unit Control Panel)
+	-- Hotkey: send all to stack
 	if not Input.IsInputCaptured() then
 		local stk_dn = (ui.stk_all_key and ui.stk_all_key.IsDown and ui.stk_all_key:IsDown()) or false
 		if stk_dn and not S.stk_all_key_was then
@@ -13792,7 +13729,7 @@ function script.OnUpdate()
 	-- Zealot / Martyrdom 7.42a Chain
 	Z.tick(me, now)
 
-	-- Global Saves & Auto (respecting manual pause & synergy)
+	-- Saves & auto
 	if not H.synergy_yield(now) and now >= (S.manual_pause_until or 0) then
 		if H.run_hog_save(me, now) then return end
 		if H.run_wand(me, now) then return end
@@ -13806,7 +13743,7 @@ function script.OnUpdate()
 		end
 	end
 
-	-- Combo / Harass / Manual Anoint+Martyrdom combo assist
+	-- Combo / harass
 	if not Input.IsInputCaptured() then
 		local combo_dn = ui.combo_key:IsDown()
 		local harass_dn = ui.harass_key:IsDown()
@@ -13852,7 +13789,7 @@ function script.OnDraw()
 		end
 		return
 	end
-	local menu_open = (Menu and Menu.Opened and Menu.Opened()) or false
+	local menu_open = (Menu.Opened()) or false
 	local hide_menu = (ui.hide_menu and ui.hide_menu:Get() == true)
 	if menu_open and hide_menu then
 		H.poll_panel_input(false)
@@ -13875,23 +13812,23 @@ function script.OnDraw()
 end
 
 function script.OnEntityHurt(e)
-	pcall(STK.on_entity_hurt, e)
+	STK.on_entity_hurt(e)
 end
 
 function script.OnUnitAnimation(e)
-	pcall(STK.on_unit_animation, e)
+	STK.on_unit_animation(e)
 end
 
 function script.OnJungleCampStackSuccess(camp)
-	pcall(STK.on_stack_success, camp)
+	STK.on_stack_success(camp)
 end
 
 function script.OnEntityKilled(e)
-	pcall(STK.on_entity_killed, e)
+	STK.on_entity_killed(e)
 end
 
 function script.OnEntityDestroy(u)
-	pcall(STK.on_entity_destroy, u)
+	STK.on_entity_destroy(u)
 end
 
 function script.OnGameEnd()
