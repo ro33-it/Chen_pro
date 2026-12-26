@@ -1,10 +1,8 @@
 [v1.6.5]
 ru:
-- Убраны лишние обёртки pcall/H.try и избыточные проверки API для более чистого кода
-- Почищены комментарии, история изменений и README
+Фикс FPS
 en:
-- Removed pcall/H.try wrappers and redundant API checks for cleaner code
-- Cleaned up comments, changelog history, and README
+Fix FPS
 
 [v1.6.4]
 ru:
