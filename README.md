@@ -1,6 +1,6 @@
 # Chen Pro
 
-Версия: `v1.6.5` (Umbrella API v2.0, патч 7.42a)  
+Версия: `v1.6.6` (Umbrella API v2.0, патч 7.42a)  
 Меню: `Heroes -> Hero List -> Chen Pro`
 
 Скрипт на Chen (`npc_dota_hero_chen`): комбо, цепочка Anoint + Martyrdom, автоприручение и отзыв крипов, Hand of God, автостакер, фарм маленьких кемпов, управление подконтрольными крипами и своя панель юнитов.
