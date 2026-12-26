@@ -1718,6 +1718,9 @@ local state = {
 	budget = 12,
 	budget_t = 0,
 	gate = true,
+	mm_next_t = 0,
+	mm_last_pos = nil,
+	mm_unit_dst = {},
 	tick_t = 0,
 	spell_t = 0,
 	guard_t = 0,
@@ -2550,6 +2553,104 @@ end
 
 function core.can_order()
 	return state.gate and state.budget >= 1
+end
+
+local MM_POS_ORDERS = {
+	[ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION] = true,
+	[ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE] = true,
+	[ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET] = true,
+	[ORDER.DOTA_UNIT_ORDER_CAST_POSITION] = true,
+	[ORDER.DOTA_UNIT_ORDER_CAST_TARGET] = true,
+	[ORDER.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION] = true,
+}
+
+function core.mm_enabled()
+	return (not ui.uc_mm_hum) or ui.uc_mm_hum:Get() == true
+end
+
+function core.in_server_cam(pos)
+	if not pos then return true end
+	if Humanizer and Humanizer.IsInServerCameraBounds then
+		return Humanizer.IsInServerCameraBounds(pos) == true
+	end
+	if Humanizer and Humanizer.GetClientCameraPos then
+		local cam = Humanizer.GetClientCameraPos()
+		if cam then return core.dist2d(cam, pos) <= 820 end
+	end
+	return true
+end
+
+function core.order_queue_len()
+	if Humanizer and Humanizer.GetOrderQueue then
+		local q = Humanizer.GetOrderQueue()
+		if type(q) == "table" then return #q end
+	end
+	return 0
+end
+
+function core.mm_should_use(kind, pos, target)
+	if not core.mm_enabled() or not MM_POS_ORDERS[kind] then return false end
+	local p = pos
+	if (not p or (p.x == 0 and p.y == 0)) and target and core.alive_npc(target) then
+		p = Entity.GetAbsOrigin(target)
+	end
+	if not p or (p.x == 0 and p.y == 0) then return false end
+	return not core.in_server_cam(p)
+end
+
+function core.mm_is_precision(tag, u_mode)
+	if u_mode == "stack" then return true end
+	if not tag then return false end
+	local s3 = tag:sub(1, 3)
+	if s3 == "stk" or s3 == "blk" then return true end
+	if tag:sub(1, 2) == "bb" or tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "defblk" then return true end
+	if tag:find("flee", 1, true) then return true end
+	return false
+end
+
+function core.mm_jitter_pos(kind, pos, tag, u_mode)
+	if not pos or not core.mm_enabled() then return pos end
+	if kind ~= ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION and kind ~= ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE then
+		return pos
+	end
+	if pos.x == 0 and pos.y == 0 then return pos end
+	if core.mm_is_precision(tag, u_mode) then return pos end
+	local r = ui.uc_mm_jitter and ui.uc_mm_jitter:Get() or 45
+	if r <= 0 then return pos end
+	local ang = math.random() * math.pi * 2
+	local dist = (0.35 + math.random() * 0.65) * r
+	local cand = Vector(pos.x + math.cos(ang) * dist, pos.y + math.sin(ang) * dist, pos.z)
+	if GridNav.IsTraversable(cand) then return cand end
+	return pos
+end
+
+function core.mm_gap_ok(now, urgent, is_mm)
+	if urgent or not is_mm or not core.mm_enabled() then return true end
+	local q_max = ui.uc_mm_queue and ui.uc_mm_queue:Get() or 3
+	if core.order_queue_len() >= q_max then return false end
+	return now >= (state.mm_next_t or 0)
+end
+
+-- Адаптивная пауза: по одной зоне кликаем быстрее, при перескоке по карте медленнее
+function core.mm_record(now, pos, idx, is_mm, kind)
+	if not is_mm then return end
+	local base = ui.uc_mm_delay and ui.uc_mm_delay:Get() or 0.14
+	local mult = 0.72 + math.random() * 0.62
+	if state.mm_last_pos and pos then
+		local d = core.dist2d(state.mm_last_pos, pos)
+		if d < 650 then
+			mult = mult * 0.58
+		elseif d > 1400 then
+			mult = mult * 1.25
+		end
+	end
+	state.mm_next_t = now + math.max(0.04, base * mult)
+	if pos and not (pos.x == 0 and pos.y == 0) then
+		state.mm_last_pos = Vector(pos.x, pos.y, pos.z)
+		if idx and idx >= 0 and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
+			state.mm_unit_dst[idx] = { t = now, pos = Vector(pos.x, pos.y, pos.z) }
+		end
+	end
 end
 
 function core.issue_unit(kind, target, pos, u, ab, exec_fast)
@@ -12454,6 +12555,7 @@ function script.OnGameEnd()
 	state.last_atk_at, state.last_atk_launch_at, state.last_atk_target = 0, 0, nil
 	state.last_move_at, state.last_move_pos = 0, nil
 	state.last_unit_order_at = 0
+	state.mm_next_t, state.mm_last_pos, state.mm_unit_dst = 0, nil, {}
 	state.combo_unit_sent, state.combo_last_tid = {}, nil
 	state.force_mode_tick = false
 	state.pending_vec, state.hog_alert, state.projs = nil, nil, {}
