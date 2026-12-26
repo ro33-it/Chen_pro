@@ -9890,7 +9890,7 @@ function core.tick_creeps(me, now)
 		or (not ui.stk_camp_btns) or ui.stk_camp_btns:Get()) then
 		stacker.refresh_visuals(me)
 	end
-	if #follow_list == 0 then return end
+	if #follow_list == 0 or not state.is_hero_active then return end
 	local mp = Entity.GetAbsOrigin(me)
 	local stance = core.stance_mode()
 	local threats, top_diver, is_retreat, pursuer = nil, nil, false, nil
@@ -12570,10 +12570,6 @@ function script.OnUpdate()
 	state.pid = Hero.GetPlayerID(me) or 0
 
 	core.hud_update_drag(Render.ScreenSize())
-	if not state.is_hero_active then
-		core.collect_creeps(me, now)
-		return
-	end
 	core.tick_pending_vec(now)
 	core.tick_active_casts(now)
 	core.update_trackers(me, now)
@@ -12586,6 +12582,11 @@ function script.OnUpdate()
 		state.stk_all_key_was = stk_dn
 	else
 		state.stk_all_key_was = false
+	end
+
+	if not state.is_hero_active then
+		core.tick_creeps(me, now)
+		return
 	end
 
 	zealot.tick(me, now)
