@@ -6114,43 +6114,44 @@ do
 			aim = (job.minute - 60) + sec
 		else
 			local w_table = {
-				[2] = (wide_box and 0.62 or 0.64),
-				[3] = (wide_box and 0.64 or 0.58),
-				[4] = (wide_box and 0.58 or 0.52),
-				[5] = (wide_box and 0.44 or 0.42),
-				[6] = 0.36,
+				[2] = wide_box and 0.52 or 0.56,
+				[3] = wide_box and 0.44 or 0.48,
+				[4] = wide_box and 0.36 or 0.40,
+				[5] = wide_box and 0.30 or 0.34,
+				[6] = 0.28,
 			}
-			local weight = w_table[next_st] or 0.55
-			if not st.melee then weight = min(0.70, weight + 0.05) end
-			local mob_shift = (has_ranged_mob and 0.15 or 0) + (has_slow_mob and 0.12 or 0)
-			aim = lo + (hi - lo) * weight - mob_shift
-			-- Нижний порог только для режима «Авто»
-			local min_lead = (next_st == 4 and 1.25) or (next_st == 5 and 1.05) or (next_st >= 6 and 0.90) or 1.45
-			local floor_sec = (next_st >= 6 and 52.80)
-				or (next_st == 5 and (wide_box and 53.60 or 53.10))
-				or (next_st == 4 and (wide_box and 54.30 or 53.80))
-				or (next_st == 3 and (wide_box and 54.70 or 54.30))
-				or 54.30
+			local weight = w_table[next_st] or 0.48
+			if not st.melee then weight = min(0.60, weight + 0.03) end
+			local mob_shift = (has_ranged_mob and 0.20 or 0) + (has_slow_mob and 0.15 or 0)
+			aim = lo + (hi - lo) * weight
+			-- Нижний порог только для защиты от слишком раннего пула; сдвиг под дальнобойных/медленных ниже не обрезаем
+			local min_lead = (next_st == 4 and 1.10) or (next_st == 5 and 0.90) or (next_st >= 6 and 0.80) or 1.25
+			local floor_sec = (next_st >= 6 and 51.50)
+				or (next_st == 5 and (wide_box and 51.90 or 52.10))
+				or (next_st == 4 and (wide_box and 52.50 or 52.70))
+				or (next_st == 3 and (wide_box and 53.10 or 53.30))
+				or (wide_box and 53.80 or 54.00)
 			local min_aim = max(lo + min_lead, (job.minute - 60) + floor_sec)
 			if aim < min_aim then aim = min_aim end
+			aim = aim - mob_shift
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and stacker.cache.tuning and stacker.cache.tuning[job.profile]) or 0
-		local tuned = aim + bias
+		local camp_offset = (camp.slot == 25) and -0.02 or ((camp.slot == 19) and -0.15 or 0)
+		local tuned = aim + bias + camp_offset
 		if not use_classic then
-			if next_st >= 5 then
-				local max_x5 = (job.minute - 60) + ((camp.slot == 25) and 54.05 or 54.65)
-				if tuned > max_x5 then tuned = max_x5 end
-			elseif next_st == 4 then
-				local max_x4 = (job.minute - 60) + ((camp.slot == 25) and 54.96 or 55.05)
-				if tuned > max_x4 then tuned = max_x4 end
-			elseif next_st == 3 and camp.slot == 25 then
-				local max_x3 = (job.minute - 60) + 54.75
-				if tuned > max_x3 then tuned = max_x3 end
-			end
+			local max_tbl = {
+				[2] = (camp.slot == 25) and 54.90 or 55.05,
+				[3] = (camp.slot == 25) and 54.15 or 54.35,
+				[4] = (camp.slot == 25) and 53.50 or 53.70,
+				[5] = (camp.slot == 25) and 52.90 or 53.10,
+				[6] = 52.50,
+			}
+			local max_sec = max_tbl[next_st] or 54.35
+			local max_aim = (job.minute - 60) + max_sec
+			if tuned > max_aim then tuned = max_aim end
 		end
 		job.earliest, job.latest = lo, hi
-		local camp_offset = (camp.slot == 25) and -0.02 or ((camp.slot == 19) and -0.35 or 0)
-		job.impact = max(lo + 0.12, min(hi - 0.12, job.fixed or (tuned + user_offset + camp_offset)))
+		job.impact = max(lo + 0.12, min(hi - 0.12, job.fixed or (tuned + user_offset)))
 		job.calc_at, job.known = t + 0.48, true
 		return job.impact
 	end
@@ -6962,6 +6963,7 @@ do
 	local function verify()
 		local t = stacker.t
 		local total, confirmed, changed = 0, 0, false
+		local ret_wait = min(9.0, max(3.4, ((ui.stk_return_delay and ui.stk_return_delay:Get()) or 4.5) + 2.8))
 		for key, route in pairs(stacker.results) do
 			if t >= route.minute + 0.30 and not route.checked then
 				local camp = stacker.cache.camps[key]
@@ -6988,51 +6990,61 @@ do
 						stacker.camp_lock_until = stacker.camp_lock_until or {}
 						stacker.camp_lock_until[camp.number] = t + 5.0
 					end
-				elseif t >= route.minute + 3.4 then
-					local saw_out, saw_re = 0, 0
-					for _, pos in pairs(route.pack or {}) do
-						if pos.outside then saw_out = 1 end
-						if pos.reentry then saw_re = 1 end
-					end
-					core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f",
-						((route.c and route.c.tag) or key),
-						tostring(route.before), tostring(camp and camp.count),
-						tostring(route.before_live), tostring(live_now),
-						saw_out, saw_re, route.impact or 0, route.minute or 0))
-					learn(route)
-					stacker.camp_fails = stacker.camp_fails or {}
-					local gcf = (stacker.camp_fails[key] or 0) + 1
-					stacker.camp_fails[key] = gcf
-					local su = route.unit and stacker.states[route.unit]
-					local cf = 0
-					if su then
-						su.camp_fails = su.camp_fails or {}
-						su.skip_camps = su.skip_camps or {}
-						cf = (su.camp_fails[key] or 0) + 1
-						su.camp_fails[key] = cf
-					end
-					if cf >= 2 or gcf >= 2 then
-						stacker.camp_fails[key] = 0
-						stacker.skip[key] = max(stacker.skip[key] or 0, t + 180)
+				elseif t >= route.minute + ((live_now == 0 and not (camp and camp.clear)) and ret_wait or 3.4) then
+					local fog_miss = (live_now == 0 and (route.before_live or 0) > 0 and not (camp and camp.clear))
+					if fog_miss then
+						-- Кемп не попал в вижен до возврата крипа — не штрафуем и не трогаем автообучение
+						core.log(string.format("[STK] fog_skip %s b_cnt=%s b_live=%s hit=%.2f min=%.2f",
+							((route.c and route.c.tag) or key),
+							tostring(route.before), tostring(route.before_live),
+							route.impact or 0, route.minute or 0))
+						route.checked, changed = true, true
+					else
+						local saw_out, saw_re = 0, 0
+						for _, pos in pairs(route.pack or {}) do
+							if pos.outside then saw_out = 1 end
+							if pos.reentry then saw_re = 1 end
+						end
+						core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f",
+							((route.c and route.c.tag) or key),
+							tostring(route.before), tostring(camp and camp.count),
+							tostring(route.before_live), tostring(live_now),
+							saw_out, saw_re, route.impact or 0, route.minute or 0))
+						learn(route)
+						stacker.camp_fails = stacker.camp_fails or {}
+						local gcf = (stacker.camp_fails[key] or 0) + 1
+						stacker.camp_fails[key] = gcf
+						local su = route.unit and stacker.states[route.unit]
+						local cf = 0
 						if su then
-							su.camp_fails[key] = 0
-							su.skip_camps[key] = t + 300
-							su.last_failed_camp = key
+							su.camp_fails = su.camp_fails or {}
+							su.skip_camps = su.skip_camps or {}
+							cf = (su.camp_fails[key] or 0) + 1
+							su.camp_fails[key] = cf
 						end
-						for _, st in pairs(stacker.states) do
-							if st.sticky_camp == key then st.sticky_camp = nil end
-							if st.job and st.job.c and st.job.c.key == key and not st.job.shot then
-								release(st)
-							elseif st.job and st.job.second and st.job.second.c and st.job.second.c.key == key and not st.job.shot then
-								st.job.second, st.job.fixed, st.job.via, st.job.tag, st.job.calc_at = nil, nil, nil, (st.job.c and st.job.c.tag) or nil, nil
+						if cf >= 2 or gcf >= 2 then
+							stacker.camp_fails[key] = 0
+							stacker.skip[key] = max(stacker.skip[key] or 0, t + 180)
+							if su then
+								su.camp_fails[key] = 0
+								su.skip_camps[key] = t + 300
+								su.last_failed_camp = key
 							end
+							for _, st in pairs(stacker.states) do
+								if st.sticky_camp == key then st.sticky_camp = nil end
+								if st.job and st.job.c and st.job.c.key == key and not st.job.shot then
+									release(st)
+								elseif st.job and st.job.second and st.job.second.c and st.job.second.c.key == key and not st.job.shot then
+									st.job.second, st.job.fixed, st.job.via, st.job.tag, st.job.calc_at = nil, nil, nil, (st.job.c and st.job.c.tag) or nil, nil
+								end
+							end
+							report("camp fail x2: " .. ((route.c and route.c.tag) or key))
 						end
-						report("camp fail x2: " .. ((route.c and route.c.tag) or key))
+						route.checked, changed = true, true
 					end
-					route.checked, changed = true, true
 				end
 			end
-			if t > route.minute + 8 then
+			if t > route.minute + ret_wait + 1.5 then
 				stacker.results[key] = nil
 			else
 				total = total + 1
