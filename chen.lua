@@ -5571,6 +5571,17 @@ do
 		if #camps < #routes and type(jcm) == "table" then
 			collect(jcm.camps, true)
 		end
+		if #camps == 0 and cfg.FALLBACK_CAMPS then
+			for _, fc in ipairs(cfg.FALLBACK_CAMPS) do
+				if fc.bmin and fc.bmax then
+					add_camp({
+						position_ = Vector(fc.x, fc.y, fc.z or 128),
+						box = { min = Vector(fc.bmin[1], fc.bmin[2], fc.z or 128), max = Vector(fc.bmax[1], fc.bmax[2], fc.z or 128) },
+						is_farmed_ = false,
+					}, true)
+				end
+			end
+		end
 
 		for key, camp in pairs(previous) do
 			if not new_map[key] then
@@ -6328,14 +6339,26 @@ do
 			end
 		end
 
-		if sec > 55.5 or t < stacker.brain_tick then return end
+		if sec > 55.5 or t < stacker.brain_tick then
+			if sec > 55.5 and #units > 0 and t >= (stacker.diag_at or 0) then
+				local idle_n = 0
+				for _, st in ipairs(units) do if st.free and not st.job then idle_n = idle_n + 1 end end
+				if idle_n > 0 then
+					stacker.diag_at = t + 4
+					core.log(string.format("[STK] wait_sec=%.1f idle=%d camps=%d", sec, idle_n, #(stacker.camps or {})))
+				end
+			end
+			return
+		end
 		stacker.brain_tick = t + (sec < 43 and 0.45 or 0.18)
 
 		local sticky_on = (not ui.stk_sticky) or ui.stk_sticky:Get()
 		local cap = max_stacks()
 		local pool, visible = {}, {}
+		local d_free, d_mode, d_full, d_skip, d_reach, d_foe, d_clear, d_plan = 0, 0, 0, 0, 0, 0, 0, 0
 		for _, st in ipairs(units) do
 			if st.free and not st.job then
+				d_free = d_free + 1
 				local row = { s = st, choices = {} }
 				local fallback = {}
 				st.search = L("chn_stk_st_out_of_range")
@@ -6344,8 +6367,10 @@ do
 					local d = dist(st.p, camp.p)
 					local cmode = (stacker.camp_mode and stacker.camp_mode[camp.key]) or "stack"
 					if cmode == "skip" or cmode == "block" then
+						d_mode = d_mode + 1
 						if st.sticky_camp == camp.key then st.sticky_camp = nil end
 					elseif camp_full(camp) then
+						d_full = d_full + 1
 						if st.sticky_camp == camp.key then st.sticky_camp = nil end
 						if d <= 9000 then full_seen = true end
 					else
@@ -6355,9 +6380,13 @@ do
 						if not booked[camp.key] and d <= 9000 and #row.choices == 0 then
 							st.search = near(camp.p, stacker.foes, 850) and L("chn_stk_st_enemy_near") or camp.clear and L("chn_stk_st_camp_empty") or skip_camp and L("chn_stk_st_skip_2f") or L("chn_stk_st_no_path_time")
 						end
-						if not booked[camp.key] and not skip_camp
-							and in_reach(st.p, camp, st.speed, st.r, max(4.5, 57 - sec))
-							and not near(camp.p, stacker.foes, 850) and safe(st.p, camp.p, true) then
+						if booked[camp.key] or skip_camp then
+							d_skip = d_skip + 1
+						elseif not in_reach(st.p, camp, st.speed, st.r, max(4.5, 57 - sec)) then
+							d_reach = d_reach + 1
+						elseif near(camp.p, stacker.foes, 850) or not safe(st.p, camp.p, true) then
+							d_foe = d_foe + 1
+						else
 							if visible[camp.key] == nil then visible[camp.key] = get_mob(camp, camp.p) or false end
 							if not camp.clear or visible[camp.key] then
 								local cost = d / st.speed + (visible[camp.key] and -1 or 0)
@@ -6373,6 +6402,8 @@ do
 								else
 									row.choices[#row.choices + 1] = { c = camp, cost = cost }
 								end
+							else
+								d_clear = d_clear + 1
 							end
 						end
 					end
@@ -6415,6 +6446,7 @@ do
 							budget = budget - 1
 							choice.job = plan(row.s, choice.c, minute) or false
 							if not choice.job then
+								d_plan = d_plan + 1
 								stacker.attempts[edge] = t + (sec < 46 and 1.25 or 0.38)
 							end
 						end
@@ -6432,6 +6464,11 @@ do
 		for _, row in ipairs(pool) do
 			if budget == 0 then break end
 			match(row, {})
+		end
+		if d_free > 0 and not next(owner) and t >= (stacker.diag_at or 0) then
+			stacker.diag_at = t + 4
+			core.log(string.format("[STK] none sec=%.1f camps=%d free=%d skip_m=%d full=%d bkd=%d far=%d foe=%d clr=%d pool=%d pfail=%d",
+				sec, #(stacker.camps or {}), d_free, d_mode, d_full, d_skip, d_reach, d_foe, d_clear, #pool, d_plan))
 		end
 		for key, row in pairs(owner) do
 			row.s.job = row.job
@@ -6958,6 +6995,9 @@ do
 		stacker.tasks = {}
 		stacker.brain_tick = 0
 		stacker.last_tick = -100
+		if not keep_tuning or not stacker.camps or #stacker.camps == 0 then
+			stacker.refresh = -100
+		end
 		if not keep_tuning then
 			stacker.camps = {}
 			stacker.camp_stacks = {}
