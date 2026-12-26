@@ -1,8 +1,8 @@
 [v1.6.5]
 ru:
-Фикс FPS
+- Фикс FPS
 en:
-Fix FPS
+- Fix FPS
 
 [v1.6.4]
 ru:
