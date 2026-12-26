@@ -5500,7 +5500,9 @@ do
 		local lib = XHelpers and XHelpers.XNPC
 		local use_map = false
 		if lib and ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE and
-			((st.job and (st.job.tries or 0) > 0) or (Humanizer and read(Humanizer.IsSafeTarget, mob.u) == false)) then
+			((st.job and (st.job.tries or 0) > 0)
+			or (Humanizer and read(Humanizer.IsSafeTarget, mob.u) == false)
+			or (core.mm_enabled() and not core.in_server_cam(mob.p))) then
 			local radius = read(lib.GetAttackAcquisitionRange, lib, st.u)
 			local predicted = radius and read(lib.RGetAutoAttackTarget, lib, st.p, stacker.team, radius, read(N.GetHullRadius, st.u) or 24, nil)
 			use_map = same(predicted, mob.u) and st.job and inside(st.job.c, mob.p, 55)
@@ -6987,6 +6989,16 @@ do
 						stacker.camp_lock_until[camp.number] = t + 5.0
 					end
 				elseif t >= route.minute + 3.4 then
+					local saw_out, saw_re = 0, 0
+					for _, pos in pairs(route.pack or {}) do
+						if pos.outside then saw_out = 1 end
+						if pos.reentry then saw_re = 1 end
+					end
+					core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f",
+						((route.c and route.c.tag) or key),
+						tostring(route.before), tostring(camp and camp.count),
+						tostring(route.before_live), tostring(live_now),
+						saw_out, saw_re, route.impact or 0, route.minute or 0))
 					learn(route)
 					stacker.camp_fails = stacker.camp_fails or {}
 					local gcf = (stacker.camp_fails[key] or 0) + 1
