@@ -2653,13 +2653,18 @@ function core.mm_record(now, pos, idx, is_mm, kind)
 	end
 end
 
-function core.issue_unit(kind, target, pos, u, ab, exec_fast)
+function core.issue_unit(kind, target, pos, u, ab, exec_fast, use_mm)
 	if not core.alive_npc(u) then return end
 	local pl = Players.GetLocal()
 	if not pl then return end
+	local mm = use_mm
+	if mm == nil then mm = core.mm_should_use(kind, pos, target) end
 	state.budget = math.max(0, state.budget - 1)
 	Player.PrepareUnitOrders(pl, kind, target, pos, ab,
-		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), nil, false)
+		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), nil, mm == true)
+	if mm and not exec_fast then
+		core.mm_record(core.now(), pos, core.idx(u), true, kind)
+	end
 end
 
 function core.order_one(u, kind, pos, tag, hold, target, force)
@@ -2683,11 +2688,27 @@ function core.order_one(u, kind, pos, tag, hold, target, force)
 		if s and s.key == tag and NPC.IsAttacking(u) then return false end
 		if s and (now - s.t) < 0.42 then return false end
 	end
+	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit")
+	local use_mm = core.mm_should_use(kind, pos, target)
+	if use_mm and (not f_now) and (not core.mm_is_precision(tag, u_mode))
+		and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE)
+		and pos and not (pos.x == 0 and pos.y == 0) then
+		local prev = state.mm_unit_dst[idx]
+		if prev and (now - prev.t) < 1.6 and core.dist2d(pos, prev.pos) < 110
+			and (not NPC.IsMoving or NPC.IsMoving(u)) then
+			return false
+		end
+	end
+	if not core.mm_gap_ok(now, urgent, use_mm) then return false end
 	if not core.can_order() then return false end
+	local send_pos = use_mm and core.mm_jitter_pos(kind, pos, tag, u_mode) or pos
 	state.force_one[idx] = nil
 	state.sent[idx] = { key = tag, t = now }
-	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit")
-	core.issue_unit(kind, target, pos, u, nil, urgent)
+	core.issue_unit(kind, target, send_pos, u, nil, urgent, use_mm)
+	if use_mm and pos and not (pos.x == 0 and pos.y == 0)
+		and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
+		state.mm_unit_dst[idx] = { t = now, pos = Vector(pos.x, pos.y, pos.z) }
+	end
 	return true
 end
 
@@ -9088,11 +9109,15 @@ function core.control_combo_units(me, target, now)
 						else
 							local prev = (uid >= 0) and state.combo_unit_sent[uid] or nil
 							if not (prev and prev.tid == target_id and (now - (prev.t or 0)) < 1.2) then
-								state.budget = math.max(0, (state.budget or 0) - 1)
-								Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil,
-									ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, false)
-								if uid >= 0 then state.combo_unit_sent[uid] = { tid = target_id, t = now } end
-								sent_n = sent_n + 1
+								local use_mm = core.mm_should_use(ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, tp, target)
+								if core.mm_gap_ok(now, false, use_mm) then
+									state.budget = math.max(0, (state.budget or 0) - 1)
+									Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil,
+										ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, use_mm == true)
+									if use_mm then core.mm_record(now, tp, uid, true, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET) end
+									if uid >= 0 then state.combo_unit_sent[uid] = { tid = target_id, t = now } end
+									sent_n = sent_n + 1
+								end
 							end
 						end
 					end
