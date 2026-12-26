@@ -6382,6 +6382,7 @@ do
 				d_free = d_free + 1
 				local row = { s = st, choices = {} }
 				local fallback = {}
+				local clear_fallback = {}
 				st.search = L("chn_stk_st_out_of_range")
 				local full_seen = false
 				for _, camp in ipairs(stacker.camps) do
@@ -6425,12 +6426,20 @@ do
 								end
 							else
 								d_clear = d_clear + 1
+								if not skip_unit then
+									local cost = d / st.speed
+									if sticky_on and st.sticky_camp == camp.key then cost = cost - 100 end
+									clear_fallback[#clear_fallback + 1] = { c = camp, cost = cost + 1000, clear_pick = true }
+								end
 							end
 						end
 					end
 				end
 				if #row.choices == 0 and #fallback > 0 then
 					row.choices = fallback
+				elseif #row.choices == 0 and #clear_fallback > 0 and sec < 52 then
+					-- Если все кемпы помечены пустыми (демо или устаревший IsKnownClear), ждём снаружи ближайшего
+					row.choices = clear_fallback
 				end
 				if #row.choices == 0 and full_seen then
 					st.search = string.format(L("chn_stk_st_camps_fmt"), cap, cap)
@@ -6469,6 +6478,8 @@ do
 							if not choice.job then
 								d_plan = d_plan + 1
 								stacker.attempts[edge] = t + (sec < 46 and 1.25 or 0.38)
+							elseif choice.clear_pick then
+								choice.job.clear_pick = true
 							end
 						end
 						if choice.job and (not prior or match(prior, seen)) then
@@ -6731,15 +6742,22 @@ do
 			if not val and t < job.start - 2 then
 				job.empty_since = job.empty_since or t
 				if t - job.empty_since > 0.8 and dist(st.p, job.c.p) < 600 and job.c.clear then
+					if job.clear_pick then
+						return hold(st, L("chn_stk_st_empty") .. tag, false)
+					end
 					release(st, max(4, job.minute - t))
 					return hold(st, L("chn_stk_st_empty") .. tag, false)
 				end
 			else
 				job.empty_since = nil
+				if val then job.clear_pick = nil end
 			end
 			return hold(st, L("chn_stk_st_stack") .. tag .. " · " .. math.ceil(job.start - t) .. L("chn_stk_st_sec_sfx"), false)
 		end
 		if not val then
+			if job.clear_pick then
+				return hold(st, L("chn_stk_st_empty") .. tag, false)
+			end
 			job.no_sight = job.no_sight or t
 			if dist(st.p, job.c.p) > 250 then
 				return move(st, step(st.p, job.c.p, dist(st.p, job.c.p) - 210), L("chn_stk_st_scout") .. tag, true, fm, true, job.c.key)
