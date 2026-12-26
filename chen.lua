@@ -466,6 +466,15 @@ local localization = qLocalization.new({
 		chn_uc_block_clicks_tip = "Drops manual orders issued only to script-driven creeps.",
 		chn_uc_rate = "Order rate (orders/s)",
 		chn_uc_rate_tip = "Global order budget respecting Humanizer ticks.",
+		chn_uc_mm_hum = "Minimap humanizer",
+		chn_uc_mm_hum_tip = "Routes off-screen creep orders through the minimap with human-like spacing and small position spread so the replay camera stays still. Stack, block, and interrupt orders remain exact.",
+		chn_gear_mm = "Minimap settings",
+		chn_uc_mm_delay = "Click interval",
+		chn_uc_mm_delay_tip = "Base pause between off-screen minimap clicks. Faster within one area and slower when switching across the map.",
+		chn_uc_mm_jitter = "Click spread",
+		chn_uc_mm_jitter_tip = "Random offset in world units for off-screen push, farm, and follow moves. Set 0 for exact points.",
+		chn_uc_mm_queue = "Max order queue",
+		chn_uc_mm_queue_tip = "Pauses new off-screen orders when Humanizer queue reaches this limit.",
 		chn_uc_fight = "Fight with Chen",
 		chn_uc_fight_tip = "Follow-mode creeps attack when Chen attacks and stop immediately when Chen stops.",
 		chn_gear_fight = "Fight settings",
@@ -886,6 +895,15 @@ local localization = qLocalization.new({
 		chn_uc_block_clicks_tip = "Гасит ручные приказы, отданные строго ведомым крипам.",
 		chn_uc_rate = "Темп приказов (в сек)",
 		chn_uc_rate_tip = "Общий бюджет приказов с учётом тиков Humanizer.",
+		chn_uc_mm_hum = "Хуманайзер миникарты",
+		chn_uc_mm_hum_tip = "Отдаёт приказы крипам вне экрана через миникарту с живыми паузами и небольшим разбросом клика, чтобы камера на реплее не летала по карте. Стак, блок и автосбив остаются точными.",
+		chn_gear_mm = "Настройки миникарты",
+		chn_uc_mm_delay = "Пауза между кликами",
+		chn_uc_mm_delay_tip = "Базовый интервал между кликами по миникарте. Быстрее внутри одной зоны и медленнее при переходе в другой край карты.",
+		chn_uc_mm_jitter = "Разброс клика",
+		chn_uc_mm_jitter_tip = "Случайное смещение точки клика вне экрана для пуша, фарма и строя. 0 — без смещения.",
+		chn_uc_mm_queue = "Лимит очереди приказов",
+		chn_uc_mm_queue_tip = "Придерживает новые приказы вне экрана, пока очередь Humanizer не станет ниже лимита.",
 		chn_uc_fight = "Бить вместе с Ченом",
 		chn_uc_fight_tip = "Крипы в «Строю» атакуют, когда бьёт Чен, и сразу останавливаются вместе с ним.",
 		chn_gear_fight = "Настройки боя",
@@ -2218,6 +2236,15 @@ do
 	local g_uc_cfg = ui.uc_guard:Gear(L("chn_gear_uc"))
 	ui.uc_rate = g_uc_cfg:Slider("chn_uc_rate", 2, 30, 12, "%d/s")
 	ui.uc_rate:ToolTip("chn_uc_rate_tip")
+	ui.uc_mm_hum = g_uc:Switch("chn_uc_mm_hum", true, "\u{f279}")
+	ui.uc_mm_hum:ToolTip("chn_uc_mm_hum_tip")
+	local g_mm = ui.uc_mm_hum:Gear(L("chn_gear_mm"))
+	ui.uc_mm_delay = g_mm:Slider("chn_uc_mm_delay", 0.05, 0.50, 0.14, "%.2f s")
+	ui.uc_mm_delay:ToolTip("chn_uc_mm_delay_tip")
+	ui.uc_mm_jitter = g_mm:Slider("chn_uc_mm_jitter", 0, 120, 45, "%d")
+	ui.uc_mm_jitter:ToolTip("chn_uc_mm_jitter_tip")
+	ui.uc_mm_queue = g_mm:Slider("chn_uc_mm_queue", 1, 6, 3, "%d")
+	ui.uc_mm_queue:ToolTip("chn_uc_mm_queue_tip")
 	ui.uc_block_clicks = g_uc:Switch("chn_uc_block_clicks", false, "\u{f05e}")
 	ui.uc_block_clicks:ToolTip("chn_uc_block_clicks_tip")
 	ui.uc_fight = g_uc:Switch("chn_uc_fight", true, "\u{f71c}")
@@ -2308,6 +2335,11 @@ local function refresh_disabled()
 	if ui.uc_spread then ui.uc_spread:Disabled(not on or not ui.uc_follow:Get()) end
 	if ui.uc_bodyblock then ui.uc_bodyblock:Disabled(not on) end
 	if ui.uc_bodyblock_surround then ui.uc_bodyblock_surround:Disabled(not on or not (ui.uc_bodyblock and ui.uc_bodyblock:Get())) end
+	local mm_on = on and ui.uc_mm_hum and ui.uc_mm_hum:Get()
+	if ui.uc_mm_hum then ui.uc_mm_hum:Disabled(not on) end
+	if ui.uc_mm_delay then ui.uc_mm_delay:Disabled(not mm_on) end
+	if ui.uc_mm_jitter then ui.uc_mm_jitter:Disabled(not mm_on) end
+	if ui.uc_mm_queue then ui.uc_mm_queue:Disabled(not mm_on) end
 	if ui.df_hp then ui.df_hp:Disabled(not on or not ui.df_auto:Get()) end
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
