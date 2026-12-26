@@ -5536,7 +5536,7 @@ do
 			cache.scan_at = t + (sec >= 44 and 0.18 or 0.40)
 			cache.entities = {}
 			local function add(u)
-				if not u then return end
+				if not u or not E.IsEntity(u) then return end
 				local key = read(id_fn, u)
 				if not key or cache.entities[key] or not read(E.IsAlive, u) then return end
 				local side = read(E.GetTeamNum, u)
@@ -5550,7 +5550,7 @@ do
 			if E.Get then
 				for key in pairs(stacker.history) do
 					local u = read(E.Get, key)
-					if u and not cache.entities[key] and read(E.IsAlive, u) and not read(E.IsDormant, u)
+					if u and E.IsEntity(u) and not cache.entities[key] and read(E.IsAlive, u) and not read(E.IsDormant, u)
 						and read(N.IsVisible, u) and read(E.GetTeamNum, u) ~= team then
 						cache.entities[key] = u
 					end
@@ -5561,7 +5561,7 @@ do
 				for _, managed in pairs(jcm.camps) do
 					for _, entry in pairs(managed.creeps_alive or {}) do
 						local u = entry.ref
-						local key = u and read(id_fn, u)
+						local key = u and E.IsEntity(u) and read(id_fn, u)
 						if key and not cache.entities[key] and read(E.IsAlive, u) and not read(E.IsDormant, u)
 							and read(N.IsVisible, u) then
 							cache.entities[key] = u
@@ -5577,7 +5577,8 @@ do
 				local cur = read(E.Get, key)
 				if cur then u = cur end
 			end
-			if not u or not read(E.IsAlive, u) or read(E.IsDormant, u) then return end
+			if not u or not E.IsEntity(u) then cache.entities[key] = nil; return end
+			if not read(E.IsAlive, u) or read(E.IsDormant, u) then return end
 			local side = read(E.GetTeamNum, u)
 			if side == team then return end
 			if read(N.IsTower, u) then
