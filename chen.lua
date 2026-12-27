@@ -357,6 +357,11 @@ local localization = qLocalization.new({
 		chn_z_max_creeps_tip = "Maximum creeps sacrificed for Martyrdom. Also caps the damage preview label and KILL indicator.",
 		chn_z_resurrect = "Auto Zealot resurrect",
 		chn_z_resurrect_tip = "Cast active Zealot resurrect when off cooldown and no live zealot is up.",
+		chn_z_autosave = "Martyrdom auto-save",
+		chn_z_autosave_tip = "Controlled creeps use Martyrdom (or Anoint + Martyrdom) to heal Chen or ally heroes below the HP threshold.",
+		chn_gear_z_as = "Martyrdom auto-save",
+		chn_z_autosave_hp = "Heal below HP%",
+		chn_z_autosave_hp_tip = "Cast Martyrdom heal when Chen or a nearby ally hero drops to or below this HP percentage.",
 		chn_z_ox = "Label X offset (px)",
 		chn_z_oy = "Label height (px)",
 		chn_z_scale = "Label scale (%)",
@@ -790,6 +795,11 @@ local localization = qLocalization.new({
 		chn_z_max_creeps_tip = "Сколько максимум крипов жертвовать для Martyrdom. Также ограничивает расчёт метки урона цепочки и отметку УБЬЁТ.",
 		chn_z_resurrect = "Авто-воскрешение Zealot",
 		chn_z_resurrect_tip = "Использует активку Zealot при откате, если живого фанатика нет.",
+		chn_z_autosave = "Авто-сейв Martyrdom",
+		chn_z_autosave_tip = "Подконтрольные крипы используют Martyrdom (или Anoint + Martyrdom) для автохила Чена и союзников ниже порога HP.",
+		chn_gear_z_as = "Настройки авто-сейва",
+		chn_z_autosave_hp = "Порог HP для автохила",
+		chn_z_autosave_hp_tip = "Использовать автохил Martyrdom, когда HP Чена или союзного героя падает до этого процента или ниже.",
 		chn_z_ox = "Смещение X (пкс)",
 		chn_z_oy = "Высота над врагом (пкс)",
 		chn_z_scale = "Размер метки (%)",
@@ -2007,6 +2017,12 @@ do
 	ui.z_max_creeps:ToolTip("chn_z_max_creeps_tip")
 	ui.z_resurrect = g_zealot:Switch("chn_z_resurrect", false, "panorama/images/spellicons/chen_zealot_png.vtex_c")
 	ui.z_resurrect:ToolTip("chn_z_resurrect_tip")
+	ui.z_autosave = g_zealot:Switch("chn_z_autosave", false, "\u{f004}")
+	ui.z_autosave:ToolTip("chn_z_autosave_tip")
+	local g_z_as = ui.z_autosave:Gear(L("chn_gear_z_as"))
+	ui.z_autosave_hp = g_z_as:Slider("chn_z_autosave_hp", 10, 80, 35, "%d%%")
+	ui.z_autosave_hp:Icon("\u{f21e}")
+	ui.z_autosave_hp:ToolTip("chn_z_autosave_hp_tip")
 
 	local function build_item_list(ids)
 		local list = {}
@@ -2371,6 +2387,7 @@ local function refresh_disabled()
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_scale then ui.z_scale:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_max_creeps then ui.z_max_creeps:Disabled(not on or (not ui.z_autokill:Get() and not ui.z_show:Get())) end
+	if ui.z_autosave_hp then ui.z_autosave_hp:Disabled(not on or not (ui.z_autosave and ui.z_autosave:Get())) end
 	if ui.target_alt then ui.target_alt:Disabled(not on) end
 	if ui.target_style then ui.target_style:Disabled(not on) end
 	if ui.target_rad then ui.target_rad:Disabled(not on) end
@@ -2419,6 +2436,7 @@ ui.df_auto:SetCallback(refresh_disabled)
 ui.hog_on:SetCallback(refresh_disabled)
 ui.z_show:SetCallback(refresh_disabled)
 ui.z_autokill:SetCallback(refresh_disabled)
+ui.z_autosave:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
 ui.hide_menu:SetCallback(refresh_disabled)
 ui.pnl_on:SetCallback(refresh_disabled)
@@ -8314,6 +8332,108 @@ function zealot.target_near_cursor(me)
 	return nil
 end
 
+function zealot.run_autosave(me, now)
+	local z = state.z
+	if not (ui.z_autosave and ui.z_autosave:Get()) then
+		z.save_anoint = nil
+		return false
+	end
+	if z.chain or z.armed then return false end
+	if z.save_cd and now < z.save_cd - 5.0 then z.save_cd = 0 end
+
+	local sa = z.save_anoint
+	if sa then
+		local dt = now - (sa.at or now)
+		local tgt = sa.target
+		if dt < 0 or dt > 1.8 or not tgt or not core.alive_npc(tgt)
+			or NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+			or NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
+			or NPC.HasModifier(tgt, "modifier_ice_blast") then
+			z.save_anoint = nil
+			return false
+		end
+		local caster = sa.unit
+		local m = (caster and core.alive_npc(caster)) and zealot.spell(caster, "chen_martyrdom") or nil
+		if not (m and zealot.ready(caster, m)) then
+			if (not caster) or (not core.alive_npc(caster)) then
+				local cand = zealot.find_replacement_zealot(tgt, {}, me)
+				if cand then
+					caster = cand
+					sa.unit = cand
+					m = zealot.spell(cand, "chen_martyrdom")
+				end
+			end
+		end
+		if m and zealot.ready(caster, m) then
+			local cr = Ability.GetCastRange(m); if cr <= 0 then cr = 500 end
+			local cpos, tpos = Entity.GetAbsOrigin(caster), Entity.GetAbsOrigin(tgt)
+			if cpos and tpos and core.dist2d(cpos, tpos) <= cr then
+				Ability.CastTarget(m, tgt)
+				z.save_anoint = nil
+				z.save_cd = now + 0.85
+				return true
+			end
+		end
+		if dt >= 0.45 then z.save_anoint = nil; return false end
+		return true
+	end
+
+	if now < (z.save_cd or 0) then return false end
+	local thr = (ui.z_autosave_hp and ui.z_autosave_hp:Get()) or 35
+	local low_allies = {}
+	for _, atr in pairs(state.allies or {}) do
+		if atr.alive and atr.pos and not atr.invuln and not atr.out and not atr.ice_blast
+			and atr.hp_pct <= thr then
+			low_allies[#low_allies + 1] = atr
+		end
+	end
+	if #low_allies == 0 then return false end
+	table.sort(low_allies, function(a, b) return a.hp_pct < b.hp_pct end)
+
+	local pid = zealot.player_id(me)
+	for _, best_ally in ipairs(low_allies) do
+		local tpos = best_ally.pos
+		if best_ally.u and tpos then
+			local list = NPCs.InRadius(tpos, 1200, state.team, Enum.TeamType.TEAM_FRIEND, true, true) or {}
+			local best_m, best_m_ab, best_m_d = nil, nil, 1e9
+			local best_a, best_a_ab, best_a_d = nil, nil, 1e9
+			for _, u in ipairs(list) do
+				if u ~= me and core.alive_npc(u) and not (NPC.IsIllusion(u))
+					and Entity.GetTeamNum(u) == state.team and NPC.IsControllableByPlayer(u, pid) then
+					local upos = Entity.GetAbsOrigin(u)
+					if upos then
+						local d = core.dist2d(upos, tpos)
+						local m = zealot.spell(u, "chen_martyrdom")
+						if m and zealot.ready(u, m) then
+							local cr = Ability.GetCastRange(m); if cr <= 0 then cr = 500 end
+							if d <= cr and d < best_m_d then
+								best_m, best_m_ab, best_m_d = u, m, d
+							end
+						elseif not best_m then
+							local an = zealot.spell(u, "chen_anoint")
+							if an and zealot.ready(u, an) and d <= 500 and d < best_a_d then
+								best_a, best_a_ab, best_a_d = u, an, d
+							end
+						end
+					end
+				end
+			end
+			if best_m and best_m_ab then
+				Ability.CastTarget(best_m_ab, best_ally.u)
+				z.save_cd = now + 0.85
+				return true
+			end
+			if best_a and best_a_ab then
+				Ability.CastNoTarget(best_a_ab)
+				z.save_anoint = { unit = best_a, target = best_ally.u, at = now }
+				z.save_cd = now + 0.35
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function zealot.tick(me, now)
 	local z = state.z
 	zealot.prune_in_flight(now)
@@ -8408,6 +8528,7 @@ function zealot.tick(me, now)
 		if not z.chain and not z.armed then z.automatic = nil end
 		return
 	end
+	if zealot.run_autosave(me, now) then return end
 	if (now - (z.scan_at or 0)) < 0.16 then return end
 	z.scan_at = now
 	local pid = zealot.player_id(me)
