@@ -11035,15 +11035,17 @@ function core.draw_world(me, scr, now)
 
 	if ui.z_show and ui.z_show:Get() then
 		local z = state.z
-		if now >= (z.marker_t or 0) + 0.16 then
+		if now < (z.marker_t or 0) or now >= (z.marker_t or 0) + 0.16 then
 			z.marker_t = now
 			z.markers = {}
 			local pid = zealot.player_id(me)
 			zealot.scan(me, state.team, pid, nil)
 			for _, h in ipairs(Heroes.GetAll() or {}) do
-				if core.attackable(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h) then
+				if core.alive_npc(h) and NPC.IsVisible(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h)
+					and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then
 					local hp = Entity.GetAbsOrigin(h)
 					local _, vis = hp and Render.WorldToScreen(hp)
+					if hp and not vis then _, vis = Render.WorldToScreen(hp + Vector(0, 0, 180)) end
 					if vis then
 						local row = zealot.plan(me, h, true, nil, true)
 						local h_hp = Entity.GetHealth(h)
@@ -11060,11 +11062,14 @@ function core.draw_world(me, scr, now)
 		local hb_cache = hud.z_hb_off
 		if not hb_cache then hb_cache = {}; hud.z_hb_off = hb_cache end
 		for _, row in ipairs(z.markers) do
-			if core.attackable(row.target) then
+			if core.alive_npc(row.target) and NPC.IsVisible(row.target)
+				and not NPC.HasState(row.target, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then
 				local tid = core.idx(row.target)
 				local off_v = hb_cache[tid]
 				if not off_v then
-					off_v = Vector(0, 0, NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(row.target) or 180)
+					local raw_off = NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(row.target) or 180
+					if type(raw_off) ~= "number" or raw_off <= 0 then raw_off = 180 end
+					off_v = Vector(0, 0, raw_off)
 					if tid >= 0 then hb_cache[tid] = off_v end
 				end
 				local rtp = Entity.GetAbsOrigin(row.target)
