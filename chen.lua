@@ -596,6 +596,8 @@ local localization = qLocalization.new({
 		chn_stk_ret_delay_tip = "Wait this many seconds after X:00 before returning to the camp so returning neutrals do not re-aggro and kill the unit.",
 		chn_stk_all_key = "Send all to stack",
 		chn_stk_all_key_tip = "Hotkey to switch ALL controlled NPCs to Stack mode and update the Unit Control Panel.",
+		chn_stance_key = "Cycle creep stance",
+		chn_stance_key_tip = "Hotkey to cycle creep tactical stance (Defensive / Aggressive / Autonomous / Standard).",
 		chn_stk_all_toast = "Chen Pro: All NPCs -> Stack",
 		chn_stk_camp_btns = "Camp action buttons",
 		chn_stk_camp_btns_tip = "Show clickable Stack / Skip / Block buttons directly on every visible neutral camp.",
@@ -1027,6 +1029,8 @@ local localization = qLocalization.new({
 		chn_stk_ret_delay_tip = "Сколько секунд после X:00 ждать снаружи перед возвратом, чтобы не сагрить возвращающихся крипов и не умереть.",
 		chn_stk_all_key = "Отправить всех стакать",
 		chn_stk_all_key_tip = "Кнопка/бинд, который отправляет всех подконтрольных НПЦ стакать кемпы и переключает команду в панели управления.",
+		chn_stance_key = "Смена тактики крипов",
+		chn_stance_key_tip = "Клавиша/бинд для переключения режимов тактики крипов (Защитный / Агрессивный / Самостоятельный / Обычный).",
 		chn_stk_all_toast = "Chen Pro: Все НПЦ -> Стак",
 		chn_stk_camp_btns = "Кнопки выбора на кемпах",
 		chn_stk_camp_btns_tip = "Показывать кликабельные кнопки Стакать / Не стакать / Блок прямо на каждом видимом кемпе.",
@@ -1986,6 +1990,8 @@ do
 	ui.pen_first:ToolTip("chn_pen_first_tip")
 	ui.df_combo = g_core:Switch("chn_df_combo", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
 	ui.df_combo:ToolTip("chn_df_combo_tip")
+	ui.stance_cycle_key = g_core:Bind(L("chn_stance_key"), Enum.ButtonCode.KEY_NONE, "\u{f3ed}")
+	ui.stance_cycle_key:ToolTip("chn_stance_key_tip")
 
 	ui.z_show = g_zealot:Switch("chn_z_show", true, "panorama/images/spellicons/chen_martyrdom_png.vtex_c")
 	ui.z_show:ToolTip("chn_z_show_tip")
@@ -2338,7 +2344,7 @@ local function refresh_disabled()
 	local hero_ok = (not in_game) or (not me) or (NPC.GetUnitName(me) == cfg.HERO_NAME)
 	local binds_on = on and hero_ok
 
-	for _, wk in ipairs({ "combo_key", "harass_key", "z_burst_key", "stk_all_key" }) do
+	for _, wk in ipairs({ "combo_key", "harass_key", "z_burst_key", "stk_all_key", "stance_cycle_key" }) do
 		if ui[wk] then ui[wk]:Disabled(not binds_on) end
 	end
 	if ui.z_burst_creeps then ui.z_burst_creeps:Disabled(not binds_on) end
@@ -10195,8 +10201,27 @@ function core.draw_unit_panel(scr, now_t)
 	local cnt_txt = tostring(#state.units)
 	local c_sz = core.text_size(hud.font_b, 10, cnt_txt)
 	local pill_w = math.max(20, math.ceil(c_sz.x + 12))
+	local st_idx = core.stance_mode()
+	local def_lbl = L("chn_pnl_st_def")
+	local st_cache = hud.pnl_st_cache
+	if (not st_cache) or st_cache.key ~= def_lbl then
+		st_cache = {
+			key = def_lbl,
+			meta = {
+				[0] = { lbl = def_lbl, col = Color(86, 178, 255, 255) },
+				[1] = { lbl = L("chn_pnl_st_agg"), col = Color(255, 130, 72, 255) },
+				[2] = { lbl = L("chn_pnl_st_auto"), col = Color(178, 132, 255, 255) },
+				[3] = { lbl = L("chn_pnl_st_norm"), col = Color(150, 158, 172, 255) },
+			},
+		}
+		hud.pnl_st_cache = st_cache
+	end
+	local sm = st_cache.meta[st_idx] or st_cache.meta[0]
+	local sm_sz = core.text_size(hud.font_b, 10, sm.lbl)
+	local sp_w = math.max(40, math.ceil(sm_sz.x + 14))
+	local sp_h = 18
 	local h_ic = core.img(cfg.HERO_ICON)
-	local col_w = math.min(full_w, math.ceil(pad_x * 2 + (h_ic and 25 or 0) + t_sz.x + 8 + pill_w + 30))
+	local col_w = math.min(full_w, math.ceil(pad_x * 2 + (h_ic and 25 or 0) + t_sz.x + 8 + pill_w + 8 + sp_w))
 	local col_h = hdr_h
 	local menu_open_now = (Menu.Opened()) or false
 	local auto_cmp = (not ui.pnl_auto_compact) or (ui.pnl_auto_compact:Get() == true)
@@ -10251,39 +10276,20 @@ function core.draw_unit_panel(scr, now_t)
 
 	local cb_sz = 20
 	local cx_x, cx_y = px + cur_w - pad_x - cb_sz, py + math.floor((hdr_h - cb_sz) * 0.5)
+	-- Плашка тактики видна и в свёрнутом режиме, при раскрытии уезжает к кнопке закрытия
+	local sp_x_col = pill_x + pill_w + 8
+	local sp_x_exp = cx_x - sp_w - 8
+	local sp_x = math.floor(sp_x_col + (sp_x_exp - sp_x_col) * exp + 0.5)
+	local sp_y = py + math.floor((hdr_h - sp_h) * 0.5)
+	local shov = allow_hov and expanded_ready and Input.IsCursorInRect(sp_x, sp_y, sp_w, sp_h)
+	local s_t = core.hud_tween(motion, "hov_stance", shov and 1 or 0, clk, 0.10, 0)
+	core.panel_fill(sp_x, sp_y, sp_w, sp_h, core.panel_alpha(sm.col, (0.18 + 0.16 * s_t) * presence), 9)
+	Render.Rect(Vec2(sp_x, sp_y), Vec2(sp_x + sp_w, sp_y + sp_h), core.panel_alpha(sm.col, (0.68 + 0.25 * s_t) * presence), 9, Enum.DrawFlags.RoundCornersAll, 1)
+	Render.Text(hud.font_b, 10, sm.lbl, Vec2(math.floor(sp_x + (sp_w - sm_sz.x) * 0.5), math.floor(sp_y + (sp_h - sm_sz.y) * 0.5)), core.panel_alpha(pal.readable(sm.col), presence))
+	if expanded_ready then
+		h.pnl_btns[#h.pnl_btns + 1] = { id = "cycle_stance", x = sp_x, y = sp_y, w = sp_w, h = sp_h }
+	end
 	if exp > 0.35 then
-		local st_idx = core.stance_mode()
-		local def_lbl = L("chn_pnl_st_def")
-		local st_cache = hud.pnl_st_cache
-		if (not st_cache) or st_cache.key ~= def_lbl then
-			st_cache = {
-				key = def_lbl,
-				meta = {
-					[0] = { lbl = def_lbl, col = Color(86, 178, 255, 255) },
-					[1] = { lbl = L("chn_pnl_st_agg"), col = Color(255, 130, 72, 255) },
-					[2] = { lbl = L("chn_pnl_st_auto"), col = Color(178, 132, 255, 255) },
-					[3] = { lbl = L("chn_pnl_st_norm"), col = Color(150, 158, 172, 255) },
-				},
-			}
-			hud.pnl_st_cache = st_cache
-		end
-		local sm = st_cache.meta[st_idx] or st_cache.meta[0]
-		local sm_sz = core.text_size(hud.font_b, 10, sm.lbl)
-		local sp_w = math.max(40, math.ceil(sm_sz.x + 14))
-		local sp_h = 18
-		local sp_x = cx_x - sp_w - 8
-		local sp_y = py + math.floor((hdr_h - sp_h) * 0.5)
-		local sa = presence * core.clamp((exp - 0.35) / 0.65, 0, 1)
-		if sp_x > (pill_x + pill_w + 8) then
-			local shov = allow_hov and expanded_ready and Input.IsCursorInRect(sp_x, sp_y, sp_w, sp_h)
-			local s_t = core.hud_tween(motion, "hov_stance", shov and 1 or 0, clk, 0.10, 0)
-			core.panel_fill(sp_x, sp_y, sp_w, sp_h, core.panel_alpha(sm.col, (0.18 + 0.16 * s_t) * sa), 9)
-			Render.Rect(Vec2(sp_x, sp_y), Vec2(sp_x + sp_w, sp_y + sp_h), core.panel_alpha(sm.col, (0.68 + 0.25 * s_t) * sa), 9, Enum.DrawFlags.RoundCornersAll, 1)
-			Render.Text(hud.font_b, 10, sm.lbl, Vec2(math.floor(sp_x + (sp_w - sm_sz.x) * 0.5), math.floor(sp_y + (sp_h - sm_sz.y) * 0.5)), core.panel_alpha(pal.readable(sm.col), sa))
-			if expanded_ready then
-				h.pnl_btns[#h.pnl_btns + 1] = { id = "cycle_stance", x = sp_x, y = sp_y, w = sp_w, h = sp_h }
-			end
-		end
 		local xhov = allow_hov and expanded_ready and Input.IsCursorInRect(cx_x, cx_y, cb_sz, cb_sz)
 		local x_t = core.hud_tween(motion, "hov_close", xhov and 1 or 0, clk, 0.11, 0)
 		local xbg = core.panel_lerp_col(pal.btn_idle, Color(242, 96, 98, 72), x_t)
@@ -12798,8 +12804,18 @@ function script.OnUpdate()
 			core.send_all_to_stack()
 		end
 		state.stk_all_key_was = stk_dn
+		local st_dn = (ui.stance_cycle_key and ui.stance_cycle_key.IsDown and ui.stance_cycle_key:IsDown()) or false
+		if st_dn and not state.stance_key_was then
+			if ui.uc_stance then
+				ui.uc_stance:Set((core.stance_mode() + 1) % 4)
+				refresh_disabled()
+				state.force_mode_tick = true
+			end
+		end
+		state.stance_key_was = st_dn
 	else
 		state.stk_all_key_was = false
+		state.stance_key_was = false
 	end
 
 	if not state.is_hero_active then
@@ -12927,6 +12943,7 @@ function script.OnGameEnd()
 	state.hero_proj_target, state.hero_proj_at = nil, 0
 	state.combo_held, state.bb_track, state.bb_sent = false, nil, {}
 	state.stk_all_key_was = false
+	state.stance_key_was = false
 	state.last_atk_at, state.last_atk_launch_at, state.last_atk_target = 0, 0, nil
 	state.last_move_at, state.last_move_pos = 0, nil
 	state.last_unit_order_at = 0
