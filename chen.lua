@@ -439,7 +439,9 @@ local localization = qLocalization.new({
 		chn_hog_ally_hp = "Ally save HP%",
 		chn_hog_self_hp = "Self save HP%",
 		chn_hog_proj = "Predict lethal projectiles",
-		chn_hog_min_allies = "Team heal min allies",
+		chn_hog_hud = "Show Hand of God panel",
+		chn_hog_hud_tip = "Show draggable panel with ally portraits to choose who receives Hand of God auto-save",
+		chn_hog_hud_title = "Auto-save",
 		chn_hog_purge = "Purge talent save (Lvl 25)",
 		chn_hog_mek_first = "Prefer Mek/Greaves nearby",
 		chn_df_auto = "Auto Divine Favor (in danger)",
@@ -868,7 +870,9 @@ local localization = qLocalization.new({
 		chn_hog_ally_hp = "HP% союзника",
 		chn_hog_self_hp = "HP% себя",
 		chn_hog_proj = "Учитывать летящие тычки/спеллы",
-		chn_hog_min_allies = "Мин. союзников для хила",
+		chn_hog_hud = "Панель Hand of God",
+		chn_hog_hud_tip = "Показать перетаскиваемую панель с портретами союзников для выбора, кого сейвить ультой Hand of God",
+		chn_hog_hud_title = "Авто-сейв",
 		chn_hog_purge = "Сейв талантом диспела (25 ур.)",
 		chn_hog_mek_first = "Сначала Mek/Greaves рядом",
 		chn_df_auto = "Авто Divine Favor (в опасности)",
@@ -1790,6 +1794,11 @@ local state = {
 		pnl_rect = nil,
 		pnl_grip = nil,
 		pnl_btns = {},
+		hog_pos = { x = 22, y = 180 },
+		hog_rect = nil,
+		hog_bounds = nil,
+		hog_btns = {},
+		hog_disabled = {},
 		drag_target = nil,
 		drag_ox = 0,
 		drag_oy = 0,
@@ -2104,7 +2113,8 @@ do
 	ui.hog_ally_hp = g_hog_cfg:Slider("chn_hog_ally_hp", 10, 60, 28, "%d%%")
 	ui.hog_self_hp = g_hog_cfg:Slider("chn_hog_self_hp", 10, 65, 32, "%d%%")
 	ui.hog_proj = g_hog_cfg:Switch("chn_hog_proj", true, "\u{f0e7}")
-	ui.hog_min_allies = g_hog_cfg:Slider("chn_hog_min_allies", 2, 5, 3, "%d")
+	ui.hog_hud = g_hog_cfg:Switch("chn_hog_hud", true, "\u{f004}")
+	ui.hog_hud:ToolTip("chn_hog_hud_tip")
 	ui.hog_purge = g_hog_cfg:Switch("chn_hog_purge", true, "\u{f132}")
 	ui.hog_mek_first = g_hog_cfg:Switch("chn_hog_mek_first", true, "panorama/images/items/guardian_greaves_png.vtex_c")
 
@@ -2350,6 +2360,7 @@ local function refresh_disabled()
 	if ui.uc_mm_jitter then ui.uc_mm_jitter:Disabled(not mm_on) end
 	if ui.uc_mm_queue then ui.uc_mm_queue:Disabled(not mm_on) end
 	if ui.df_hp then ui.df_hp:Disabled(not on or not ui.df_auto:Get()) end
+	if ui.hog_hud then ui.hog_hud:Disabled(not on or not (ui.hog_on and ui.hog_on:Get())) end
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_scale then ui.z_scale:Disabled(not on or not ui.z_show:Get()) end
@@ -2399,6 +2410,7 @@ ui.uc_stance:SetCallback(refresh_disabled)
 ui.uc_follow:SetCallback(refresh_disabled)
 ui.uc_bodyblock:SetCallback(refresh_disabled)
 ui.df_auto:SetCallback(refresh_disabled)
+ui.hog_on:SetCallback(refresh_disabled)
 ui.z_show:SetCallback(refresh_disabled)
 ui.z_autokill:SetCallback(refresh_disabled)
 ui.hitrun:SetCallback(refresh_disabled)
@@ -3356,6 +3368,9 @@ function core.load_hud_prefs()
 		local rh = tonumber(Config.ReadString(cfg.DB_KEY, "pnl_rh", ""))
 		if pw then h.pnl_w = core.clamp(pw, 480, 980) end
 		if rh then h.pnl_row_h = core.clamp(rh, 30, 56) end
+		local hx = tonumber(Config.ReadString(cfg.DB_KEY, "hog_x", ""))
+		local hy = tonumber(Config.ReadString(cfg.DB_KEY, "hog_y", ""))
+		if hx and hy then h.hog_pos.x, h.hog_pos.y = hx, hy end
 	end
 end
 
@@ -3366,6 +3381,8 @@ function core.save_hud_prefs()
 	Config.WriteString(cfg.DB_KEY, "pnl_y", tostring(math.floor(h.pnl_pos.y)))
 	Config.WriteString(cfg.DB_KEY, "pnl_w", tostring(math.floor(h.pnl_w or 560)))
 	Config.WriteString(cfg.DB_KEY, "pnl_rh", tostring(math.floor(h.pnl_row_h or 40)))
+	Config.WriteString(cfg.DB_KEY, "hog_x", tostring(math.floor(h.hog_pos.x)))
+	Config.WriteString(cfg.DB_KEY, "hog_y", tostring(math.floor(h.hog_pos.y)))
 end
 
 function core.collect_creeps(me, now)
@@ -8569,11 +8586,14 @@ function core.run_hog_save(me, now)
 	if not ok or not hog or (now - state.last_hog_t) < 1.0 then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	local cp = ((Ability.GetCastPoint(hog)) or 0.30) + core.ping() + 0.12
-	local a_thr, s_thr, min_a = ui.hog_ally_hp:Get(), ui.hog_self_hp:Get(), ui.hog_min_allies:Get()
+	local a_thr, s_thr, min_a = ui.hog_ally_hp:Get(), ui.hog_self_hp:Get(), 3
 	local purge_ok = ui.hog_purge:Get() and core.has_purge_talent(me)
+	local hog_off = state.hud.hog_disabled
 	local hurt, tgt, rsn = 0, nil, nil
 	for ai, atr in pairs(state.allies) do
-		if atr.alive and atr.pos and not atr.invuln and not atr.grave and not atr.ice_blast then
+		local h_name = atr.u and NPC.GetUnitName(atr.u) or ""
+		if atr.alive and atr.pos and not atr.invuln and not atr.grave and not atr.ice_blast
+			and not (hog_off and hog_off[h_name]) then
 			local thr = core.same(atr.u, me) and s_thr or a_thr
 			local n_en, min_d = core.count_enemies(atr.pos, 950)
 			local inc = ui.hog_proj:Get() and core.incoming_dmg(ai, now, cp + 0.25) or 0
@@ -10087,7 +10107,9 @@ function core.draw_unit_panel(scr, now_t)
 	local h = state.hud
 	local enabled = (ui.pnl_on and ui.pnl_on:Get() == true)
 	if not enabled and not hud.pnl_motion then
-		h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}; h.drag_target = nil; h.pending_btn = nil
+		h.pnl_rect = nil; h.pnl_grip = nil; h.pnl_btns = {}
+		if h.drag_target ~= "hog" then h.drag_target = nil end
+		if not (h.pending_btn and h.pending_btn.id == "hog_ally") then h.pending_btn = nil end
 		return
 	end
 	local clk = os.clock()
@@ -10100,7 +10122,8 @@ function core.draw_unit_panel(scr, now_t)
 	if presence <= 0 then
 		if not enabled then
 			hud.pnl_motion = nil
-			h.drag_target = nil; h.pending_btn = nil
+			if h.drag_target ~= "hog" then h.drag_target = nil end
+			if not (h.pending_btn and h.pending_btn.id == "hog_ally") then h.pending_btn = nil end
 		end
 		return
 	end
@@ -10503,6 +10526,99 @@ function core.draw_unit_panel(scr, now_t)
 	if need_clip then Render.PopClip() end
 end
 
+function core.draw_hog_panel(scr, now_t)
+	local h = state.hud
+	local on = ui.hog_on and ui.hog_on:Get() and ui.hog_hud and ui.hog_hud:Get()
+	local me = on and core.local_chen() or nil
+	if not on or not me then
+		h.hog_rect = nil
+		h.hog_bounds = nil
+		h.hog_btns = {}
+		if h.drag_target == "hog" then h.drag_target = nil end
+		if h.pending_btn and h.pending_btn.id == "hog_ally" then h.pending_btn = nil end
+		return
+	end
+	core.load_hud_prefs()
+	core.hud_update_drag(scr)
+	core.ensure_render()
+
+	-- Сортировка: Чен первым, остальные союзники стабильно по индексу
+	local allies = {}
+	for _, u in ipairs(Heroes.GetAll() or {}) do
+		if u and Entity.IsEntity(u) and Entity.IsSameTeam(u, me) and not NPC.IsIllusion(u) then
+			allies[#allies + 1] = { u = u, id = core.idx(u), name = NPC.GetUnitName(u) or "", self_u = core.same(u, me) }
+		end
+	end
+	table.sort(allies, function(a, b)
+		if a.self_u ~= b.self_u then return a.self_u end
+		return (a.id or 0) < (b.id or 0)
+	end)
+	if #allies == 0 then
+		h.hog_rect = nil
+		h.hog_bounds = nil
+		h.hog_btns = {}
+		return
+	end
+
+	local pw, ph, pgap, prad = 50, 28, 4, 5
+	local bar_h, bar_rad, gap_y = 34, 7, 4
+	local total_w = math.max(150, #allies * pw + (#allies - 1) * pgap)
+	local total_h = bar_h + gap_y + ph
+	local px = math.floor(core.clamp(h.hog_pos.x, 6, math.max(6, scr.x - total_w - 6)) + 0.5)
+	local py = math.floor(core.clamp(h.hog_pos.y, 6, math.max(6, scr.y - total_h - 6)) + 0.5)
+	h.hog_pos.x, h.hog_pos.y = px, py
+	h.hog_rect = { x = px, y = py, w = total_w, h = bar_h }
+	h.hog_bounds = { x = px, y = py, w = total_w, h = total_h }
+
+	-- Верхняя плашка: иконка сердца (левая половина яркая), разделитель, заголовок
+	Render.FilledRect(Vec2(px, py), Vec2(px + total_w, py + bar_h), Color(36, 44, 28, 224), bar_rad, Enum.DrawFlags.RoundCornersAll)
+	local ico_txt = "\u{f004}"
+	local ico_sz = 14
+	local isz = core.text_size(hud.font_fa, ico_sz, ico_txt)
+	local ix = px + 11
+	local iy = math.floor(py + (bar_h - isz.y) * 0.5)
+	local mid_x = ix + isz.x * 0.5
+	Render.PushClip(Vec2(ix - 2, py), Vec2(mid_x, py + bar_h), false)
+	Render.Text(hud.font_fa, ico_sz, ico_txt, Vec2(ix, iy), Color(188, 196, 182, 238))
+	Render.PopClip()
+	Render.PushClip(Vec2(mid_x, py), Vec2(ix + isz.x + 2, py + bar_h), false)
+	Render.Text(hud.font_fa, ico_sz, ico_txt, Vec2(ix, iy), Color(188, 196, 182, 72))
+	Render.PopClip()
+
+	local div_x = ix + isz.x + 10
+	Render.Line(Vec2(div_x, py + 7), Vec2(div_x, py + bar_h - 7), Color(255, 255, 255, 30), 1)
+	local title_txt = L("chn_hog_hud_title")
+	local title_sz = 15
+	local tsz = core.text_size(hud.font_n, title_sz, title_txt)
+	Render.Text(hud.font_n, title_sz, title_txt, Vec2(div_x + 10, math.floor(py + (bar_h - tsz.y) * 0.5)), Color(196, 202, 192, 238))
+
+	local mx, my = Input.GetCursorPos()
+	local allow_hov = (h.drag_target == nil and not (Menu.Opened()))
+	local ry = py + bar_h + gap_y
+	local hog_off = h.hog_disabled
+	if not hog_off then hog_off = {}; h.hog_disabled = hog_off end
+	local btns = {}
+	for i, al in ipairs(allies) do
+		local bx = px + (i - 1) * (pw + pgap)
+		local disabled = (hog_off[al.name] == true)
+		local tex = core.img("panorama/images/heroes/" .. al.name .. "_png.vtex_c")
+		if tex then
+			local tint = disabled and Color(96, 96, 96, 190) or Color(255, 255, 255, 255)
+			core.hud_image(tex, Vec2(bx, ry), Vec2(pw, ph), tint, prad)
+		else
+			Render.FilledRect(Vec2(bx, ry), Vec2(bx + pw, ry + ph), Color(26, 30, 24, 220), prad, Enum.DrawFlags.RoundCornersAll)
+		end
+		local bcol = disabled and Color(96, 100, 94, 130) or Color(86, 224, 72, 240)
+		local bth = disabled and 1.0 or 1.5
+		if allow_hov and mx >= bx and mx <= bx + pw and my >= ry and my <= ry + ph then
+			bcol = disabled and Color(170, 178, 168, 195) or Color(138, 255, 126, 255)
+		end
+		Render.Rect(Vec2(bx, ry), Vec2(bx + pw, ry + ph), bcol, prad, Enum.DrawFlags.RoundCornersAll, bth)
+		btns[#btns + 1] = { id = "hog_ally", name = al.name, x = bx, y = ry, w = pw, h = ph }
+	end
+	h.hog_btns = btns
+end
+
 function core.hud_on_key(data, in_menu)
 	if not data then return true end
 	local h = state.hud
@@ -10525,6 +10641,16 @@ function core.hud_on_key(data, in_menu)
 		end
 		-- Клик на отпускание ЛКМ, чтобы драг не мискликал
 		if not in_menu then
+			for _, b in ipairs(h.hog_btns or {}) do
+				if in_rect(b) then
+					if (clk - (h.click_at or 0)) < 0.08 then return false end
+					h.pending_btn = b
+					h.press_x0, h.press_y0 = mx, my
+					h.press_ox = mx - h.hog_pos.x
+					h.press_oy = my - h.hog_pos.y
+					return false
+				end
+			end
 			for _, b in ipairs(h.pnl_btns or {}) do
 				if in_rect(b) then
 					if (clk - (h.click_at or 0)) < 0.08 then return false end
@@ -10535,6 +10661,13 @@ function core.hud_on_key(data, in_menu)
 					return false
 				end
 			end
+		end
+		if in_rect(h.hog_rect) then
+			h.pending_btn = nil
+			h.drag_target = "hog"
+			h.drag_ox = mx - h.hog_pos.x
+			h.drag_oy = my - h.hog_pos.y
+			return false
 		end
 		if (core.can_drag_hud() or in_menu) and in_rect(h.pnl_rect) then
 			h.pending_btn = nil
@@ -10556,7 +10689,12 @@ function core.hud_on_key(data, in_menu)
 			local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
 			if (dx * dx + dy * dy) < 25 then
 				h.click_at = os.clock()
-				if b.id == "close_pnl" then
+				if b.id == "hog_ally" then
+					if b.name and b.name ~= "" then
+						if not h.hog_disabled then h.hog_disabled = {} end
+						h.hog_disabled[b.name] = (not h.hog_disabled[b.name]) or nil
+					end
+				elseif b.id == "close_pnl" then
 					if ui.pnl_on then ui.pnl_on:Set(false) end
 				elseif b.id == "cycle_stance" then
 					if ui.uc_stance then
@@ -10597,13 +10735,19 @@ function core.hud_update_drag(scr)
 		return
 	end
 	local mx, my = Input.GetCursorPos()
-	if h.pending_btn and core.can_drag_hud() then
-		local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
-		if (dx * dx + dy * dy) >= 25 then
-			h.pending_btn = nil
-			h.drag_target = "pnl"
-			h.drag_ox = h.press_ox or (mx - h.pnl_pos.x)
-			h.drag_oy = h.press_oy or (my - h.pnl_pos.y)
+	if h.pending_btn then
+		local is_hog_btn = (h.pending_btn.id == "hog_ally")
+		if is_hog_btn or core.can_drag_hud() then
+			local dx, dy = mx - (h.press_x0 or mx), my - (h.press_y0 or my)
+			if (dx * dx + dy * dy) >= 25 then
+				h.pending_btn = nil
+				h.drag_target = is_hog_btn and "hog" or "pnl"
+				local base_pos = is_hog_btn and h.hog_pos or h.pnl_pos
+				h.drag_ox = h.press_ox or (mx - base_pos.x)
+				h.drag_oy = h.press_oy or (my - base_pos.y)
+			else
+				return
+			end
 		else
 			return
 		end
@@ -10617,6 +10761,16 @@ function core.hud_update_drag(scr)
 		end
 		h.pnl_pos.x = nx
 		h.pnl_pos.y = ny
+	elseif h.drag_target == "hog" then
+		local nx = mx - h.drag_ox
+		local ny = my - h.drag_oy
+		local br = h.hog_bounds or h.hog_rect
+		if scr and br then
+			nx = core.clamp(nx, 6, math.max(6, scr.x - br.w - 6))
+			ny = core.clamp(ny, 6, math.max(6, scr.y - br.h - 6))
+		end
+		h.hog_pos.x = nx
+		h.hog_pos.y = ny
 	end
 end
 
@@ -10673,6 +10827,12 @@ function core.poll_panel_input(menu_open)
 	local mx, my = Input.GetCursorPos()
 	if not core.hud_menu_area(mx, my) then return end
 	if h.drag_target then return end
+	if core.hud_contains(h.hog_rect, mx, my) then
+		h.drag_target = "hog"
+		h.drag_ox = mx - h.hog_pos.x
+		h.drag_oy = my - h.hog_pos.y
+		return
+	end
 	if core.hud_contains(h.pnl_rect, mx, my) then
 		h.drag_target = "pnl"
 		h.drag_ox = mx - h.pnl_pos.x
@@ -12719,6 +12879,7 @@ function script.OnDraw()
 		end
 	end
 	core.draw_unit_panel(scr, now)
+	core.draw_hog_panel(scr, now)
 	core.draw_hud_hint(scr, os.clock())
 end
 
@@ -12770,6 +12931,7 @@ function script.OnGameEnd()
 	state.z = { creeps = {}, chain = nil, preview = nil, armed = nil, automatic = nil, held = false, burst_was = false, scan_at = 0, markers = {}, marker_t = 0, in_flight = {} }
 	state.last_game_time = nil
 	state.hud.menu_lmb, state.hud.menu_press, state.hud.drag_target, state.hud.pending_btn = nil, nil, nil, nil
+	state.hud.hog_rect, state.hud.hog_bounds, state.hud.hog_btns, state.hud.hog_disabled = nil, nil, {}, {}
 	hud.pnl_motion, hud.hint_motion, hud.ring_world = nil, nil, {}
 	hud.hover_id, hud.timer_count = nil, 0
 	hud.camp_btns, hud.camp_swallow_up = {}, false
