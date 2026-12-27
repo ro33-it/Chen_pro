@@ -6217,6 +6217,7 @@ do
 			local max_sec = max_tbl[next_st] or 53.75
 			local max_aim = (job.minute - 60) + max_sec
 			if aim > max_aim then aim = max_aim end
+			if aim < lo + 0.45 then aim = lo + 0.45 end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and stacker.cache.tuning and stacker.cache.tuning[job.profile]) or 0
 		local camp_offset = (camp.slot == 25) and -0.02 or ((camp.slot == 19) and -0.15 or 0)
@@ -7038,7 +7039,7 @@ do
 		end
 		stacker.cache.tuning_dir = stacker.cache.tuning_dir or {}
 		local max_pos = (is_high or is_mid) and 0.45 or 0.55
-		if fails >= 2 and cur_bias > 0 and (late > early or (re_n == 0 and out_n > 0)) then
+		if fails >= 2 and cur_bias > 0 and late > early then
 			local reset_bias = max(-0.85, cur_bias - 0.22)
 			stacker.cache.tuning[route.profile] = reset_bias
 			stacker.cache.tuning_dir[route.profile] = -1
