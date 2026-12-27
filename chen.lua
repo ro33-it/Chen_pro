@@ -2664,7 +2664,7 @@ function core.in_server_cam(pos)
 	end
 	if Humanizer and Humanizer.GetClientCameraPos then
 		local cam = Humanizer.GetClientCameraPos()
-		if cam and core.dist2d(cam, pos) > 900 then return false end
+		if cam and (math.abs(cam.x - pos.x) > 650 or math.abs(cam.y - pos.y) > 450) then return false end
 	end
 	return true
 end
