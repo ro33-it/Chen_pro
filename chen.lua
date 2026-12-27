@@ -6164,6 +6164,7 @@ do
 			or max(1, camp_stacks(camp))
 		local next_st = min(6, est_cur + 1)
 		job.next_st = next_st
+		job.profile = timing_key(st, camp, next_st)
 		local wide_box = (max(camp.hi.x - camp.lo.x, camp.hi.y - camp.lo.y) >= 900)
 		local use_classic = (ui.stk_mode and ui.stk_mode:Get() == 1)
 		job.solver = (lower and "XGridNav" or "GridNav") .. " x" .. next_st .. (use_classic and " [cls]" or " [auto]")
@@ -7014,15 +7015,14 @@ do
 		local is_high = route.profile:find("/high", 1, true) ~= nil
 		local is_mid = route.profile:find("/mid", 1, true) ~= nil
 		local early, late = 0, 0
-		local re_n, out_n, late_n = 0, 0, 0
+		local re_n, out_n, late_n, pack_n = 0, 0, 0, 0
 		for _, pos in pairs(route.pack) do
+			pack_n = pack_n + 1
 			if pos.outside then out_n = out_n + 1 end
 			local at_end = (pos.seen_late and pos.late_within) or (pos.last and route.minute - pos.last < 0.55 and pos.within)
 			if pos.reentry then
 				re_n = re_n + 1
-				if route.minute - pos.reentry >= 0.15 then
-					early = max(early, route.minute - pos.reentry + 0.25)
-				end
+				early = max(early, max(0.25, route.minute - pos.reentry + 0.25))
 			elseif at_end then
 				late_n = late_n + 1
 				local camp = route.c
@@ -7032,32 +7032,41 @@ do
 				late = max(late, 0.28 + max(0, edge - (pos.d or 0)) / max(100, spd))
 			end
 		end
+		stacker.cache.tuning_dir = stacker.cache.tuning_dir or {}
+		local max_pos = (is_high or is_mid) and 0.45 or 0.55
 		if fails >= 2 and cur_bias > 0 and (late > early or (re_n == 0 and out_n > 0)) then
 			local reset_bias = max(-0.85, cur_bias - 0.22)
 			stacker.cache.tuning[route.profile] = reset_bias
+			stacker.cache.tuning_dir[route.profile] = -1
 			stacker.cache.tuning_fails[route.profile] = 0
-			core.log(string.format("[STK] learn %s reset %.2f->%.2f re=%d out=%d late=%d", route.profile, cur_bias, reset_bias, re_n, out_n, late_n))
+			core.log(string.format("[STK] learn %s reset %.2f->%.2f re=%d out=%d/%d late=%d", route.profile, cur_bias, reset_bias, re_n, out_n, pack_n, late_n))
 			return
 		end
 		local correction, reason
 		if early > 0 and late == 0 then
 			correction, reason = min(0.28, max(0.15, early * 0.35)), "re"
+			stacker.cache.tuning_dir[route.profile] = 1
 		elseif late > 0 and early == 0 then
 			correction, reason = -min(0.30, max(0.18, late * 0.38)), "late"
+			stacker.cache.tuning_dir[route.profile] = -1
 		elseif out_n > 0 and re_n == 0 and late_n == 0 then
-			-- Все мобы вышли без reentry, но спавна не было: пробуем чуть раньше, затем откат если не помогло
-			if cur_bias > -0.35 then
-				correction, reason = -0.18, "probe"
-			elseif fails >= 2 then
-				correction, reason = 0.20, "flip"
-				stacker.cache.tuning_fails[route.profile] = 0
+			-- Все видимые мобы вышли без reentry: ведём шаг в одну сторону до упора, потом разворот без качелей
+			local dir = stacker.cache.tuning_dir[route.profile] or -1
+			if dir < 0 and cur_bias <= -0.50 then
+				dir = 1
+			elseif dir > 0 and cur_bias >= max_pos - 0.05 then
+				dir = -1
 			end
+			stacker.cache.tuning_dir[route.profile] = dir
+			correction, reason = dir * 0.20, (dir < 0 and "probe-" or "probe+")
 		end
 		if not correction then return end
-		local max_pos = (is_high or is_mid) and 0.45 or 0.55
 		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		stacker.cache.tuning[route.profile] = bias
-		core.log(string.format("[STK] learn %s %s %.2f->%.2f re=%d out=%d late=%d", route.profile, reason, cur_bias, bias, re_n, out_n, late_n))
+		for _, st in pairs(stacker.states or {}) do
+			if st.job and st.job.profile == route.profile then st.job.calc_at = nil end
+		end
+		core.log(string.format("[STK] learn %s %s %.2f->%.2f re=%d out=%d/%d late=%d", route.profile, reason, cur_bias, bias, re_n, out_n, pack_n, late_n))
 	end
 
 	local function verify()
@@ -7195,6 +7204,7 @@ do
 		if stacker.cache then
 			stacker.cache.tuning = {}
 			stacker.cache.tuning_fails = {}
+			stacker.cache.tuning_dir = {}
 		end
 		for _, st in pairs(stacker.states or {}) do
 			if st.job then st.job.calc_at = nil end
