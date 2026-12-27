@@ -6162,9 +6162,10 @@ do
 		-- Считаем по подтверждённым стакам, чтобы одна пачка из 4 мобов не завышала x2 и не мигала
 		local est_cur = (c_packs > 0) and (locked_c and max(c_packs, camp_stacks(camp)) or c_packs)
 			or max(1, camp_stacks(camp))
-		-- Если GetKnownStackCount молчит, но реально живых крипов >= 6/8, подстраиваем только тайминг
+		-- Если GetKnownStackCount молчит или устарел, по числу реально видимых мобов корректируем только тайминг
 		if pack_n >= 8 and est_cur < 3 then est_cur = 3
-		elseif pack_n >= 6 and est_cur < 2 then est_cur = 2 end
+		elseif pack_n >= 6 and est_cur < 2 then est_cur = 2
+		elseif not locked_c and c_packs >= 2 and pack_n >= 1 and pack_n <= 4 and dist(st.p, camp.p) <= 950 then est_cur = 1 end
 		local next_st = min(6, est_cur + 1)
 		job.next_st = next_st
 		job.profile = timing_key(st, camp, next_st)
@@ -7123,10 +7124,10 @@ do
 							and (route.before_live or 0) <= (prev.live or 0) + 1
 						local streak = stalled and ((prev.streak or 1) + 1) or 1
 						stacker.cache.fog_prev[key] = { before = route.before, live = route.before_live, min = route.minute, streak = streak }
-						if streak >= 2 and streak <= 7 and route.profile then
+						if streak >= 2 and streak <= 4 and route.profile then
 							learn(route)
-						elseif streak >= 8 then
-							-- После 7 неудачных проб в тумане даём кемпу остыть 2 мин, чтобы не крутить probe бесконечно
+						elseif streak >= 5 then
+							-- После нескольких неудач в тумане даём кемпу остыть 2 мин, чтобы крип не залипал
 							stacker.cache.fog_prev[key].streak = 0
 							stacker.skip[key] = max(stacker.skip[key] or 0, t + 120)
 						end
