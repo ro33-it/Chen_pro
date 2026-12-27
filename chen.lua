@@ -5885,7 +5885,10 @@ do
 	end
 
 	local function timing_key(st, camp, next_st)
-		local tier = (next_st and next_st >= 5) and "high" or (next_st == 4 and "mid" or "low")
+		local tier = (next_st and next_st >= 5) and "high"
+			or (next_st == 4 and "mid")
+			or (next_st == 3 and "x3")
+			or "x2"
 		return camp.key .. (st.melee and "/melee/" or "/ranged/") .. tier
 	end
 
@@ -6982,8 +6985,12 @@ do
 						local within = inside(camp, mob.p, pad)
 						local clearly_out = not inside(camp, mob.p, max(60, pad + 35))
 						if clearly_out and not pos.outside then pos.outside = t end
-						if pos.outside and within and not pos.reentry and (pos.peak or 0) > d + 90 and (t - pos.outside) >= 0.35 then
+						if pos.outside and within and not pos.reentry and (pos.peak or 0) > max(d + 110, 180) and (t - pos.outside) >= 0.45 then
 							pos.reentry = t
+						end
+						if t >= route.minute - 0.55 then
+							pos.seen_late = true
+							pos.late_within = within
 						end
 						if pos.last and t > pos.last and t - pos.last < 0.40 then
 							pos.speed = (d - pos.d) / (t - pos.last)
@@ -7007,29 +7014,50 @@ do
 		local is_high = route.profile:find("/high", 1, true) ~= nil
 		local is_mid = route.profile:find("/mid", 1, true) ~= nil
 		local early, late = 0, 0
+		local re_n, out_n, late_n = 0, 0, 0
 		for _, pos in pairs(route.pack) do
-			if pos.last and route.minute - pos.last < 0.35 and pos.within then
-				if pos.reentry then
-					early = max(early, route.minute - pos.reentry + 0.28)
-				elseif not pos.outside and pos.d > 65 and pos.speed and pos.speed > 45 then
-					local camp = route.c
-					local mob = pos.origin
-					local edge = min(mob.x - camp.lo.x, camp.hi.x - mob.x, mob.y - camp.lo.y, camp.hi.y - mob.y)
-					late = max(late, 0.32 + max(0, edge - pos.d) / max(100, pos.speed))
+			if pos.outside then out_n = out_n + 1 end
+			local at_end = (pos.seen_late and pos.late_within) or (pos.last and route.minute - pos.last < 0.55 and pos.within)
+			if pos.reentry then
+				re_n = re_n + 1
+				if route.minute - pos.reentry >= 0.15 then
+					early = max(early, route.minute - pos.reentry + 0.25)
 				end
+			elseif at_end then
+				late_n = late_n + 1
+				local camp = route.c
+				local mob = pos.origin
+				local edge = min(mob.x - camp.lo.x, camp.hi.x - mob.x, mob.y - camp.lo.y, camp.hi.y - mob.y)
+				local spd = (pos.speed and pos.speed > 45) and pos.speed or 280
+				late = max(late, 0.28 + max(0, edge - (pos.d or 0)) / max(100, spd))
 			end
 		end
-		if fails >= 2 and cur_bias > 0 and late > early then
-			local reset_bias = max(-0.65, cur_bias - 0.18)
+		if fails >= 2 and cur_bias > 0 and (late > early or (re_n == 0 and out_n > 0)) then
+			local reset_bias = max(-0.85, cur_bias - 0.22)
 			stacker.cache.tuning[route.profile] = reset_bias
 			stacker.cache.tuning_fails[route.profile] = 0
+			core.log(string.format("[STK] learn %s reset %.2f->%.2f re=%d out=%d late=%d", route.profile, cur_bias, reset_bias, re_n, out_n, late_n))
 			return
 		end
-		if (early > 0) == (late > 0) then return end
-		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.28, late * 0.38)
+		local correction, reason
+		if early > 0 and late == 0 then
+			correction, reason = min(0.28, max(0.15, early * 0.35)), "re"
+		elseif late > 0 and early == 0 then
+			correction, reason = -min(0.30, max(0.18, late * 0.38)), "late"
+		elseif out_n > 0 and re_n == 0 and late_n == 0 then
+			-- Все мобы вышли без reentry, но спавна не было: пробуем чуть раньше, затем откат если не помогло
+			if cur_bias > -0.35 then
+				correction, reason = -0.18, "probe"
+			elseif fails >= 2 then
+				correction, reason = 0.20, "flip"
+				stacker.cache.tuning_fails[route.profile] = 0
+			end
+		end
+		if not correction then return end
 		local max_pos = (is_high or is_mid) and 0.45 or 0.55
 		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		stacker.cache.tuning[route.profile] = bias
+		core.log(string.format("[STK] learn %s %s %.2f->%.2f re=%d out=%d late=%d", route.profile, reason, cur_bias, bias, re_n, out_n, late_n))
 	end
 
 	local function verify()
