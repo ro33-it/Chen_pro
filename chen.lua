@@ -2607,6 +2607,20 @@ function core.mm_enabled()
 	return (not ui.uc_mm_hum) or ui.uc_mm_hum:Get() == true
 end
 
+function core.is_demo_map()
+	if GlobalVars and GlobalVars.GetMapGroupName then
+		local mg = tostring(GlobalVars.GetMapGroupName() or ""):lower()
+		if mg:find("hero_demo", 1, true) or mg:find("demo", 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+function core.hide_stacker_vis()
+	return core.is_demo_map() and not (stacker and stacker.has_real_camps == true)
+end
+
 function core.in_server_cam(pos)
 	if not pos then return true end
 	if Humanizer and Humanizer.IsInServerCameraBounds then
@@ -5605,6 +5619,7 @@ do
 		if #camps < #routes and type(jcm) == "table" then
 			collect(jcm.camps, true)
 		end
+		stacker.has_real_camps = (#camps > 0)
 		if #camps == 0 and cfg.FALLBACK_CAMPS then
 			for _, fc in ipairs(cfg.FALLBACK_CAMPS) do
 				if fc.bmin and fc.bmax then
@@ -7083,6 +7098,7 @@ do
 		end
 		if not keep_tuning then
 			stacker.camps = {}
+			stacker.has_real_camps = nil
 			stacker.camp_stacks = {}
 			stacker.camp_lock_until = {}
 			stacker.camp_mode = {}
@@ -11095,7 +11111,7 @@ function core.draw_world(me, scr, now)
 		core.prune_ring_cache(fid)
 		return
 	end
-	if ui.vis_camps:Get() then
+	if ui.vis_camps:Get() and not core.hide_stacker_vis() then
 		local show_time = (not ui.stk_show_time) or ui.stk_show_time:Get()
 		local show_count = (not ui.stk_show_count) or ui.stk_show_count:Get()
 		local cap = math.min(5, (ui.stk_max_stacks and ui.stk_max_stacks:Get()) or 4)
