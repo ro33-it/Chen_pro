@@ -7055,10 +7055,11 @@ do
 			correction, reason = -min(0.30, max(0.18, late * 0.38)), "late"
 			stacker.cache.tuning_dir[route.profile] = -1
 		elseif out_n > 0 and re_n == 0 and late_n == 0 then
-			-- Все видимые мобы вышли без reentry: проверяем шаг -0.20, затем разворот в плюс без ухода в -0.60
+			-- Все видимые мобы вышли без reentry: проверяем шаг -0.20, но не загоняем удар в край lo+0.25
 			local dir = stacker.cache.tuning_dir[route.profile] or -1
 			local lim_neg = (pack_n >= 2 and out_n < pack_n) and -0.25 or -0.45
-			if dir < 0 and (cur_bias - 0.20) < lim_neg then
+			local near_lo = (route.lo and route.impact and route.impact <= route.lo + 0.25)
+			if dir < 0 and (near_lo or (cur_bias - 0.20) < lim_neg) then
 				dir = 1
 			elseif dir > 0 and (cur_bias + 0.20) > max_pos then
 				dir = -1
@@ -7092,6 +7093,7 @@ do
 				if route.event or (camp and route.before and camp.count > route.before) or grew_live then
 					route.checked, route.confirmed, changed = true, true, true
 					if route.profile and stacker.cache.tuning_fails then stacker.cache.tuning_fails[route.profile] = 0 end
+					if stacker.cache.fog_prev then stacker.cache.fog_prev[key] = nil end
 					if stacker.camp_fails then stacker.camp_fails[key] = nil end
 					local su = route.unit and stacker.states[route.unit]
 					if su then
@@ -7108,11 +7110,21 @@ do
 				elseif t >= route.minute + ((live_now < (route.before_live or 0) and not (camp and camp.clear)) and ret_wait or 3.4) then
 					local fog_miss = (live_now == 0 and (route.before_live or 0) > 0 and not (camp and camp.clear))
 					if fog_miss then
-						-- Кемп не попал в вижен до возврата крипа — не штрафуем и не трогаем автообучение
-						core.log(string.format("[STK] fog_skip %s b_cnt=%s b_live=%s hit=%.2f min=%.2f",
+						-- Кемп не попал в вижен до возврата: не баним, но при застое 2+ мин подряд слегка сдвигаем bias
+						stacker.cache.fog_prev = stacker.cache.fog_prev or {}
+						local prev = stacker.cache.fog_prev[key]
+						local stalled = prev and (route.minute - prev.min) <= 125
+							and (route.before or 0) <= (prev.before or 0)
+							and (route.before_live or 0) <= (prev.live or 0) + 1
+						local streak = stalled and ((prev.streak or 1) + 1) or 1
+						stacker.cache.fog_prev[key] = { before = route.before, live = route.before_live, min = route.minute, streak = streak }
+						if streak >= 2 and route.profile then
+							learn(route)
+						end
+						core.log(string.format("[STK] fog_skip %s b_cnt=%s b_live=%s hit=%.2f min=%.2f streak=%d",
 							((route.c and route.c.tag) or key),
 							tostring(route.before), tostring(route.before_live),
-							route.impact or 0, route.minute or 0))
+							route.impact or 0, route.minute or 0, streak))
 						route.checked, changed = true, true
 					else
 						local saw_out, saw_re = 0, 0
@@ -7212,6 +7224,7 @@ do
 			stacker.cache.tuning = {}
 			stacker.cache.tuning_fails = {}
 			stacker.cache.tuning_dir = {}
+			stacker.cache.fog_prev = {}
 		end
 		for _, st in pairs(stacker.states or {}) do
 			if st.job then st.job.calc_at = nil end
