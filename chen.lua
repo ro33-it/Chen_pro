@@ -4749,7 +4749,7 @@ function core.push_units(me, list, now, lane_override, force_cmd)
 						if core.dist2d(up, wait_pt) > 130 then
 							core.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, wait_pt, "pwait" .. core.cell(wait_pt), 1.2, nil, force_cmd)
 						else
-							core.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, wait_pt, "phold" .. lk, 3.5, nil, false)
+							core.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, Vector(0, 0, 0), "phold" .. lk, 3.5, nil, false)
 						end
 					end
 				elseif wave_between then
@@ -9904,7 +9904,7 @@ function core.run_block_camps(me, list, now, cur_min)
 						local fc = (state.force_one[uid] == true) or (old_st ~= "active")
 						core.order_one(u, ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION, bpos, "blkmov" .. c.number, 0.75, nil, fc)
 					else
-						core.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, bpos, "blkhold" .. c.number, 1.8, nil, false)
+						core.order_one(u, ORDER.DOTA_UNIT_ORDER_HOLD_POSITION, Vector(0, 0, 0), "blkhold" .. c.number, 1.8, nil, false)
 					end
 				end
 			end
