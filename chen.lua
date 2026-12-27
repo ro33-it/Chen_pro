@@ -11044,7 +11044,8 @@ function core.draw_world(me, scr, now)
 				if core.alive_npc(h) and NPC.IsVisible(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h)
 					and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then
 					local hp = Entity.GetAbsOrigin(h)
-					local _, vis = hp and Render.WorldToScreen(hp)
+					local vis = false
+					if hp then _, vis = Render.WorldToScreen(hp) end
 					if hp and not vis then _, vis = Render.WorldToScreen(hp + Vector(0, 0, 180)) end
 					if vis then
 						local row = zealot.plan(me, h, true, nil, true)
@@ -11073,7 +11074,8 @@ function core.draw_world(me, scr, now)
 					if tid >= 0 then hb_cache[tid] = off_v end
 				end
 				local rtp = Entity.GetAbsOrigin(row.target)
-				local pos, vis = rtp and Render.WorldToScreen(rtp + off_v)
+				local pos, vis = nil, false
+				if rtp then pos, vis = Render.WorldToScreen(rtp + off_v) end
 				if vis then
 					local lethal = (row.in_range >= Entity.GetHealth(row.target)) and not NPC.HasState(row.target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
 					local lbl = tostring(row.amount) .. (lethal and (" • " .. L("chn_lbl_kill")) or "")
@@ -11104,7 +11106,8 @@ function core.draw_world(me, scr, now)
 			if core.alive_npc(u) and cmp and cmp.pos then
 				local um = state.unit_mode[uid] or state.mode
 				local upos = Entity.GetAbsOrigin(u)
-				local p1, v1 = upos and Render.WorldToScreen(upos)
+				local p1, v1 = nil, false
+				if upos then p1, v1 = Render.WorldToScreen(upos) end
 				if um == "stack" and cmp.stand_pos and cmp.pull_pos then
 					if cmp.id then drawn_camps[cmp.id] = true end
 					local show_box = (not ui.stk_show_box) or ui.stk_show_box:Get()
@@ -11214,7 +11217,8 @@ function core.draw_world(me, scr, now)
 							end
 						end
 						local bpos = core.camp_block_pos(c)
-						local pb, vb = bpos and Render.WorldToScreen(bpos)
+						local pb, vb = nil, false
+						if bpos then pb, vb = Render.WorldToScreen(bpos) end
 						local buid = stacker.block_assign and stacker.block_assign[c.key]
 						local bu = buid and unit_by_id[buid]
 						local bstate = (stacker.block_state and stacker.block_state[c.key]) or "no_unit"
@@ -11223,7 +11227,8 @@ function core.draw_world(me, scr, now)
 							Render.FilledCircle(pb, 4, Color(242, 96, 98, (bstate == "active") and 245 or 140))
 							if bstate == "active" and bu and core.alive_npc(bu) then
 								local bup = Entity.GetAbsOrigin(bu)
-								local pu, vu = bup and Render.WorldToScreen(bup)
+								local pu, vu = nil, false
+								if bup then pu, vu = Render.WorldToScreen(bup) end
 								if vu then Render.Line(pu, pb, Color(242, 96, 98, 210), 1.8) end
 							end
 						end
@@ -11330,8 +11335,9 @@ function core.draw_world(me, scr, now)
 	if core.attackable(state.active_target) then
 		local tp = Entity.GetAbsOrigin(state.active_target)
 		local mp_t = Entity.GetAbsOrigin(me)
-		local p1, v1 = mp_t and Render.WorldToScreen(mp_t)
-		local p2, v2 = tp and Render.WorldToScreen(tp)
+		local p1, v1, p2, v2 = nil, false, nil, false
+		if mp_t then p1, v1 = Render.WorldToScreen(mp_t) end
+		if tp then p2, v2 = Render.WorldToScreen(tp) end
 		local base_col = (ui.tgt_ind_color and ui.tgt_ind_color:Get()) or Color(235, 92, 86, 225)
 		local al = ((ui.tgt_ind_alpha and ui.tgt_ind_alpha:Get()) or 95) / 100
 		local tcol = core.panel_alpha(base_col, al)
