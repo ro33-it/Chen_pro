@@ -1764,6 +1764,7 @@ local state = {
 	budget_t = 0,
 	gate = true,
 	mm_next_t = 0,
+	mm_last_t = 0,
 	mm_last_pos = nil,
 	mm_unit_dst = {},
 	tick_t = 0,
@@ -2742,6 +2743,7 @@ function core.mm_record(now, pos, idx, is_mm, kind)
 	end
 	state.mm_next_t = now + math.max(0.04, base * mult)
 	if is_mm and pos and not (pos.x == 0 and pos.y == 0) then
+		state.mm_last_t = now
 		state.mm_last_pos = Vector(pos.x, pos.y, pos.z)
 		if idx and idx >= 0 and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE) then
 			state.mm_unit_dst[idx] = { t = now, pos = Vector(pos.x, pos.y, pos.z) }
@@ -2760,6 +2762,9 @@ function core.issue_unit(kind, target, pos, u, ab, exec_fast, use_mm)
 		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), mm and "chen_pro_mm" or nil, mm == true)
 	if not exec_fast then
 		core.mm_record(core.now(), pos, core.idx(u), mm == true, kind)
+	elseif mm == true and pos and not (pos.x == 0 and pos.y == 0) then
+		state.mm_last_t = core.now()
+		state.mm_last_pos = Vector(pos.x, pos.y, pos.z)
 	end
 end
 
@@ -2808,6 +2813,11 @@ function core.order_one(u, kind, pos, tag, hold, target, force)
 		end
 	end
 	if not core.mm_gap_ok(now, urgent, use_mm) then return false end
+	if urgent and use_mm and core.mm_enabled() and state.mm_last_pos and pos
+		and (now - (state.mm_last_t or -1)) < 0.14
+		and core.dist2d(state.mm_last_pos, pos) > 1400 then
+		return false
+	end
 	if not core.can_order() then return false end
 	local send_pos = core.mm_jitter_pos(kind, pos, tag, u_mode, use_mm)
 	local hum_on = core.mm_enabled() and not f_now and u_mode ~= "stack"
@@ -13148,7 +13158,7 @@ function script.OnGameEnd()
 	state.last_atk_at, state.last_atk_launch_at, state.last_atk_target = 0, 0, nil
 	state.last_move_at, state.last_move_pos = 0, nil
 	state.last_unit_order_at = 0
-	state.mm_next_t, state.mm_last_pos, state.mm_unit_dst = 0, nil, {}
+	state.mm_next_t, state.mm_last_t, state.mm_last_pos, state.mm_unit_dst = 0, 0, nil, {}
 	state.combo_unit_sent, state.combo_last_tid = {}, nil
 	state.force_mode_tick = false
 	state.pending_vec, state.hog_alert, state.projs = nil, nil, {}
