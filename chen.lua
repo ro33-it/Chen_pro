@@ -7050,11 +7050,12 @@ do
 			correction, reason = -min(0.30, max(0.18, late * 0.38)), "late"
 			stacker.cache.tuning_dir[route.profile] = -1
 		elseif out_n > 0 and re_n == 0 and late_n == 0 then
-			-- Все видимые мобы вышли без reentry: ведём шаг в одну сторону до упора, потом разворот без качелей
+			-- Все видимые мобы вышли без reentry: проверяем шаг -0.20, затем разворот в плюс без ухода в -0.60
 			local dir = stacker.cache.tuning_dir[route.profile] or -1
-			if dir < 0 and cur_bias <= -0.50 then
+			local lim_neg = (pack_n >= 2 and out_n < pack_n) and -0.25 or -0.45
+			if dir < 0 and (cur_bias - 0.20) < lim_neg then
 				dir = 1
-			elseif dir > 0 and cur_bias >= max_pos - 0.05 then
+			elseif dir > 0 and (cur_bias + 0.20) > max_pos then
 				dir = -1
 			end
 			stacker.cache.tuning_dir[route.profile] = dir
@@ -7556,7 +7557,11 @@ do
 		if first then
 			for _, st in pairs(stacker.states) do st.search = nil end
 			stacker.cache.cycle, stacker.cache.scan_at, stacker.refresh = minute, -1, -1
-			stacker.skip, stacker.attempts = {}, {}
+			-- Чистим только истёкшие паузы, чтобы бан кемпа на 180с после 2 ошибок не сбрасывался каждую минуту
+			for k, exp_t in pairs(stacker.skip) do
+				if (exp_t or 0) <= t then stacker.skip[k] = nil end
+			end
+			stacker.attempts = {}
 			stacker.cache.verify_at = minute + 0.32
 			stacker.brain_tick = 0
 		end
