@@ -6183,41 +6183,40 @@ do
 			aim = (job.minute - 60) + sec
 		else
 			local w_table = {
-				[2] = wide_box and 0.26 or 0.30,
-				[3] = wide_box and 0.22 or 0.26,
-				[4] = wide_box and 0.18 or 0.22,
-				[5] = wide_box and 0.15 or 0.18,
-				[6] = 0.14,
+				[2] = wide_box and 0.34 or 0.38,
+				[3] = wide_box and 0.30 or 0.34,
+				[4] = wide_box and 0.25 or 0.29,
+				[5] = wide_box and 0.21 or 0.25,
+				[6] = 0.19,
 			}
-			local weight = w_table[next_st] or 0.24
+			local weight = w_table[next_st] or 0.30
 			local mob_shift = (has_ranged_mob and 0.20 or 0) + (has_slow_mob and 0.15 or 0)
 			aim = lo + (hi - lo) * weight
-			-- Нижний порог только для защиты от слишком раннего пула; сдвиг под дальнобойных/медленных ниже не обрезаем
-			local min_lead = (next_st == 4 and 0.75) or (next_st == 5 and 0.60) or (next_st >= 6 and 0.50) or 0.90
-			local floor_sec = (next_st >= 6 and 51.00)
-				or (next_st == 5 and (wide_box and 51.30 or 51.60))
-				or (next_st == 4 and (wide_box and 51.70 or 52.00))
-				or (next_st == 3 and (wide_box and 52.20 or 52.50))
-				or (wide_box and 52.80 or 53.10)
+			-- Нижний порог от раннего пула; дальнобойные/медленные не прижимаем ближе lo+0.45
+			local min_lead = (next_st == 4 and 0.85) or (next_st == 5 and 0.70) or (next_st >= 6 and 0.60) or 1.00
+			local floor_sec = (next_st >= 6 and 51.10)
+				or (next_st == 5 and (wide_box and 51.40 or 51.70))
+				or (next_st == 4 and (wide_box and 51.85 or 52.15))
+				or (next_st == 3 and (wide_box and 52.40 or 52.70))
+				or (wide_box and 53.10 or 53.40)
 			local min_aim = max(lo + min_lead, (job.minute - 60) + floor_sec)
 			if aim < min_aim then aim = min_aim end
-			aim = aim - mob_shift
+			aim = max(lo + 0.45, aim - mob_shift)
+			-- Потолок применяем до bias, чтобы автообучение могло сдвинуть re-entry кемпы позже
+			local max_tbl = {
+				[2] = (camp.slot == 25) and 54.25 or 54.40,
+				[3] = (camp.slot == 25) and 53.60 or 53.75,
+				[4] = (camp.slot == 25) and 53.00 or 53.15,
+				[5] = (camp.slot == 25) and 52.40 or 52.55,
+				[6] = 52.00,
+			}
+			local max_sec = max_tbl[next_st] or 53.75
+			local max_aim = (job.minute - 60) + max_sec
+			if aim > max_aim then aim = max_aim end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and stacker.cache.tuning and stacker.cache.tuning[job.profile]) or 0
 		local camp_offset = (camp.slot == 25) and -0.02 or ((camp.slot == 19) and -0.15 or 0)
 		local tuned = aim + bias + camp_offset
-		if not use_classic then
-			local max_tbl = {
-				[2] = (camp.slot == 25) and 54.00 or 54.15,
-				[3] = (camp.slot == 25) and 53.35 or 53.50,
-				[4] = (camp.slot == 25) and 52.80 or 52.95,
-				[5] = (camp.slot == 25) and 52.20 or 52.35,
-				[6] = 51.85,
-			}
-			local max_sec = max_tbl[next_st] or 53.50
-			local max_aim = (job.minute - 60) + max_sec
-			if tuned > max_aim then tuned = max_aim end
-		end
 		job.earliest, job.latest = lo, hi
 		job.dbg_lo, job.dbg_hi, job.dbg_bias = lo, hi, bias
 		job.impact = max(lo + 0.12, min(hi - 0.12, job.fixed or (tuned + user_offset)))
@@ -7028,7 +7027,7 @@ do
 		end
 		if (early > 0) == (late > 0) then return end
 		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.28, late * 0.38)
-		local max_pos = (is_high or is_mid) and 0.20 or 0.30
+		local max_pos = (is_high or is_mid) and 0.45 or 0.55
 		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		stacker.cache.tuning[route.profile] = bias
 	end
@@ -7063,7 +7062,7 @@ do
 						stacker.camp_lock_until = stacker.camp_lock_until or {}
 						stacker.camp_lock_until[camp.number] = t + 5.0
 					end
-				elseif t >= route.minute + ((live_now == 0 and not (camp and camp.clear)) and ret_wait or 3.4) then
+				elseif t >= route.minute + ((live_now < (route.before_live or 0) and not (camp and camp.clear)) and ret_wait or 3.4) then
 					local fog_miss = (live_now == 0 and (route.before_live or 0) > 0 and not (camp and camp.clear))
 					if fog_miss then
 						-- Кемп не попал в вижен до возврата крипа — не штрафуем и не трогаем автообучение
