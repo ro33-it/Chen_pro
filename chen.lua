@@ -570,7 +570,7 @@ local localization = qLocalization.new({
 		chn_badge_off = "OFF",
 
 		chn_stk_mode = "Timing mode",
-		chn_stk_mode_tip = "Auto: solver window with balanced pull lead. Classic (x2-x6): multi-stack table (:54/:53.2/:52.5/:51.9/:51.4).",
+		chn_stk_mode_tip = "Auto: solver window with balanced pull lead. Classic (x2-x6): multi-stack table (:54.4/:53.6/:52.9/:52.2/:51.6).",
 		chn_stk_m_auto = "Auto",
 		chn_stk_m_cls = "Classic (x2-x6)",
 		chn_stk_offset = "Timing offset",
@@ -1008,7 +1008,7 @@ local localization = qLocalization.new({
 		chn_badge_off = "ВЫКЛ",
 
 		chn_stk_mode = "Расчёт тайминга",
-		chn_stk_mode_tip = "Авто: окно солвера с ранне-безопасным пуллом. Классика (x2–x6): таблица мультистаков (:54/:53.2/:52.5/:51.9/:51.4).",
+		chn_stk_mode_tip = "Авто: окно солвера с ранне-безопасным пуллом. Классика (x2–x6): таблица мультистаков (:54.4/:53.6/:52.9/:52.2/:51.6).",
 		chn_stk_m_auto = "Авто",
 		chn_stk_m_cls = "Классика (x2–x6)",
 		chn_stk_offset = "Поправка тайминга",
@@ -6176,15 +6176,15 @@ do
 		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or 0
 		local aim
 		if use_classic then
-			local sec = (next_st == 2) and 54.00
-				or (next_st == 3 and 53.20)
-				or (next_st == 4 and 52.50)
-				or (next_st == 5 and 51.90)
-				or 51.40
+			local sec = (next_st == 2) and 54.40
+				or (next_st == 3 and 53.60)
+				or (next_st == 4 and 52.90)
+				or (next_st == 5 and 52.20)
+				or 51.60
 			if has_ranged_mob then sec = sec - 0.35 end
 			if has_slow_mob then sec = sec - 0.20 end
-			sec = max(50.8, min(54.6, sec))
-			aim = (job.minute - 60) + sec
+			sec = max(51.0, min(54.8, sec))
+			aim = max(lo + 0.45, (job.minute - 60) + sec)
 		else
 			local w_table = {
 				[2] = wide_box and 0.34 or 0.38,
@@ -6223,6 +6223,8 @@ do
 		local tuned = aim + bias + camp_offset
 		job.earliest, job.latest = lo, hi
 		job.dbg_lo, job.dbg_hi, job.dbg_bias = lo, hi, bias
+		job.dbg_mode = use_classic and "cls" or "auto"
+		job.dbg_fix = job.fixed ~= nil and 1 or 0
 		job.impact = max(lo + 0.12, min(hi - 0.12, job.fixed or (tuned + user_offset)))
 		job.calc_at, job.known = t + 0.48, true
 		return job.impact
@@ -6364,7 +6366,7 @@ do
 		local interval = max((N.GetSecondsPerAttack and read(N.GetSecondsPerAttack, st.u, false)) or 1.4,
 			wind(st, a) + between / st.speed + 0.15) + 0.15
 		local end_at = key.latest - next_lead - 0.16
-		local start_at = max(job.earliest - first_lead + 0.12, stacker.t + length / st.speed + 0.15)
+		local start_at = max(job.earliest - first_lead + 0.25, stacker.t + length / st.speed + 0.15)
 		local last_at = min(job.latest - first_lead - 0.15, end_at - interval)
 		if last_at < start_at then return nil end
 		local hit_at = max(start_at, min(job.impact - first_lead, last_at))
@@ -6967,6 +6969,8 @@ do
 				lo = rj.dbg_lo,
 				hi = rj.dbg_hi,
 				bias = rj.dbg_bias,
+				mode = rj.dbg_mode,
+				fix = rj.dbg_fix,
 			}
 		end
 		mirror_unit(st)
@@ -7115,12 +7119,13 @@ do
 							if pos.outside then saw_out = 1 end
 							if pos.reentry then saw_re = 1 end
 						end
-						core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f st=%d lo=%.2f hi=%.2f b=%.2f",
+						core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f st=%d lo=%.2f hi=%.2f b=%.2f m=%s fix=%d",
 							((route.c and route.c.tag) or key),
 							tostring(route.before), tostring(camp and camp.count),
 							tostring(route.before_live), tostring(live_now),
 							saw_out, saw_re, route.impact or 0, route.minute or 0,
-							route.next_st or 0, route.lo or 0, route.hi or 0, route.bias or 0))
+							route.next_st or 0, route.lo or 0, route.hi or 0, route.bias or 0,
+							tostring(route.mode or "?"), route.fix or 0))
 						learn(route)
 						stacker.camp_fails = stacker.camp_fails or {}
 						local gcf = (stacker.camp_fails[key] or 0) + 1
