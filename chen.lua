@@ -9510,12 +9510,14 @@ function core.control_combo_units(me, target, now)
 						else
 							local prev = (uid >= 0) and state.combo_unit_sent[uid] or nil
 							if not (prev and prev.tid == target_id and (now - (prev.t or 0)) < 1.2) then
-								local use_mm = core.mm_should_use(ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, tp, target)
-								if core.mm_gap_ok(now, false, use_mm) then
+								local off_cam = core.mm_enabled() and not core.in_server_cam(tp)
+								local ord_kind = off_cam and ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE or ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET
+								local ord_tgt = off_cam and nil or target
+								if core.mm_gap_ok(now, false, off_cam) then
 									state.budget = math.max(0, (state.budget or 0) - 1)
-									Player.PrepareUnitOrders(pl, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET, target, tp, nil,
-										ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, nil, use_mm == true)
-									if use_mm then core.mm_record(now, tp, uid, true, ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET) end
+									Player.PrepareUnitOrders(pl, ord_kind, ord_tgt, tp, nil,
+										ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, false, off_cam and "chen_pro_mm" or nil, off_cam)
+									if off_cam then core.mm_record(now, tp, uid, true, ord_kind) end
 									if uid >= 0 then state.combo_unit_sent[uid] = { tid = target_id, t = now } end
 									sent_n = sent_n + 1
 								end
