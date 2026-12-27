@@ -11044,9 +11044,9 @@ function core.draw_world(me, scr, now)
 				if core.alive_npc(h) and NPC.IsVisible(h) and not Entity.IsSameTeam(h, me) and not NPC.IsIllusion(h)
 					and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then
 					local hp = Entity.GetAbsOrigin(h)
-					local vis = false
-					if hp then _, vis = Render.WorldToScreen(hp) end
-					if hp and not vis then _, vis = Render.WorldToScreen(hp + Vector(0, 0, 180)) end
+					local sp, vis = nil, false
+					if hp then sp, vis = Render.WorldToScreen(hp) end
+					if hp and not vis then sp, vis = Render.WorldToScreen(hp + Vector(0, 0, 180)) end
 					if vis then
 						local row = zealot.plan(me, h, true, nil, true)
 						local h_hp = Entity.GetHealth(h)
