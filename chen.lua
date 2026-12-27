@@ -482,8 +482,6 @@ local localization = qLocalization.new({
 		chn_uc_mm_jitter_tip = "Random offset in world units for push, max, farm, and follow moves (smaller when on-screen). Set 0 for exact points.",
 		chn_uc_mm_queue = "Max order queue",
 		chn_uc_mm_queue_tip = "Pauses new off-screen orders when Humanizer queue reaches this limit.",
-		chn_uc_mm_sel = "Emulate unit selection (exp)",
-		chn_uc_mm_sel_tip = "Experimental: briefly runs select -> SELECTED_UNITS -> restore on non-combat minimap orders to test replay portrait switching. May flicker selection on screen.",
 		chn_uc_fight = "Fight with Chen",
 		chn_uc_fight_tip = "Follow-mode creeps attack when Chen attacks and stop immediately when Chen stops.",
 		chn_gear_fight = "Fight settings",
@@ -922,8 +920,6 @@ local localization = qLocalization.new({
 		chn_uc_mm_jitter_tip = "Случайное смещение точки клика для пуша, макса, фарма и строя (на экране меньше). 0 — без смещения.",
 		chn_uc_mm_queue = "Лимит очереди приказов",
 		chn_uc_mm_queue_tip = "Придерживает новые приказы вне экрана, пока очередь Humanizer не станет ниже лимита.",
-		chn_uc_mm_sel = "Эмуляция выбора крипа (тест)",
-		chn_uc_mm_sel_tip = "Эксперимент: вне комбо на приказах через миникарту делает выбор -> SELECTED_UNITS -> возврат для проверки смены портрета на демке. Может мигать выделение на экране.",
 		chn_uc_fight = "Бить вместе с Ченом",
 		chn_uc_fight_tip = "Крипы в «Строю» атакуют, когда бьёт Чен, и сразу останавливаются вместе с ним.",
 		chn_gear_fight = "Настройки боя",
@@ -2290,8 +2286,6 @@ do
 	ui.uc_mm_jitter:ToolTip("chn_uc_mm_jitter_tip")
 	ui.uc_mm_queue = g_mm:Slider("chn_uc_mm_queue", 1, 6, 3, "%d")
 	ui.uc_mm_queue:ToolTip("chn_uc_mm_queue_tip")
-	ui.uc_mm_sel = g_mm:Switch("chn_uc_mm_sel", false, "\u{f245}")
-	ui.uc_mm_sel:ToolTip("chn_uc_mm_sel_tip")
 	ui.uc_block_clicks = g_uc:Switch("chn_uc_block_clicks", false, "\u{f05e}")
 	ui.uc_block_clicks:ToolTip("chn_uc_block_clicks_tip")
 	ui.uc_fight = g_uc:Switch("chn_uc_fight", true, "\u{f71c}")
@@ -2387,7 +2381,6 @@ local function refresh_disabled()
 	if ui.uc_mm_delay then ui.uc_mm_delay:Disabled(not mm_on) end
 	if ui.uc_mm_jitter then ui.uc_mm_jitter:Disabled(not mm_on) end
 	if ui.uc_mm_queue then ui.uc_mm_queue:Disabled(not mm_on) end
-	if ui.uc_mm_sel then ui.uc_mm_sel:Disabled(not mm_on) end
 	if ui.df_hp then ui.df_hp:Disabled(not on or not ui.df_auto:Get()) end
 	if ui.hog_hud then ui.hog_hud:Disabled(not on or not (ui.hog_on and ui.hog_on:Get())) end
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
@@ -2763,30 +2756,8 @@ function core.issue_unit(kind, target, pos, u, ab, exec_fast, use_mm)
 	local mm = use_mm
 	if mm == nil then mm = core.mm_should_use(kind, pos, target) end
 	state.budget = math.max(0, state.budget - 1)
-	local do_sel = (mm == true) and (not exec_fast) and (not state.combo_held)
-		and ui.uc_mm_sel and (ui.uc_mm_sel:Get() == true)
-		and Player.GetSelectedUnits and Player.ClearSelectedUnits and Player.AddSelectedUnit
-	if do_sel then
-		local prev = Player.GetSelectedUnits(pl) or {}
-		local already = (#prev == 1 and core.same(prev[1], u))
-		if not already then
-			Player.ClearSelectedUnits(pl)
-			Player.AddSelectedUnit(pl, u)
-		end
-		state.mm_sel_busy = true
-		Player.PrepareUnitOrders(pl, kind, target, pos, ab,
-			ISSUER.DOTA_ORDER_ISSUER_SELECTED_UNITS, nil, false, false, false, false, "chen_pro_mm", true)
-		state.mm_sel_busy = false
-		if not already then
-			Player.ClearSelectedUnits(pl)
-			for _, su in ipairs(prev) do
-				if core.alive_npc(su) then Player.AddSelectedUnit(pl, su) end
-			end
-		end
-	else
-		Player.PrepareUnitOrders(pl, kind, target, pos, ab,
-			ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), mm and "chen_pro_mm" or nil, mm == true)
-	end
+	Player.PrepareUnitOrders(pl, kind, target, pos, ab,
+		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), mm and "chen_pro_mm" or nil, mm == true)
 	if not exec_fast then
 		core.mm_record(core.now(), pos, core.idx(u), mm == true, kind)
 	end
@@ -12922,7 +12893,6 @@ function script.OnProjectile(proj)
 end
 
 function script.OnPrepareUnitOrders(data)
-	if state.mm_sel_busy then return true end
 	if not data or not ui.enable:Get() then return true end
 	local me = core.local_chen()
 	if not me then return true end
@@ -13177,7 +13147,6 @@ function script.OnGameEnd()
 	state.last_move_at, state.last_move_pos = 0, nil
 	state.last_unit_order_at = 0
 	state.mm_next_t, state.mm_last_pos, state.mm_unit_dst = 0, nil, {}
-	state.mm_sel_busy = false
 	state.combo_unit_sent, state.combo_last_tid = {}, nil
 	state.force_mode_tick = false
 	state.pending_vec, state.hog_alert, state.projs = nil, nil, {}
