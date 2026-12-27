@@ -2610,11 +2610,11 @@ end
 function core.in_server_cam(pos)
 	if not pos then return true end
 	if Humanizer and Humanizer.IsInServerCameraBounds then
-		return Humanizer.IsInServerCameraBounds(pos) == true
+		if Humanizer.IsInServerCameraBounds(pos) ~= true then return false end
 	end
 	if Humanizer and Humanizer.GetClientCameraPos then
 		local cam = Humanizer.GetClientCameraPos()
-		if cam then return core.dist2d(cam, pos) <= 820 end
+		if cam and core.dist2d(cam, pos) > 900 then return false end
 	end
 	return true
 end
@@ -2707,7 +2707,7 @@ function core.issue_unit(kind, target, pos, u, ab, exec_fast, use_mm)
 	if mm == nil then mm = core.mm_should_use(kind, pos, target) end
 	state.budget = math.max(0, state.budget - 1)
 	Player.PrepareUnitOrders(pl, kind, target, pos, ab,
-		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), nil, mm == true)
+		ISSUER.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, u, false, false, false, (exec_fast == true), mm and "chen_pro_mm" or nil, mm == true)
 	if not exec_fast then
 		core.mm_record(core.now(), pos, core.idx(u), mm == true, kind)
 	end
@@ -2737,6 +2737,16 @@ function core.order_one(u, kind, pos, tag, hold, target, force)
 		if s and now < min_lim then return false end
 	end
 	local urgent = (force == true) and tag ~= nil and (tag:sub(1, 5) == "intmv" or tag:sub(1, 6) == "stkhit" or tag:sub(1, 7) == "stkstop" or tag:sub(1, 7) == "stkdrag")
+	-- В Пуш/Макс/Фарм вне экрана заменяем ATTACK_TARGET на ATTACK_MOVE по миникарте, чтобы камера не прыгала
+	if core.mm_enabled() and kind == ORDER.DOTA_UNIT_ORDER_ATTACK_TARGET
+		and (u_mode == "push" or u_mode == "push_max" or u_mode == "farm") then
+		local tp = (pos and not (pos.x == 0 and pos.y == 0)) and pos or (target and core.alive_npc(target) and Entity.GetAbsOrigin(target))
+		if tp and not core.in_server_cam(tp) then
+			kind = ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE
+			target = nil
+			pos = tp
+		end
+	end
 	local use_mm = core.mm_should_use(kind, pos, target)
 	if use_mm and (not f_now) and (not core.mm_is_precision(tag, u_mode))
 		and (kind == ORDER.DOTA_UNIT_ORDER_MOVE_TO_POSITION or kind == ORDER.DOTA_UNIT_ORDER_ATTACK_MOVE)
@@ -4104,6 +4114,9 @@ function core.cast_creep_spells(me, list, t, now, farm_only, stance_ctx)
 		end
 		local k2, ct2, cp2, ex2 = core.eval_creep_spell(u, sp, eh, now, farm_only, false)
 		if not k2 then return nil end
+		if farm_only and k2 == ORDER.DOTA_UNIT_ORDER_CAST_TARGET and core.mm_enabled() and not core.in_server_cam(cp2) then
+			return nil
+		end
 		local sc = sp.score
 		if smart_cc and Entity.IsHero(eh) then
 			local stunned = (tr_info and tr_info.stunned) or (NPC.HasState(eh, Enum.ModifierState.MODIFIER_STATE_STUNNED) == true)
