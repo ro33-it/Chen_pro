@@ -6223,7 +6223,9 @@ do
 			if aim < lo + 0.45 then aim = lo + 0.45 end
 		end
 		local bias = ((not ui.stk_auto_learn or ui.stk_auto_learn:Get()) and stacker.cache.tuning and stacker.cache.tuning[job.profile]) or 0
-		local camp_offset = (camp.slot == 25) and -0.02 or ((camp.slot == 19) and -0.15 or 0)
+		local camp_offset = (camp.slot == 25) and -0.02
+			or ((camp.slot == 19) and -0.15
+			or ((camp.slot == 9 and next_st >= 4) and 0.45 or 0))
 		local tuned = aim + bias + camp_offset
 		job.earliest, job.latest = lo, hi
 		job.dbg_lo, job.dbg_hi, job.dbg_bias = lo, hi, bias
@@ -7121,8 +7123,12 @@ do
 							and (route.before_live or 0) <= (prev.live or 0) + 1
 						local streak = stalled and ((prev.streak or 1) + 1) or 1
 						stacker.cache.fog_prev[key] = { before = route.before, live = route.before_live, min = route.minute, streak = streak }
-						if streak >= 2 and route.profile then
+						if streak >= 2 and streak <= 7 and route.profile then
 							learn(route)
+						elseif streak >= 8 then
+							-- После 7 неудачных проб в тумане даём кемпу остыть 2 мин, чтобы не крутить probe бесконечно
+							stacker.cache.fog_prev[key].streak = 0
+							stacker.skip[key] = max(stacker.skip[key] or 0, t + 120)
 						end
 						core.log(string.format("[STK] fog_skip %s b_cnt=%s b_live=%s hit=%.2f min=%.2f streak=%d",
 							((route.c and route.c.tag) or key),
@@ -8147,10 +8153,13 @@ function zealot.advance(now)
 				used[cid] = true
 				c.zealot_done = true
 				c.deadline = math.max(c.deadline or 0, now + 2.5)
+			elseif (not z_phase) and (not c.zealot_seen_cd) and (now - (c.zealot_at or now)) >= 0.55 then
+				c.zealot_done = true
+				z.scan_at = now + 1.0
+				core.log("[Z] zealot_timeout (no cd)")
 			elseif (not z_phase) and (now - (c.zealot_at or now)) >= 2.00 then
 				c.zealot_done = true
-				local hp = me_z and Entity.GetAbsOrigin(me_z) or nil
-				local td = (hp and tpos) and core.dist2d(hp, tpos) or -1
+				z.scan_at = now + 1.0
 				core.log("[Z] zealot_timeout")
 			end
 		end
