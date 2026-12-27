@@ -6162,6 +6162,9 @@ do
 		-- Считаем по подтверждённым стакам, чтобы одна пачка из 4 мобов не завышала x2 и не мигала
 		local est_cur = (c_packs > 0) and (locked_c and max(c_packs, camp_stacks(camp)) or c_packs)
 			or max(1, camp_stacks(camp))
+		-- Если GetKnownStackCount молчит, но реально живых крипов >= 6/8, подстраиваем только тайминг
+		if pack_n >= 8 and est_cur < 3 then est_cur = 3
+		elseif pack_n >= 6 and est_cur < 2 then est_cur = 2 end
 		local next_st = min(6, est_cur + 1)
 		job.next_st = next_st
 		job.profile = timing_key(st, camp, next_st)
