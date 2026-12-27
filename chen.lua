@@ -2953,7 +2953,8 @@ function core.ensure_render()
 	hud.inited = true
 	hud.font_n = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 500)
 	hud.font_b = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 700)
-	hud.font_fa = Render.LoadFont("Font Awesome 6 Free Solid", Enum.FontCreate.FONTFLAG_ANTIALIAS, 900)
+	local fa = Render.LoadFont("FontAwesomeEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 400)
+	hud.font_fa = (fa and fa ~= -1) and fa or hud.font_n
 end
 
 function core.img(path)
@@ -8592,8 +8593,8 @@ function core.run_hog_save(me, now)
 	local hurt, tgt, rsn = 0, nil, nil
 	for ai, atr in pairs(state.allies) do
 		local h_name = atr.u and NPC.GetUnitName(atr.u) or ""
-		if atr.alive and atr.pos and not atr.invuln and not atr.grave and not atr.ice_blast
-			and not (hog_off and hog_off[h_name]) then
+		local is_off = (h_name ~= "" and hog_off and hog_off[h_name] == true)
+		if atr.alive and atr.pos and not atr.invuln and not atr.grave and not atr.ice_blast and not is_off then
 			local thr = core.same(atr.u, me) and s_thr or a_thr
 			local n_en, min_d = core.count_enemies(atr.pos, 950)
 			local inc = ui.hog_proj:Get() and core.incoming_dmg(ai, now, cp + 0.25) or 0
@@ -8604,6 +8605,10 @@ function core.run_hog_save(me, now)
 			if lethal then save, r = true, "LETHAL"
 			elseif danger and atr.hp_pct <= thr then save, r = true, string.format("HP %.0f%%", atr.hp_pct)
 			elseif purge_ok and danger and (atr.stunned or atr.silenced) and atr.hp_pct <= thr + 20 and min_d <= 750 then save, r = true, "PURGE" end
+			if (not save) and atr.hp_pct <= thr and (now - (state.hog_dbg_t or 0)) >= 1.5 then
+				state.hog_dbg_t = now
+				core.log(string.format("[HOG] skip %s hp=%.0f%% thr=%.0f%% n_en=%d inc=%.0f dot=%.0f", h_name, atr.hp_pct, thr, n_en, inc, atr.dot or 0))
+			end
 			if save then
 				if ui.hog_mek_first:Get() and not lethal and atr.hp_pct > 15 and core.dist2d(mp, atr.pos) <= 1150 then
 					for _, mid in ipairs(cfg.HOG_FIRST_ITEMS) do
@@ -10561,7 +10566,7 @@ function core.draw_hog_panel(scr, now_t)
 	end
 
 	local pw, ph, pgap, prad = 50, 28, 4, 5
-	local bar_h, bar_rad, gap_y = 34, 7, 4
+	local bar_h, bar_rad, gap_y = 28, 6, 4
 	local total_w = math.max(150, #allies * pw + (#allies - 1) * pgap)
 	local total_h = bar_h + gap_y + ph
 	local px = math.floor(core.clamp(h.hog_pos.x, 6, math.max(6, scr.x - total_w - 6)) + 0.5)
@@ -10573,22 +10578,23 @@ function core.draw_hog_panel(scr, now_t)
 	-- Верхняя плашка: иконка сердца (левая половина яркая), разделитель, заголовок
 	Render.FilledRect(Vec2(px, py), Vec2(px + total_w, py + bar_h), Color(36, 44, 28, 224), bar_rad, Enum.DrawFlags.RoundCornersAll)
 	local ico_txt = "\u{f004}"
-	local ico_sz = 14
+	local ico_sz = 13
 	local isz = core.text_size(hud.font_fa, ico_sz, ico_txt)
-	local ix = px + 11
+	local iw = math.max(10, isz.x)
+	local ix = px + 10
 	local iy = math.floor(py + (bar_h - isz.y) * 0.5)
-	local mid_x = ix + isz.x * 0.5
+	local mid_x = ix + math.floor(iw * 0.5 + 0.5)
 	Render.PushClip(Vec2(ix - 2, py), Vec2(mid_x, py + bar_h), false)
 	Render.Text(hud.font_fa, ico_sz, ico_txt, Vec2(ix, iy), Color(188, 196, 182, 238))
 	Render.PopClip()
-	Render.PushClip(Vec2(mid_x, py), Vec2(ix + isz.x + 2, py + bar_h), false)
+	Render.PushClip(Vec2(mid_x, py), Vec2(ix + iw + 2, py + bar_h), false)
 	Render.Text(hud.font_fa, ico_sz, ico_txt, Vec2(ix, iy), Color(188, 196, 182, 72))
 	Render.PopClip()
 
-	local div_x = ix + isz.x + 10
-	Render.Line(Vec2(div_x, py + 7), Vec2(div_x, py + bar_h - 7), Color(255, 255, 255, 30), 1)
+	local div_x = ix + iw + 9
+	Render.Line(Vec2(div_x, py + 6), Vec2(div_x, py + bar_h - 6), Color(255, 255, 255, 30), 1)
 	local title_txt = L("chn_hog_hud_title")
-	local title_sz = 15
+	local title_sz = 14
 	local tsz = core.text_size(hud.font_n, title_sz, title_txt)
 	Render.Text(hud.font_n, title_sz, title_txt, Vec2(div_x + 10, math.floor(py + (bar_h - tsz.y) * 0.5)), Color(196, 202, 192, 238))
 
