@@ -570,7 +570,7 @@ local localization = qLocalization.new({
 		chn_badge_off = "OFF",
 
 		chn_stk_mode = "Timing mode",
-		chn_stk_mode_tip = "Auto: solver window with late-safe pull. Classic (x2-x6): multi-stack table (:55/:54/:53/:52/:51.5).",
+		chn_stk_mode_tip = "Auto: solver window with balanced pull lead. Classic (x2-x6): multi-stack table (:54/:53.2/:52.5/:51.9/:51.4).",
 		chn_stk_m_auto = "Auto",
 		chn_stk_m_cls = "Classic (x2-x6)",
 		chn_stk_offset = "Timing offset",
@@ -1008,7 +1008,7 @@ local localization = qLocalization.new({
 		chn_badge_off = "ВЫКЛ",
 
 		chn_stk_mode = "Расчёт тайминга",
-		chn_stk_mode_tip = "Авто: окно солвера с поздним безопасным пуллом. Классика (x2–x6): таблица мультистаков (:55/:54/:53/:52/:51.5).",
+		chn_stk_mode_tip = "Авто: окно солвера с ранне-безопасным пуллом. Классика (x2–x6): таблица мультистаков (:54/:53.2/:52.5/:51.9/:51.4).",
 		chn_stk_m_auto = "Авто",
 		chn_stk_m_cls = "Классика (x2–x6)",
 		chn_stk_offset = "Поправка тайминга",
@@ -6084,10 +6084,9 @@ do
 				end
 			end
 		end
-		local vis_stacks_pre = (pack_n > 0) and max(1, math.ceil(pack_n / 3)) or 0
 		local c_packs_pre = camp_packs(camp)
 		local pre_cur = (c_packs_pre > 0) and max(c_packs_pre, (t < ((stacker.camp_lock_until and stacker.camp_lock_until[camp.number]) or 0)) and camp_stacks(camp) or 0)
-			or max(1, camp_stacks(camp), vis_stacks_pre)
+			or max(1, camp_stacks(camp))
 		local pre_next = min(6, pre_cur + 1)
 		job.profile = timing_key(st, camp, pre_next)
 		local lower, upper = reference_window(st, job)
@@ -6173,34 +6172,33 @@ do
 		local user_offset = (ui.stk_offset and ui.stk_offset:Get()) or 0
 		local aim
 		if use_classic then
-			local sec = (next_st == 2) and 55.00
-				or (next_st == 3 and 54.00)
-				or (next_st == 4 and 53.00)
-				or (next_st == 5 and 52.00)
-				or 51.50
+			local sec = (next_st == 2) and 54.00
+				or (next_st == 3 and 53.20)
+				or (next_st == 4 and 52.50)
+				or (next_st == 5 and 51.90)
+				or 51.40
 			if has_ranged_mob then sec = sec - 0.35 end
 			if has_slow_mob then sec = sec - 0.20 end
-			sec = max(51.2, min(55.4, sec))
+			sec = max(50.8, min(54.6, sec))
 			aim = (job.minute - 60) + sec
 		else
 			local w_table = {
-				[2] = wide_box and 0.52 or 0.56,
-				[3] = wide_box and 0.44 or 0.48,
-				[4] = wide_box and 0.36 or 0.40,
-				[5] = wide_box and 0.30 or 0.34,
-				[6] = 0.28,
+				[2] = wide_box and 0.26 or 0.30,
+				[3] = wide_box and 0.22 or 0.26,
+				[4] = wide_box and 0.18 or 0.22,
+				[5] = wide_box and 0.15 or 0.18,
+				[6] = 0.14,
 			}
-			local weight = w_table[next_st] or 0.48
-			if not st.melee then weight = min(0.60, weight + 0.03) end
+			local weight = w_table[next_st] or 0.24
 			local mob_shift = (has_ranged_mob and 0.20 or 0) + (has_slow_mob and 0.15 or 0)
 			aim = lo + (hi - lo) * weight
 			-- Нижний порог только для защиты от слишком раннего пула; сдвиг под дальнобойных/медленных ниже не обрезаем
-			local min_lead = (next_st == 4 and 1.10) or (next_st == 5 and 0.90) or (next_st >= 6 and 0.80) or 1.25
-			local floor_sec = (next_st >= 6 and 51.50)
-				or (next_st == 5 and (wide_box and 51.90 or 52.10))
-				or (next_st == 4 and (wide_box and 52.50 or 52.70))
-				or (next_st == 3 and (wide_box and 53.10 or 53.30))
-				or (wide_box and 53.80 or 54.00)
+			local min_lead = (next_st == 4 and 0.75) or (next_st == 5 and 0.60) or (next_st >= 6 and 0.50) or 0.90
+			local floor_sec = (next_st >= 6 and 51.00)
+				or (next_st == 5 and (wide_box and 51.30 or 51.60))
+				or (next_st == 4 and (wide_box and 51.70 or 52.00))
+				or (next_st == 3 and (wide_box and 52.20 or 52.50))
+				or (wide_box and 52.80 or 53.10)
 			local min_aim = max(lo + min_lead, (job.minute - 60) + floor_sec)
 			if aim < min_aim then aim = min_aim end
 			aim = aim - mob_shift
@@ -6210,17 +6208,18 @@ do
 		local tuned = aim + bias + camp_offset
 		if not use_classic then
 			local max_tbl = {
-				[2] = (camp.slot == 25) and 54.90 or 55.05,
-				[3] = (camp.slot == 25) and 54.15 or 54.35,
-				[4] = (camp.slot == 25) and 53.50 or 53.70,
-				[5] = (camp.slot == 25) and 52.90 or 53.10,
-				[6] = 52.50,
+				[2] = (camp.slot == 25) and 54.00 or 54.15,
+				[3] = (camp.slot == 25) and 53.35 or 53.50,
+				[4] = (camp.slot == 25) and 52.80 or 52.95,
+				[5] = (camp.slot == 25) and 52.20 or 52.35,
+				[6] = 51.85,
 			}
-			local max_sec = max_tbl[next_st] or 54.35
+			local max_sec = max_tbl[next_st] or 53.50
 			local max_aim = (job.minute - 60) + max_sec
 			if tuned > max_aim then tuned = max_aim end
 		end
 		job.earliest, job.latest = lo, hi
+		job.dbg_lo, job.dbg_hi, job.dbg_bias = lo, hi, bias
 		job.impact = max(lo + 0.12, min(hi - 0.12, job.fixed or (tuned + user_offset)))
 		job.calc_at, job.known = t + 0.48, true
 		return job.impact
@@ -6961,6 +6960,10 @@ do
 				impact = rj.impact,
 				exit_t = rj.exit_t,
 				unit = st.k,
+				next_st = rj.next_st,
+				lo = rj.dbg_lo,
+				hi = rj.dbg_hi,
+				bias = rj.dbg_bias,
 			}
 		end
 		mirror_unit(st)
@@ -7025,8 +7028,8 @@ do
 		end
 		if (early > 0) == (late > 0) then return end
 		local correction = early > 0 and min(0.25, early * 0.35) or -min(0.28, late * 0.38)
-		local max_pos = (is_high or is_mid) and 0.40 or 0.55
-		local bias = max(-0.75, min(max_pos, cur_bias + correction))
+		local max_pos = (is_high or is_mid) and 0.20 or 0.30
+		local bias = max(-0.85, min(max_pos, cur_bias + correction))
 		stacker.cache.tuning[route.profile] = bias
 	end
 
@@ -7075,11 +7078,12 @@ do
 							if pos.outside then saw_out = 1 end
 							if pos.reentry then saw_re = 1 end
 						end
-						core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f",
+						core.log(string.format("[STK] fail %s b_cnt=%s a_cnt=%s b_live=%s a_live=%s out=%d re=%d hit=%.2f min=%.2f st=%d lo=%.2f hi=%.2f b=%.2f",
 							((route.c and route.c.tag) or key),
 							tostring(route.before), tostring(camp and camp.count),
 							tostring(route.before_live), tostring(live_now),
-							saw_out, saw_re, route.impact or 0, route.minute or 0))
+							saw_out, saw_re, route.impact or 0, route.minute or 0,
+							route.next_st or 0, route.lo or 0, route.hi or 0, route.bias or 0))
 						learn(route)
 						stacker.camp_fails = stacker.camp_fails or {}
 						local gcf = (stacker.camp_fails[key] or 0) + 1
