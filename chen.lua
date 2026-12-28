@@ -309,6 +309,8 @@ local localization = qLocalization.new({
 		chn_pen_first_tip = "Cast Penitence (60/120/180/240 pure) before item burst & creep swings.",
 		chn_df_combo = "Divine Favor in combo",
 		chn_df_combo_tip = "Cast Divine Favor on Chen or threatened nearby ally during combo.",
+		chn_df_before_hog = "Divine Favor before Hand of God",
+		chn_df_before_hog_tip = "Before casting Hand of God, automatically cast Divine Favor on Chen or a nearby low-HP ally (skipped on lethal/critical saves).",
 
 		chn_target_alt = "Alternative mode",
 		chn_target_alt_tip = "On: search around the cursor first.\nOff: pick the enemy closest to Chen.",
@@ -747,6 +749,8 @@ local localization = qLocalization.new({
 		chn_pen_first_tip = "Сначала накладывать Penitence (60/120/180/240 чистый) перед уроном и крипами.",
 		chn_df_combo = "Divine Favor в комбо",
 		chn_df_combo_tip = "Давать Divine Favor на Чена или раненого союзника рядом в комбо.",
+		chn_df_before_hog = "Divine Favor перед Hand of God",
+		chn_df_before_hog_tip = "Автоматически вешать Divine Favor на Чена или лоу-HP союзника рядом перед кастом Hand of God (кроме критических/летальных сейвов).",
 
 		chn_target_alt = "Альтернативный режим",
 		chn_target_alt_tip = "Вкл: искать цель сначала возле курсора.\nВыкл: брать ближайшего врага к Чену.",
@@ -2042,6 +2046,9 @@ do
 	ui.pen_first:ToolTip("chn_pen_first_tip")
 	ui.df_combo = g_core:Switch("chn_df_combo", true, "panorama/images/spellicons/chen_divine_favor_png.vtex_c")
 	ui.df_combo:ToolTip("chn_df_combo_tip")
+	local g_df_combo = ui.df_combo:Gear(L("chn_gear_df"))
+	ui.df_before_hog = g_df_combo:Switch("chn_df_before_hog", true, "panorama/images/spellicons/chen_hand_of_god_png.vtex_c")
+	ui.df_before_hog:ToolTip("chn_df_before_hog_tip")
 	ui.stance_cycle_key = g_core:Bind(L("chn_stance_key"), Enum.ButtonCode.KEY_NONE, "\u{f3ed}")
 	ui.stance_cycle_key:ToolTip("chn_stance_key_tip")
 
@@ -2424,6 +2431,7 @@ local function refresh_disabled()
 	if ui.uc_mm_jitter then ui.uc_mm_jitter:Disabled(not mm_on) end
 	if ui.uc_mm_queue then ui.uc_mm_queue:Disabled(not mm_on) end
 	if ui.df_hp then ui.df_hp:Disabled(not on or not ui.df_auto:Get()) end
+	if ui.df_before_hog then ui.df_before_hog:Disabled(not on) end
 	if ui.hog_hud then ui.hog_hud:Disabled(not on or not (ui.hog_on and ui.hog_on:Get())) end
 	if ui.z_ox then ui.z_ox:Disabled(not on or not ui.z_show:Get()) end
 	if ui.z_oy then ui.z_oy:Disabled(not on or not ui.z_show:Get()) end
@@ -8846,7 +8854,7 @@ function core.run_hog_save(me, now)
 	local a_thr, s_thr, min_a = ui.hog_ally_hp:Get(), ui.hog_self_hp:Get(), 3
 	local purge_ok = ui.hog_purge:Get() and core.has_purge_talent(me)
 	local hog_off = state.hud.hog_disabled
-	local hurt, tgt, rsn = 0, nil, nil
+	local hurt, tgt, rsn, tgt_lethal = 0, nil, nil, false
 	for ai, atr in pairs(state.allies) do
 		local h_name = atr.u and NPC.GetUnitName(atr.u) or ""
 		local is_off = (h_name ~= "" and hog_off and hog_off[h_name] == true)
@@ -8871,11 +8879,35 @@ function core.run_hog_save(me, now)
 						if ui.items_on:Get() and core.item_enabled(mid) and core.cast_hero(me, mid) then return true end
 					end
 				end
-				tgt, rsn = atr, r; break
+				tgt, rsn, tgt_lethal = atr, r, lethal; break
 			end
 		end
 	end
-	if (not tgt) and hurt >= min_a then tgt, rsn = state.allies[core.idx(me)], "TEAM x" .. hurt end
+	if (not tgt) and hurt >= min_a then tgt, rsn, tgt_lethal = state.allies[core.idx(me)], "TEAM x" .. hurt, false end
+	if tgt and ui.df_before_hog and ui.df_before_hog:Get() and (not tgt_lethal) and tgt.hp_pct > 15 then
+		local df_ok, df = core.can_cast(me, "divine_favor", false)
+		local df_cp = ((df and Ability.GetCastPoint(df)) or 0.30) + core.ping() + 0.12
+		if (now - (state.last_df_t or 0)) < df_cp then return true end
+		if df_ok and df then
+			local cr = core.cast_range(me, df, cfg.SPELLS.divine_favor)
+			local df_thr = (ui.df_hp and ui.df_hp:Get()) or 62
+			local df_tgt, df_hp = nil, 101
+			if tgt.alive and tgt.pos and not tgt.invuln and not tgt.has_df and tgt.hp_pct <= df_thr and core.dist2d(mp, tgt.pos) <= cr then
+				df_tgt = tgt
+			else
+				for _, atr in pairs(state.allies) do
+					if atr.alive and atr.pos and not atr.invuln and not atr.has_df
+						and atr.hp_pct <= df_thr and core.dist2d(mp, atr.pos) <= cr
+						and atr.hp_pct < df_hp then
+						df_hp = atr.hp_pct; df_tgt = atr
+					end
+				end
+			end
+			if df_tgt and core.cast_hero(me, "divine_favor", df_tgt.u, df_tgt.pos) then
+				return true
+			end
+		end
+	end
 	if tgt and core.cast_hero(me, "hand_of_god") then
 		local un = NPC.GetUnitName(tgt.u) or ""
 		local msg = un:gsub("^npc_dota_hero_", ""):upper() .. " • " .. tostring(rsn)
