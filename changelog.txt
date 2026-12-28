@@ -1,3 +1,9 @@
+[v1.6.9]
+ru:
+- Добавлена настройка «Divine Favor перед Hand of God» (в шестерёнке «Divine Favor в комбо», включена по умолчанию): автоматически вешает Divine Favor на Чена или лоу-HP союзника рядом перед кастом Hand of God (кроме критических/летальных сейвов)
+en:
+- Added "Divine Favor before Hand of God" toggle (inside "Divine Favor in combo" gear, enabled by default): automatically casts Divine Favor on Chen or a nearby low-HP ally before Hand of God (skipped on lethal/critical saves)
+
 [v1.6.8]
 ru:
 - Хуманайзер миникарты: управление крипами вне экрана через миникарту во всех режимах (Строй, Пуш, Макс, Стак, Фарм) с настройками паузы, разброса клика и лимита очереди (стак, блок и автосбив остаются точными)

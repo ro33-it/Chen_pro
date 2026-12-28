@@ -1,4 +1,4 @@
--- Chen Pro v1.6.8 (Patch 7.42a / Umbrella API v2.0)
+-- Chen Pro v1.6.9 (Patch 7.42a / Umbrella API v2.0)
 
 local qLocalization = (function()
 	local lib = {}
@@ -286,7 +286,7 @@ local localization = qLocalization.new({
 		chn_group_ind = "Indicators & Visuals",
 
 		chn_enable = "Enable Chen Pro",
-		chn_enable_tip = "Master switch for Chen Pro v1.6.8 (Patch 7.42a).",
+		chn_enable_tip = "Master switch for Chen Pro v1.6.9 (Patch 7.42a).",
 		chn_gear_extra = "Extra",
 		chn_debug = "Debug log",
 		chn_debug_tip = "Write detailed actions and diagnostics to Umbrella debug.log.",
@@ -407,7 +407,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Ask me",
 		chn_upd_m_auto = "Auto",
 		chn_upd_m_off = "Off",
-		chn_upd_status_lbl = "v1.6.8",
+		chn_upd_status_lbl = "v1.6.9",
 		chn_upd_check = "Check / Update",
 		chn_upd_check_tip = "Check GitHub (ro33-it/Chen_pro) for a newer version and open the update card.",
 		chn_upd_changelog = "What's New",
@@ -726,7 +726,7 @@ local localization = qLocalization.new({
 		chn_group_ind = "Индикаторы и Визуалы",
 
 		chn_enable = "Включить Chen Pro",
-		chn_enable_tip = "Главный переключатель Chen Pro v1.6.8 (патч 7.42a).",
+		chn_enable_tip = "Главный переключатель Chen Pro v1.6.9 (патч 7.42a).",
 		chn_gear_extra = "Дополнительно",
 		chn_debug = "Отладка в лог",
 		chn_debug_tip = "Писать подробные действия и диагностику в debug.log.",
@@ -847,7 +847,7 @@ local localization = qLocalization.new({
 		chn_upd_m_ask = "Спрашивать",
 		chn_upd_m_auto = "Авто",
 		chn_upd_m_off = "Выкл",
-		chn_upd_status_lbl = "v1.6.8",
+		chn_upd_status_lbl = "v1.6.9",
 		chn_upd_check = "Проверить / Обновить",
 		chn_upd_check_tip = "Проверить новую версию на GitHub (ro33-it/Chen_pro) и открыть карточку.",
 		chn_upd_changelog = "Что нового",
@@ -1155,7 +1155,7 @@ local cfg = {
 	TAB_NAME = "Chen Pro",
 	FINGERPRINT_KEY = "chn_group_core",
 	DB_KEY = "chen_pro",
-	VERSION = "v1.6.8",
+	VERSION = "v1.6.9",
 	DUP_GUARD_MIN_VER = { 1, 5, 49 },
 	UPD_HEAD_ATOM = "https://github.com/ro33-it/Chen_pro/commits/main.atom",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/Chen_pro/git/ref/heads/main",
@@ -1174,29 +1174,22 @@ local cfg = {
 	FOUNTAIN_DIRE = Vector(7150, 6600, 392),
 	CHANGELOG = {
 		ru = {
-			"Хуманайзер миникарты: управление крипами вне экрана через миникарту во всех режимах (Строй, Пуш, Макс, Стак, Фарм) с настройками паузы, разброса клика и лимита очереди (стак, блок и автосбив остаются точными)",
-			"Панель авто-сейва Hand of God: вместо слайдера мин. союзников добавлена перетаскиваемая панель с портретами союзников для выбора, кого сейвить ультой (позиция сохраняется)",
-			"Тактика крипов: в свёрнутой панели «Юниты Чена» отображается текущий режим тактики, а в «Ядро и Комбо» добавлен бинд смены тактики по кругу",
-			"Авто-сейв Martyrdom: автохил Чена и союзных героев через Martyrdom (или Anoint + Martyrdom) с настройкой порога HP (10–80%, по умолчанию 35%)",
-			"Автостакер: переработаны тайминги для режимов «Авто» и «Классика», исправлено автообучение, подсчёт стаков и временный пропуск проблемных кемпов после неудач; счётчики больше не мигают",
-			"Демо-режим: скрыты лишние надписи и визуалы автостакера на пробной карте без обычных кемпов",
-			"Работа после смерти: крипы продолжают выполнять Стак, Пуш, Макс, Фарм и Блок, даже когда Чен мёртв",
-			"Плавность на реплее: точнее проверяются границы экрана, дальние атаки в комбо идут через миникарту, обнулена лишняя координата у Hold Position и добавлена короткая пауза между далёкими срочными кликами",
-			"Визуалы и интерфейс: починены отображение урона цепочки, метки Martyrdom/Zealot, иконка и шапка панели Hand of God",
+			"Добавлена настройка «Divine Favor перед Hand of God» (в шестерёнке «Divine Favor в комбо», включена по умолчанию): автоматически вешает Divine Favor на Чена или лоу-HP союзника рядом перед кастом Hand of God (кроме критических/летальных сейвов)",
 		},
 		en = {
-			"Minimap humanizer: routes off-screen creep orders via minimap across all modes (Follow, Push, Max, Stack, Farm) with click spacing, spread, and queue limit settings (stack, block, and interrupts stay exact)",
-			"Hand of God auto-save panel: replaced the min allies slider with a draggable ally-portrait panel to toggle who receives Hand of God (position is saved)",
-			"Creep stance HUD & hotkey: collapsed Chen Units panel now shows the active stance, and Core & Combo adds a hotkey to cycle stances",
-			"Martyrdom auto-save: controlled creeps heal Chen or ally heroes via Martyrdom (or Anoint + Martyrdom) with a configurable HP threshold (10–80%, default 35%)",
-			"Auto-stacker: recalibrated Auto and Classic pull timings, fixed auto-learning, stack counting, and temporary skip of failed camps; stack labels no longer flicker",
-			"Demo mode: hides extra stacker visuals on the small hero demo map without regular jungle camps",
-			"Dead-hero operation: creeps keep running Stack, Push, Max, Farm, and Block while Chen is dead",
-			"Smoother replays: tightened server camera bounds check, routed off-screen combo attacks via minimap, zeroed HOLD_POSITION coordinates, and paced distant urgent minimap clicks",
-			"Visuals & UI: fixed chain damage preview, Martyrdom/Zealot target markers, and Hand of God panel icon and header layout",
+			"Added \"Divine Favor before Hand of God\" toggle (inside \"Divine Favor in combo\" gear, enabled by default): automatically casts Divine Favor on Chen or a nearby low-HP ally before Hand of God (skipped on lethal/critical saves)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v1.6.9",
+			ru = {
+				"Добавлена настройка «Divine Favor перед Hand of God» (в шестерёнке «Divine Favor в комбо», включена по умолчанию): автоматически вешает Divine Favor на Чена или лоу-HP союзника рядом перед кастом Hand of God (кроме критических/летальных сейвов)",
+			},
+			en = {
+				"Added \"Divine Favor before Hand of God\" toggle (inside \"Divine Favor in combo\" gear, enabled by default): automatically casts Divine Favor on Chen or a nearby low-HP ally before Hand of God (skipped on lethal/critical saves)",
+			},
+		},
 		{
 			ver = "v1.6.8",
 			ru = {
